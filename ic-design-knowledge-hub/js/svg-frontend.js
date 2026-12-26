@@ -781,6 +781,95 @@
   }
 
   /**
+   * Diagram 7b (ch11): Formal Verification (FPV/SVA) & Logic Equivalence Checking (LEC).
+   * @param {boolean} isEn True for English labels.
+   * @return {string} Inline SVG markup.
+   */
+  function renderCh11FormalLec(isEn) {
+    const body = `
+      <text x="18" y="21" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'FORMAL VERIFICATION (FPV / SVA) & LOGIC EQUIVALENCE CHECKING (LEC)', '形式驗證（FPV / SVA 屬性證明）與邏輯等價性檢查（LEC）')}</text>
+      <line x1="18" y1="29" x2="762" y2="29" stroke="${PALETTE.border}" stroke-width="1"/>
+
+      <!-- Upper Lane: Formal Property Verification (FPV / SVA) -->
+      <rect x="14" y="35" width="752" height="88" rx="7" fill="${PALETTE.subtle}" stroke="${PALETTE.border}" stroke-width="1.1"/>
+      <text x="24" y="49" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, '1) FORMAL PROPERTY VERIFICATION (FPV / SVA)', '1) 形式屬性驗證 (FPV / SVA)')}</text>
+
+      <!-- FPV Inputs -->
+      <rect x="26" y="55" width="144" height="27" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
+      <text x="98" y="72" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'RTL Design (.sv)', 'RTL 設計 (.sv)')}</text>
+
+      <rect x="26" y="88" width="144" height="27" rx="5" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.3"/>
+      <text x="98" y="105" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'SVA Properties', 'SVA 屬性斷言')}</text>
+
+      <!-- Converging Arrows into Proof Engine -->
+      <path d="M170 68.5 H192 V80 H208" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <polygon points="206,76.5 213,80 206,83.5" fill="${PALETTE.blue}"/>
+      <path d="M170 101.5 H192 V91 H208" fill="none" stroke="${PALETTE.copper}" stroke-width="1.5"/>
+      <polygon points="206,87.5 213,91 206,94.5" fill="${PALETTE.copper}"/>
+
+      <!-- Formal Proof Engine -->
+      <rect x="214" y="55" width="236" height="60" rx="7" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.7"/>
+      <text x="332" y="73" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Formal Proof Engine', '形式數學證明引擎')}</text>
+      <text x="332" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.text}">SAT / SMT · BMC · k-Induction</text>
+      <text x="332" y="104" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" fill="${PALETTE.muted}">${t(isEn, 'Exhaustive State-Space Proof', '窮舉狀態空間證明（assert / assume / cover）')}</text>
+
+      <!-- Branching Arrows to FPV Outcomes -->
+      <path d="M450 76 H476 V68.5 H498" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
+      <polygon points="496,65 503,68.5 496,72" fill="${PALETTE.green}"/>
+      <path d="M450 96 H476 V101.5 H498" fill="none" stroke="${PALETTE.copper}" stroke-width="1.5"/>
+      <polygon points="496,98 503,101.5 496,105" fill="${PALETTE.copper}"/>
+
+      <!-- FPV Outcomes -->
+      <rect x="504" y="55" width="250" height="27" rx="5" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
+      <text x="629" y="72" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Proven (All Reachable States Safe)', '證明通過 (Proven · 全可達狀態安全)')}</text>
+
+      <rect x="504" y="88" width="250" height="27" rx="5" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.4"/>
+      <text x="629" y="105" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Counterexample Trace (CEX Waveform)', '反例追蹤波形 (CEX · 死結與違規定位)')}</text>
+
+      <!-- Lower Lane: Logic Equivalence Checking (LEC) -->
+      <rect x="14" y="130" width="752" height="88" rx="7" fill="${PALETTE.subtle}" stroke="${PALETTE.border}" stroke-width="1.1"/>
+      <text x="24" y="144" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.copper}">${t(isEn, '2) LOGIC EQUIVALENCE CHECKING (LEC)', '2) 邏輯等價性驗證 (LEC)')}</text>
+
+      <!-- LEC Inputs -->
+      <rect x="26" y="150" width="144" height="27" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
+      <text x="98" y="167" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Golden RTL (.sv)', '黃金 RTL (.sv)')}</text>
+
+      <rect x="26" y="183" width="144" height="27" rx="5" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.3"/>
+      <text x="98" y="200" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Revised Gate Netlist', '修訂後閘級網表 (.v)')}</text>
+
+      <!-- Converging Arrows into COI Engine -->
+      <path d="M170 163.5 H192 V175 H208" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <polygon points="206,171.5 213,175 206,178.5" fill="${PALETTE.blue}"/>
+      <path d="M170 196.5 H192 V186 H208" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
+      <polygon points="206,182.5 213,186 206,189.5" fill="${PALETTE.green}"/>
+
+      <!-- Cone-of-Influence Equivalence Engine -->
+      <rect x="214" y="150" width="236" height="60" rx="7" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1.7"/>
+      <text x="332" y="168" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Cone-of-Influence Engine', '影響錐等價比對引擎 (COI)')}</text>
+      <text x="332" y="184" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.text}">Key-Point Map (DFF/PO) · BDD/SAT</text>
+      <text x="332" y="199" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" fill="${PALETTE.muted}">${t(isEn, 'Synthesis / P&R / ECO Equivalence', '合成 / 繞線 / ECO 邏輯等價驗證')}</text>
+
+      <!-- Branching Arrows to LEC Outcomes -->
+      <path d="M450 171 H476 V163.5 H498" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
+      <polygon points="496,160 503,163.5 496,167" fill="${PALETTE.green}"/>
+      <path d="M450 191 H476 V196.5 H498" fill="none" stroke="${PALETTE.copper}" stroke-width="1.5"/>
+      <polygon points="496,193 503,196.5 496,200" fill="${PALETTE.copper}"/>
+
+      <!-- LEC Outcomes -->
+      <rect x="504" y="150" width="250" height="27" rx="5" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
+      <text x="629" y="167" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Equivalent (Signoff Pass)', '完全等價 (Equivalent · 簽核通過)')}</text>
+
+      <rect x="504" y="183" width="250" height="27" rx="5" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.4"/>
+      <text x="629" y="200" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Non-Equivalent (Mismatch Cone Debug)', '不等價 (Non-Eq · 差異邏輯錐除錯)')}</text>
+    `;
+
+    return wrapSvg(
+      isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖',
+      body
+    );
+  }
+
+  /**
    * Diagram 8 (ch12): DFT Scan Chain & Test Architecture.
    * @param {boolean} isEn True for English labels.
    * @return {string} Inline SVG markup.
@@ -905,7 +994,7 @@
     ch08: renderCh08UpfPowerDomain,
     ch09: renderCh09VerificationFormal,
     ch10: renderCh09VerificationFormal,
-    ch11: renderCh09VerificationFormal,
+    ch11: renderCh11FormalLec,
     ch12: renderCh12DftScan,
   };
 

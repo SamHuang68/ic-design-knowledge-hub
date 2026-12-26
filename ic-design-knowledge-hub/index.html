@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="editorial-light" data-version="1.3.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="editorial-light" data-version="1.4.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IC Design Knowledge Hub | 積體電路設計工程參考圖譜</title>
-  <meta name="description" content="IC Design Knowledge Hub: Visual-first bilingual (ZH/EN) IC engineering reference atlas covering End-to-End Silicon Flow, Front-End/Back-End & Advanced-Node EDA Tool Chain, 24 chapters with bespoke engineering SVGs, 5 calculators, and 72 glossary terms.">
+  <title>IC Design Knowledge Hub | 積體電路設計視覺工程圖譜</title>
+  <meta name="description" content="IC Design Knowledge Hub: Visual-first bilingual (ZH/EN) IC engineering atlas with Command Atlas flow map, EDA Tool Chain escalation charts, 24 bespoke SVG chapters, 5 live-chart calculators, and 72 glossary terms.">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -19,16 +19,16 @@
           </svg>
         </span>
         <span>IC Design Knowledge Hub</span>
-        <span class="version-pill tabular-nums">v1.3.0</span>
+        <span class="version-pill tabular-nums">v1.4.0</span>
       </div>
 
       <div class="topbar-right">
         <nav class="topbar-nav" aria-label="主導覽列">
           <div class="topbar-links">
-            <a href="#flow-map" data-i18n="nav_flow">全景流程</a>
-            <a href="#toolchain" data-i18n="nav_toolchain">EDA 工具鏈</a>
+            <a href="#flow-map" data-i18n="nav_flow">全景總圖</a>
             <a href="#chapters" data-i18n="nav_chapters">24 章圖譜</a>
-            <a href="#calculators" data-i18n="nav_calculators">工程計算器</a>
+            <a href="#toolchain" data-i18n="nav_toolchain">EDA 工具鏈</a>
+            <a href="#calculators" data-i18n="nav_calculators">圖表計算器</a>
             <a href="#glossary" data-i18n="nav_glossary">術語表</a>
           </div>
         </nav>
@@ -42,94 +42,51 @@
   </header>
 
   <main>
-    <!-- Compact Engineering Hero -->
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="container">
-        <span class="eyebrow" data-i18n="hero_eyebrow">Silicon Engineering Reference Atlas · L1 Open Technical Spec</span>
-        <div class="hero-grid">
-          <div>
-            <h1 id="hero-heading">IC Design Knowledge Hub</h1>
-            <p class="hero-en-sub" data-i18n="hero_sub">積體電路設計全流程、EDA 工具鏈與先進製程簽核圖譜</p>
-            <p class="hero-desc" data-i18n="hero_desc">
-              以流程與架構圖示為核心：完整呈現 Front-End（Spec / RTL / UVM / DFT）至 Back-End（Synthesis / STA / P&amp;R / Calibre / RedHawk / CoWoS）工具鏈、24 章專屬工程示意圖與 5 款即時計算工具。
-            </p>
-          </div>
-          <div class="hero-metrics" aria-label="核心規格指標">
-            <div class="metric-card">
-              <div class="metric-label" data-i18n="kpi_pillars_label">全景架構圖譜</div>
-              <div class="metric-value tabular-nums" id="kpi-chapter-count">24 章</div>
-              <div class="metric-sub" data-i18n="kpi_pillars_sub">每章專屬工程 SVG 示意圖</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-label" data-i18n="kpi_tc_label">EDA 工具鏈矩陣</div>
-              <div class="metric-value tabular-nums" data-i18n="kpi_tc_val">7 FE · 7 BE · 6 Adv</div>
-              <div class="metric-sub" data-i18n="kpi_tc_sub">含 ≤7nm / GAA / 3D-IC 門禁</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-label" data-i18n="kpi_calcs_label">互動工程計算器</div>
-              <div class="metric-value tabular-nums" data-i18n="kpi_calcs_val">05 工具</div>
-              <div class="metric-sub">STA / Power / RC / ENOB / Yield</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-label" data-i18n="kpi_terms_label">雙語權威術語</div>
-              <div class="metric-value tabular-nums" id="kpi-term-count">72 詞條</div>
-              <div class="metric-sub" data-i18n="kpi_terms_sub">全站繁中 / EN 即時切換</div>
-            </div>
-          </div>
+    <!-- Compact Command Strip Hero (Above-the-Fold Visual Priority) -->
+    <section class="hero-strip" aria-labelledby="hero-heading">
+      <div class="container hero-strip-inner">
+        <div class="hero-strip-title">
+          <h1 id="hero-heading">IC Design Knowledge Hub</h1>
+          <span class="hero-strip-sub" data-i18n="hero_sub">Spec-to-Silicon 全景流程、EDA 工具鏈與先進製程簽核圖譜</span>
         </div>
+        <div class="hero-pills" aria-label="核心規格速覽">
+          <a href="#chapters" class="kpi-pill tabular-nums" id="kpi-chapter-count">24 章專屬圖解</a>
+          <a href="#toolchain" class="kpi-pill tabular-nums" data-i18n="kpi_tc_val">7 FE · 7 BE · 6 Adv</a>
+          <a href="#calculators" class="kpi-pill tabular-nums" data-i18n="kpi_calcs_val">5 圖表計算器</a>
+          <a href="#glossary" class="kpi-pill tabular-nums" id="kpi-term-count">72 雙語術語</a>
+        </div>
+      </div>
+      <div class="container">
         <div id="hub-error-banner" class="error-banner" role="alert" hidden></div>
       </div>
     </section>
 
-    <!-- Section 1: Multi-Lane End-to-End Silicon Flow Map -->
-    <section id="flow-map" class="section" aria-labelledby="flow-heading">
+    <!-- Section 1 (Above the Fold): Whole-Picture Command Atlas Flow Map -->
+    <section id="flow-map" class="section section-atlas" aria-labelledby="flow-heading">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header compact-header">
           <div>
-            <span class="eyebrow">Multi-Lane Silicon Realization Architecture</span>
-            <h2 id="flow-heading" class="section-title" data-i18n="flow_title">IC 設計全流程多軌互動圖譜（Front-End / Back-End / 先進製程）</h2>
-            <p class="section-subtitle" data-i18n="flow_subtitle">
-              點選任一節點直接切換對應章節或工具鏈頁籤；上軌為 Front-End、中軌為 Back-End 與封測、下軌為類比平行軸與先進製程強制門禁。
-            </p>
+            <h2 id="flow-heading" class="section-title" data-i18n="flow_title">IC 設計全景流程總圖（Front-End → Back-End → Signoff → Silicon 閉環）</h2>
           </div>
+          <span class="atlas-hint" data-i18n="flow_hint">點選任一節點直接檢視對應章節或工具鏈</span>
         </div>
         <div id="flow-map-container" class="flow-map-card"></div>
       </div>
     </section>
 
-    <!-- Section 2: EDA Tool Chain (Front-End / Back-End / Advanced Node) -->
-    <section id="toolchain" class="section" aria-labelledby="toolchain-heading">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="eyebrow">Industry EDA Landscape &amp; Signoff Standards</span>
-            <h2 id="toolchain-heading" class="section-title" data-i18n="tc_title">EDA 工具鏈矩陣：Front-End、Back-End 與先進製程追加門禁</h2>
-            <p class="section-subtitle" data-i18n="tc_subtitle">
-              標註各階段業界事實標準（Calibre / PrimeTime / RedHawk-SC / Virtuoso / Tessent / Verdi）與四家廠牌選項；詳細評析與一手來源採按需展開。
-            </p>
-          </div>
-        </div>
-        <div id="toolchain-tabs" class="filter-bar" role="tablist" aria-label="EDA Tool Chain selector"></div>
-        <div id="toolchain-panel" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- Section 3: 24-Chapter Visual-First Engineering Datasheet -->
+    <!-- Section 2: 24-Chapter Visual-First Engineering Datasheet -->
     <section id="chapters" class="section" aria-labelledby="chapters-heading">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header compact-header">
           <div>
-            <span class="eyebrow">Visual-First Engineering Datasheet</span>
-            <h2 id="chapters-heading" class="section-title" data-i18n="chapters_title">24 章專屬圖解與工程規格參考</h2>
-            <p class="section-subtitle" data-i18n="chapters_subtitle">
-              每章置頂呈現專屬工程 SVG 示意圖與交接契約，細節依「流程 / 原理與公式 / PPA 與地雷 / 來源」分頁呈現，按 <code>/</code> 快速檢索。
-            </p>
+            <span class="eyebrow">Diagram-First Engineering Atlas</span>
+            <h2 id="chapters-heading" class="section-title" data-i18n="chapters_title">24 章專屬圖解與規格參考</h2>
           </div>
           <div class="chapter-controls-right">
             <span id="reading-progress-badge" class="badge badge-e1 tabular-nums">已瀏覽 0 / 24</span>
             <div class="chapter-search-box">
               <label for="chapter-search" class="sr-only">Search chapters</label>
-              <input id="chapter-search" type="search" placeholder="搜尋章節、公式、格式或術語...">
+              <input id="chapter-search" type="search" placeholder="搜尋章節、公式、格式或術語 (/)">
             </div>
           </div>
         </div>
@@ -145,16 +102,27 @@
       </div>
     </section>
 
-    <!-- Section 4: Interactive Engineering Calculators -->
+    <!-- Section 3: EDA Tool Chain Visual Matrix (Front-End / Back-End / Advanced Node) -->
+    <section id="toolchain" class="section" aria-labelledby="toolchain-heading">
+      <div class="container">
+        <div class="section-header compact-header">
+          <div>
+            <span class="eyebrow">Industry EDA Landscape &amp; Escalation Matrix</span>
+            <h2 id="toolchain-heading" class="section-title" data-i18n="tc_title">EDA 工具鏈視覺總覽：Front-End、Back-End 與先進製程門禁</h2>
+          </div>
+        </div>
+        <div id="toolchain-tabs" class="filter-bar" role="tablist" aria-label="EDA Tool Chain selector"></div>
+        <div id="toolchain-panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Live-Chart Engineering Calculators -->
     <section id="calculators" class="section" aria-labelledby="calc-heading">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header compact-header">
           <div>
-            <span class="eyebrow">Interactive Engineering Workbench</span>
-            <h2 id="calc-heading" class="section-title" data-i18n="calc_title">五大 IC 設計即時工程計算器</h2>
-            <p class="section-subtitle" data-i18n="calc_subtitle">
-              即時試算 STA Slack、CMOS 功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW）。
-            </p>
+            <span class="eyebrow">Live SVG Engineering Workbench</span>
+            <h2 id="calc-heading" class="section-title" data-i18n="calc_title">五大 IC 設計即時圖表計算器</h2>
           </div>
         </div>
         <div id="calc-tabs" class="filter-bar" role="tablist" aria-label="Calculator selector"></div>
@@ -162,22 +130,19 @@
       </div>
     </section>
 
-    <!-- Section 5: Role Shortcuts & Collapsible Self-Check Drawer -->
+    <!-- Section 5: Reference Dock (Role Shortcuts + Collapsed Self-Check + Glossary) -->
     <section id="paths" class="section" aria-labelledby="paths-heading">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header compact-header">
           <div>
-            <span class="eyebrow">Role-Based Reference Views</span>
+            <span class="eyebrow">Role Shortcuts &amp; Engineering Reference</span>
             <h2 id="paths-heading" class="section-title" data-i18n="paths_title">工程角色快速索引</h2>
-            <p class="section-subtitle" data-i18n="paths_subtitle">
-              依職能快速定位核心參考章節；工程自檢題庫預設收合，需要時再展開。
-            </p>
           </div>
         </div>
 
         <div id="learning-tracks-grid" class="tracks-grid"></div>
 
-        <!-- Quiz collapsed by default (Engineering Reference Atlas, not an e-learning site) -->
+        <!-- Quiz collapsed by default (Engineering Reference Atlas) -->
         <details id="quiz-drawer" class="collapsible-drawer">
           <summary class="drawer-summary">
             <span class="drawer-title" data-i18n="quiz_drawer_title">工程自檢題庫（12 題，預設收合 — 點擊展開）</span>
@@ -197,13 +162,10 @@
     <!-- Section 6: Bilingual Glossary -->
     <section id="glossary" class="section" aria-labelledby="glossary-heading">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header compact-header">
           <div>
             <span class="eyebrow">Unified Bilingual Glossary</span>
             <h2 id="glossary-heading" class="section-title" data-i18n="glossary_title">IC 設計雙語權威術語表（72 詞條）</h2>
-            <p class="section-subtitle" data-i18n="glossary_subtitle">
-              預設精簡顯示 12 筆，輸入關鍵字或點選展開即可查閱全部 72 筆中英定義。
-            </p>
           </div>
           <div class="chapter-search-box">
             <label for="glossary-search" class="sr-only">Search glossary</label>
@@ -234,7 +196,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span data-i18n="footer_left">IC Design Knowledge Hub v1.3.0 · Silicon Engineering Reference Atlas</span>
+      <span data-i18n="footer_left">IC Design Knowledge Hub v1.4.0 · Silicon Engineering Visual Atlas</span>
       <span data-i18n="footer_right">Editorial Silicon-Light · Bilingual ZH/EN · 100% Offline Self-Contained</span>
     </div>
   </footer>

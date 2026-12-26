@@ -1,9 +1,6 @@
 /**
- * @fileoverview Bilingual Silicon Flow Architecture & Chapter Diagram Dispatcher
- * for IC Design Knowledge Hub v1.3.0.
- * Renders the Multi-Lane End-to-End Silicon Realization Flow Map (Front-End,
- * Back-End, Analog/Packaging + Advanced-Node Overlay) and dispatches each of
- * the 24 chapters to its bespoke SVG engineering schematic.
+ * @fileoverview Whole-Picture Command Atlas, Visual IPO Handoff Strip,
+ * PPA Visual Bars, and Chapter Schematic Dispatcher for IC Design Knowledge Hub v1.4.0.
  */
 
 (function initDiagramsModule(global) {
@@ -23,88 +20,177 @@
   }
 
   /**
-   * Renders the interactive Multi-Lane End-to-End Silicon Flow Map.
-   * Visually separates Front-End, Back-End, Analog/Memory, Packaging/Silicon,
-   * Golden Standard EDA tools, and Advanced-Node Signoff Gates.
+   * Clips a string cleanly for SVG box labels.
+   * @param {string} str Raw text.
+   * @param {number} maxLen Max character count.
+   * @return {string} Clipped string.
+   */
+  function clip(str, maxLen) {
+    const s = String(str || '');
+    return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
+  }
+
+  /**
+   * Renders the Whole-Picture Command Atlas Flow Map (viewBox 1040x390)
+   * with explicit handoff pills, P5 Analog/Memory merge into P4 P&R,
+   * Tape-Out Signoff Gate diamond, 3 closed-loop feedback arcs, and
+   * Advanced-Node vertical gate injection ticks.
    * @param {!HTMLElement} container Target DOM element.
    * @param {string} lang Active language ('zh' | 'en').
-   * @param {function(string): void} onSelectPillar Callback when a pillar is clicked.
-   * @param {function(string): void=} onSelectToolchainTab Optional callback to jump to EDA Tool Chain tab.
+   * @param {function(string): void} onSelectPillar Pillar click callback.
+   * @param {function(string): void=} onSelectToolchainTab Toolchain tab callback.
    */
   function renderMasterFlowMap(container, lang, onSelectPillar, onSelectToolchainTab) {
     const isEn = lang === 'en';
 
-    const feNodes = [
-      { id: 'P1', code: 'P1 · Ch 01–04', title: isEn ? 'Spec & SoC Arch' : '系統規格與 SoC', tools: 'Platform Arch / AXI', out: 'Spec / Arch' },
-      { id: 'P2', code: 'P2 · Ch 05–08', title: isEn ? 'RTL & Low-Power' : '數位 RTL 與 UPF', tools: 'VC SpyGlass / VC LP', out: 'RTL + UPF' },
-      { id: 'P3', code: 'P3 · Ch 09–12', title: isEn ? 'Verification & DFT' : '功能驗證與 DFT', tools: 'VCS·Verdi / Jasper / Tessent', out: 'Verified RTL' },
-    ];
-
-    const beNodes = [
-      { id: 'P4', code: 'P4 · Ch 13–14', title: isEn ? 'Synthesis & STA' : '邏輯合成與 STA', tools: 'DC·Fusion / PrimeTime', out: 'Netlist + SDC' },
-      { id: 'P4', code: 'P4 · Ch 15–16', title: isEn ? 'P&R & Signoff' : '實體設計與簽核', tools: 'Calibre / StarRC / RedHawk', out: 'GDSII / OASIS' },
-      { id: 'P6', code: 'P6 · Ch 21–24', title: isEn ? 'Pkg, ATE & Bring-Up' : '封裝、測試與矽驗證', tools: '3DIC / CoWoS / ATE', out: 'Volume Silicon' },
-    ];
-
-    const renderRow = (nodes, y, stroke, fill) => nodes.map((n, i) => {
-      const x = 156 + i * 282;
-      const w = 248;
-      const h = 74;
-      const arrow = i < nodes.length - 1
-        ? `<line x1="${x + w}" y1="${y + h / 2}" x2="${x + w + 28}" y2="${y + h / 2}" stroke="#526071" stroke-width="1.6"/>
-           <polygon points="${x + w + 26},${y + h / 2 - 4} ${x + w + 34},${y + h / 2} ${x + w + 26},${y + h / 2 + 4}" fill="#526071"/>`
-        : '';
-      return `
-        <g class="flow-node" data-pillar="${n.id}" role="button" tabindex="0" aria-label="${esc(n.title)}">
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
-          <text x="${x + 12}" y="${y + 20}" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="${stroke}">${esc(n.code)}</text>
-          <text x="${x + 12}" y="${y + 40}" font-size="13.5" font-weight="700" fill="#0F172A">${esc(n.title)}</text>
-          <text x="${x + 12}" y="${y + 59}" font-family="Consolas, monospace" font-size="10.5" fill="#526071">${esc(n.tools)}</text>
-          <rect x="${x + w - 82}" y="${y + 8}" width="72" height="17" rx="4" fill="#EEF2F6"/>
-          <text x="${x + w - 46}" y="${y + 20}" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="600" fill="#334155">${esc(n.out)}</text>
-        </g>
-        ${arrow}
-      `;
-    }).join('');
-
     container.innerHTML = `
-      <svg viewBox="0 0 1012 318" width="100%" style="min-width:860px;display:block;" role="img" aria-label="Multi-Lane End-to-End Silicon Realization Flow Map">
-        <!-- Lane 1: Front-End -->
-        <rect x="8" y="12" width="996" height="94" rx="10" fill="#F8FBFE" stroke="#D8E0EA"/>
-        <g class="flow-tc-jump" data-tc-tab="frontend" role="button" tabindex="0">
-          <rect x="18" y="24" width="122" height="70" rx="8" fill="#0F4C81"/>
-          <text x="79" y="52" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">FRONT-END</text>
-          <text x="79" y="72" text-anchor="middle" font-size="11" fill="#D4E6F6">${isEn ? 'RTL &amp; Verif' : '前端設計與驗證'}</text>
-        </g>
-        ${renderRow(feNodes, 22, '#0F4C81', '#FFFFFF')}
+      <svg viewBox="0 0 1040 392" width="100%" style="min-width:860px;display:block;" role="img" aria-label="Whole-Picture Silicon Realization Command Atlas">
+        <!-- Top Legend Bar -->
+        <rect x="8" y="6" width="1024" height="24" rx="6" fill="#EEF2F6"/>
+        <text x="20" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#0F4C81">■ FRONT-END (RTL/Verif)</text>
+        <text x="195" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#165B3E">■ BACK-END (P&amp;R/Signoff/Silicon)</text>
+        <text x="435" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9A4A1C">■ PARALLEL ANALOG &amp; MEMORY</text>
+        <text x="645" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#992323">■ ADVANCED-NODE GATE (≤7nm/3D-IC)</text>
+        <text x="895" y="22" font-family="Consolas, monospace" font-size="10" fill="#526071">-- ECO / Bring-Up Loop</text>
 
-        <!-- Downward Handoff Connector FE -> BE -->
-        <path d="M844 96 V112 H280 V124" fill="none" stroke="#0F4C81" stroke-width="1.6" stroke-dasharray="4 3"/>
-        <polygon points="276,120 280,128 284,120" fill="#0F4C81"/>
+        <!-- Lane 1: Front-End -->
+        <rect x="8" y="38" width="1024" height="94" rx="10" fill="#F8FBFE" stroke="#D8E0EA"/>
+        <g class="flow-tc-jump" data-tc-tab="frontend" role="button" tabindex="0">
+          <rect x="18" y="50" width="112" height="70" rx="8" fill="#0F4C81"/>
+          <text x="74" y="79" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">FRONT-END</text>
+          <text x="74" y="99" text-anchor="middle" font-size="10.5" fill="#D4E6F6">${isEn ? '7 EDA Stages' : '7 階段工具鏈'}</text>
+        </g>
+
+        <!-- FE Nodes -->
+        <g class="flow-node" data-pillar="P1" role="button" tabindex="0">
+          <rect x="148" y="48" width="234" height="74" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.6"/>
+          <text x="160" y="67" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#0F4C81">P1 · Ch 01–04</text>
+          <text x="160" y="87" font-size="13.5" font-weight="700" fill="#0F172A">${isEn ? 'Spec &amp; SoC Arch' : '系統規格與 SoC'}</text>
+          <text x="160" y="107" font-family="Consolas, monospace" font-size="10" fill="#526071">Platform Arch · AXI/CHI · PPA</text>
+        </g>
+
+        <!-- Edge P1 -> P2 -->
+        <line x1="382" y1="85" x2="454" y2="85" stroke="#0F4C81" stroke-width="1.7"/>
+        <polygon points="450,81 458,85 450,89" fill="#0F4C81"/>
+        <rect x="387" y="65" width="64" height="16" rx="4" fill="#E8F1F8"/>
+        <text x="419" y="76" text-anchor="middle" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0F4C81">Arch Spec</text>
+
+        <g class="flow-node" data-pillar="P2" role="button" tabindex="0">
+          <rect x="458" y="48" width="234" height="74" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.6"/>
+          <text x="470" y="67" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#0F4C81">P2 · Ch 05–08</text>
+          <text x="470" y="87" font-size="13.5" font-weight="700" fill="#0F172A">${isEn ? 'RTL, CDC &amp; UPF' : '數位 RTL 與低功耗'}</text>
+          <text x="470" y="107" font-family="Consolas, monospace" font-size="10" fill="#526071">VC SpyGlass · VC LP · SV</text>
+        </g>
+
+        <!-- Edge P2 -> P3 -->
+        <line x1="692" y1="85" x2="764" y2="85" stroke="#0F4C81" stroke-width="1.7"/>
+        <polygon points="760,81 768,85 760,89" fill="#0F4C81"/>
+        <rect x="698" y="65" width="62" height="16" rx="4" fill="#E8F1F8"/>
+        <text x="729" y="76" text-anchor="middle" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0F4C81">RTL + UPF</text>
+
+        <g class="flow-node" data-pillar="P3" role="button" tabindex="0">
+          <rect x="768" y="48" width="248" height="74" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.6"/>
+          <text x="780" y="67" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#0F4C81">P3 · Ch 09–12</text>
+          <text x="780" y="87" font-size="13.5" font-weight="700" fill="#0F172A">${isEn ? 'Verification &amp; DFT' : '功能驗證與 DFT'}</text>
+          <text x="780" y="107" font-family="Consolas, monospace" font-size="10" fill="#526071">VCS·Verdi · Jasper · Tessent</text>
+        </g>
+
+        <!-- FE -> BE Main Handoff Connector + RTL ECO Feedback Loop -->
+        <path d="M892 122 V146 H260 V166" fill="none" stroke="#0F4C81" stroke-width="1.8"/>
+        <polygon points="256,162 260,170 264,162" fill="#0F4C81"/>
+        <rect x="498" y="137" width="154" height="18" rx="4" fill="#0F4C81"/>
+        <text x="575" y="149" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">Verified RTL + SDC + DFT</text>
+
+        <!-- Feedback Loop 1: RTL / Constraint ECO (BE Synth/STA -> FE P2) -->
+        <path d="M298 170 V142 H496 V125" fill="none" stroke="#0F4C81" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <polygon points="492,128 496,121 500,128" fill="#0F4C81"/>
+        <rect x="336" y="134" width="114" height="15" rx="3" fill="#FFFFFF" stroke="#B7D2E9"/>
+        <text x="393" y="145" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0F4C81">RTL / SDC ECO</text>
 
         <!-- Lane 2: Back-End & Silicon -->
-        <rect x="8" y="118" width="996" height="94" rx="10" fill="#F6FBF8" stroke="#D8E0EA"/>
+        <rect x="8" y="160" width="1024" height="100" rx="10" fill="#F6FBF8" stroke="#D8E0EA"/>
         <g class="flow-tc-jump" data-tc-tab="backend" role="button" tabindex="0">
-          <rect x="18" y="130" width="122" height="70" rx="8" fill="#165B3E"/>
-          <text x="79" y="158" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">BACK-END</text>
-          <text x="79" y="178" text-anchor="middle" font-size="11" fill="#CBEBD9">${isEn ? 'P&amp;R &amp; Signoff' : '後端實體與簽核'}</text>
-        </g>
-        ${renderRow(beNodes, 128, '#165B3E', '#FFFFFF')}
-
-        <!-- Lane 3: Parallel Analog/Memory + Advanced-Node Overlay -->
-        <g class="flow-node" data-pillar="P5" role="button" tabindex="0" aria-label="Analog, Mixed-Signal &amp; Memory">
-          <rect x="8" y="224" width="468" height="82" rx="10" fill="#FDF6F0" stroke="#9A4A1C" stroke-width="1.5"/>
-          <text x="24" y="248" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9A4A1C">P5 · Ch 17–20 · ${isEn ? 'PARALLEL ANALOG, AMS &amp; MEMORY TRACK' : '平行類比、混合訊號與記憶體軸線'}</text>
-          <text x="24" y="270" font-size="13" font-weight="700" fill="#0F172A">${isEn ? 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / Custom PDK Layout' : 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM 客製佈局'}</text>
-          <text x="24" y="290" font-family="Consolas, monospace" font-size="10.5" fill="#526071">Virtuoso · Spectre X · PrimeSim HSPICE · Calibre xACT -> Macro GDS/LEF</text>
+          <rect x="18" y="175" width="112" height="70" rx="8" fill="#165B3E"/>
+          <text x="74" y="204" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">BACK-END</text>
+          <text x="74" y="224" text-anchor="middle" font-size="10.5" fill="#CBEBD9">${isEn ? '7 Signoff Stages' : '7 階段簽核鏈'}</text>
         </g>
 
-        <g class="flow-tc-jump" data-tc-tab="advanced" role="button" tabindex="0" aria-label="Advanced-Node Mandatory Gates">
-          <rect x="492" y="224" width="512" height="82" rx="10" fill="#FBEAEA" stroke="#992323" stroke-width="1.5"/>
-          <text x="508" y="248" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#992323">${isEn ? 'ADVANCED-NODE MANDATORY GATES (≤7nm / GAA / 2nm BSPDN / 3D-IC)' : '先進製程強制追加門禁（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）'}</text>
-          <text x="508" y="270" font-size="13" font-weight="700" fill="#0F172A">${isEn ? 'MPT/EUV LFD · POCV/LVF/SHE · IR-STA · Calibre PERC · UPF Formal · 3D Thermal' : 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D 熱力'}</text>
-          <text x="508" y="290" font-family="Consolas, monospace" font-size="10.5" fill="#7F1D1D">${isEn ? 'Click to inspect all 6 advanced-node signoff gates ->' : '點選檢視 6 大先進製程必跑簽核工具與漏跑風險 ->'}</text>
+        <g class="flow-node" data-pillar="P4" role="button" tabindex="0">
+          <rect x="148" y="172" width="194" height="74" rx="8" fill="#FFFFFF" stroke="#165B3E" stroke-width="1.6"/>
+          <text x="160" y="191" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#165B3E">P4 · Ch 13–14</text>
+          <text x="160" y="211" font-size="13.5" font-weight="700" fill="#0F172A">${isEn ? 'Synthesis &amp; STA' : '邏輯合成與 STA'}</text>
+          <text x="160" y="231" font-family="Consolas, monospace" font-size="10" fill="#526071">DC·Fusion · PrimeTime</text>
         </g>
+
+        <line x1="342" y1="209" x2="404" y2="209" stroke="#165B3E" stroke-width="1.7"/>
+        <polygon points="400,205 408,209 400,213" fill="#165B3E"/>
+        <rect x="345" y="190" width="58" height="15" rx="3" fill="#E6F4EC"/>
+        <text x="374" y="200" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#165B3E">Netlist</text>
+
+        <g class="flow-node" data-pillar="P4" role="button" tabindex="0">
+          <rect x="408" y="172" width="204" height="74" rx="8" fill="#FFFFFF" stroke="#165B3E" stroke-width="1.6"/>
+          <text x="420" y="191" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#165B3E">P4 · Ch 15–16</text>
+          <text x="420" y="211" font-size="13.5" font-weight="700" fill="#0F172A">${isEn ? 'P&amp;R, CTS &amp; PEX' : '實體設計與萃取'}</text>
+          <text x="420" y="231" font-family="Consolas, monospace" font-size="10" fill="#526071">Innovus/Fusion · StarRC</text>
+        </g>
+
+        <!-- Tape-Out Signoff Gate Diamond -->
+        <line x1="612" y1="209" x2="646" y2="209" stroke="#165B3E" stroke-width="1.7"/>
+        <g class="flow-node" data-pillar="P4" role="button" tabindex="0">
+          <polygon points="706,169 766,209 706,249 646,209" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.8"/>
+          <text x="706" y="205" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#165B3E">SIGNOFF</text>
+          <text x="706" y="219" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" fill="#0F172A">Calibre/IR</text>
+        </g>
+
+        <!-- Physical Metal ECO Loop (Signoff -> P&R) -->
+        <path d="M706 169 V161 H522 V169" fill="none" stroke="#9A4A1C" stroke-width="1.3" stroke-dasharray="3 2"/>
+        <polygon points="518,166 522,172 526,166" fill="#9A4A1C"/>
+        <text x="614" y="158" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="700" fill="#9A4A1C">Metal / Cell ECO</text>
+
+        <!-- Golden GDSII -> P6 -->
+        <line x1="766" y1="209" x2="824" y2="209" stroke="#165B3E" stroke-width="1.8"/>
+        <polygon points="820,205 828,209 820,213" fill="#165B3E"/>
+        <rect x="769" y="190" width="54" height="15" rx="3" fill="#165B3E"/>
+        <text x="796" y="200" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#FFFFFF">GDSII</text>
+
+        <g class="flow-node" data-pillar="P6" role="button" tabindex="0">
+          <rect x="828" y="172" width="188" height="74" rx="8" fill="#FFFFFF" stroke="#165B3E" stroke-width="1.6"/>
+          <text x="840" y="191" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#165B3E">P6 · Ch 21–24</text>
+          <text x="840" y="211" font-size="13.5" font-weight="700" fill="#0F172A">${isEn ? 'Pkg, ATE &amp; Bring-Up' : '封裝、ATE 與矽驗證'}</text>
+          <text x="840" y="231" font-family="Consolas, monospace" font-size="10" fill="#526071">CoWoS/UCIe · Shmoo</text>
+        </g>
+
+        <!-- Lane 3: Parallel Analog/Memory (P5) + Advanced-Node Gate Overlay -->
+        <g class="flow-node" data-pillar="P5" role="button" tabindex="0">
+          <rect x="8" y="278" width="466" height="84" rx="10" fill="#FDF6F0" stroke="#9A4A1C" stroke-width="1.6"/>
+          <text x="22" y="301" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9A4A1C">P5 · Ch 17–20 · ${isEn ? 'PARALLEL ANALOG, AMS &amp; MEMORY' : '平行類比、混合訊號與記憶體'}</text>
+          <text x="22" y="323" font-size="13" font-weight="700" fill="#0F172A">${isEn ? 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / PDK Layout' : 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM 客製佈局'}</text>
+          <text x="22" y="344" font-family="Consolas, monospace" font-size="10" fill="#526071">Virtuoso · Spectre X · PrimeSim HSPICE · Calibre xACT</text>
+        </g>
+
+        <!-- P5 Macro Merge Arrow into P4 P&R -->
+        <path d="M446 278 V250" fill="none" stroke="#9A4A1C" stroke-width="1.8"/>
+        <polygon points="442,253 446,246 450,253" fill="#9A4A1C"/>
+        <rect x="330" y="254" width="110" height="16" rx="3" fill="#FDF1E8" stroke="#E4B896"/>
+        <text x="385" y="265" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#9A4A1C">Macro GDS/LEF/.lib</text>
+
+        <!-- Advanced-Node Overlay Bar -->
+        <g class="flow-tc-jump" data-tc-tab="advanced" role="button" tabindex="0">
+          <rect x="494" y="278" width="538" height="84" rx="10" fill="#FBEAEA" stroke="#992323" stroke-width="1.6"/>
+          <text x="510" y="301" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#992323">${isEn ? 'ADVANCED-NODE MANDATORY GATES (≤7nm / GAA / 2nm BSPDN / 3D-IC)' : '先進製程強制追加門禁（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）'}</text>
+          <text x="510" y="323" font-size="13" font-weight="700" fill="#0F172A">${isEn ? 'EUV/MPT LFD · POCV/LVF/SHE · IR-STA/BSPDN · Calibre PERC · UPF Formal · 3D Thermal' : 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D 熱力'}</text>
+          <text x="510" y="344" font-family="Consolas, monospace" font-size="10" fill="#7F1D1D">${isEn ? 'Click to open 6-Gate Escalation Matrix ->' : '點選檢視 28nm+ vs. 2nm/3D-IC 演進階梯矩陣 ->'}</text>
+        </g>
+
+        <!-- Vertical Red Injection Ticks from Advanced-Node Bar into Signoff & P6 -->
+        <line x1="706" y1="278" x2="706" y2="253" stroke="#992323" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <polygon points="702,256 706,249 710,256" fill="#992323"/>
+        <line x1="922" y1="278" x2="922" y2="250" stroke="#992323" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <polygon points="918,253 922,246 926,253" fill="#992323"/>
+
+        <!-- Bottom Silicon Bring-Up Feedback Rail -->
+        <path d="M980 246 V378 H210 V365" fill="none" stroke="#526071" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="595" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#526071">${isEn ? '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin &amp; AI-EDA Model Calibration) ←' : '← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←'}</text>
       </svg>
     `;
 
@@ -135,10 +221,108 @@
   }
 
   /**
-   * Renders a chapter's bespoke engineering SVG schematic (dispatched to
-   * IcSvgFrontEnd / IcSvgBackEnd) with a clean fallback if unavailable.
+   * Renders a visual IPO Handoff & Stepper Pipeline SVG for a chapter
+   * (Upstream -> Numbered Flow Steps -> Downstream + Key Formats).
+   * @param {!Object} handoff Chapter handoff object.
+   * @param {!Array<!Object>} flowSteps Chapter flow steps.
+   * @param {string} lang Active language ('zh' | 'en').
+   * @return {string} Inline SVG HTML string.
+   */
+  function renderHandoffStrip(handoff, flowSteps, lang) {
+    const isEn = lang === 'en';
+    const steps = (flowSteps || []).slice(0, 5);
+    const inputs = (handoff && handoff.upstreamInputs) ? handoff.upstreamInputs.slice(0, 2) : [];
+    const outputs = (handoff && handoff.downstreamOutputs) ? handoff.downstreamOutputs.slice(0, 2) : [];
+    const formats = (handoff && handoff.keyFormats) ? handoff.keyFormats.slice(0, 5) : [];
+
+    const stepW = 94;
+    const gap = 12;
+    const startX = 166;
+    const stepNodes = steps.map((fs, i) => {
+      const x = startX + i * (stepW + gap);
+      const rawStep = String(fs.step || '').replace(/^\d+\.\s*/, '');
+      const arrow = i < steps.length - 1
+        ? `<line x1="${x + stepW}" y1="42" x2="${x + stepW + gap - 2}" y2="42" stroke="#0F4C81" stroke-width="1.4"/>`
+        : '';
+      return `
+        <rect x="${x}" y="20" width="${stepW}" height="44" rx="6" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.3"/>
+        <text x="${x + stepW / 2}" y="35" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">0${i + 1}</text>
+        <text x="${x + stepW / 2}" y="52" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F172A">${esc(clip(rawStep, 11))}</text>
+        ${arrow}
+      `;
+    }).join('');
+
+    const rightX = startX + steps.length * (stepW + gap) + 6;
+    const totalW = Math.max(820, rightX + 148);
+
+    return `
+      <div class="ipo-strip-box">
+        <svg viewBox="0 0 ${totalW} 96" width="100%" style="min-width:620px;display:block;" role="img" aria-label="Chapter Input-Process-Output Flow">
+          <rect x="8" y="16" width="142" height="52" rx="7" fill="#E8F1F8" stroke="#A8C7E2"/>
+          <text x="18" y="31" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${isEn ? 'UPSTREAM IN' : '上游輸入'}</text>
+          <text x="18" y="47" font-size="10.5" fill="#0F172A">${esc(clip(inputs[0] || '', 16))}</text>
+          <text x="18" y="61" font-size="10" fill="#526071">${esc(clip(inputs[1] || '', 16))}</text>
+          <line x1="150" y1="42" x2="164" y2="42" stroke="#0F4C81" stroke-width="1.5"/>
+
+          ${stepNodes}
+
+          <line x1="${rightX - 16}" y1="42" x2="${rightX - 2}" y2="42" stroke="#165B3E" stroke-width="1.5"/>
+          <rect x="${rightX}" y="16" width="142" height="52" rx="7" fill="#E6F4EC" stroke="#9ED0B6"/>
+          <text x="${rightX + 10}" y="31" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#165B3E">${isEn ? 'DOWNSTREAM OUT' : '下游交付'}</text>
+          <text x="${rightX + 10}" y="47" font-size="10.5" fill="#0F172A">${esc(clip(outputs[0] || '', 16))}</text>
+          <text x="${rightX + 10}" y="61" font-size="10" fill="#526071">${esc(clip(outputs[1] || '', 16))}</text>
+
+          <text x="12" y="88" font-family="Consolas, monospace" font-size="10" fill="#526071">${isEn ? 'KEY FORMATS:' : '關鍵格式：'} ${esc(formats.join('  ·  '))}</text>
+        </svg>
+      </div>
+    `;
+  }
+
+  /**
+   * Computes a lightweight visual bar percentage (25–88%) from PPA text cues.
+   * @param {string} txt Performance/Power/Area description.
+   * @return {number} Width percentage.
+   */
+  function scorePpaCue(txt) {
+    const s = String(txt || '').toLowerCase();
+    if (/極高|最高|極優|最優|優異|highest|best|fastest|lowest power|ultra|minimal|compact/.test(s)) return 88;
+    if (/高|佳|優|快|省電|小|high|good|fast|low|small|efficient/.test(s)) return 68;
+    if (/中|平衡|適中|medium|moderate|balanced/.test(s)) return 52;
+    return 34;
+  }
+
+  /**
+   * Renders visual PPA comparison micro-bars above the Trade-Off table.
+   * @param {!Array<!Object>} tradeoffs Tradeoff rows.
+   * @param {string} lang Active language ('zh' | 'en').
+   * @return {string} HTML markup.
+   */
+  function renderPpaBars(tradeoffs, lang) {
+    if (!Array.isArray(tradeoffs) || tradeoffs.length === 0) return '';
+    const isEn = lang === 'en';
+    return `
+      <div class="ppa-visual-grid">
+        ${tradeoffs.map((t) => {
+          const pScore = scorePpaCue(t.performance);
+          const wScore = scorePpaCue(t.power);
+          const aScore = scorePpaCue(t.area);
+          return `
+            <div class="ppa-vis-card">
+              <div class="ppa-vis-title">${esc(t.option)}</div>
+              <div class="ppa-bar-row"><span>${isEn ? 'Perf' : '效能'}</span><div class="ppa-track"><div class="ppa-fill ppa-perf" style="width:${pScore}%"></div></div></div>
+              <div class="ppa-bar-row"><span>${isEn ? 'Power' : '功耗'}</span><div class="ppa-track"><div class="ppa-fill ppa-pwr" style="width:${wScore}%"></div></div></div>
+              <div class="ppa-bar-row"><span>${isEn ? 'Area' : '面積'}</span><div class="ppa-track"><div class="ppa-fill ppa-area" style="width:${aScore}%"></div></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  /**
+   * Renders a chapter's bespoke engineering SVG schematic with zoom toggle.
    * @param {string} chapterId Chapter ID ('ch01'..'ch24').
-   * @param {!Object} spec Chapter diagramSpec ({type, title, caption, nodes}).
+   * @param {!Object} spec Chapter diagramSpec ({type, title, caption}).
    * @param {string} lang Active language ('zh' | 'en').
    * @return {string} Wrapped SVG diagram HTML.
    */
@@ -153,14 +337,16 @@
 
     const type = (spec && spec.type) ? String(spec.type).toUpperCase() : 'SCHEMATIC';
     const note = lang === 'en' ? '(Engineering Schematic · Not to scale)' : '（工程架構示意圖 · 非實測比例）';
+    const zoomLabel = lang === 'en' ? 'Toggle Zoom' : '放大 / 還原';
 
     return `
-      <div class="diagram-box">
+      <div class="diagram-box" id="chapter-diagram-box">
         <div class="diagram-head-bar">
           <span class="badge badge-core">${esc(type)}</span>
           <span class="diagram-title">${esc((spec && spec.title) || 'Engineering Schematic')}</span>
+          <button type="button" class="btn-zoom" id="btn-diagram-zoom">${esc(zoomLabel)}</button>
         </div>
-        ${bespokeSvg}
+        <div class="diagram-svg-wrap">${bespokeSvg}</div>
         <p class="diagram-caption">${esc((spec && spec.caption) || '')} ${note}</p>
       </div>
     `;
@@ -168,6 +354,8 @@
 
   global.IcDiagrams = {
     renderMasterFlowMap: renderMasterFlowMap,
+    renderHandoffStrip: renderHandoffStrip,
+    renderPpaBars: renderPpaBars,
     renderChapterDiagram: renderChapterDiagram,
   };
 }(window));

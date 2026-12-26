@@ -1,5 +1,18 @@
 # 修訂歷史（Revision History）
 
+## v1.4.0 · 2026-12-27 · 四階段全景圖表優先重構（首屏全景、工具鏈視覺圖、5 大即時計算器圖表、章節 IPO/PPA 視覺化）
+
+- **修改原因與內容**：
+  1. **Stage 1（首屏全景化 + Command Atlas 主流程圖）**：將 Hero 壓縮為單列 Command Strip（標題＋4 顆 KPI 膠囊），使全景總圖直接進入首屏；升級 `js/diagrams.js` 主流程圖補齊段間交接徽章（`Arch Spec` / `RTL+UPF` / `Verified RTL+SDC+DFT` / `Netlist` / `GDSII`）、`P5 類比` 匯入 `P4 P&R` 連接、Tape-Out Signoff 菱形關卡、3 條工程回饋閉環（RTL/SDC ECO、Metal/Cell ECO、Bring-Up 良率回饋）及先進製程垂直注入刻度；調整頁面動線為 `全景總圖 → 24 章圖譜 → EDA 工具鏈 → 圖表計算器 → 底部參考抽屜`。
+  2. **Stage 2（工具鏈 3 大視覺圖 + 5 款計算器即時 SVG 圖表）**：`js/toolchain.js` 依頁籤置頂加入 Front-End 7 站管線圖、Back-End 匯聚簽核與 3D-IC 流圖、以及「`28nm+ → 16–7nm → 5–3nm EUV → 2nm GAA/BSPDN/3D-IC`」6 門禁演進階梯矩陣圖（點擊節點捲動至對應卡片）；`js/calculators.js` 為全部 5 款計算器加入隨輸入即時重繪的 SVG 圖表（STA 時序裕度條、CMOS 佔比條與 $V_{DD}^2$ 曲線、RC $L^2$ 與 Repeater 曲線、ADC ENOB 量尺、Poisson 良率曲線與 Chiplet/SoC 面積標記）。
+  3. **Stage 3（24 章「圖先文後」與因果視覺化）**：左側目錄縮窄至 236px、章節標頭精簡為單列＋上下章箭頭、圖解支援點擊放大；預設頁籤改為「專屬 SVG → 視覺化 IPO 交接管線帶 → 步驟與精簡背景」；`原理與公式` 公式置頂、`PPA 與地雷` 新增 PPA 視覺方向條與 3 欄水平因果鏈（現象 → 根因 → 預防）；拆分並補齊 `ch11`（Formal/LEC）、`ch18`（Bandgap/LDO/PLL）、`ch22`（ATE CP/FT Binning）與 `ch24`（AI-EDA/職涯圖譜）之獨立雙語工程 SVG。
+  4. **Stage 4（擴充 QA 與零降規對帳）**：擴充 `scripts/verify-visual-qa.mjs` 全面驗證 24 章獨立雙語 SVG、IPO 帶、PPA 條、主流程圖、工具鏈圖、5 款計算器圖、Quiz 預設收合與零個資／零 Emoji 合規。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 全數通過；全部 7 個 JS 模組通過 `node --check`。
+  - 零降規對帳（Rule 0009）：24 章、72 詞條、20 工具鏈項目、5 計算器、12 題預設收合自檢、全站 ZH/EN 即時切換與離線自包含 100% 保留。
+- **已知限制**：
+  - 本機提交完成，尚未推送至遠端或重新部署 GitHub Pages（待使用者確認後推送）。
+
 ## v1.3.0 · 2026-12-26 · 五輪蜂群視覺與流程重構（圖示優先、減字分頁、Quiz 預設收合）
 
 - **修改原因與內容**：

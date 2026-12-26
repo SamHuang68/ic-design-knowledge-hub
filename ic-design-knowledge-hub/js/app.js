@@ -11,39 +11,25 @@
   const UI_I18N = {
     zh: {
       page_title: 'IC Design Knowledge Hub | 積體電路設計完整知識中心',
-      nav_flow: '全景流程',
+      nav_flow: '全景總圖',
       nav_toolchain: 'EDA 工具鏈',
       nav_chapters: '24 章圖譜',
-      nav_calculators: '工程計算器',
+      nav_calculators: '圖表計算器',
       nav_glossary: '術語表',
-      hero_eyebrow: 'Silicon Engineering Reference Atlas · L1 公開工程規格',
-      hero_sub: '積體電路設計全流程、EDA 工具鏈與先進製程簽核圖譜',
-      hero_desc: '以流程與架構圖示為核心：完整呈現 Front-End（Spec / RTL / UVM / DFT）至 Back-End（Synthesis / STA / P&R / Calibre / RedHawk / CoWoS）工具鏈、24 章專屬工程示意圖與 5 款即時計算工具。',
-      kpi_pillars_label: '全景架構圖譜',
-      kpi_pillars_sub: '每章專屬工程 SVG 示意圖',
-      kpi_tc_label: 'EDA 工具鏈矩陣',
+      hero_sub: 'Spec-to-Silicon 全景流程、EDA 工具鏈與先進製程簽核圖譜',
       kpi_tc_val: '7 FE · 7 BE · 6 Adv',
-      kpi_tc_sub: '含 ≤7nm / GAA / 3D-IC 門禁',
-      kpi_calcs_label: '互動工程計算器',
-      kpi_calcs_val: '05 工具',
-      kpi_terms_label: '雙語權威術語',
-      kpi_terms_sub: '全站繁中 / EN 即時切換',
-      flow_title: 'IC 設計全流程多軌互動圖譜（Front-End / Back-End / 先進製程）',
-      flow_subtitle: '點選任一節點直接切換對應章節或工具鏈頁籤；上軌為 Front-End、中軌為 Back-End 與封測、下軌為類比平行軸與先進製程強制門禁。',
-      tc_title: 'EDA 工具鏈矩陣：Front-End、Back-End 與先進製程追加門禁',
-      tc_subtitle: '標註各階段業界事實標準（Calibre / PrimeTime / RedHawk-SC / Virtuoso / Tessent / Verdi）與四家廠牌選項；詳細評析與一手來源採按需展開。',
-      chapters_title: '24 章專屬圖解與工程規格參考',
-      chapters_subtitle: '每章置頂呈現專屬工程 SVG 示意圖與交接契約，細節依「流程 / 原理與公式 / PPA 與地雷 / 來源」分頁呈現，按 / 快速檢索。',
-      chapter_search_ph: '搜尋章節、公式、格式或術語...',
-      calc_title: '五大 IC 設計即時工程計算器',
-      calc_subtitle: '即時試算 STA Slack、CMOS 功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW）。',
+      kpi_calcs_val: '5 圖表計算器',
+      flow_title: 'IC 設計全景流程總圖（Front-End → Back-End → Signoff → Silicon 閉環）',
+      flow_hint: '點選任一節點直接檢視對應章節或工具鏈',
+      tc_title: 'EDA 工具鏈視覺總覽：Front-End、Back-End 與先進製程門禁',
+      chapters_title: '24 章專屬圖解與規格參考',
+      chapter_search_ph: '搜尋章節、公式、格式或術語 (/)',
+      calc_title: '五大 IC 設計即時圖表計算器',
       paths_title: '工程角色快速索引',
-      paths_subtitle: '依職能快速定位核心參考章節；工程自檢題庫預設收合，需要時再展開。',
       quiz_drawer_title: '工程自檢題庫（12 題，預設收合 — 點擊展開）',
       quiz_sub: '每支柱 2 題實務檢核，點選選項即時顯示工程解析；作答進度自動保存。',
       quiz_reset: '重置自檢',
       glossary_title: 'IC 設計雙語權威術語表（72 詞條）',
-      glossary_subtitle: '預設精簡顯示 12 筆，輸入關鍵字或點選展開即可查閱全部 72 筆中英定義。',
       glossary_show_all: '展開全部 72 筆術語',
       glossary_collapse: '收合至前 12 筆',
       glossary_search_ph: '搜尋中英術語、縮寫或定義...',
@@ -52,7 +38,7 @@
       th_pillar: '支柱',
       th_tier: '證據',
       th_def: '工程定義',
-      footer_left: 'IC Design Knowledge Hub v1.3.0 · Silicon Engineering Reference Atlas',
+      footer_left: 'IC Design Knowledge Hub v1.4.0 · Silicon Engineering Visual Atlas',
       footer_right: 'Editorial Silicon-Light · 繁中／英文雙語 · 100% 離線自包含',
       tab_flow: '流程與交接',
       tab_principles: '原理與公式',
@@ -84,39 +70,25 @@
     },
     en: {
       page_title: 'IC Design Knowledge Hub | End-to-End Integrated Circuit Reference',
-      nav_flow: 'Flow Map',
+      nav_flow: 'Command Atlas',
       nav_toolchain: 'EDA Tool Chain',
       nav_chapters: '24 Chapters',
-      nav_calculators: 'Calculators',
+      nav_calculators: 'Live Calcs',
       nav_glossary: 'Glossary',
-      hero_eyebrow: 'Silicon Engineering Reference Atlas · L1 Open Technical Spec',
-      hero_sub: 'End-to-End Silicon Flow, EDA Tool Chain & Advanced-Node Signoff Atlas',
-      hero_desc: 'Visual-first IC engineering reference: Front-End (Spec/RTL/UVM/DFT) to Back-End (Synthesis/STA/P&R/Calibre/RedHawk/CoWoS) tool chains, bespoke SVG schematics for all 24 chapters, and 5 live calculators.',
-      kpi_pillars_label: 'Schematic Atlas',
-      kpi_pillars_sub: 'Bespoke engineering SVG per chapter',
-      kpi_tc_label: 'EDA Tool Matrix',
+      hero_sub: 'Spec-to-Silicon Flow Atlas, EDA Tool Chain & Advanced-Node Signoff',
       kpi_tc_val: '7 FE · 7 BE · 6 Adv',
-      kpi_tc_sub: 'Includes ≤7nm / GAA / 3D-IC gates',
-      kpi_calcs_label: 'Live Calculators',
-      kpi_calcs_val: '05 Tools',
-      kpi_terms_label: 'Bilingual Glossary',
-      kpi_terms_sub: 'Instant ZH / EN switch',
-      flow_title: 'Multi-Lane Silicon Realization Flow Map (Front-End / Back-End / Advanced Node)',
-      flow_subtitle: 'Click any block to jump to its chapters or EDA Tool Chain tab; top lane = Front-End, middle = Back-End & Silicon, bottom = Analog track & Advanced-Node gates.',
-      tc_title: 'EDA Tool Chain Matrix: Front-End, Back-End & Advanced-Node Gates',
-      tc_subtitle: 'Highlights industry golden standards (Calibre, PrimeTime, RedHawk-SC, Virtuoso, Tessent, Verdi) and 4-vendor options; rationale and primary sources expand on demand.',
-      chapters_title: '24-Chapter Bespoke Schematics & Engineering Datasheet',
-      chapters_subtitle: 'Diagram-first layout with tabbed technical sections (Flow / Principles & Math / Trade-Offs & Pitfalls / Refs). Press / to search.',
-      chapter_search_ph: 'Search chapters, equations, formats, or terms...',
-      calc_title: 'Five Live IC Design Engineering Calculators',
-      calc_subtitle: 'Compute STA slack, CMOS power, RC interconnect delay, ADC ENOB, and wafer yield (GDPW).',
+      kpi_calcs_val: '5 Chart Calcs',
+      flow_title: 'Whole-Picture Silicon Flow Atlas (Front-End → Back-End → Signoff → Silicon)',
+      flow_hint: 'Click any block to jump to chapters or EDA tool matrix',
+      tc_title: 'EDA Tool Chain Visual Matrix: Front-End, Back-End & Advanced-Node Gates',
+      chapters_title: '24-Chapter Bespoke Schematics & Spec Datasheet',
+      chapter_search_ph: 'Search chapters, equations, formats, or terms (/)',
+      calc_title: 'Five Live-Chart IC Design Calculators',
       paths_title: 'Role-Based Reference Shortcuts',
-      paths_subtitle: 'Jump straight to core chapters by engineering role; self-check questions stay collapsed by default.',
       quiz_drawer_title: 'Engineering Self-Check (12 Items, Collapsed — Click to Expand)',
       quiz_sub: 'Two practical checks per pillar with instant engineering notes; progress saves locally.',
       quiz_reset: 'Reset',
       glossary_title: 'Unified Bilingual IC Design Glossary (72 Terms)',
-      glossary_subtitle: 'Shows top 12 compactly by default; search or expand to browse all 72 definitions.',
       glossary_show_all: 'Show All 72 Terms',
       glossary_collapse: 'Collapse to Top 12',
       glossary_search_ph: 'Search English/Chinese terms, acronyms, or definitions...',
@@ -125,7 +97,7 @@
       th_pillar: 'Pillar',
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
-      footer_left: 'IC Design Knowledge Hub v1.3.0 · Silicon Engineering Reference Atlas',
+      footer_left: 'IC Design Knowledge Hub v1.4.0 · Silicon Engineering Visual Atlas',
       footer_right: 'Editorial Silicon-Light · Bilingual ZH/EN · 100% Offline Self-Contained',
       tab_flow: 'Flow & Handoff',
       tab_principles: 'Principles & Math',
@@ -669,8 +641,8 @@
         btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
       });
 
-      document.getElementById('kpi-chapter-count').textContent = lang === 'en' ? `${chapters.length} Ch` : `${chapters.length} 章`;
-      document.getElementById('kpi-term-count').textContent = lang === 'en' ? `${glossary.length} Terms` : `${glossary.length} 詞條`;
+      document.getElementById('kpi-chapter-count').textContent = lang === 'en' ? `${chapters.length} SVG Chapters` : `${chapters.length} 章專屬圖解`;
+      document.getElementById('kpi-term-count').textContent = lang === 'en' ? `${glossary.length} Glossary` : `${glossary.length} 雙語術語`;
       chapterSearchEl.placeholder = dict.chapter_search_ph;
       glossSearchEl.placeholder = dict.glossary_search_ph;
       updateProgressBadge();
@@ -733,9 +705,11 @@
       const pitfallHtml = (ch.pitfalls || []).map((p) => `
         <div class="pitfall-card">
           <strong>${esc(p.title)}</strong>
-          <p><strong>${esc(dict.sym_label)}</strong>${esc(p.symptom)}</p>
-          <p><strong>${esc(dict.rc_label)}</strong>${esc(p.rootCause)}</p>
-          <p><strong>${esc(dict.prev_label)}</strong>${esc(p.prevention)}</p>
+          <div class="pitfall-chain">
+            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:#992323;">1. ${esc(dict.sym_label.replace(/[：:]\s*$/, ''))}</span><div>${esc(p.symptom)}</div></div>
+            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:#9A4A1C;">2. ${esc(dict.rc_label.replace(/[：:]\s*$/, ''))}</span><div>${esc(p.rootCause)}</div></div>
+            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:#165B3E;">3. ${esc(dict.prev_label.replace(/[：:]\s*$/, ''))}</span><div>${esc(p.prevention)}</div></div>
+          </div>
         </div>
       `).join('');
 
@@ -745,17 +719,23 @@
       }).join('');
 
       chapterReaderEl.innerHTML = `
-        <div class="reader-head">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <span class="badge badge-core">Ch ${esc(ch.number)}</span>
-            <span class="badge badge-specialist">${esc(pillarName)}</span>
+        <div class="reader-head-compact">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="badge badge-core">Ch ${esc(ch.number)}</span>
+              <span class="badge badge-specialist">${esc(pillarName)}</span>
+            </div>
+            <h3>${esc(ch.titleMain)}</h3>
           </div>
-          <h3>${esc(ch.titleMain)}</h3>
-          <p class="reader-en">${esc(ch.titleSub)}</p>
-          <p class="reader-tagline">${esc(ch.tagline)}</p>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-outline" id="btn-prev-top" ${prevCh ? '' : 'disabled'}>&larr;</button>
+            <button type="button" class="btn-outline" id="btn-next-top" ${nextCh ? '' : 'disabled'}>&rarr;</button>
+          </div>
         </div>
 
         ${global.IcDiagrams.renderChapterDiagram(rawCh.id, ch.diagramSpec || {}, lang)}
+
+        <p class="reader-tagline" style="margin:12px 0 0;">${esc(ch.tagline)}</p>
 
         <div class="reader-subtabs" role="tablist">
           <button type="button" class="reader-subtab-btn" data-rtab="flow" aria-selected="${activeReaderTab === 'flow'}">${esc(dict.tab_flow)}</button>
@@ -765,28 +745,16 @@
         </div>
 
         <div id="reader-tab-flow" ${activeReaderTab === 'flow' ? '' : 'hidden'}>
-          <p class="reader-summary" style="margin-bottom:14px;">${esc(ch.summary)}</p>
-          <div class="handoff-grid" style="margin-bottom:16px;">
-            <div class="handoff-card">
-              <h5>Upstream Inputs</h5>
-              <ul>${(ch.handoff.upstreamInputs || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-            </div>
-            <div class="handoff-card">
-              <h5>Downstream Outputs</h5>
-              <ul>${(ch.handoff.downstreamOutputs || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-            </div>
-            <div class="handoff-card">
-              <h5>Key Formats / Standards</h5>
-              <ul>${(ch.handoff.keyFormats || []).map((x) => `<li><code>${esc(x)}</code></li>`).join('')}</ul>
-            </div>
-          </div>
-          <ol class="flow-ol">
+          ${global.IcDiagrams.renderHandoffStrip(ch.handoff, ch.flowSteps, lang)}
+          <ol class="flow-ol" style="margin-bottom:14px;">
             ${(ch.flowSteps || []).map((fs) => `<li><strong>${esc(fs.step)}</strong> — ${esc(fs.detail)}</li>`).join('')}
           </ol>
+          <p class="reader-summary" style="font-size:13.5px;border-top:1px solid var(--border-subtle);padding-top:10px;">${esc(ch.summary)}</p>
         </div>
 
         <div id="reader-tab-principles" ${activeReaderTab === 'principles' ? '' : 'hidden'}>
-          <div class="principles-grid" style="margin-bottom:16px;">
+          ${eqHtml}
+          <div class="principles-grid" style="margin-top:14px;">
             ${(ch.corePrinciples || []).map((cp) => `
               <div class="principle-card">
                 <strong>${esc(cp.heading)}</strong>
@@ -794,10 +762,10 @@
               </div>
             `).join('')}
           </div>
-          ${eqHtml}
         </div>
 
         <div id="reader-tab-tradeoffs" ${activeReaderTab === 'tradeoffs' ? '' : 'hidden'}>
+          ${global.IcDiagrams.renderPpaBars(ch.tradeoffs, lang)}
           <div class="table-wrap" style="margin-bottom:16px;">
             <table class="data-table">
               <thead>
@@ -828,6 +796,17 @@
           </button>
         </div>
       `;
+
+      const zoomBtn = document.getElementById('btn-diagram-zoom');
+      const diagBox = document.getElementById('chapter-diagram-box');
+      if (zoomBtn && diagBox) {
+        zoomBtn.onclick = () => diagBox.classList.toggle('is-zoomed');
+      }
+
+      const prevTop = document.getElementById('btn-prev-top');
+      const nextTop = document.getElementById('btn-next-top');
+      if (prevTop && prevCh) prevTop.onclick = () => jumpToChapter(prevCh.id);
+      if (nextTop && nextCh) nextTop.onclick = () => jumpToChapter(nextCh.id);
 
       chapterReaderEl.querySelectorAll('[data-rtab]').forEach((btn) => {
         btn.addEventListener('click', () => {

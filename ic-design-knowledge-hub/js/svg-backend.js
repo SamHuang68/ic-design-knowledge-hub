@@ -611,6 +611,132 @@
   }
 
   /**
+   * ch18: Bandgap Reference, LDO Regulator & Charge-Pump PLL Clocking
+   * Left: Bandgap (V_REF = V_BE + K*V_T) -> LDO (Error Amp + Pass FET) -> Clean V_DD.
+   * Right: Ref Clock -> PFD -> CP -> LPF -> VCO -> /N Divider (powered by Clean V_DD).
+   * @param {boolean} isEn Whether English labels should be rendered.
+   * @return {string} Inline SVG string.
+   */
+  function renderCh18(isEn) {
+    const p = 'be18';
+    const tLeft = isEn ? 'BANDGAP REF &amp; LDO REGULATOR' : '能隙參考電壓與低壓降穩壓器 (LDO)';
+    const tRight = isEn ? 'CHARGE-PUMP PLL CLOCKING' : '電荷幫浦鎖相迴路時脈 (PLL)';
+    const tBgr = isEn ? 'Bandgap Reference' : '能隙參考電壓源 (BGR)';
+    const tLdoSub = isEn ? 'Error Amp + Pass FET' : '誤差放大器 + 導通電晶體';
+    const tClean = isEn ? 'Clean V_DD' : '低雜訊 V_DD';
+    const tDivSub = isEn ? 'Int-N / Frac-N' : '整數 / 分數除頻';
+
+    return wrapSvg(
+      isEn ? 'Bandgap Reference LDO Regulator and Charge-Pump PLL Clocking Schematic' : '能隙參考電壓、LDO 穩壓器與電荷幫浦鎖相迴路架構圖',
+      `
+      ${arrowDefs(p)}
+      <!-- Left Panel: Bandgap Reference + LDO Regulator -->
+      <rect x="14" y="14" width="328" height="202" rx="8" fill="#F6F8FA" stroke="#D8E0EA"/>
+      <text x="178" y="31" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#9A4A1C">${tLeft}</text>
+
+      <!-- Bandgap Block -->
+      <rect x="26" y="40" width="304" height="44" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
+      <text x="178" y="56" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="#9A4A1C">${tBgr}</text>
+      <text x="178" y="70" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="#0F172A">V_REF = V_BE (CTAT) + K*V_T (PTAT)</text>
+      <text x="178" y="80" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">0-TC ~ 1.20 V (Process &amp; Temp Invariant)</text>
+
+      <!-- V_REF Arrow into Error Amp -->
+      <path d="M84 84 V112" fill="none" stroke="#9A4A1C" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
+      <text x="108" y="102" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="#9A4A1C">V_REF</text>
+
+      <!-- LDO Sub-Container -->
+      <rect x="26" y="104" width="304" height="78" rx="6" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.2"/>
+      <text x="178" y="116" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.2" font-weight="700" fill="#526071">${tLdoSub}</text>
+
+      <!-- Error Amp Triangle -->
+      <polygon points="56,122 56,162 114,142" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
+      <text x="64" y="137" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#0F4C81">+</text>
+      <text x="64" y="155" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#0F4C81">-</text>
+      <text x="82" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#0F4C81">EA</text>
+
+      <!-- EA output driving Pass FET Gate -->
+      <line x1="114" y1="142" x2="152" y2="142" stroke="#0F4C81" stroke-width="1.5" marker-end="url(#${p}-arr-blue)"/>
+
+      <!-- Pass FET Box -->
+      <rect x="156" y="124" width="84" height="36" rx="5" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.4"/>
+      <text x="198" y="139" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="#165B3E">Pass FET</text>
+      <text x="198" y="152" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">PMOS / V_IN</text>
+
+      <!-- Clean V_DD Output -->
+      <line x1="240" y1="142" x2="274" y2="142" stroke="#165B3E" stroke-width="1.6" marker-end="url(#${p}-arr-green)"/>
+      <rect x="276" y="127" width="48" height="30" rx="4" fill="#165B3E"/>
+      <text x="300" y="140" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="#FFFFFF">V_DD</text>
+      <text x="300" y="151" text-anchor="middle" font-family="${FONT_SANS}" font-size="7" fill="#CBEBD9">${isEn ? 'Clean' : '穩壓'}</text>
+
+      <!-- Resistor Feedback Divider R1/R2 -->
+      <path d="M256 142 V173 H42 V152 H54" fill="none" stroke="#526071" stroke-width="1.2" marker-end="url(#${p}-arr-slate)"/>
+      <rect x="122" y="165" width="94" height="14" rx="3" fill="#F6F8FA" stroke="#D8E0EA"/>
+      <text x="169" y="175" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="#526071">R1 / R2 FB + C_L</text>
+
+      <!-- Left Footer Formula -->
+      <rect x="26" y="188" width="304" height="20" rx="4" fill="#FFFFFF" stroke="#D8E0EA"/>
+      <text x="178" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="#0F172A">V_DD = V_REF*(1 + R1/R2) | High PSRR</text>
+
+      <!-- Clean V_DD Bridge from LDO to PLL VCO -->
+      <path d="M324 142 H346 V50 H674 V68" fill="none" stroke="#165B3E" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#${p}-arr-green)"/>
+      <rect x="466" y="42" width="118" height="15" rx="3" fill="#E6F4EC" stroke="#165B3E" stroke-width="0.8"/>
+      <text x="525" y="52.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="#165B3E">${tClean} -&gt; VCO</text>
+
+      <!-- Right Panel: Charge-Pump PLL Clocking -->
+      <rect x="354" y="14" width="412" height="202" rx="8" fill="#FFFFFF" stroke="#D8E0EA"/>
+      <text x="560" y="31" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="#0F4C81">${tRight}</text>
+
+      <!-- Ref Clock Input -->
+      <text x="376" y="84" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#0F172A">Ref Clk</text>
+      <line x1="360" y1="94" x2="394" y2="94" stroke="#0F4C81" stroke-width="1.5" marker-end="url(#${p}-arr-blue)"/>
+
+      <!-- PFD -->
+      <rect x="398" y="72" width="60" height="48" rx="6" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
+      <text x="428" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="#0F4C81">PFD</text>
+      <text x="428" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">UP / DN</text>
+
+      <line x1="458" y1="96" x2="478" y2="96" stroke="#526071" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
+
+      <!-- CP -->
+      <rect x="482" y="72" width="60" height="48" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
+      <text x="512" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="#9A4A1C">CP</text>
+      <text x="512" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">I_cp</text>
+
+      <line x1="542" y1="96" x2="562" y2="96" stroke="#526071" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
+
+      <!-- LPF -->
+      <rect x="566" y="72" width="60" height="48" rx="6" fill="#F6F8FA" stroke="#526071" stroke-width="1.4"/>
+      <text x="596" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="#0F172A">LPF</text>
+      <text x="596" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">V_ctrl</text>
+
+      <line x1="626" y1="96" x2="646" y2="96" stroke="#9A4A1C" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
+
+      <!-- VCO -->
+      <rect x="650" y="72" width="64" height="48" rx="6" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.5"/>
+      <text x="682" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="#165B3E">VCO</text>
+      <text x="682" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">K_vco</text>
+
+      <!-- F_out -->
+      <line x1="714" y1="96" x2="754" y2="96" stroke="#165B3E" stroke-width="1.6" marker-end="url(#${p}-arr-green)"/>
+      <text x="742" y="86" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#165B3E">F_out</text>
+
+      <!-- /N Divider Feedback -->
+      <circle cx="728" cy="96" r="3" fill="#165B3E"/>
+      <path d="M728 96 V158 H618" fill="none" stroke="#165B3E" stroke-width="1.4" marker-end="url(#${p}-arr-green)"/>
+      <rect x="514" y="140" width="100" height="36" rx="6" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
+      <text x="564" y="156" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.8" font-weight="700" fill="#0F4C81">/N Divider</text>
+      <text x="564" y="169" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.8" fill="#526071">${tDivSub}</text>
+      <path d="M514 158 H428 V124" fill="none" stroke="#0F4C81" stroke-width="1.4" marker-end="url(#${p}-arr-blue)"/>
+      <text x="470" y="152" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#0F4C81">F_out / N</text>
+
+      <!-- Right Footer Formula -->
+      <rect x="368" y="188" width="384" height="20" rx="4" fill="#F6F8FA" stroke="#D8E0EA"/>
+      <text x="560" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#0F172A">F_out = N * F_ref | Loop BW &lt; F_ref/10 | Low Jitter</text>
+      `
+    );
+  }
+
+  /**
    * ch19: Mixed-Signal ADC/DAC & High-Speed SerDes Channel
    * Top Lane: Analog In -> S/H -> SAR/Quantizer -> Digital Out.
    * Bottom Lane: TX FFE -> Channel Loss -> RX CTLE/DFE + CDR + Eye.
@@ -1067,6 +1193,233 @@
   }
 
   /**
+   * ch22: ATE Volume Test Flow (Wafer Sort CP -> Packaging -> Final Test FT
+   * -> Hard/Soft Binning & Wafer Map).
+   * @param {boolean} isEn Whether English labels should be rendered.
+   * @return {string} Inline SVG string.
+   */
+  function renderCh22(isEn) {
+    const p = 'be22f';
+    const tHeader = isEn
+      ? 'ATE VOLUME TEST FLOW, BINNING &amp; WAFER MAP'
+      : 'ATE 量產測試流程、分級 (Binning) 與晶圓良率圖';
+    const tSub = isEn
+      ? 'STDF Telemetry · KGD Screening · DPPM &lt; 50'
+      : 'STDF 數據紀錄 · 良裸晶篩選 (KGD) · DPPM &lt; 50';
+
+    const stages = [
+      {
+        x: 18,
+        w: 162,
+        tag: '01 · WAFER SORT (CP)',
+        title: isEn ? 'Circuit Probing' : '晶圓針測 (CP)',
+        sub1: isEn ? 'Probe Card + ATE' : '探針卡 + ATE 機台',
+        sub2: 'DC · Scan · MBIST · BISR',
+        fill: '#E8F1F8',
+        stroke: '#0F4C81',
+      },
+      {
+        x: 204,
+        w: 146,
+        tag: '02 · PACKAGING',
+        title: isEn ? 'Assembly / Pkg' : '切割與先進封裝',
+        sub1: isEn ? 'KGD Pick &amp; Bond' : '良裸晶挑選與打線',
+        sub2: 'Flip-Chip / CoWoS',
+        fill: '#F6F8FA',
+        stroke: '#526071',
+      },
+      {
+        x: 374,
+        w: 168,
+        tag: '03 · FINAL TEST (FT)',
+        title: isEn ? 'Packaged ATE FT' : '成品最終測試 (FT)',
+        sub1: isEn ? 'Handler + Load Board' : '分類機 + 測試負載板',
+        sub2: 'At-Speed · Tri-Temp · BI',
+        fill: '#FDF1E8',
+        stroke: '#9A4A1C',
+      },
+      {
+        x: 566,
+        w: 196,
+        tag: '04 · BINNING',
+        title: isEn ? 'Hard &amp; Soft Binning' : '硬分級與軟分級 (Bin)',
+        sub1: isEn ? 'HB1 Pass · Speed Grade' : 'HB1 良品 · 速度分檔',
+        sub2: 'HB2-8 Fail -> FA / Scrap',
+        fill: '#E6F4EC',
+        stroke: '#165B3E',
+      },
+    ];
+
+    const stageSvg = stages.map((st, idx) => {
+      let arrow = '';
+      if (idx < stages.length - 1) {
+        const nextX = stages[idx + 1].x;
+        arrow = `<line x1="${st.x + st.w}" y1="78" x2="${nextX - 4}" y2="78" stroke="${st.stroke}" stroke-width="1.6" marker-end="url(#${p}-arr-slate)"/>`;
+      }
+      return `
+        <rect x="${st.x}" y="40" width="${st.w}" height="76" rx="7" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.4"/>
+        <text x="${st.x + 10}" y="55" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="${st.stroke}">${st.tag}</text>
+        <text x="${st.x + 10}" y="73" font-family="${FONT_SANS}" font-size="11.2" font-weight="700" fill="#0F172A">${st.title}</text>
+        <text x="${st.x + 10}" y="90" font-family="${FONT_SANS}" font-size="8.8" fill="#526071">${st.sub1}</text>
+        <text x="${st.x + 10}" y="105" font-family="${FONT_MONO}" font-size="8.2" font-weight="600" fill="${st.stroke}">${st.sub2}</text>
+        ${arrow}
+      `;
+    }).join('');
+
+    // Compact Wafer Map centered at (434, 174), radius 31
+    const dieCoords = [
+      [-14, -22, 0], [-4, -22, 1], [6, -22, 1],
+      [-24, -12, 0], [-14, -12, 1], [-4, -12, 1], [6, -12, 1], [16, -12, 1],
+      [-24, -2, 1], [-14, -2, 1], [-4, -2, 1], [6, -2, 1], [16, -2, 0],
+      [-24, 8, 1], [-14, 8, 1], [-4, 8, 0], [6, 8, 1], [16, 8, 1],
+      [-14, 18, 1], [-4, 18, 1], [6, 18, 1],
+    ];
+    const waferDies = dieCoords.map(([dx, dy, pass]) =>
+      `<rect x="${434 + dx}" y="${174 + dy}" width="8" height="8" rx="1.2" fill="${pass ? '#165B3E' : '#9A4A1C'}" opacity="0.88"/>`
+    ).join('');
+
+    return wrapSvg(
+      isEn ? 'ATE Volume Test Flow and Hard Soft Binning Wafer Map Schematic' : 'ATE 量產測試流程、分級與晶圓良率圖',
+      `
+      ${arrowDefs(p)}
+      <text x="18" y="23" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="#0F4C81">${tHeader}</text>
+      <text x="762" y="23" text-anchor="end" font-family="${FONT_MONO}" font-size="8.8" fill="#526071">${tSub}</text>
+      <line x1="18" y1="31" x2="762" y2="31" stroke="#D8E0EA" stroke-width="1"/>
+
+      ${stageSvg}
+
+      <!-- Bottom-Left: Hard / Soft Binning Yield Bar -->
+      <rect x="18" y="130" width="356" height="86" rx="7" fill="#F6F8FA" stroke="#D8E0EA"/>
+      <text x="30" y="147" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#0F172A">${isEn ? 'HARD BIN / SOFT BIN PARETO DISTRIBUTION' : '硬分級 (Hard Bin) 與軟分級 (Soft Bin) 良率分佈'}</text>
+
+      <!-- Stacked Bar (x=30..362, w=332) -->
+      <rect x="30" y="156" width="248" height="22" rx="3" fill="#165B3E"/>
+      <text x="154" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="#FFFFFF">HB1: Pass (86%)</text>
+      <rect x="280" y="156" width="44" height="22" rx="2" fill="#9A4A1C"/>
+      <text x="302" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="#FFFFFF">HB4</text>
+      <rect x="326" y="156" width="36" height="22" rx="2" fill="#526071"/>
+      <text x="344" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="#FFFFFF">HB5</text>
+
+      <text x="30" y="194" font-family="${FONT_MONO}" font-size="8.2" fill="#165B3E">${isEn ? 'SB101 Prime | SB102 Low-Freq' : 'SB101 頂級頻率 | SB102 降頻檔'}</text>
+      <text x="30" y="208" font-family="${FONT_MONO}" font-size="8.2" fill="#9A4A1C">${isEn ? 'HB4: Scan/Logic (8%) · HB5: IDDQ/Leak (6%)' : 'HB4: 掃描/邏輯失效 (8%) · HB5: 漏電/開短路 (6%)'}</text>
+
+      <!-- Bottom-Right: Wafer Map & Spatial Diagnosis -->
+      <rect x="388" y="130" width="374" height="86" rx="7" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.2"/>
+      <circle cx="434" cy="174" r="32" fill="#F6F8FA" stroke="#526071" stroke-width="1.4"/>
+      ${waferDies}
+      <text x="480" y="149" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#0F4C81">${isEn ? 'CP WAFER MAP &amp; YIELD DIAGNOSTICS' : 'CP 晶圓良率圖與空間缺陷診斷'}</text>
+      <text x="480" y="166" font-family="${FONT_SANS}" font-size="8.8" fill="#0F172A">${isEn ? 'Spatial Signature: Edge Ring / Scratch / Cluster' : '空間特徵辨識：邊緣環 / 刮痕 / 群聚失效'}</text>
+      <text x="480" y="183" font-family="${FONT_SANS}" font-size="8.8" fill="#526071">${isEn ? 'E-Map KGD Handoff -> OSAT Pick-and-Place' : '電子良率圖 (E-Map) 交付封測廠精準挑揀'}</text>
+      <text x="480" y="200" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="#165B3E">${isEn ? 'STDF -&gt; PAT / SBL Outlier Screening' : 'STDF 數據 -&gt; PAT / SBL 異常值剔除'}</text>
+      `
+    );
+  }
+
+  /**
+   * ch24: Modern EDA Ecosystem, AI-EDA Optimization Loop & IC Engineering Role Map.
+   * Left: RL/GNN Macro Placement & PPA Optimization Closed Loop.
+   * Right: Front-End / Back-End / AMS / Silicon Role Intersections around SoC Tape-Out.
+   * @param {boolean} isEn Whether English labels should be rendered.
+   * @return {string} Inline SVG string.
+   */
+  function renderCh24(isEn) {
+    const p = 'be24';
+    const tLeft = isEn ? 'AI-EDA OPTIMIZATION LOOP (RL / GNN)' : 'AI-EDA 智慧最佳化閉環（RL / GNN）';
+    const tRight = isEn ? 'IC ENGINEERING ROLE INTERSECTIONS' : 'IC 工程角色分工與跨領域交會圖';
+
+    return wrapSvg(
+      isEn ? 'Modern EDA Ecosystem AI-EDA Optimization Loop and IC Engineering Role Map' : '現代 EDA 生態、AI-EDA 最佳化閉環與 IC 工程角色圖',
+      `
+      ${arrowDefs(p)}
+      <!-- Left Panel: AI-EDA Closed Loop -->
+      <rect x="14" y="14" width="416" height="202" rx="8" fill="#F6F8FA" stroke="#D8E0EA"/>
+      <text x="222" y="31" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="#0F4C81">${tLeft}</text>
+
+      <!-- Node 1 (Top-Left): Netlist & Floorplan Graph -->
+      <rect x="28" y="42" width="172" height="52" rx="6" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
+      <text x="114" y="61" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F4C81">${isEn ? 'Netlist / Layout Graph' : '網表與佈局圖特徵'}</text>
+      <text x="114" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F172A">GNN Embedding</text>
+      <text x="114" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">${isEn ? 'Wire · Congestion · Timing' : '線長 · 壅塞 · 時序拓撲'}</text>
+
+      <!-- Arrow 1 -> 2 -->
+      <line x1="200" y1="68" x2="238" y2="68" stroke="#0F4C81" stroke-width="1.6" marker-end="url(#${p}-arr-blue)"/>
+
+      <!-- Node 2 (Top-Right): RL Policy Agent -->
+      <rect x="242" y="42" width="172" height="52" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
+      <text x="328" y="61" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#9A4A1C">${isEn ? 'RL Policy / Optimizer' : '強化學習決策代理 (RL)'}</text>
+      <text x="328" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F172A">${isEn ? 'Macro Placement' : '巨集擺放與參數搜尋'}</text>
+      <text x="328" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">Design Space Exploration</text>
+
+      <!-- Arrow 2 -> 3 -->
+      <line x1="328" y1="94" x2="328" y2="120" stroke="#9A4A1C" stroke-width="1.6" marker-end="url(#${p}-arr-copper)"/>
+
+      <!-- Node 3 (Bottom-Right): EDA Engine -->
+      <rect x="242" y="124" width="172" height="52" rx="6" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.4"/>
+      <text x="328" y="143" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#165B3E">${isEn ? 'EDA Signoff Engines' : '商業 / 開源 EDA 引擎'}</text>
+      <text x="328" y="158" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F172A">Synth · P&amp;R · STA · IR</text>
+      <text x="328" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">DSO.ai · Cerebrus · OpenROAD</text>
+
+      <!-- Arrow 3 -> 4 -->
+      <line x1="242" y1="150" x2="204" y2="150" stroke="#165B3E" stroke-width="1.6" marker-end="url(#${p}-arr-green)"/>
+
+      <!-- Node 4 (Bottom-Left): PPA Reward -->
+      <rect x="28" y="124" width="172" height="52" rx="6" fill="#FFFFFF" stroke="#526071" stroke-width="1.4"/>
+      <text x="114" y="143" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F172A">${isEn ? 'PPA Reward &amp; Surrogate' : 'PPA 獎勵與代理模型'}</text>
+      <text x="114" y="158" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F4C81">WNS · TNS · Power · Area</text>
+      <text x="114" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">${isEn ? 'Multi-Objective Pareto' : '多目標柏拉圖收斂'}</text>
+
+      <!-- Arrow 4 -> 1 -->
+      <line x1="114" y1="124" x2="114" y2="98" stroke="#526071" stroke-width="1.6" marker-end="url(#${p}-arr-slate)"/>
+
+      <!-- Left Footer -->
+      <rect x="28" y="188" width="386" height="20" rx="4" fill="#FFFFFF" stroke="#D8E0EA"/>
+      <text x="221" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="#526071">${isEn ? 'Cloud-Scale Parallel Runs -&gt; Faster PPA Closure' : '雲端平行探索 -&gt; 加速先進製程 PPA 收斂'}</text>
+
+      <!-- Right Panel: IC Engineering Role Intersections Map -->
+      <rect x="444" y="14" width="322" height="202" rx="8" fill="#FFFFFF" stroke="#D8E0EA"/>
+      <text x="605" y="31" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="#0F172A">${tRight}</text>
+
+      <!-- Cross-domain handoff lines -->
+      <line x1="530" y1="74" x2="680" y2="74" stroke="#D8E0EA" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <line x1="530" y1="158" x2="680" y2="158" stroke="#D8E0EA" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <line x1="530" y1="74" x2="530" y2="158" stroke="#D8E0EA" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <line x1="680" y1="74" x2="680" y2="158" stroke="#D8E0EA" stroke-width="1.4" stroke-dasharray="3 2"/>
+
+      <!-- Quadrant 1: Front-End -->
+      <rect x="458" y="44" width="138" height="58" rx="7" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
+      <text x="527" y="62" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F4C81">${isEn ? 'Front-End (FE)' : '前端設計 (FE)'}</text>
+      <text x="527" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">Arch · RTL · DV</text>
+      <text x="527" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">CDC · Formal · DFT</text>
+
+      <!-- Quadrant 2: Back-End -->
+      <rect x="614" y="44" width="138" height="58" rx="7" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.4"/>
+      <text x="683" y="62" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#165B3E">${isEn ? 'Back-End (BE)' : '後端實體 (BE)'}</text>
+      <text x="683" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">Synth · P&amp;R · STA</text>
+      <text x="683" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">DRC · LVS · IR/EM</text>
+
+      <!-- Quadrant 3: AMS / RF -->
+      <rect x="458" y="130" width="138" height="58" rx="7" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
+      <text x="527" y="148" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#9A4A1C">${isEn ? 'Analog / AMS' : '類比與混合訊號'}</text>
+      <text x="527" y="163" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">PLL · LDO · ADC</text>
+      <text x="527" y="177" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">SerDes · Custom Lay</text>
+
+      <!-- Quadrant 4: Silicon / ATE -->
+      <rect x="614" y="130" width="138" height="58" rx="7" fill="#F6F8FA" stroke="#526071" stroke-width="1.4"/>
+      <text x="683" y="148" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F172A">${isEn ? 'Silicon / ATE' : '矽驗證與量產'}</text>
+      <text x="683" y="163" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">Bring-Up · Shmoo</text>
+      <text x="683" y="177" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">CP/FT · Yield · FA</text>
+
+      <!-- Center Hub Pill -->
+      <rect x="551" y="102" width="108" height="28" rx="14" fill="#0F172A"/>
+      <text x="605" y="119.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="#FFFFFF">${isEn ? 'SoC Tape-Out' : 'SoC 流片量產'}</text>
+
+      <!-- Right Footer -->
+      <text x="605" y="206" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">${isEn ? 'Handoffs: RTL/SDC · LEF/LIB · GDSII · Silicon' : '交接介面：RTL/SDC · LEF/LIB · GDSII · 實測晶片'}</text>
+      `
+    );
+  }
+
+  /**
    * Dispatches a chapter ID (ch13..ch24) to its bespoke SVG engineering diagram.
    * @param {string} chapterId Chapter identifier ('ch13'..'ch24').
    * @param {string} lang Language code ('zh' | 'en').
@@ -1084,8 +1437,9 @@
       case 'ch16':
         return renderCh16(isEn);
       case 'ch17':
-      case 'ch18':
         return renderCh17Ch18(isEn);
+      case 'ch18':
+        return renderCh18(isEn);
       case 'ch19':
         return renderCh19(isEn);
       case 'ch20':
@@ -1093,9 +1447,11 @@
       case 'ch21':
         return renderCh21(isEn);
       case 'ch22':
+        return renderCh22(isEn);
       case 'ch23':
-      case 'ch24':
         return renderCh22Ch24(isEn);
+      case 'ch24':
+        return renderCh24(isEn);
       default:
         return '';
     }
