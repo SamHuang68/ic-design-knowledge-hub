@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="editorial-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>專業主題研究蜂群控制台 | Research Swarm Console</title>
+  <meta name="description" content="專業主題研究蜂群控制台：突破固定 5 人編制，整合 6 位核心角色與動態 N 位領域專家池、六階段研究管線、IC Design Knowledge Hub 24 章首發全景藍圖、五維度雷達比較與 /swarm 派工產生器。">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.5"></circle>
+            <circle cx="5" cy="18" r="2.5"></circle>
+            <circle cx="19" cy="18" r="2.5"></circle>
+            <circle cx="12" cy="13" r="2"></circle>
+            <path d="M12 7.5v3.5M10.4 14.3L6.8 16.6M13.6 14.3l3.6 2.3"></path>
+          </svg>
+        </span>
+        <span>Research Swarm Console</span>
+      </div>
+
+      <nav class="topbar-nav" aria-label="主導覽列">
+        <div class="topbar-links">
+          <a href="#pipeline">研究管線</a>
+          <a href="#roles">彈性編制</a>
+          <a href="#ic-design-hub">IC Design 首發藍圖</a>
+          <a href="#blueprints">藍圖比較</a>
+          <a href="#generator">派工產生器</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <span class="eyebrow">Scalable Multi-Agent Research Architecture</span>
+        <div class="hero-grid">
+          <div>
+            <h1 id="hero-heading">專業主題研究蜂群控制台</h1>
+            <p class="hero-en-sub">Domain Research Swarm, Evidence Governance &amp; Knowledge Hub Orchestrator</p>
+            <p class="hero-desc">
+              參照網頁製作蜂群與專業簡報蜂群演進而成，專為高專業門檻主題與完整知識中心打造。突破固定 5 人限制，採「6 位核心角色 + 動態 N 位垂直領域專家」彈性擴編，結合 E1–E4 證據分級、三角驗證與 L1–L4 資安紅線。首發實戰專案為 <strong>IC Design Knowledge Hub（6 大支柱 24 章，10 Subagents 編制）</strong>。
+            </p>
+          </div>
+          <div class="hero-metrics" aria-label="核心架構指標">
+            <div class="metric-card">
+              <div class="metric-label">蜂群角色編制</div>
+              <div class="metric-value tabular-nums">6 + N</div>
+              <div class="metric-sub">核心治理 + 動態領域專家池</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">研究與稽核管線</div>
+              <div class="metric-value tabular-nums">06 階段</div>
+              <div class="metric-sub">S0 資安閘門至 S5 獨立稽核</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">首發專案編制</div>
+              <div class="metric-value tabular-nums">10 Agents</div>
+              <div class="metric-sub">IC Design 6 大支柱 24 章</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">證據與資安雙閘門</div>
+              <div class="metric-value tabular-nums">E1–E4 / L1–L4</div>
+              <div class="metric-sub">L3/L4 強制 offline-local</div>
+            </div>
+          </div>
+        </div>
+        <div id="data-error-banner" class="data-error-banner" role="alert" hidden></div>
+      </div>
+    </section>
+
+    <!-- Section 1: 6-Stage Research Pipeline -->
+    <section id="pipeline" class="section" aria-labelledby="pipeline-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">6-Stage Research &amp; Synthesis Pipeline</span>
+            <h2 id="pipeline-heading" class="section-title">六階段研究與知識建構管線</h2>
+            <p class="section-subtitle">
+              點選任一階段卡片檢視其目標、主責角色、進出閘門條件與必要產出；遵循 KISS「先完成再集中稽核」原則，避免每步重複驗收造成效能損耗。
+            </p>
+          </div>
+        </div>
+
+        <div class="security-gate-bar" role="region" aria-label="L1 至 L4 資安與核心 IP 保護閘門">
+          <div>
+            <div class="security-gate-title">FAIL-CLOSED L1–L4 資安與核心 IP 保護紅線（規則 0021）</div>
+            <p class="security-gate-desc">
+              <strong>L1 公開知識</strong>（如通用 IC 設計原理與公開標準）允許使用公開文獻與工具；凡涉及未公開電路、PDK 機密參數、NVM／OTP／MTP 或客戶 NDA（<strong>L3 / L4</strong>），強制鎖定 <code>offline-local</code> 純本機離線作業，嚴禁任何外部傳輸與中系依賴。
+            </p>
+          </div>
+          <span class="badge badge-hold">L3 / L4 強制離線隔離</span>
+        </div>
+
+        <div id="stage-stepper" class="stage-stepper" role="tablist" aria-label="六階段研究管線導覽"></div>
+        <div id="stage-detail-container" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: Role Evolution & Scalable Roster -->
+    <section id="roles" class="section" aria-labelledby="roles-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Swarm Role Evolution &amp; Elastic Scaling</span>
+            <h2 id="roles-heading" class="section-title">角色演進與彈性擴編矩陣（Web -&gt; Presentation -&gt; Research）</h2>
+            <p class="section-subtitle">
+              不限於 5 位 Subagent：保留 6 位核心治理與整合職能，將領域深挖獨立為可依主題廣度自由擴展的 <code>domain-specialist-*</code> 垂直專家池。
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" aria-label="蜂群角色演進對照表">
+            <thead>
+              <tr>
+                <th>編號</th>
+                <th>Web Swarm</th>
+                <th>Presentation Swarm</th>
+                <th>Research Swarm 角色</th>
+                <th>編制類型</th>
+                <th>核心職責與主責階段</th>
+              </tr>
+            </thead>
+            <tbody id="role-evolution-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Flagship Project #1 — IC Design Knowledge Hub -->
+    <section id="ic-design-hub" class="section" aria-labelledby="flagship-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Flagship Project #1 Blueprint</span>
+            <h2 id="flagship-heading" class="section-title">首發目標專案：IC Design Knowledge Hub（6 大支柱 24 章）</h2>
+            <p class="section-subtitle">
+              由 6 位核心角色與 4 位 IC 設計垂直專家（共 10 位 Subagents）協作，從產品規格、SoC 架構、RTL、驗證／DFT、合成／STA、實體設計 Signoff 到類比混合訊號、記憶體、先進封裝與矽後驗證，建立完整詳盡的積體電路設計知識中心。
+            </p>
+          </div>
+          <div id="specialist-filter-bar" class="filter-bar" role="group" aria-label="依 IC 設計專家篩選支柱"></div>
+        </div>
+        <div id="flagship-pillars-grid" class="pillars-grid"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Blueprints & 5-Axis Radar Comparison -->
+    <section id="blueprints" class="section" aria-labelledby="blueprints-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Reusable Research Blueprints &amp; Comparison</span>
+            <h2 id="blueprints-heading" class="section-title">六套專業研究藍圖與五維度評估比較</h2>
+            <p class="section-subtitle">
+              Research Swarm 支援跨領域重用。於下方檢視六套標準研究藍圖，並任選兩套藍圖於五維度雷達圖中對照能力配置與建議 Subagent 編制。
+            </p>
+          </div>
+        </div>
+
+        <div id="blueprints-grid" class="blueprints-grid"></div>
+
+        <div class="compare-panel" aria-label="雙藍圖五維度雷達比較">
+          <div class="compare-controls">
+            <div class="field">
+              <label for="compare-a">藍圖 A（矽藍序列）</label>
+              <select id="compare-a"></select>
+            </div>
+            <div class="field">
+              <label for="compare-b">藍圖 B（銅橘序列）</label>
+              <select id="compare-b"></select>
+            </div>
+          </div>
+          <div class="compare-grid">
+            <div id="radar-container" class="radar-box"></div>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="藍圖五維度分數比較表">
+                <thead>
+                  <tr>
+                    <th>評估維度</th>
+                    <th id="compare-th-a">藍圖 A</th>
+                    <th id="compare-th-b">藍圖 B</th>
+                    <th>差值 (A - B)</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: /swarm Dispatch Prompt Generator -->
+    <section id="generator" class="section" aria-labelledby="generator-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Swarm Dispatch Generator</span>
+            <h2 id="generator-heading" class="section-title">互動式 <code>/swarm</code> 研究派工產生器</h2>
+            <p class="section-subtitle">
+              選擇研究藍圖、資安分級與自訂領域專家清單，即時產生符合規範之 <code>/swarm</code> 啟動提示詞，可直接複製啟動蜂群。
+            </p>
+          </div>
+        </div>
+
+        <div class="generator-grid">
+          <form id="prompt-form" class="generator-form" novalidate>
+            <div class="field">
+              <label for="gen-blueprint">研究藍圖</label>
+              <select id="gen-blueprint"></select>
+            </div>
+            <div class="field">
+              <label for="gen-project-name">專案名稱</label>
+              <input id="gen-project-name" type="text" value="IC Design Knowledge Hub" maxlength="80">
+            </div>
+            <div class="field">
+              <label for="gen-security">資安與 IP 分級（L3/L4 自動鎖定離線）</label>
+              <select id="gen-security">
+                <option value="L1">L1 — 公開專業知識（允許公開文獻檢索）</option>
+                <option value="L2">L2 — 內部去識別化整理（僅公開章節檢索）</option>
+                <option value="L3">L3 — 企業機密研究（強制 offline-local）</option>
+                <option value="L4">L4 — 最高機密 / 核心 IP（強制 offline-local）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gen-extra-specialists">自訂額外領域專家（逗號分隔，可突破預設人數）</label>
+              <input id="gen-extra-specialists" type="text" placeholder="例如：ic-rf-microwave-specialist, ic-security-puf-specialist">
+            </div>
+            <div class="field">
+              <label for="gen-workdir">專案工作目錄</label>
+              <input id="gen-workdir" type="text" value="C:\Users\Sam\AI-Workspace\projects\IC-Design\research-swarm\projects\ic-design-knowledge-hub">
+            </div>
+            <div class="generator-summary" id="gen-summary"></div>
+          </form>
+
+          <div class="prompt-output-box">
+            <div class="prompt-output-header">
+              <span class="prompt-output-label">產出之 <code>/swarm</code> 派工指令</span>
+              <button id="copy-prompt-btn" type="button" class="btn btn-primary btn-sm">複製指令</button>
+            </div>
+            <pre id="prompt-output" class="prompt-code" tabindex="0"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Research Swarm Console — Editorial Silicon-Light Architecture</span>
+      <span>100% Offline Self-Contained · Zero External CDN · Rule 0003 &amp; Rule 0021 Compliant</span>
+    </div>
+  </footer>
+
+  <script src="./js/blueprints-fallback.js"></script>
+  <script src="./js/radarChart.js"></script>
+  <script src="./js/renderers.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

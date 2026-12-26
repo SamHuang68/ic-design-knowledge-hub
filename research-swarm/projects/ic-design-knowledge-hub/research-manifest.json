@@ -1,0 +1,31 @@
+{
+    "schemaVersion":  1,
+    "projectName":  "IC Design Knowledge Hub",
+    "blueprintId":  "ic-design-knowledge-hub",
+    "createdUtc":  "2026-12-26T03:47:30Z",
+    "securityTier":  "L1",
+    "offlineLocalOnly":  false,
+    "totalSubagents":  10,
+    "coreRoles":  [
+                      "research-director",
+                      "source-librarian",
+                      "knowledge-architect",
+                      "technical-synthesizer",
+                      "hub-integrator",
+                      "fact-qa-auditor"
+                  ],
+    "specialists":  [
+                        "ic-arch-rtl-specialist",
+                        "ic-verification-dft-specialist",
+                        "ic-synthesis-pnr-signoff-specialist",
+                        "ic-ams-memory-pkg-specialist"
+                    ],
+    "stages":  {
+                   "S0":  "completed",
+                   "S1":  "completed",
+                   "S2":  "completed",
+                   "S3":  "completed",
+                   "S4":  "completed",
+                   "S5":  "completed"
+               }
+}

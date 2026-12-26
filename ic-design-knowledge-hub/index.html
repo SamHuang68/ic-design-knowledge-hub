@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="editorial-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IC Design Knowledge Hub | 積體電路設計完整知識中心</title>
+  <meta name="description" content="IC Design Knowledge Hub：由 Research Swarm 10 位專職代理研究彙整，涵蓋 6 大支柱 24 章完整積體電路設計知識（系統規格、SoC、RTL、UVM/DFT、合成/STA、P&R/Signoff、類比混合訊號、記憶體、先進封裝與矽後驗證）、5 款互動工程計算器與 72 筆中英術語表。">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="1.5"></rect>
+            <rect x="9.5" y="9.5" width="5" height="5" rx="0.5"></rect>
+            <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+          </svg>
+        </span>
+        <span>IC Design Knowledge Hub</span>
+      </div>
+
+      <nav class="topbar-nav" aria-label="主導覽列">
+        <div class="topbar-links">
+          <a href="#flow-map">全景流程</a>
+          <a href="#chapters">24 章知識庫</a>
+          <a href="#calculators">工程計算器</a>
+          <a href="#paths">學習路徑與快測</a>
+          <a href="#glossary">雙語術語表</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <span class="eyebrow">Research Swarm Flagship Deliverable · L1 Open Engineering Knowledge</span>
+        <div class="hero-grid">
+          <div>
+            <h1 id="hero-heading">IC Design Knowledge Hub</h1>
+            <p class="hero-en-sub">End-to-End Integrated Circuit Design, Verification, Physical Implementation &amp; Silicon Bring-Up</p>
+            <p class="hero-desc">
+              從產品定義與 SoC 架構出發，完整貫穿數位 RTL、低功耗 UPF、UVM 驗證與 DFT、邏輯合成、靜態時序分析（STA）、實體設計與 Tape-out Signoff，延伸至類比混合訊號、記憶體佈局、先進封裝（CoWoS / Chiplet / UCIe）、ATE 量產測試與矽後除錯。每一章節皆具備上下游交接契約、核心物理與方程式範例、PPA 權衡矩陣、實務地雷與 E1–E3 權威來源索引。
+            </p>
+          </div>
+          <div class="hero-metrics" aria-label="知識庫核心指標">
+            <div class="metric-card">
+              <div class="metric-label">知識架構支柱</div>
+              <div class="metric-value tabular-nums">06 支柱</div>
+              <div class="metric-sub">完整覆蓋 Spec 至 Silicon</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">深度工程章節</div>
+              <div class="metric-value tabular-nums" id="kpi-chapter-count">24 章</div>
+              <div class="metric-sub">每章 7 層結構與數值範例</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">互動工程工具</div>
+              <div class="metric-value tabular-nums">05 計算器</div>
+              <div class="metric-sub">STA / Power / RC / ENOB / Yield</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">雙語權威術語</div>
+              <div class="metric-value tabular-nums" id="kpi-term-count">72 詞條</div>
+              <div class="metric-sub">附 E1–E3 證據等級標註</div>
+            </div>
+          </div>
+        </div>
+        <div id="hub-error-banner" class="error-banner" role="alert" hidden></div>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive End-to-End IC Flow Map -->
+    <section id="flow-map" class="section" aria-labelledby="flow-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Silicon Realization Flow</span>
+            <h2 id="flow-heading" class="section-title">端到端 IC 設計全流程互動地圖</h2>
+            <p class="section-subtitle">
+              點選任一支柱節點即可直接篩選對應章節並跳轉閱讀；箭頭標示上下游主要工程交接檔案格式（Spec / RTL / SDC / Netlist / DEF / GDSII / STDF）。
+            </p>
+          </div>
+        </div>
+        <div id="flow-map-container" class="flow-map-card"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: 24-Chapter Master Library -->
+    <section id="chapters" class="section" aria-labelledby="chapters-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">24-Chapter Technical Encyclopedia</span>
+            <h2 id="chapters-heading" class="section-title">六大支柱 24 章完整技術解析</h2>
+            <p class="section-subtitle">
+              支援依支柱篩選或全文關鍵字檢索（例如搜尋 <code>STA</code>、<code>UVM</code>、<code>CDC</code>、<code>PLL</code>、<code>UCIe</code>、<code>IR Drop</code>），點選左側章節檢視完整 7 層工程內容。
+            </p>
+          </div>
+          <div class="chapter-search-box">
+            <label for="chapter-search" class="sr-only">搜尋章節關鍵字</label>
+            <input id="chapter-search" type="search" placeholder="搜尋章節、公式、格式或術語...">
+          </div>
+        </div>
+
+        <div id="pillar-tabs" class="filter-bar" role="tablist" aria-label="支柱篩選"></div>
+
+        <div class="library-layout">
+          <aside class="chapter-sidebar" aria-label="章節目錄">
+            <div id="chapter-list" class="chapter-nav-list"></div>
+          </aside>
+          <article id="chapter-reader" class="chapter-reader" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Engineering Calculators -->
+    <section id="calculators" class="section" aria-labelledby="calc-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Interactive Engineering Workbench</span>
+            <h2 id="calc-heading" class="section-title">五大 IC 設計互動工程計算器</h2>
+            <p class="section-subtitle">
+              即時調整參數觀察時序裕度（Slack）、CMOS 功耗、互連 Elmore 延遲、ADC ENOB 與晶圓良率（GDPW）的物理變化。
+            </p>
+          </div>
+        </div>
+        <div id="calc-tabs" class="filter-bar" role="tablist" aria-label="計算器切換"></div>
+        <div id="calc-panel" class="calc-card" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Learning Paths & Knowledge Quiz -->
+    <section id="paths" class="section" aria-labelledby="paths-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Structured Learning Tracks &amp; Self-Check</span>
+            <h2 id="paths-heading" class="section-title">三軌學習路徑與六支柱隨堂快測</h2>
+            <p class="section-subtitle">
+              依角色目標選擇建議閱讀順序，並透過 6 題工程實務快測驗證對關鍵因果鏈的掌握。
+            </p>
+          </div>
+        </div>
+
+        <div id="learning-tracks-grid" class="tracks-grid"></div>
+
+        <div class="quiz-panel">
+          <div class="quiz-header">
+            <div>
+              <h3>IC 設計六支柱隨堂快測（Quick Engineering Check）</h3>
+              <p class="quiz-sub">每題對應一個核心支柱，點選選項即時顯示工程解析與對應章節。</p>
+            </div>
+            <div id="quiz-score" class="badge badge-core tabular-nums">已答 0 / 6</div>
+          </div>
+          <div id="quiz-container" class="quiz-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Bilingual Glossary -->
+    <section id="glossary" class="section" aria-labelledby="glossary-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Unified Bilingual Glossary</span>
+            <h2 id="glossary-heading" class="section-title">IC 設計雙語權威術語表（72 詞條）</h2>
+            <p class="section-subtitle">
+              統一跨支柱中英術語與縮寫口徑，均標註所屬支柱與 E1–E3 來源分級。
+            </p>
+          </div>
+          <div class="chapter-search-box">
+            <label for="glossary-search" class="sr-only">搜尋術語</label>
+            <input id="glossary-search" type="search" placeholder="搜尋中英術語、縮寫或定義...">
+          </div>
+        </div>
+        <div id="glossary-pillar-filter" class="filter-bar" role="group" aria-label="術語支柱篩選"></div>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table class="data-table" aria-label="IC 設計中英術語對照表">
+            <thead>
+              <tr>
+                <th>英文術語 / 縮寫</th>
+                <th>繁體中文</th>
+                <th>支柱</th>
+                <th>證據</th>
+                <th>工程定義</th>
+              </tr>
+            </thead>
+            <tbody id="glossary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>IC Design Knowledge Hub · Built by Research Swarm (10 Subagents)</span>
+      <span>Editorial Silicon-Light · 100% Offline Self-Contained · L1 Open Engineering Knowledge</span>
+    </div>
+  </footer>
+
+  <script src="./js/hub-data-bundle.js"></script>
+  <script src="./js/diagrams.js"></script>
+  <script src="./js/calculators.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

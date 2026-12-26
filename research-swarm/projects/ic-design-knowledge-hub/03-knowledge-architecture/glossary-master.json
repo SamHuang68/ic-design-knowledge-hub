@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "terms": [
+    {
+      "term": "System-on-Chip",
+      "abbr": "SoC",
+      "zh": "系統單晶片",
+      "pillar": "P1",
+      "definition": "將處理器核心、記憶體控制器、高速介面、類比前端與專用硬體加速器高度整合於單一裸晶（Die）上的積體電路架構，透過晶片內匯流排或 NoC 協同運作。",
+      "tier": "E2"
+    },
+    {
+      "term": "Power, Performance, and Area",
+      "abbr": "PPA",
+      "zh": "功耗、效能與面積",
+      "pillar": "P1",
+      "definition": "衡量 IC 設計優劣的三大核心維度：動態與靜態功耗（Power）、運作時脈與吞吐量（Performance）、裸晶面積與成本（Area），三者彼此存在強烈的物理權衡關係。",
+      "tier": "E2"
+    },
+    {
+      "term": "Instruction Set Architecture",
+      "abbr": "ISA",
+      "zh": "指令集架構",
+      "pillar": "P1",
+      "definition": "定義軟體與硬體之間契約的抽象介面，規範暫存器組、指令編碼、定址模式、特權等級與例外處理機制（如 RISC-V、Arm）。",
+      "tier": "E1"
+    },
+    {
+      "term": "Advanced Microcontroller Bus Architecture",
+      "abbr": "AMBA",
+      "zh": "進階微控制器匯流排架構",
+      "pillar": "P1",
+      "definition": "由 Arm 制定之開放標準晶片內互連協定家族，涵蓋高效能 AXI、快取一致性 CHI 與低功耗周邊匯流排 APB，為現代 SoC 整合之事實標準。",
+      "tier": "E1"
+    },
+    {
+      "term": "Advanced eXtensible Interface 5",
+      "abbr": "AXI5",
+      "zh": "進階可擴充介面協定",
+      "pillar": "P1",
+      "definition": "AMBA 家族中廣泛用於高效能模組間的非對稱、多通道（AW/W/B/AR/R）晶片內匯流排協定，支援 Burst 傳輸、亂序回應與多筆未完成交易（Outstanding Transactions）。",
+      "tier": "E1"
+    },
+    {
+      "term": "Coherent Hub Interface",
+      "abbr": "CHI",
+      "zh": "一致性集線器介面",
+      "pillar": "P1",
+      "definition": "AMBA 專為多核心與異質運算 SoC 設計的封包化（Packet-Based）硬體快取一致性協定，支援大規模網狀（Mesh）互連與目錄式監聽（Directory-Based Snoop）。",
+      "tier": "E1"
+    },
+    {
+      "term": "Network-on-Chip",
+      "abbr": "NoC",
+      "zh": "晶片上網路",
+      "pillar": "P1",
+      "definition": "以路由器（Router）、實體鏈路與虛擬通道（Virtual Channel）取代傳統共享匯流排的晶片內互連架構，能有效緩解大規模 SoC 的繞線壅塞與時序收斂瓶頸。",
+      "tier": "E2"
+    },
+    {
+      "term": "Electronic System-Level Design",
+      "abbr": "ESL",
+      "zh": "電子系統層級設計",
+      "pillar": "P1",
+      "definition": "在 RTL 撰寫之前，使用 SystemC / TLM-2.0 等高階模型進行系統架構探索、頻寬瓶頸模擬與功耗估算的方法學，用以提早鎖定 SoC 規格。",
+      "tier": "E1"
+    },
+    {
+      "term": "Hardware/Software Co-Design",
+      "abbr": "HW/SW Co-Design",
+      "zh": "軟硬體協同設計",
+      "pillar": "P1",
+      "definition": "在架構規劃階段同步決定功能應由專用硬體加速器或處理器韌體執行，並透過虛擬平台（Virtual Platform）或 FPGA 原型提前啟動驅動程式開發。",
+      "tier": "E3"
+    },
+    {
+      "term": "Non-Recurring Engineering",
+      "abbr": "NRE",
+      "zh": "一次性工程費用",
+      "pillar": "P1",
+      "definition": "晶片進入量產前所需投入的固定開發成本，包含先進節點光罩組（Mask Set）、EDA 工具授權、第三方 IP 授權金與研發驗證人力。",
+      "tier": "E3"
+    },
+    {
+      "term": "Intellectual Property Core",
+      "abbr": "IP Core",
+      "zh": "矽智財核心",
+      "pillar": "P1",
+      "definition": "預先設計並完成驗證的可重用電路模組，分為以 RTL 交付之軟核（Soft IP）與綁定特定製程佈局之硬核（Hard IP，如 PHY、PLL、SRAM）。",
+      "tier": "E3"
+    },
+    {
+      "term": "Dynamic Voltage and Frequency Scaling",
+      "abbr": "DVFS",
+      "zh": "動態電壓與頻率調整",
+      "pillar": "P1",
+      "definition": "依據即時運算負載動態調降供應電壓 V_dd 與操作頻率 f 的系統級節能技術，因動態功耗與 V_dd^2 * f 成正比，可大幅降低輕載能耗。",
+      "tier": "E2"
+    },
+    {
+      "term": "Register-Transfer Level",
+      "abbr": "RTL",
+      "zh": "暫存器傳輸層",
+      "pillar": "P2",
+      "definition": "以硬體描述語言（如 SystemVerilog）描述數位電路中暫存器間資料流動與組合邏輯運算的抽象層級，為邏輯合成與功能驗證的核心輸入。",
+      "tier": "E1"
+    },
+    {
+      "term": "Finite State Machine",
+      "abbr": "FSM",
+      "zh": "有限狀態機",
+      "pillar": "P2",
+      "definition": "由有限個狀態、轉移條件與輸出邏輯組成的循序控制電路，依輸出相依性分為 Moore 機（僅相依當前狀態）與 Mealy 機（相依當前狀態與輸入）。",
+      "tier": "E2"
+    },
+    {
+      "term": "Clock Domain Crossing",
+      "abbr": "CDC",
+      "zh": "跨時脈域傳輸",
+      "pillar": "P2",
+      "definition": "訊號從一個非同步時脈域傳遞至另一個時脈域的現象，若缺乏適當同步化器（如雙級正反器、格雷碼非同步 FIFO 或交握協定），將引發亞穩態與資料錯亂。",
+      "tier": "E2"
+    },
+    {
+      "term": "Reset Domain Crossing",
+      "abbr": "RDC",
+      "zh": "跨重置域傳輸",
+      "pillar": "P2",
+      "definition": "兩個正反器受控於不同非同步重置訊號卻存在資料路徑連接的情形，當來源端重置觸發而接收端未重置時，可能導致接收端擷取到亞穩態數值。",
+      "tier": "E3"
+    },
+    {
+      "term": "Metastability",
+      "abbr": "MTBF",
+      "zh": "亞穩態",
+      "pillar": "P2",
+      "definition": "當正反器輸入違反 Setup/Hold 時間窗口時，輸出電壓滯留於邏輯 0 與 1 之間不穩定平衡點的物理現象，系統可靠度常以平均無故障時間（MTBF）量化。",
+      "tier": "E2"
+    },
+    {
+      "term": "Unified Power Format",
+      "abbr": "UPF",
+      "zh": "統一功耗格式",
+      "pillar": "P2",
+      "definition": "遵循 IEEE Std 1801 的標準語言，用以獨立於 RTL 之外描述晶片的電源域劃分、電源開關、隔離策略、電壓位準轉換與保留暫存器等低功耗設計意圖。",
+      "tier": "E1"
+    },
+    {
+      "term": "Integrated Clock Gating",
+      "abbr": "ICG",
+      "zh": "整合式時脈閘控單元",
+      "pillar": "P2",
+      "definition": "內建栓鎖器（Latch）與及閘（AND）的標準元件，用於在電路閒置時無毛刺（Glitch-Free）地關閉局部時脈樹，降低動態切換功耗。",
+      "tier": "E2"
+    },
+    {
+      "term": "Power Gating",
+      "abbr": "MTCMOS",
+      "zh": "電源閘控",
+      "pillar": "P2",
+      "definition": "利用高臨界電壓（High-Vt）的 Header 或 Footer 電源開關電晶體，在模組休眠時完全切斷其供應電源以大幅抑制靜態漏電流功耗的技術。",
+      "tier": "E1"
+    },
+    {
+      "term": "Isolation Cell",
+      "abbr": "ISO",
+      "zh": "隔離單元",
+      "pillar": "P2",
+      "definition": "置於可斷電電源域（Power-Gated Domain）輸出端的特殊標準元件，在來源電源關閉時將輸出箝位至已知邏輯準位（0 或 1），防止浮接訊號引發接收端漏電或誤動作。",
+      "tier": "E1"
+    },
+    {
+      "term": "Level Shifter",
+      "abbr": "LS",
+      "zh": "電壓位準轉換器",
+      "pillar": "P2",
+      "definition": "跨不同供應電壓域（Multi-Voltage Domain）傳輸訊號時所需的介面元件，將低電壓擺幅安全轉換至高電壓域（或反之），避免接收端產生嚴重短路漏電流。",
+      "tier": "E1"
+    },
+    {
+      "term": "Pipelining",
+      "abbr": "Pipeline",
+      "zh": "管線化設計",
+      "pillar": "P2",
+      "definition": "在長組合邏輯路徑中插入暫存器以縮短單級關鍵路徑延遲，藉此提高最高運作頻率與吞吐量（Throughput），代價為增加延遲週期數（Latency）與暫存器面積。",
+      "tier": "E2"
+    },
+    {
+      "term": "Register Retiming",
+      "abbr": "Retiming",
+      "zh": "暫存器重定時",
+      "pillar": "P2",
+      "definition": "在不改變電路外部輸入／輸出功能行為的前提下，跨越組合邏輯移動暫存器位置以平衡各管線級延遲，達成時序收斂或縮減暫存器數量的最佳化技術。",
+      "tier": "E2"
+    },
+    {
+      "term": "Universal Verification Methodology",
+      "abbr": "UVM",
+      "zh": "通用驗證方法學",
+      "pillar": "P3",
+      "definition": "基於 SystemVerilog 與 IEEE Std 1800.2 的標準化物件導向驗證框架，透過可重用的 Agent、Sequence、Monitor、Scoreboard 與 RAL 建構大型 SoC 驗證環境。",
+      "tier": "E1"
+    },
+    {
+      "term": "SystemVerilog Assertions",
+      "abbr": "SVA",
+      "zh": "SystemVerilog 斷言",
+      "pillar": "P3",
+      "definition": "以宣告式語法描述時序與協定不變條件（如交握規則、FIFO 不溢位）的語言特性，可同時用於動態模擬即時報錯與形式驗證數學證明。",
+      "tier": "E1"
+    },
+    {
+      "term": "Formal Verification",
+      "abbr": "FV",
+      "zh": "形式驗證",
+      "pillar": "P3",
+      "definition": "不依賴測試向量，而是運用數學演算法（如 SAT/SMT、BDD、Model Checking）窮舉所有可能狀態空間，證明 RTL 是否恆滿足指定屬性或找出反例（Counterexample）。",
+      "tier": "E1"
+    },
+    {
+      "term": "Logic Equivalence Checking",
+      "abbr": "LEC",
+      "zh": "邏輯等價性檢查",
+      "pillar": "P3",
+      "definition": "屬於形式驗證的關鍵簽核步驟，數學證明兩份設計（如 RTL 與合成後 Gate-Level Netlist，或 PnR 前後網表）在所有狀態點與輸出端具備完全一致的布林功能。",
+      "tier": "E3"
+    },
+    {
+      "term": "Code and Functional Coverage",
+      "abbr": "Coverage",
+      "zh": "程式碼與功能覆蓋率",
+      "pillar": "P3",
+      "definition": "量化驗證完備度的兩大指標：程式碼覆蓋率衡量 RTL 行／分支／FSM 狀態是否被執行，功能覆蓋率（Covergroup）則確認設計規格中的關鍵情境與邊界條件皆已被測及。",
+      "tier": "E1"
+    },
+    {
+      "term": "Constrained-Random Verification",
+      "abbr": "CRV",
+      "zh": "約束隨機驗證",
+      "pillar": "P3",
+      "definition": "在合法協定與規格約束下自動大量產生隨機激勵訊號的驗證策略，搭配功能覆蓋率回饋（Coverage-Driven），能發掘人工定向測試難以觸及的深層邊角錯誤。",
+      "tier": "E1"
+    },
+    {
+      "term": "Design for Testability",
+      "abbr": "DFT",
+      "zh": "可測試性設計",
+      "pillar": "P3",
+      "definition": "在晶片設計階段植入掃描鏈、BIST、邊界掃描與測試壓縮等硬體架構，以提升內部節點的可控制性與可觀測性，確保量產階段能高覆蓋率篩除製造缺陷。",
+      "tier": "E2"
+    },
+    {
+      "term": "Automatic Test Pattern Generation",
+      "abbr": "ATPG",
+      "zh": "自動測試向量產生",
+      "pillar": "P3",
+      "definition": "針對指定結構故障模型自動演算出最小組測試向量（Test Patterns）的 EDA 技術，用以在 ATE 測試機台上偵測晶圓製造過程產生的物理開路、短路或延遲缺陷。",
+      "tier": "E2"
+    },
+    {
+      "term": "Scan Chain",
+      "abbr": "Scan",
+      "zh": "掃描鏈",
+      "pillar": "P3",
+      "definition": "將一般正反器替換為具備多工器的掃描正反器（Scan Flip-Flop）並串接成移位暫存器，在測試模式下可直接串列移入激勵與移出響應，將循序電路測試簡化為組合電路測試。",
+      "tier": "E2"
+    },
+    {
+      "term": "Memory Built-In Self-Test",
+      "abbr": "MBIST",
+      "zh": "記憶體內建自我測試",
+      "pillar": "P3",
+      "definition": "內嵌於晶片中的專用測試控制器，以全速執行 March 等記憶體測試演算法來偵測 SRAM/ROM 位元胞之固定、耦合與位址解碼故障，並常結合冗餘修復（BISR）提升良率。",
+      "tier": "E2"
+    },
+    {
+      "term": "Joint Test Action Group",
+      "abbr": "JTAG",
+      "zh": "聯合測試行動小組／邊界掃描介面",
+      "pillar": "P3",
+      "definition": "依據 IEEE Std 1149.1 規範的串列測試存取埠（TCK/TMS/TDI/TDO/TRST），提供印刷電路板級接腳互連測試（Boundary Scan）、晶片內部 DFT 控制與處理器線上除錯存取。",
+      "tier": "E1"
+    },
+    {
+      "term": "Stuck-At and Transition Delay Fault",
+      "abbr": "SAF / TDF",
+      "zh": "固定型與轉換延遲故障模型",
+      "pillar": "P3",
+      "definition": "ATPG 最核心的兩類結構故障模型：Stuck-At 模擬節點永久卡在 0 或 1 的靜態缺陷；Transition Delay 則透過全速雙脈衝（At-Speed Launch-Capture）偵測阻值異常導致的動態時序缺陷。",
+      "tier": "E2"
+    },
+    {
+      "term": "Logic Synthesis",
+      "abbr": "Synthesis",
+      "zh": "邏輯合成",
+      "pillar": "P4",
+      "definition": "將 RTL 程式碼依據時序約束（.sdc）與製程標準元件庫（.lib）轉換並最佳化為閘級網表（Gate-Level Netlist）的自動化 EDA 流程，同時權衡時序、面積與功耗。",
+      "tier": "E2"
+    },
+    {
+      "term": "Synopsys Design Constraints",
+      "abbr": "SDC",
+      "zh": "設計時序約束檔",
+      "pillar": "P4",
+      "definition": "基於 Tcl 語法的工業界事實標準檔案格式（.sdc），用以定義時脈頻率與不確定度、輸入輸出延遲、虛假路徑（False Path）與多週期路徑（Multicycle Path），驅動合成、PnR 與 STA。",
+      "tier": "E2"
+    },
+    {
+      "term": "Static Timing Analysis",
+      "abbr": "STA",
+      "zh": "靜態時序分析",
+      "pillar": "P4",
+      "definition": "不執行輸入向量模擬，而是遍歷所有同步路徑計算最壞與最佳延遲，驗證每一條路徑在不同 PVT 邊角下皆滿足 Setup 與 Hold 時序要求的簽核方法。",
+      "tier": "E2"
+    },
+    {
+      "term": "Setup Time",
+      "abbr": "T_su",
+      "zh": "建立時間",
+      "pillar": "P4",
+      "definition": "資料訊號在正反器有效時脈邊緣到來之前必須保持穩定的最短時間；違反 Setup Time 會導致無法在目標頻率下正確鎖存資料，通常需透過降頻或最佳化關鍵路徑修復。",
+      "tier": "E2"
+    },
+    {
+      "term": "Hold Time",
+      "abbr": "T_h",
+      "zh": "保持時間",
+      "pillar": "P4",
+      "definition": "資料訊號在正反器有效時脈邊緣之後仍必須維持不變的最短時間；Hold 違規與時脈頻率無關，一旦流片無法靠降頻補救，是晶片死機最致命的時序錯誤之一。",
+      "tier": "E2"
+    },
+    {
+      "term": "Clock Tree Synthesis",
+      "abbr": "CTS",
+      "zh": "時脈樹合成",
+      "pillar": "P4",
+      "definition": "在實體擺放（Placement）完成後建構時脈緩衝器網路（如 H-Tree 或魚骨架構）的步驟，旨在最小化時脈偏移（Clock Skew）、控制插入延遲（Insertion Delay）並降低時脈樹功耗。",
+      "tier": "E2"
+    },
+    {
+      "term": "On-Chip Variation",
+      "abbr": "OCV / AOCV / POCV",
+      "zh": "晶片內製程變異",
+      "pillar": "P4",
+      "definition": "同一顆裸晶上因局部微影、溫度與電壓梯度造成的元件延遲差異；先進節點以統計參數化的 POCV（Parametric OCV）取代過於悲觀的固定降額（Flat OCV），避免過度設計。",
+      "tier": "E2"
+    },
+    {
+      "term": "Design Rule Check",
+      "abbr": "DRC",
+      "zh": "設計規則檢查",
+      "pillar": "P4",
+      "definition": "實體簽核的必要幾何驗證，檢查最終佈局檔案（GDSII / OASIS）中的所有圖層寬度、間距、覆蓋面積與金屬密度是否完全符合晶圓廠製造與微影良率規範。",
+      "tier": "E2"
+    },
+    {
+      "term": "Layout Versus Schematic",
+      "abbr": "LVS",
+      "zh": "佈局與電路圖比對",
+      "pillar": "P4",
+      "definition": "從實體佈局（GDSII）反向萃取出電晶體與互連網表，並與簽核用電路網表（Verilog / SPICE Netlist）進行拓撲與元件尺寸逐一比對，確保佈局無斷路、短路或接線錯誤。",
+      "tier": "E2"
+    },
+    {
+      "term": "Parasitic Extraction",
+      "abbr": "PEX / SPEF",
+      "zh": "寄生參數萃取",
+      "pillar": "P4",
+      "definition": "根據繞線後的實體幾何與介電層結構，計算每條金屬線的寄生電阻、耦合電容與電感，輸出為 SPEF 或 DSPF 檔案，作為簽核級 STA、串音分析與後佈局 SPICE 模擬依據。",
+      "tier": "E2"
+    },
+    {
+      "term": "IR Drop",
+      "abbr": "IR Drop",
+      "zh": "電源網路電壓降",
+      "pillar": "P4",
+      "definition": "電流流經晶片電源分配網路（PDN）寄生電阻所造成的有效供應電壓下降，分為靜態（平均電流）與動態（瞬間切換電流與 L*di/dt）兩種，嚴重時將引發時序失敗或功能錯誤。",
+      "tier": "E2"
+    },
+    {
+      "term": "Electromigration",
+      "abbr": "EM",
+      "zh": "電遷移效應",
+      "pillar": "P4",
+      "definition": "高電流密度下電子風撞擊金屬原子引發的長期質量遷移現象，會在導線處產生空洞（開路）或小丘（短路），需透過線寬設計、雙通孔（Redundant Via）與 EM 簽核確保晶片壽命。",
+      "tier": "E2"
+    },
+    {
+      "term": "Metal-Oxide-Semiconductor Field-Effect Transistor",
+      "abbr": "MOSFET / FinFET / GAA",
+      "zh": "金氧半場效電晶體",
+      "pillar": "P5",
+      "definition": "現代積體電路最基本的開關與放大主動元件，隨製程微縮由平面 Planar MOSFET 演進至三面閘極 FinFET 與全環繞閘極（GAA Nanosheet），以抑制短通道效應與漏電流。",
+      "tier": "E2"
+    },
+    {
+      "term": "Process Design Kit",
+      "abbr": "PDK",
+      "zh": "製程設計套件",
+      "pillar": "P5",
+      "definition": "晶圓廠提供給 IC 設計團隊的製程數位檔案集合，包含元件 SPICE 模型、符號庫、參數化佈局單元（PCell）、技術檔、寄生萃取規則與 DRC/LVS 規則檔。",
+      "tier": "E3"
+    },
+    {
+      "term": "Operational Amplifier",
+      "abbr": "Op-Amp",
+      "zh": "運算放大器",
+      "pillar": "P5",
+      "definition": "具備高開迴路增益與差動輸入的核心類比建構模組，設計重點在於直流增益、單位增益頻寬（GBW）、相位邊界（Phase Margin）、雜訊、偏移電壓與共模斥拒比（CMRR）。",
+      "tier": "E2"
+    },
+    {
+      "term": "Bandgap Voltage Reference",
+      "abbr": "BGR",
+      "zh": "能隙參考電壓源",
+      "pillar": "P5",
+      "definition": "結合負溫度係數（CTAT，如 BJT 的 V_BE）與正溫度係數（PTAT，如 delta V_BE）電壓以相互抵消溫漂的基準電路，可輸出接近矽能隙（約 1.2 V）且極低電源靈敏度的穩定參考電壓。",
+      "tier": "E2"
+    },
+    {
+      "term": "Phase-Locked Loop",
+      "abbr": "PLL",
+      "zh": "鎖相迴路",
+      "pillar": "P5",
+      "definition": "由相位頻率偵測器（PFD）、電荷幫浦（CP）、迴路濾波器（LPF）、壓控振盪器（VCO）與除頻器組成的負回授系統，用於晶片內高頻倍頻時脈合成與降低時脈抖動（Jitter）。",
+      "tier": "E2"
+    },
+    {
+      "term": "Analog-to-Digital Converter",
+      "abbr": "ADC",
+      "zh": "類比數位轉換器",
+      "pillar": "P5",
+      "definition": "將連續時間類比訊號經取樣、量化與編碼轉為離散數位碼的混合訊號介面，主流架構包含 SAR（中速低功耗）、Pipeline（高速高解析）、Flash（極高速）與 Delta-Sigma（極高精度）。",
+      "tier": "E2"
+    },
+    {
+      "term": "Serializer/Deserializer",
+      "abbr": "SerDes",
+      "zh": "序列器／解序列器",
+      "pillar": "P5",
+      "definition": "用於超高速點對點互連（如 PCIe、Ethernet、UCIe）的收發器實體層，將晶片內多條低速並行資料轉換為高速串列差動訊號，並整合等化器（CTLE/FFE/DFE）與 CDR 克服通道衰減。",
+      "tier": "E2"
+    },
+    {
+      "term": "Static Random-Access Memory",
+      "abbr": "SRAM",
+      "zh": "靜態隨機存取記憶體",
+      "pillar": "P5",
+      "definition": "以交叉耦合反相器構成雙穩態鎖存（最常見為 6T 位元胞）的高速晶片內揮發性記憶體，作為處理器快取（Cache）與緩衝區，設計核心在於讀取／寫入靜態雜訊邊界（SNM）與漏電控制。",
+      "tier": "E2"
+    },
+    {
+      "term": "Embedded Non-Volatile Memory",
+      "abbr": "eNVM",
+      "zh": "嵌入式非揮發性記憶體",
+      "pillar": "P5",
+      "definition": "與邏輯製程整合於同一裸晶上的斷電資料保存記憶體，涵蓋 OTP/MTP、eFlash 及先進節點之 MRAM/RRAM，用於儲存開機韌體、加密金鑰與類比修調（Trim）參數。",
+      "tier": "E1"
+    },
+    {
+      "term": "Common-Centroid Layout",
+      "abbr": "Common-Centroid",
+      "zh": "共質心佈局",
+      "pillar": "P5",
+      "definition": "將需要高度匹配的成對類比元件（如差動對電晶體或電容陣列）以幾何中心重疊的方式對稱交叉排列（如 ABBA），藉此一階抵消晶圓上的線性製程與溫度梯度。",
+      "tier": "E2"
+    },
+    {
+      "term": "Process-Voltage-Temperature Corner",
+      "abbr": "PVT Corner",
+      "zh": "製程－電壓－溫度邊角",
+      "pillar": "P5",
+      "definition": "涵蓋電晶體製程極值（SS/TT/FF/SF/FS）、供應電壓容差（如 +/-10%）與操作溫度範圍（如 -40°C 至 125°C）的組合條件，電路必須在所有簽核邊角下維持功能與規格達標。",
+      "tier": "E2"
+    },
+    {
+      "term": "Signal-to-Noise and Distortion Ratio",
+      "abbr": "SNDR / ENOB",
+      "zh": "訊號雜訊失真比與有效位元數",
+      "pillar": "P5",
+      "definition": "評估 ADC/DAC 動態效能的關鍵綜合指標：SNDR 為基頻訊號功率與所有雜訊及諧波失真總功率之比值，並可透過 ENOB = (SNDR - 1.76) / 6.02 換算為等效理想位元數。",
+      "tier": "E2"
+    },
+    {
+      "term": "Chiplet",
+      "abbr": "Chiplet",
+      "zh": "小晶片架構",
+      "pillar": "P6",
+      "definition": "將原本龐大的單片（Monolithic）SoC 依功能與最佳製程節點拆分為多顆較小裸晶（如先進節點運算裸晶與成熟節點 I/O 裸晶），再透過先進封裝整合以突破光罩極限並提升良率。",
+      "tier": "E1"
+    },
+    {
+      "term": "Chip-on-Wafer-on-Substrate",
+      "abbr": "CoWoS",
+      "zh": "2.5D 矽中介層先進封裝",
+      "pillar": "P6",
+      "definition": "代表性的 2.5D 先進封裝技術，將多顆邏輯晶片與高頻寬記憶體（HBM）透過微凸塊（Micro-Bump）並排接合於具超高密度繞線的矽中介層（Silicon Interposer）上，再封裝至有機載板。",
+      "tier": "E3"
+    },
+    {
+      "term": "Universal Chiplet Interconnect Express",
+      "abbr": "UCIe",
+      "zh": "通用小晶片互連標準",
+      "pillar": "P6",
+      "definition": "由產業聯盟制定之開放式封裝內裸晶對裸晶（Die-to-Die）互連標準，規範實體層、適配層與協定層（支援 PCIe/CXL/Streaming），旨在建立跨供應商的小晶片生態系。",
+      "tier": "E1"
+    },
+    {
+      "term": "Through-Silicon Via",
+      "abbr": "TSV",
+      "zh": "矽穿孔技術",
+      "pillar": "P6",
+      "definition": "垂直貫穿矽晶圓或矽中介層的金屬導通孔，用於 2.5D 中介層電源／訊號貫穿或 3D IC（如 HBM 堆疊）層間短距離垂直互連，具備極低寄生電容與高 I/O 密度。",
+      "tier": "E3"
+    },
+    {
+      "term": "Automatic Test Equipment",
+      "abbr": "ATE",
+      "zh": "自動測試機台",
+      "pillar": "P6",
+      "definition": "量產階段用於對晶圓與封裝成品施加精密電源、高速時脈與測試向量並量測電氣響應的自動化測試設備，須兼顧測試覆蓋率與單顆測試時間（Test Time）成本。",
+      "tier": "E2"
+    },
+    {
+      "term": "Circuit Probing",
+      "abbr": "CP / Wafer Sort",
+      "zh": "晶圓針測",
+      "pillar": "P6",
+      "definition": "在晶圓切割與封裝前，透過探針卡（Probe Card）直接接觸裸晶焊墊（Pad）進行電氣與結構篩檢的測試站點，旨在提早剔除不良裸晶（Known Good Die, KGD）以節省封裝成本。",
+      "tier": "E2"
+    },
+    {
+      "term": "Final Test",
+      "abbr": "FT",
+      "zh": "封裝成品測試",
+      "pillar": "P6",
+      "definition": "晶片完成封裝後於測試座（Socket）上進行的全速功能、類比規格、高速介面與多溫（如高溫／常溫／低溫）篩檢，確保出貨成品符合所有規格書指標並執行速度分級（Binning）。",
+      "tier": "E2"
+    },
+    {
+      "term": "Shmoo Plot",
+      "abbr": "Shmoo",
+      "zh": "舒慕測試圖",
+      "pillar": "P6",
+      "definition": "矽片驗證（Silicon Bring-Up）與特性分析的核心二維掃描圖，橫縱軸通常為供應電壓與運作頻率（或溫度），以 Pass/Fail 邊界直觀呈現晶片的操作安全餘裕與異常孔洞（Shmoo Hole）。",
+      "tier": "E3"
+    },
+    {
+      "term": "High-Temperature Operating Life",
+      "abbr": "HTOL",
+      "zh": "高溫操作壽命測試",
+      "pillar": "P6",
+      "definition": "依據 JEDEC JESD22-A108 執行的加速可靠度應力測試，將晶片置於高溫（如 125°C）與額定或偏高電壓下連續運作（常達 1000 小時），藉由 Arrhenius 模型推估長期失效率（FIT）。",
+      "tier": "E1"
+    },
+    {
+      "term": "Electrostatic Discharge",
+      "abbr": "ESD",
+      "zh": "靜電放電防護",
+      "pillar": "P6",
+      "definition": "針對人體放電（HBM）與元件充電（CDM）瞬間高壓大電流脈衝所設計的晶片 I/O 與電源箝位保護網路，用以在奈秒等級安全洩放靜電能量，避免閘極氧化層擊穿或金屬熔毀。",
+      "tier": "E1"
+    },
+    {
+      "term": "Latch-Up",
+      "abbr": "Latch-Up",
+      "zh": "閂鎖效應",
+      "pillar": "P6",
+      "definition": "CMOS 製程中由寄生 PNP 與 NPN 雙載子電晶體形成正回授矽控整流器（SCR）的失效機制，受外部過壓或雜訊觸發後在電源與地之間產生持續大電流，須靠防護環（Guard Ring）與 JESD78 測試防範。",
+      "tier": "E1"
+    },
+    {
+      "term": "Tape-Out",
+      "abbr": "Tape-Out",
+      "zh": "設計定案與光罩交付",
+      "pillar": "P6",
+      "definition": "IC 設計完成所有前端驗證、後端時序／功耗／實體簽核（DRC/LVS/STA/IR/EM/LEC）後，將最終加密之 GDSII/OASIS 佈局資料庫正式交付晶圓廠製作光罩（Mask）與投片製造的關鍵里程碑。",
+      "tier": "E3"
+    }
+  ]
+}

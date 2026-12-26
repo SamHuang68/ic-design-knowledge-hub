@@ -1,0 +1,606 @@
+{
+  "specialist": "ic-verification-dft-specialist",
+  "pillars": [
+    "P3"
+  ],
+  "chapters": [
+    {
+      "id": "ch09",
+      "number": "09",
+      "pillar": "P3",
+      "titleZh": "驗證計畫、測試平台架構與 SystemVerilog Assertions（SVA）",
+      "titleEn": "Verification Planning, Testbench Architecture, and SystemVerilog Assertions",
+      "tagline": "從規格書拆解可量化驗證目標，以分層自檢測試平台與時序斷言建立功能正確性的第一道防線。",
+      "summary": "功能驗證通常佔據先進 SoC 開發週期 50% 至 70% 的工程資源，其核心任務是在流片前系統性證明 RTL 實作完全符合架構規格。本章從需求驅動的驗證計畫（vPlan）切入，建立規格條目、測試場景與覆蓋指標的雙向追蹤，進一步剖析分層自檢測試平台（Layered Self-Checking Testbench）中激勵驅動、協定監控與黃金參考模型的解耦設計，最後導入 SystemVerilog Assertions（SVA），將協定與微架構不變量轉化為可執行、零延遲偵錯的時序檢查器。",
+      "handoff": {
+        "upstreamInputs": [
+          "架構規格書與微架構設計文件（Arch Spec / MAS）",
+          "可合成 RTL 原始碼（.sv / .v）與匯流排介面協定定義（如 AMBA AXI4 / TileLink）",
+          "暫存器描述檔（SystemRDL .rdl / IP-XACT .xml）",
+          "時脈、重置與低功耗操作模式定義（Clock / Reset / UPF Spec）"
+        ],
+        "downstreamOutputs": [
+          "可追蹤驗證計畫矩陣（Verification Plan / vPlan，.xml / .xlsx）",
+          "分層自檢測試平台與黃金參考模型（Layered Testbench & Golden Model，.sv / C++ DPI）",
+          "協定與微架構斷言庫（SVA Bind Modules，.sva）",
+          "定向回歸測試清單與缺陷收斂報告（Directed Regression & Bug Tracking Report）"
+        ],
+        "keyFormats": [
+          ".sv",
+          ".sva",
+          "SystemRDL .rdl / IP-XACT .xml",
+          "IEEE 1800-2023 (SystemVerilog)",
+          "VCD / FSDB"
+        ]
+      },
+      "corePrinciples": [
+        {
+          "heading": "需求驅動的驗證計畫與雙向追蹤（Requirements-Driven vPlan）",
+          "explanation": "驗證計畫並非測試清單的簡單羅列，而是將架構規格書拆解為具唯一編號的驗證特徵（Verification Features），並逐一映射至定向測試、約束隨機序列、功能覆蓋點（Coverpoint）與斷言檢查器。透過雙向追蹤（Bidirectional Traceability），團隊可即時識別「規格無對應測試」的遺漏風險，以及「測試無對應規格」的冗餘浪費，使驗證簽核建立在客觀證據而非主觀經驗上。"
+        },
+        {
+          "heading": "分層自檢測試平台與參考模型隔離（Layered Self-Checking Testbench）",
+          "explanation": "傳統波形目視檢查無法擴展至百萬閘級設計。現代測試平台採分層架構：最上層產生抽象交易（Transaction），經由 Driver 轉換為週期精確（Cycle-Accurate）的訊號時序驅動 DUT；Monitor 則從介面還原交易並同時送入獨立開發的黃金參考模型（Golden Reference Model）與 Scoreboard 進行即時比對。將測試意圖與腳位時序解耦，不僅確保錯誤於發生當下即被捕獲，也讓協定變動僅影響底層元件。"
+        },
+        {
+          "heading": "SystemVerilog Assertions 的即時與並行時序語意（SVA Semantics）",
+          "explanation": "SVA 提供立即斷言（Immediate Assertion，檢查單一時間點的布林條件）與並行斷言（Concurrent Assertion，依取樣時脈跨多週期評估序列與屬性）。並行斷言於模擬事件排程的 Preponed Region 取樣訊號，天然免疫於 RTL 與 Testbench 間的競爭條件（Race Condition）。搭配非重疊蘊含（|=>）與重疊蘊含（|->）運算子，並透過 bind 語法無侵入掛載於 DUT 內部節點，可將除錯時間從數小時的波形回溯縮短至精確的錯誤週期。"
+        }
+      ],
+      "equations": [
+        {
+          "name": "驗證缺陷發現收斂模型（Goel-Okumoto Reliability Growth Model）",
+          "formula": "N(t) = a * (1 - exp(-b * t)) ;  lambda(t) = dN/dt = a * b * exp(-b * t)",
+          "variables": "N(t)：截至時間 t 累計發現之缺陷數；a：設計初始潛在總缺陷數估算值；b：單位時間缺陷發現率常數（1/week）；lambda(t)：時間 t 的瞬時缺陷發現速率（bugs/week）。",
+          "workedExample": "假設某子系統依歷史專案與初期測試擬合出 a = 200 個潛在 RTL 缺陷、b = 0.25 /week。第 12 週時累計發現缺陷數 N(12) = 200 * (1 - e^-3) = 190.0 個，推估殘餘缺陷約 10 個，此時瞬時發現速率 lambda(12) = 200 * 0.25 * e^-3 = 2.49 bugs/week。若簽核門檻要求殘餘率低於 1% 且發現速率低於 0.5 bugs/week，則需持續強化隨機激勵與覆蓋率收斂至約第 19 週（N(19) ≈ 198.3）。"
+        },
+        {
+          "name": "並行斷言監控開銷與模擬吞吐量模型（SVA Simulation Overhead）",
+          "formula": "T_sim = (N_cycles / f_sim_base) * (1 + k_sva * N_active_threads)",
+          "variables": "T_sim：總模擬牆鐘時間（s）；N_cycles：模擬時脈週期總數；f_sim_base：無斷言時之基準模擬速率（cycles/s）；k_sva：單一活躍斷言執行緒之平均開銷係數；N_active_threads：每週期並發啟動之斷言執行緒數。",
+          "workedExample": "某回歸測試需模擬 N_cycles = 1.0e7 週期，基準模擬速率 f_sim_base = 20,000 cycles/s（基準耗時 500 s）。若設計中掛載 600 條設計良好、僅於有效交易時觸發的 SVA，平均每週期僅 30 個活躍執行緒（k_sva = 0.005），則 T_sim = 500 * (1 + 0.005 * 30) = 575 s（僅增 15%）。反之若撰寫缺乏前提條件的無界延遲斷言（如 ##[1:$]），導致活躍執行緒膨脹至 400 個，耗時將暴增至 1,500 s。"
+        }
+      ],
+      "flowSteps": [
+        {
+          "step": "1. 規格拆解與驗證特徵建檔",
+          "detail": "逐條審查架構與微架構規格書，識別介面協定、狀態機轉移、錯誤處理與邊界條件，為每個需求賦予可追蹤編號並記入 vPlan。"
+        },
+        {
+          "step": "2. 測試平台架構與參考模型實作",
+          "detail": "建置分層 Testbench（Generator / Driver / Monitor / Scoreboard），並以獨立團隊或獨立演算法（SystemVerilog 或 C/C++ via DPI-C）撰寫黃金參考模型，避免複製 RTL 錯誤假設。"
+        },
+        {
+          "step": "3. SVA 協定與微架構斷言掛載",
+          "detail": "針對介面握手（如 AXI4 VALID/READY 穩定性）、FIFO 上下溢位、仲裁互斥性與單熱編碼（One-Hot）撰寫 SVA 屬性，使用 bind 檔案獨立掛載而不修改可合成 RTL。"
+        },
+        {
+          "step": "4. 冒煙測試與定向邊界測試（Smoke & Directed Tests）",
+          "detail": "先執行基本重置、暫存器讀寫與主資料路徑冒煙測試確認環境連通，再針對重置釋放、背壓（Backpressure）、錯誤注入與跨頁邊界撰寫定向測試。"
+        },
+        {
+          "step": "5. 夜間回歸與 vPlan 追蹤收斂",
+          "detail": "將通過測試納入自動化夜間回歸（Nightly Regression），每日彙整失敗日誌、斷言觸發統計與缺陷收斂曲線，動態修訂 vPlan 與補齊漏測項目。"
+        }
+      ],
+      "tradeoffs": [
+        {
+          "option": "定向測試（Directed Testing）",
+          "performance": "初期除錯效率高，針對明確情境可於數分鐘內驗證基本路徑",
+          "power": "運算資源消耗低，無需大型隨機回歸農場",
+          "area": "測試碼隨特徵組合呈指數成長，長期維護成本高昂",
+          "bestUseCase": "設計初期冒煙測試、暫存器預設值檢查與特定缺陷回歸重現（Bug Repro）"
+        },
+        {
+          "option": "交易級分層自檢測試平台（Transaction-Level Self-Checking TB）",
+          "performance": "開發前期建置時間較長，但中後期大量測試可自動判讀通過與否",
+          "power": "模擬器記憶體與 CPU 負荷適中，可搭配 DPI-C 加速參考模型運算",
+          "area": "元件高度模組化，介面變動僅需修改底層 Driver/Monitor",
+          "bestUseCase": "具備複雜資料路徑與多重介面協定的中大型 IP 與子系統驗證"
+        },
+        {
+          "option": "斷言導向白箱驗證（Assertion-Based White-Box via SVA Bind）",
+          "performance": "錯誤可於內部異常發生的第一週期即刻定位，大幅壓縮除錯時間；亦可直接重用於形式驗證",
+          "power": "過多無界時序斷言會拖慢模擬速率，需控管活躍執行緒數",
+          "area": "透過 bind 與 RTL 完全分離，對晶片實體面積為零開銷",
+          "bestUseCase": "匯流排協定合規性檢查、內部佇列/快取一致性不變量與控制邏輯微架構監控"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "空洞通過（Vacuous Pass）掩蓋協定未觸發漏洞",
+          "symptom": "回歸報告顯示所有 SVA 斷言 100% 通過，但在整合測試或矽片上卻發生握手死鎖。",
+          "rootCause": "蘊含運算子（A |-> B）在前提條件 A 從未成立時，依 IEEE 1800 語意會判定為空洞通過（Vacuous Success），導致未曾實際測試到的屬性被誤判為已驗證。",
+          "prevention": "為每條關鍵 assert property 搭配對應的 cover property 確認前提條件確實被觸發，並在模擬器開啟非空洞通過統計報告，將零觸發斷言列為簽核阻擋項。"
+        },
+        {
+          "title": "測試平台與 RTL 共享錯誤規格假設（Mirrored Spec Bug）",
+          "symptom": "區塊級自檢測試平台全數通過且覆蓋率達標，但與第三方 VIP 或系統軟體整合時立即出現協定違規。",
+          "rootCause": "RTL 設計者與驗證工程師共用同一份有歧義的內部筆記，或驗證模型直接照抄 RTL 邏輯而非獨立依標準規格實作，導致雙方「錯在一起」而 Scoreboard 比對一致。",
+          "prevention": "堅持獨立驗證原則（RTL 與參考模型由不同工程師實作），介面協定優先採用經產業認證的商業或開源標準 VIP，並在驗證計畫審查會議中跨團隊逐條核對邊界定義。"
+        },
+        {
+          "title": "跨重置與未初始化 X 態造成斷言誤報或漏報",
+          "symptom": "模擬開始或軟重置期間爆發大量假失敗，或因訊號為 X 態使斷言條件求值為假而漏抓真實錯誤。",
+          "rootCause": "並行斷言未加上 disable iff (!rst_n) 保護，或在重置釋放後缺乏對關鍵控制訊號的 $isunknown() 檢查，使 X 態樂觀傳播（X-Optimism）。",
+          "prevention": "所有並行斷言統一規範 disable iff (!rst_n) 重置語意，針對輸出與控制訊號增設專屬 X-Propagation 檢查斷言，並在回歸中啟用模擬器之 X-Propagation 悲觀模式。"
+        }
+      ],
+      "diagramSpec": {
+        "type": "architecture",
+        "title": "分層自檢測試平台與 SVA Bind 驗證架構",
+        "caption": "交易產生器透過介面驅動 DUT，監控器將匯流排活動同時送往黃金參考模型與比對器，SVA 則以無侵入方式掛載於 DUT 內部進行即時時序檢查。",
+        "nodes": [
+          "vPlan & Test Scenarios",
+          "Transaction Generator",
+          "Pin-Level Driver & Monitor",
+          "DUT RTL + SVA Bind",
+          "Golden Reference Model",
+          "Scoreboard & Coverage Log"
+        ]
+      },
+      "references": [
+        {
+          "tier": "E1",
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Clause 16: Assertions)."
+        },
+        {
+          "tier": "E2",
+          "citation": "Chris Spear & Greg Tumbush, SystemVerilog for Verification: A Guide to Learning the Testbench Language Features, 3rd Edition, Springer."
+        },
+        {
+          "tier": "E3",
+          "citation": "lowRISC OpenTitan Project, Design Verification (DV) Methodology & Assertion Guidelines (opentitan.org/book/doc/contributing/dv)."
+        }
+      ]
+    },
+    {
+      "id": "ch10",
+      "number": "10",
+      "pillar": "P3",
+      "titleZh": "UVM 驗證方法學、約束隨機驗證（CRV）與覆蓋率收斂（Code / Functional Coverage）",
+      "titleEn": "UVM Methodology, Constrained-Random Verification, and Coverage Closure",
+      "tagline": "以標準化可重用 UVM 元件、約束求解器與覆蓋率導向閉環，系統性探索龐大狀態空間並量化驗證完備度。",
+      "summary": "面對數億電晶體與錯綜複雜的並發互動，人工編寫定向測試已無法覆蓋隱蔽的角案例（Corner Cases）。本章深入探討 IEEE 1800.2 統一驗證方法學（UVM）的元件階層、執行階段同步（Phasing）與交易級建模（TLM）介面，說明如何結合約束隨機驗證（CRV）與暫存器抽象層（RAL）高效生成合法且多樣的壓力激勵，並以程式碼覆蓋率與功能覆蓋率雙軌驅動閉環收斂，建立具備垂直重用能力的企業級驗證架構。",
+      "handoff": {
+        "upstreamInputs": [
+          "已審查之驗證計畫與覆蓋率目標（vPlan & Coverage Targets）",
+          "DUT RTL 原始碼與標準介面定義（.sv）",
+          "暫存器描述檔（SystemRDL .rdl / IP-XACT .xml，用於自動生成 UVM RAL）",
+          "既有區塊級 UVM Agent 與協定驗證 IP（VIP）"
+        ],
+        "downstreamOutputs": [
+          "跨回歸合併之統一覆蓋率資料庫（UCDB / .vdb）與覆蓋率收斂報告",
+          "可垂直重用之 UVM 驗證環境與 Virtual Sequence 函式庫（.sv）",
+          "經同儕審查之覆蓋率豁免清單（Coverage Exclusion / Waiver File）",
+          "區塊級與晶片級動態驗證簽核文件（Dynamic Verification Sign-Off）"
+        ],
+        "keyFormats": [
+          ".sv",
+          "IEEE 1800.2-2020 (UVM)",
+          "UCDB / .vdb",
+          "SystemRDL .rdl",
+          "vPlan .xml"
+        ]
+      },
+      "corePrinciples": [
+        {
+          "heading": "UVM 階層架構、Phasing 同步與 Factory 覆寫機制",
+          "explanation": "UVM 將測試平台嚴格劃分為靜態結構元件（uvm_component：Test、Env、Agent、Sequencer、Driver、Monitor、Scoreboard）與動態資料物件（uvm_object：Sequence Item、Sequence）。透過標準化執行階段（build_phase 由上而下建置、connect_phase 由下而上連線、run_phase 並發執行）搭配 uvm_config_db 與 Factory 機制，工程師無需修改原始環境程式碼，即可在不同測試案例中抽換特定 Driver 行為或注入錯誤封包，實現高度模組化與垂直重用。"
+        },
+        {
+          "heading": "約束隨機驗證（CRV）與分布權重控管",
+          "explanation": "CRV 透過 SystemVerilog 約束求解器（Constraint Solver）在合法協定與架構邊界內自動生成成千上萬種交易組合，發掘人類工程師未曾設想的並發競爭條件（如快取淘汰同時遭遇匯流排重試）。為防止求解器過度集中於平庸的「中間值」，需搭配 dist 權重分布、solve-before 求解順序控制與分層 Virtual Sequence，刻意拉高邊界值（0、最大值、滿佇列、背壓切換）的出現機率，並保留隨機種子（Random Seed）確保任何失敗皆可百分之百重現。"
+        },
+        {
+          "heading": "雙軌覆蓋率模型與覆蓋率導向閉環（CDV Closure）",
+          "explanation": "驗證完備度必須同時仰賴程式碼覆蓋率（Code Coverage：Line、Branch、Condition、FSM、Toggle，由模擬器自動萃取，衡量 RTL 實作被執行程度）與功能覆蓋率（Functional Coverage：Covergroup 與 Cross，依規格人工建模，衡量設計意圖是否全數測得）。覆蓋率導向驗證（CDV）透過自動化回歸分析覆蓋率缺口（Coverage Holes），反向調整約束條件、補寫定向序列或標註不可達邏輯（Unreachable Exclusion），直至兩項指標同步達標。"
+        }
+      ],
+      "equations": [
+        {
+          "name": "交叉覆蓋率狀態空間與隨機取樣次數估算（Cross-Coverage Coupon Collector Bound）",
+          "formula": "N_cross = Product(B_i) ;  E[N_samples] ≈ N_cross * (ln(N_cross) + gamma)",
+          "variables": "B_i：第 i 個 Coverpoint 的有效倉數（Bins）；N_cross：交叉覆蓋點總組合數；E[N_samples]：在均勻隨機假設下填滿全部組合所需之期望有效交易次數；gamma ≈ 0.5772（Euler-Mascheroni 常數）。",
+          "workedExample": "假設某 DMA 通道的 Cross Coverage 結合突發長度（8 bins）、資料寬度（4 bins）與仲裁優先權（4 bins），則 N_cross = 8 * 4 * 4 = 128 種組合。在均勻隨機條件下，填滿全數組合期望需 E[N_samples] ≈ 128 * (ln(128) + 0.5772) = 128 * 5.429 ≈ 695 筆有效交易。若某罕見錯誤組合的觸發機率僅為 0.05%，單靠純隨機則需約 2,000 次獨立事件方有高機率命中，凸顯針對長尾缺口調整 dist 權重或補充定向約束的必要性。"
+        },
+        {
+          "name": "多維度加權驗證覆蓋率指標（Weighted Verification Coverage）",
+          "formula": "C_total = Sum(w_i * C_i) / Sum(w_i)",
+          "variables": "C_i：第 i 項覆蓋率指標之達成百分比（如 Line、Branch、FSM、Functional、Toggle）；w_i：依驗證簽核政策設定之權重係數；C_total：綜合加權覆蓋率。",
+          "workedExample": "某子系統簽核前測得 Line = 98.5%（w=2）、Branch = 95.0%（w=2）、FSM = 100.0%（w=2）、Functional = 92.0%（w=3）、Toggle = 88.0%（w=1），則 C_total = (2*98.5 + 2*95.0 + 2*100.0 + 3*92.0 + 1*88.0) / 10 = 95.1%。實務簽核不僅看加權總分，更強制要求關鍵單項（特別是 Functional 與 FSM）不可低於個別門檻，避免高 Line Coverage 掩蓋未測功能。"
+        }
+      ],
+      "flowSteps": [
+        {
+          "step": "1. UVM 驗證環境、Agent 與 RAL 建置",
+          "detail": "依介面協定建立 Active/Passive Agent 與 TLM 連線，並從 SystemRDL/IP-XACT 自動產生 UVM Register Abstraction Layer（RAL），支援前門（匯流排）與後門（HDL 路徑）暫存器驗證。"
+        },
+        {
+          "step": "2. Sequence 階層與約束模型開發",
+          "detail": "建立基礎交易序列、錯誤注入序列與跨介面協調的 Virtual Sequence，結合約束條件與權重分布產生涵蓋正常與極端壓力的隨機流量。"
+        },
+        {
+          "step": "3. 大規模隨機種子回歸（Multi-Seed Regression）",
+          "detail": "於運算叢集以數百至數千組不同 Random Seed 平行執行回歸，收集模擬日誌、斷言結果與各測試之獨立覆蓋率資料庫。"
+        },
+        {
+          "step": "4. 覆蓋率合併、排序與缺口分析（Ranking & Hole Analysis）",
+          "detail": "合併所有回歸之 UCDB/.vdb，利用覆蓋率排序（Test Ranking）剔除冗餘測試以縮短回歸時間，並針對未命中之 Bin 與未執行分支追查根因（約束過嚴、激勵不足或真實 RTL 死碼）。"
+        },
+        {
+          "step": "5. 覆蓋率收斂、豁免審查與簽核",
+          "detail": "透過微調約束、新增定向序列或以形式驗證證明不可達（UNR）來消除缺口；所有覆蓋率豁免（Waiver）須附技術佐證並經跨團隊審查後方可簽核。"
+        }
+      ],
+      "tradeoffs": [
+        {
+          "option": "純約束隨機驗證（Pure CRV）",
+          "performance": "初期能快速發掘大量非預期並發缺陷，但後期進入長尾期收斂極慢",
+          "power": "回歸叢集 CPU 與授權（License）消耗高，需妥善控管無效隨機週期",
+          "area": "測試程式碼精簡，維護複雜度集中於約束模型",
+          "bestUseCase": "驗證中前期壓力測試與發掘未知微架構競爭條件"
+        },
+        {
+          "option": "覆蓋率導向驗證（Coverage-Driven Verification, CDV）",
+          "performance": "結合隨機探索與覆蓋率回饋修正，於中後期能可預測地收斂至 98%–100% 目標",
+          "power": "透過 Test Ranking 精簡回歸集，大幅降低重複模擬之算力浪費",
+          "area": "需投入額外人力撰寫精準 Functional Covergroup 與維護 vPlan 映射",
+          "bestUseCase": "標準商用 IP 與高可靠度 SoC 主流程驗證簽核"
+        },
+        {
+          "option": "區塊至系統垂直重用（Block-to-SoC Vertical Reuse）",
+          "performance": "將區塊級 Passive Agent、Scoreboard 與 RAL 直接升格至系統級環境，縮短整合驗證準備期",
+          "power": "系統級模擬速度較慢，需停用非必要低階監控以維持吞吐量",
+          "area": "前期必須嚴格遵守 UVM 命名、Config DB 與獨立封裝規範，避免路徑硬編碼",
+          "bestUseCase": "多子系統大型 SoC 與世代演進型晶片產品線"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "過度約束（Over-Constraining）造成無解或角案例盲區",
+          "symptom": "隨機化呼叫回傳失敗（randomize() == 0），或回歸跑了數萬個種子卻始終無法觸發特定邊界狀態。",
+          "rootCause": "在基底類別中寫死過多硬約束（Hard Constraint），或不同子類別約束彼此衝突，使求解器將合法但罕見的極端組合完全排除於解空間之外。",
+          "prevention": "區分協定必守之硬約束與情境偏好之軟約束（soft constraint），在測試中強制檢查 randomize() 回傳值，並定期檢查 Covergroup 分佈直方圖以偵測隱性偏差。"
+        },
+        {
+          "title": "高 Code Coverage 掩蓋低 Functional Coverage 的假性收斂",
+          "symptom": "Line 與 Branch Coverage 雙雙突破 98%，但流片後客戶在特定組合模式下仍遭遇功能失效。",
+          "rootCause": "Code Coverage 僅能反映「已寫出的 RTL 是否被執行」，完全無法偵測「規格要求但 RTL 漏寫」的功能，也無法反映多個模組同時進入特定狀態的跨模組交互組合。",
+          "prevention": "堅持以規格為基礎由獨立驗證工程師設計 Functional Covergroup 與 Cross Coverage，並將兩類覆蓋率同時納入 Tape-Out 簽核硬門檻。"
+        },
+        {
+          "title": "UVM Objection 濫用導致效能低落或模擬提早結束",
+          "symptom": "交易尚未離開 DUT 管線模擬即終止（漏抓最後幾筆錯誤），或因高頻率呼叫 raise/drop_objection 使模擬速度驟降。",
+          "rootCause": "將 Objection 放在每一筆 Sequence Item 層級頻繁舉起放下，或未設定合理的 drain_time 讓管線內剩餘交易排空。",
+          "prevention": "僅在 Test 或頂層 Virtual Sequence 邊界管理 Objection，搭配適當的 phase_ready_to_end 或 drain_time，並於 check_phase 驗證 Scoreboard 內部佇列已完全清空。"
+        }
+      ],
+      "diagramSpec": {
+        "type": "architecture",
+        "title": "UVM 驗證環境與覆蓋率導向閉環收斂架構",
+        "caption": "頂層 Test 透過 Virtual Sequence 與 RAL 驅動 UVM Agent，Monitor 收集交易送往 Scoreboard 與 Functional Coverage，再經由回歸覆蓋率分析回饋修正約束以達成收斂。",
+        "nodes": [
+          "uvm_test & Virtual Sequence",
+          "UVM RAL & Config DB",
+          "UVM Agent (Seqr / Drv / Mon)",
+          "DUT Interface & RTL",
+          "TLM Scoreboard & Ref Model",
+          "UCDB Merge & Closure Feedback"
+        ]
+      },
+      "references": [
+        {
+          "tier": "E1",
+          "citation": "IEEE Std 1800.2-2020, IEEE Standard for Universal Verification Methodology Language Reference Manual."
+        },
+        {
+          "tier": "E2",
+          "citation": "Accellera Systems Initiative, Universal Verification Methodology (UVM) 1.2 User's Guide."
+        },
+        {
+          "tier": "E3",
+          "citation": "lowRISC OpenTitan Project, UVM Common IP Verification Library (cip_lib) & Coverage Closure Guidelines."
+        }
+      ]
+    },
+    {
+      "id": "ch11",
+      "number": "11",
+      "pillar": "P3",
+      "titleZh": "形式驗證（Formal Verification）、靜態檢查（Lint）與等價性驗證（LEC）",
+      "titleEn": "Formal Verification, Static Lint Checking, and Logic Equivalence Checking",
+      "tagline": "無需測試向量即可透過數學求解窮舉狀態空間與比對布林等價性，徹底根除動態模擬難以觸及的深層缺陷。",
+      "summary": "動態模擬受限於模擬速度與測試向量覆蓋度，本質上只能「證明錯誤存在」，難以「證明錯誤不存在」。本章系統介紹三大靜態與形式簽核技術：首先以 RTL Lint 與跨時脈域（CDC/RDC）靜態檢查在設計最早期攔截語意與亞穩態風險；其次透過模型檢查（Model Checking）與 SAT/SMT 求解器對控制邏輯、仲裁器與安全屬性進行窮舉式數學證明；最後以邏輯等價性驗證（LEC）確保 RTL 經合成、掃描插入、實體繞線與手動 ECO 轉換後，功能與黃金參考設計嚴格一致。",
+      "handoff": {
+        "upstreamInputs": [
+          "RTL 原始碼（.sv / .v）與時脈、重置及時序例外定義（.sdc / Clock-Reset Spec）",
+          "形式屬性與環境假設檔（SVA Assert / Assume / Cover，.sva）",
+          "合成後網表、DFT 插入後網表與實體繞線後網表（Gate Netlists .v）",
+          "合成工具導引檔（.svf）與低功耗意圖檔（UPF，IEEE 1801）"
+        ],
+        "downstreamOutputs": [
+          "零未豁免違規之 RTL Lint 與 CDC/RDC 簽核報告（Clean Sign-Off Report）",
+          "形式驗證證明矩陣（Full Proof / Bounded Proof / CEX Trace）",
+          "RTL-to-Gate 與 Gate-to-Gate 邏輯等價性簽核報告（LEC Passing Report）",
+          "反例波形檔（Counterexample VCD/FSDB）供 RTL 根因定位與動態回歸重現"
+        ],
+        "keyFormats": [
+          ".sv / .v",
+          ".sva",
+          ".svf / .do",
+          "UPF (IEEE 1801)",
+          "VCD / FSDB (CEX)"
+        ]
+      },
+      "corePrinciples": [
+        {
+          "heading": "靜態規則檢查與跨時脈/重置域分析（Lint, CDC & RDC）",
+          "explanation": "RTL Lint 不需模擬激勵，直接解析抽象語法樹（AST）即可抓出隱式鎖存器（Inferred Latch）、位寬截斷、多驅動衝突與模擬/合成不一致（Simulation-Synthesis Mismatch）等高危缺陷。進階結構分析則涵蓋跨時脈域（CDC）與跨重置域（RDC）：透過追蹤非同步時脈邊界，檢查單一位元是否具備兩級以上同步器、多位元匯流排是否採用格雷碼或非同步 FIFO 保護，並偵測重聚斂（Reconvergence）導致的資料錯位，防止矽片出現難以重現的亞穩態（Metastability）故障。"
+        },
+        {
+          "heading": "模型檢查、有界證明與複雜度抽象控管（Model Checking & Abstraction）",
+          "explanation": "形式屬性驗證（FPV）將 RTL 轉為有限狀態轉移系統，運用 SAT/SMT 求解器與 IC3/PDR 等演算法，在所有符合 assume 約束的輸入序列下窮舉驗證 assert 屬性是否永恆成立。一旦發現違規，工具會輸出最短路徑反例（Counterexample, CEX）。面對大型資料路徑造成的狀態空間爆炸（State-Space Explosion），工程師須運用參數縮減（縮小佇列深度或資料寬度）、黑箱化（Black-Boxing）與切點（Cut-Point）抽象技術，確保核心控制不變量達成完整證明（Full Proof）或具足夠深度的有界證明（Bounded Proof）。"
+        },
+        {
+          "heading": "組合與循序邏輯等價性驗證（Combinational & Sequential LEC）",
+          "explanation": "在前端合成、時脈閘控（Clock Gating）、掃描鏈插入、實體繞線最佳化乃至後期金屬層 ECO 過程中，任何工具誤最佳化或人工改錯網表都會釀成流片災難。組合 LEC 先透過名稱與結構映射將 Golden 與 Revised 設計的所有暫存器與主要輸出配對為比對點（Compare Points），將電路切割為獨立組合邏輯錐體（Logic Cones），再以布林求解器驗證每對錐體在所有輸入組合下皆完全等價。當設計套用重定時（Retiming）或循序最佳化導致暫存器邊界改變時，則需升級採用循序等價性檢查（SLEC）。"
+        }
+      ],
+      "equations": [
+        {
+          "name": "有限狀態機狀態空間上界與抽象化壓縮比（State-Space Bound）",
+          "formula": "|S| <= 2^(N_ff) ;  R_compress = 2^(N_ff_orig - N_ff_abs)",
+          "variables": "|S|：設計可達狀態總數上界；N_ff：設計中正反器總位元數；N_ff_orig / N_ff_abs：抽象化前後之正反器位元數；R_compress：狀態空間壓縮倍率。",
+          "workedExample": "某匯流排橋接器含 16 筆 64-bit 資料緩衝區與 32 位元控制狀態，總計 N_ff_orig = 1,056 個正反器，狀態上界達 2^1056，任何模擬或直接模型檢查皆無法窮舉。透過形式驗證抽象化，將資料寬度參數縮減為 2-bit、緩衝區深度縮為 4 筆（保留滿/空/繞回等所有控制邊界），正反器降至 N_ff_abs = 40，狀態空間壓縮達 2^1016 倍，使 SAT/PDR 引擎可於數分鐘內完成無死鎖與資料完整性之完整數學證明。"
+        },
+        {
+          "name": "組合邏輯等價性驗證之布林可滿足性條件（LEC Miter SAT Condition）",
+          "formula": "M_i(X) = F_gold_i(X) XOR F_rev_i(X) ;  Equivalent iff M_i(X) is UNSAT for all X",
+          "variables": "X：比對點 i 之邏輯錐體輸入向量（主要輸入與上游正反器輸出）；F_gold_i / F_rev_i：黃金設計與待測網表在比對點 i 的布林函數；M_i(X)：Miter 電路輸出；UNSAT：無任何輸入組合可使輸出為 1。",
+          "workedExample": "某區塊合成後網表含 48,000 個暫存器與主要輸出比對點。LEC 工具將全電路拆解為 48,000 個獨立組合錐體並建構 Miter 電路。若其中 47,999 個錐體求解皆為 UNSAT，僅第 18,420 號錐體回傳 SAT，工具將立即給出具體反例向量 X*（使 F_gold(X*)=1 且 F_rev(X*)=0），工程師數秒內即可定位為合成階段不當套用多週期約束或反相重映射錯誤，完全無需耗時數天跑完閘級模擬。"
+        }
+      ],
+      "flowSteps": [
+        {
+          "step": "1. RTL Lint 與可合成性清理",
+          "detail": "於 RTL 凍版前持續執行靜態 Lint 規則集（鎖存器、位寬、競爭條件、重置完整性），修復實質缺陷並為合理設計例外建立具時效性的審查豁免。"
+        },
+        {
+          "step": "2. CDC 與 RDC 結構簽核",
+          "detail": "匯入正式時脈與重置定義檔，執行跨時脈域與跨重置域拓撲分析，驗證所有非同步介面均具備合規同步器與格雷碼/握手協議，並檢查重置釋放順序。"
+        },
+        {
+          "step": "3. 形式驗證環境建模與屬性驗證（FPV）",
+          "detail": "針對仲裁器、快取一致性控制器、安全開關與匯流排橋接器撰寫 SVA 屬性與合法輸入假設（assume），執行模型檢查並分析所有反例波形（CEX）。"
+        },
+        {
+          "step": "4. 複雜度收斂與抽象證明（Proof Convergence）",
+          "detail": "對未收斂（Inconclusive / Undetermined）屬性運用參數化縮減、輔助不變量（Helper Assertions）與切點抽象，達成 Full Proof 或經審查認可的 Bounded Depth。"
+        },
+        {
+          "step": "5. 多階段邏輯等價性簽核（Multi-Stage LEC）",
+          "detail": "依序執行 RTL-vs-Post-Synthesis、Post-Synthesis-vs-Post-DFT（含測試模式約束如 scan_en=0）、Post-DFT-vs-Post-PnR 與 Pre-ECO-vs-Post-ECO 等價性比對，並納入 UPF 電源域隔離與電位轉換器檢查。"
+        }
+      ],
+      "tradeoffs": [
+        {
+          "option": "靜態 Lint 與 CDC/RDC 檢查",
+          "performance": "執行速度極快（分鐘級），可整合至每日 CI 流程即時攔截低級錯誤與亞穩態風險",
+          "power": "算力需求極低，單機多核即可完成大型子系統分析",
+          "area": "無法驗證功能演算法正確性，且規則設定不當易產生大量雜訊警告",
+          "bestUseCase": "全晶片所有 RTL 模組的必備早期門禁與簽核檢查"
+        },
+        {
+          "option": "形式屬性驗證（Formal Property Verification, FPV）",
+          "performance": "對控制密集型模組可提供 100% 窮舉證明，迅速發現深層死鎖與安全漏洞",
+          "power": "求解器對大型運算與記憶體陣列易遇狀態空間爆炸，需高記憶體伺服器",
+          "area": "撰寫精準環境假設與抽象模型需具備高度形式驗證專業能力",
+          "bestUseCase": "仲裁器、匯流排協定橋接、安全權限控制、無死鎖/活鎖證明與覆蓋率不可達（UNR）分析"
+        },
+        {
+          "option": "邏輯等價性驗證（Combinational LEC / Sequential SLEC）",
+          "performance": "取代大部分耗時的無時序閘級功能模擬，以數學保證網表轉換正確無誤",
+          "power": "組合 LEC 執行迅速；SLEC 處理重定時與低功耗最佳化時算力需求顯著提高",
+          "area": "僅證明待測網表等價於黃金參考，無法發現黃金 RTL 本身的規格缺陷",
+          "bestUseCase": "每次合成、DFT 插入、實體 PnR 與流片前/流片後 ECO 之強制簽核"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "過度假設（Over-Constraining Assume）導致虛假證明（False Proof）",
+          "symptom": "形式驗證工具顯示所有屬性皆為綠色 Proven，但系統模擬或矽片上卻發生嚴重協定違規。",
+          "rootCause": "工程師撰寫的 assume property 彼此矛盾或過於嚴苛，無意間封死了合法的輸入情境，甚至使環境退化為無任何合法路徑，導致所有 assert 皆空洞成立。",
+          "prevention": "務必執行假設一致性檢查（Vacuity / Over-Constraint Check）並搭配覆蓋屬性（cover property）確認關鍵場景仍具可達性；同時將模組級 assume 轉為上層整合時的 assert 進行 Assume-Guarantee 交叉驗證。"
+        },
+        {
+          "title": "未經嚴謹審查的 CDC/Lint Waiver 埋下矽片亞穩態風險",
+          "symptom": "晶片於實驗室常溫測試正常，但進入量產高溫或電壓邊界時出現偶發性死當或資料錯亂。",
+          "rootCause": "專案時程壓力下將未解的 CDC 重聚斂（Reconvergence）或多位元未同步警告草率加入 Waiver 清單，未實際確認硬體路徑是否受互斥控制或靜態組態保護。",
+          "prevention": "建立 CDC Waiver 雙重簽核制度（設計與驗證主管共同審查），對每個靜態豁免皆需附上時序或協定互斥證據，並在動態模擬中啟用 CDC 隨機延遲抖動注入（CDC Jitter Injection）驗證容錯能力。"
+        },
+        {
+          "title": "LEC 忽略測試模式約束或 Don't-Care 差異引發漏檢",
+          "symptom": "Post-DFT 或 Post-PnR 網表 LEC 出現數百個不匹配點，或因錯誤設死腳位而漏抓真實 ECO 失誤。",
+          "rootCause": "比對 Post-DFT 網表時未正確設定功能模式常數（如 test_mode=0、scan_enable=0），或合成階段將 RTL 中未定義的 X 賦值（Don't-Care）最佳化為特定常數，而未比對 RTL 實際功能邊界。",
+          "prevention": "標準化 LEC 腳本模板，嚴格核對所有強制常數（Pin Constraints）與黑箱清單（Black-Box List）是否合理，確保每個比對點均經 Mapped 且無未解釋之 Abort Point。"
+        }
+      ],
+      "diagramSpec": {
+        "type": "flow",
+        "title": "靜態檢查、形式證明與等價性簽核流程",
+        "caption": "RTL 先經 Lint 與 CDC/RDC 靜態清理，並行展開 SVA 形式模型檢查，後續每次合成、DFT 與實體繞線網表轉換皆須通過 LEC 數學等價性簽核。",
+        "nodes": [
+          "RTL (.sv) & Constraints (.sdc / UPF)",
+          "Static Lint & CDC / RDC Sign-Off",
+          "Formal Model Checking (FPV & CEX)",
+          "Post-Synth / Post-DFT / Post-PnR Netlists",
+          "LEC / SLEC Equivalence Sign-Off"
+        ]
+      },
+      "references": [
+        {
+          "tier": "E1",
+          "citation": "IEEE Std 1800-2023 (SystemVerilog Formal Semantics) & IEEE Std 1801-2018 (Unified Power Format, UPF)."
+        },
+        {
+          "tier": "E2",
+          "citation": "Erik Seligman, Tom Schubert & M. V. Achutha Kiran Kumar, Formal Verification: An Essential Toolkit for Modern VLSI Design, Morgan Kaufmann."
+        },
+        {
+          "tier": "E2",
+          "citation": "Edmund M. Clarke Jr., Orna Grumberg, Daniel Kroening, Doron Peled & Helmut Veith, Model Checking, 2nd Edition, MIT Press."
+        }
+      ]
+    },
+    {
+      "id": "ch12",
+      "number": "12",
+      "pillar": "P3",
+      "titleZh": "硬體加速模擬（Emulation / FPGA Prototyping）與 DFT（Scan / ATPG / MBIST / JTAG）",
+      "titleEn": "Hardware Emulation, FPGA Prototyping, and Design for Testability",
+      "tagline": "在流片前以硬體級速度驗證軟硬體協同運作，並透過可測性設計確保量產晶片於測試機台達成低缺陷逃逸率。",
+      "summary": "軟體 RTL 模擬器的執行速率通常僅數百 Hz 至數 kHz，無法在流片前啟動完整作業系統或執行真實應用負載；同時，即便功能設計零瑕疵，晶圓製造仍無可避免地引入微粒、斷路與橋接等實體缺陷。本章前半部解析硬體模擬器（Emulation）與 FPGA 原型平台如何將系統驗證推升至 MHz 級別以實現軟硬體左移（Shift-Left）整合；後半部深入可測性設計（DFT）核心架構，涵蓋掃描鏈與壓縮邏輯、ATPG 故障模型、記憶體內建自測（MBIST）與 JTAG/IJTAG 標準存取機制，量化呈現測試覆蓋率如何直接決定量產缺陷水準（DPPM）與測試成本。",
+      "handoff": {
+        "upstreamInputs": [
+          "已驗證 SoC RTL 原始碼（.sv）與韌體/作業系統開機映像（Boot ROM / OS Kernel）",
+          "合成後閘級網表（.v）、標準元件庫（.lib）與記憶體編譯器模型（SRAM .lib / MBIST Spec）",
+          "可測性架構規劃書（Scan Channel 數、ATPG 覆蓋率目標、JTAG/IJTAG 腳位與測試功耗預算）",
+          "晶片封裝腳位分配與自動測試設備（ATE）通道頻寬及向量記憶體限制"
+        ],
+        "downstreamOutputs": [
+          "硬體加速軟硬體協同驗證報告與系統效能基準數據（Pre-Silicon SW/HW Bring-Up）",
+          "含完整掃描鏈、壓縮邏輯、MBIST 與 JTAG/IJTAG 之 DFT 網表（.v）及測試模式時序約束（Test .sdc）",
+          "量產自動測試向量檔（STIL / WGL / EVCD）與邊界掃描描述檔（BSDL）",
+          "Stuck-At、At-Speed Transition 故障覆蓋率報告與良率缺陷水準（DPPM）評估"
+        ],
+        "keyFormats": [
+          "STIL (IEEE 1450) / WGL",
+          "IEEE 1149.1 (JTAG) / IEEE 1687 (IJTAG)",
+          "BSDL / CTL (IEEE 1450.6)",
+          "Gate Netlist .v / Test .sdc / SDF"
+        ]
+      },
+      "corePrinciples": [
+        {
+          "heading": "硬體模擬器與 FPGA 原型的軟硬體左移驗證（Emulation vs. FPGA Prototyping）",
+          "explanation": "面對十億電晶體級 SoC，軟體模擬跑完一秒作業系統開機可能需要數月。硬體模擬器（Hardware Emulator）將 RTL 編譯至專用處理器陣列或客製 FPGA 叢集，以 0.5–5 MHz 運行且保留接近 100% 內部訊號全波形可視性與快速編譯週期，最適合硬體除錯、動態功耗分析與驗證加速器（ICE / Transactor）。FPGA 原型平台則將設計切割至商用高階 FPGA 板卡，以 10–100+ MHz 運行，雖編譯耗時且除錯探針受限，卻能在流片前數個月提前讓軟體團隊開發驅動程式、韌體與系統效能調校。"
+        },
+        {
+          "heading": "全掃描架構、故障模型與測試壓縮機制（Scan DFT, Fault Models & Compression）",
+          "explanation": "可測性設計的核心是提升內部節點的可控制性（Controllability）與可觀測性（Observability）。全掃描（Full-Scan）將一般正反器替換為掃描正反器（Scan Flip-Flop）並串接成掃描鏈，在 Shift 階段移入測試向量、於 Capture 階段切換回功能路徑擷取回應、再移出比對。ATPG 工具依此產生涵蓋靜態固定故障（Stuck-At Fault）與實速轉態故障（At-Speed Transition / Path-Delay Fault，透過片上時脈控制器 OCC 產生雙脈衝實速擷取）之測試集。為降低龐大測試資料量與 ATE 機台測試時間，先進設計普遍在外部測試腳位與內部掃描鏈之間導入解壓縮器與壓縮器（如 EDT / OPMISR），達成 20 倍至 100 倍以上之測試壓縮比。"
+        },
+        {
+          "heading": "記憶體內建自測與 JTAG/IJTAG 分層存取（MBIST & IEEE 1149.1/1687）",
+          "explanation": "先進製程 SoC 晶片面積常有超過 50% 為高密度嵌入式 SRAM，因結構緊湊且易受鄰近單元耦合與動態讀寫干擾影響，無法以一般邏輯掃描測試涵蓋，須透過記憶體內建自測（MBIST）控制器以實速執行 March 演算法（如 March C-、March SS）偵測卡死、耦合與位址解碼缺陷，並搭配冗餘修補（BIRA / BISR）提升良率。晶片內所有 DFT 儀器（MBIST、Scan 壓縮、PLL/SerDes 監控器與熔絲燒錄介面）則統一透過 IEEE 1149.1（JTAG TAP 控制器）與 IEEE 1687（IJTAG 動態可重組掃描網路）進行標準化存取與診斷。"
+        }
+      ],
+      "equations": [
+        {
+          "name": "Williams-Brown 缺陷逃逸水準模型（Defect Level vs. Yield & Fault Coverage）",
+          "formula": "DL = 1 - Y^(1 - T) ;  DPPM = DL * 10^6",
+          "variables": "DL：通過測試之出貨晶片仍含製造缺陷的機率（Defect Level）；Y：晶圓/裸晶真實製造良率（0 < Y < 1，視製程節點與晶片面積而定）；T：測試向量之故障覆蓋率（0 <= T <= 1）；DPPM：每百萬顆出貨晶片之不良品數。",
+          "workedExample": "假設某先進製程大型 SoC 初期量產良率 Y = 0.70（70%）。若 ATPG 故障覆蓋率僅 T = 0.90（90%），則 DL = 1 - 0.70^0.10 = 0.0350，相當於 35,000 DPPM（每百顆就有 3.5 顆壞片逃逸至客戶端）。當覆蓋率提升至 T = 0.995（99.5%）時，DL = 1 - 0.70^0.005 = 0.00178，降至 1,780 DPPM；若要滿足車用電子 < 100 DPPM 門檻，在 Y = 0.70 下故障覆蓋率須達 99.97% 以上，並須結合 Cell-Aware ATPG 針對標準元件內部缺陷建模。"
+        },
+        {
+          "name": "掃描測試機台時間與測試壓縮效益估算（Scan Test Time）",
+          "formula": "T_test = N_pat * (L_chain / f_shift + N_cap / f_cap) ;  L_chain = ceil(N_ff / (N_ch * R_comp))",
+          "variables": "T_test：單組測試向量之 ATE 執行時間（s）；N_pat：測試向量組數；L_chain：最長內部掃描鏈長度；f_shift：掃描移位頻率（Hz）；N_cap：擷取週期數；f_cap：實速擷取頻率（Hz）；N_ff：掃描正反器總數；N_ch：外部掃描通道數；R_comp：壓縮倍率。",
+          "workedExample": "假設晶片含 N_ff = 1,000,000 個掃描正反器、外部配置 N_ch = 20 組掃描輸入/輸出通道、N_pat = 5,000 組向量、移位頻率 f_shift = 50 MHz、實速擷取 N_cap = 2 週期於 f_cap = 1 GHz。未壓縮時（R_comp = 1），L_chain = 50,000，移位主導耗時 T_test ≈ 5,000 * (50,000 / 50e6) = 5.0 s。導入 R_comp = 50 倍壓縮後，內部拆為 1,000 條短鏈（L_chain = 1,000），測試時間大幅降至 T_test ≈ 0.10 s，直接降低 ATE 機台佔用與量產測試成本。"
+        }
+      ],
+      "flowSteps": [
+        {
+          "step": "1. 硬體模擬器與 FPGA 原型建置及軟硬體 Bring-Up",
+          "detail": "將穩定 RTL 編譯至 Emulation 與 FPGA 平台，透過虛擬周邊（Transactor）與真實介面子卡啟動 Bootloader、OS 與驅動程式，於流片前發掘跨軟硬體架構與效能瓶頸。"
+        },
+        {
+          "step": "2. MBIST、JTAG 與 IJTAG 架構插入",
+          "detail": "依實體分區（Floorplan）為各群組 SRAM 插入共享或獨立 MBIST 控制器與修補邏輯，並整合 IEEE 1149.1 TAP 與 IEEE 1687 IJTAG 網路以統一管理所有片上測試儀器。"
+        },
+        {
+          "step": "3. 掃描鏈插入、壓縮整合與 DFT DRC 檢查",
+          "detail": "於合成或後端階段進行 Scan Stitching（配合實體擺放做 Scan Reordering 減少繞線擁塞）、插入壓縮邏輯與片上實速時脈控制器（OCC），並清除所有阻礙掃描移位的 DFT DRC 違規（如未受控之非同步重置或內部產生時脈）。"
+        },
+        {
+          "step": "4. 多故障模型 ATPG 向量生成與測試功耗控管",
+          "detail": "產生 Stuck-At、At-Speed Transition（LOC/LOS）與 Cell-Aware ATPG 向量，套用低功耗移位（Low-Power Shift / Clock Gating）與靜態/動態壓降限制，在故障覆蓋率、向量體積與測試功耗間取得平衡。"
+        },
+        {
+          "step": "5. 含時序閘級測試模擬與 ATE 向量交付",
+          "detail": "以 Post-PnR 網表搭配極端製程角落之 SDF 反標延遲執行 STIL/WGL 測試向量模擬（Parallel & Serial Gate-Level Simulation），驗證無時序違規與 X 態洩漏後交付測試工程團隊轉檔上機。"
+        }
+      ],
+      "tradeoffs": [
+        {
+          "option": "硬體模擬器（Hardware Emulation）",
+          "performance": "0.5–5 MHz 運行速率，編譯週期短（小時級）且提供近 100% 內部波形全可視性",
+          "power": "專用機櫃資本支出（CapEx）與機房電力散熱成本極高",
+          "area": "對 ASIC 面積無影響，可支援動態功耗估算與龐大設計容量",
+          "bestUseCase": "大型 SoC 系統級硬體除錯、長週期軟硬體協同驗證與功耗剖析"
+        },
+        {
+          "option": "FPGA 原型平台（FPGA Prototyping）",
+          "performance": "10–100+ MHz 接近即時運行，可連接真實外部裝置（PCIe、Ethernet、顯示器）",
+          "power": "單台板卡購置成本遠低於硬體模擬器，可大量複製發放予軟體開發團隊",
+          "area": "多顆 FPGA 跨片切割（Partitioning）與時序收斂工程負擔重，內部除錯可視性低",
+          "bestUseCase": "流片前數月之作業系統、驅動程式、韌體開發與即時效能驗證"
+        },
+        {
+          "option": "高壓縮比 Scan + MBIST + Cell-Aware ATPG",
+          "performance": "可達成 >99% Stuck-At 與 >90% Transition 覆蓋率，顯著壓低量產測試時間與 DPPM",
+          "power": "掃描移位切換率遠高於功能模式，須導入低功耗 ATPG 與分組測試避免 IR Drop 假失敗",
+          "area": "DFT 邏輯（Scan Mux、壓縮器、OCC、MBIST、IJTAG）通常增加 3%–8% 晶片面積（視製程與記憶體比例而定）",
+          "bestUseCase": "所有量產 ASIC / SoC，特別是車用、資料中心與高良率敏感之先進製程晶片"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "Scan Shift 與 Capture 瞬時功耗過高引發 IR Drop 假失敗（Overkill）",
+          "symptom": "良片於 ATE 機台執行掃描測試時大量報錯，降低測試頻率後卻恢復正常，導致無謂良率損失。",
+          "rootCause": "掃描移位期間全晶片正反器以遠高於正常功能模式（可達 3–5 倍）的切換率同步翻轉，造成供電網格（PDN）嚴重動態壓降（Dynamic IR Drop）並拉長組合路徑延遲。",
+          "prevention": "啟用低切換率填充（Low-Power X-Fill）與掃描鏈分組時脈交錯（Staggered Shift Clocks），於 ATPG 階段納入切換活動率上限約束，並在 Sign-Off 階段將最嚴苛測試向量納入動態 IR Drop 分析。"
+        },
+        {
+          "title": "實速測試跨時脈域干擾或未約束假路徑導致 At-Speed 失敗",
+          "symptom": "Stuck-At 低速測試全數通過，但 At-Speed Transition 向量在 SDF 閘級模擬或矽片上頻繁出現時序違規。",
+          "rootCause": "OCC 雙脈衝擷取期間未遮蔽非同步跨時脈域路徑，或功能模式下的多週期路徑（Multi-Cycle Path）與假路徑（False Path）未於 Test SDC 與 ATPG 規則中同步宣告，導致 ATPG 沿不可達假路徑產生實速測試。",
+          "prevention": "在 ATPG 中套用 Named Capture Procedures 與跨時脈域遮蔽（Clock-Domain Masking），將功能端已驗證之 False/Multi-Cycle Path 轉譯至 ATPG 例外清單，並以極端製程角落之 Post-PnR SDF 進行完整閘級驗證。"
+        },
+        {
+          "title": "FPGA 原型與 ASIC 記憶體/重置語意差異掩蓋真實矽片缺陷",
+          "symptom": "韌體在 FPGA 原型平台上穩定運行數週，但回片（Silicon Bring-Up）後立即當機或出現未初始化資料錯誤。",
+          "rootCause": "FPGA 內建 Block RAM 與暫存器於配置完成後預設自動清零，而真實 ASIC SRAM 上電後為隨機未知狀態；此外 FPGA 常將複雜時脈樹簡化，掩蓋了 ASIC 實作中的時脈切換毛刺與重置釋放競爭。",
+          "prevention": "維持單一黃金 RTL 原始碼（透過巨集隔離硬體映射層），於流片前針對上電未初始化、時脈閘控與低功耗休眠喚醒流程，搭配 X-Propagation 模擬與硬體模擬器進行互補驗證。"
+        }
+      ],
+      "diagramSpec": {
+        "type": "architecture",
+        "title": "SoC DFT 整合架構與流片前硬體加速驗證",
+        "caption": "JTAG/IJTAG 統一控制片上 Scan 壓縮邏輯、OCC 實速時脈與 MBIST 控制器，確保量產測試可觀測性，並與流片前 Emulation/FPGA 原型共同構成完整品質防線。",
+        "nodes": [
+          "Emulation / FPGA SW-HW Bring-Up",
+          "IEEE 1149.1 JTAG & 1687 IJTAG TAP",
+          "Scan Decompressor & Compressor",
+          "Full-Scan Chains & OCC At-Speed",
+          "MBIST Controllers & SRAM Repair",
+          "ATE Test Patterns (STIL / WGL)"
+        ]
+      },
+      "references": [
+        {
+          "tier": "E1",
+          "citation": "IEEE Std 1149.1-2013 (JTAG), IEEE Std 1687-2014 (IJTAG), and IEEE Std 1450 (Standard Test Interface Language, STIL)."
+        },
+        {
+          "tier": "E2",
+          "citation": "Laung-Terng Wang, Cheng-Wen Wu & Xiaoqing Wen, VLSI Test Principles and Architectures: Design for Testability, Morgan Kaufmann."
+        },
+        {
+          "tier": "E2",
+          "citation": "Michael L. Bushnell & Vishwani D. Agrawal, Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer."
+        }
+      ]
+    }
+  ]
+}
