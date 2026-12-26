@@ -13,46 +13,51 @@
       page_title: 'IC Design Knowledge Hub | 積體電路設計完整知識中心',
       nav_flow: '全景流程',
       nav_toolchain: 'EDA 工具鏈',
-      nav_chapters: '24 章知識庫',
+      nav_chapters: '24 章圖譜',
       nav_calculators: '工程計算器',
-      nav_paths: '學習路徑與快測',
-      nav_glossary: '雙語術語表',
-      hero_eyebrow: 'Research Swarm Flagship Deliverable · L1 公開工程知識庫',
-      hero_sub: '積體電路設計完整知識中心 · 從系統規格到矽後驗證',
-      hero_desc: '從產品定義與 SoC 架構出發，完整貫穿數位 RTL、低功耗 UPF、UVM 驗證與 DFT、邏輯合成、靜態時序分析（STA）、實體設計與 Tape-Out Signoff，延伸至類比混合訊號、記憶體佈局、先進封裝（CoWoS / Chiplet / UCIe）、ATE 量產測試與矽後除錯。支援全站繁中／英文雙語即時切換。',
-      kpi_pillars_label: '知識架構支柱',
-      kpi_pillars_val: '06 支柱',
-      kpi_pillars_sub: '完整覆蓋 Spec 至 Silicon',
-      kpi_chapters_label: '深度工程章節',
-      kpi_chapters_sub: '每章 7 層結構與雙語內容',
-      kpi_calcs_label: '互動工程工具',
-      kpi_calcs_val: '05 計算器',
+      nav_glossary: '術語表',
+      hero_eyebrow: 'Silicon Engineering Reference Atlas · L1 公開工程規格',
+      hero_sub: '積體電路設計全流程、EDA 工具鏈與先進製程簽核圖譜',
+      hero_desc: '以流程與架構圖示為核心：完整呈現 Front-End（Spec / RTL / UVM / DFT）至 Back-End（Synthesis / STA / P&R / Calibre / RedHawk / CoWoS）工具鏈、24 章專屬工程示意圖與 5 款即時計算工具。',
+      kpi_pillars_label: '全景架構圖譜',
+      kpi_pillars_sub: '每章專屬工程 SVG 示意圖',
+      kpi_tc_label: 'EDA 工具鏈矩陣',
+      kpi_tc_val: '7 FE · 7 BE · 6 Adv',
+      kpi_tc_sub: '含 ≤7nm / GAA / 3D-IC 門禁',
+      kpi_calcs_label: '互動工程計算器',
+      kpi_calcs_val: '05 工具',
       kpi_terms_label: '雙語權威術語',
-      kpi_terms_sub: '附 E1–E3 證據等級標註',
-      flow_title: '端到端 IC 設計全流程互動地圖',
-      flow_subtitle: '點選任一支柱節點即可直接篩選對應章節並跳轉閱讀；箭頭標示上下游主要工程交接檔案格式（Spec / RTL / SDC / Netlist / DEF / GDSII / STDF）。',
-      tc_title: 'IC 設計 EDA 工具鏈：Front-End、Back-End 與先進製程追加簽核',
-      tc_subtitle: '依前端（Front-End）與後端（Back-End）拆解各階段 Synopsys / Cadence / Siemens EDA / Ansys 與開源工具選項，標註業界事實標準（如 Calibre、PrimeTime、RedHawk-SC、Virtuoso、Tessent、Verdi），並獨立區隔先進製程（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）額外必跑的檢查門禁。',
-      chapters_title: '六大支柱 24 章完整技術解析',
-      chapters_subtitle: '支援依支柱篩選或全文關鍵字檢索（按 / 快速聚焦搜尋），點選左側章節檢視完整 7 層工程內容與專屬圖解。',
+      kpi_terms_sub: '全站繁中 / EN 即時切換',
+      flow_title: 'IC 設計全流程多軌互動圖譜（Front-End / Back-End / 先進製程）',
+      flow_subtitle: '點選任一節點直接切換對應章節或工具鏈頁籤；上軌為 Front-End、中軌為 Back-End 與封測、下軌為類比平行軸與先進製程強制門禁。',
+      tc_title: 'EDA 工具鏈矩陣：Front-End、Back-End 與先進製程追加門禁',
+      tc_subtitle: '標註各階段業界事實標準（Calibre / PrimeTime / RedHawk-SC / Virtuoso / Tessent / Verdi）與四家廠牌選項；詳細評析與一手來源採按需展開。',
+      chapters_title: '24 章專屬圖解與工程規格參考',
+      chapters_subtitle: '每章置頂呈現專屬工程 SVG 示意圖與交接契約，細節依「流程 / 原理與公式 / PPA 與地雷 / 來源」分頁呈現，按 / 快速檢索。',
       chapter_search_ph: '搜尋章節、公式、格式或術語...',
-      calc_title: '五大 IC 設計互動工程計算器',
-      calc_subtitle: '即時調整參數觀察時序裕度（Slack）、CMOS 功耗、互連 Elmore 延遲、ADC ENOB 與晶圓良率（GDPW）的物理變化。',
-      paths_title: '三軌學習路徑與 12 題六支柱隨堂快測',
-      paths_subtitle: '依角色目標選擇建議閱讀順序，並透過每支柱 2 題（共 12 題）工程實務快測驗證對關鍵因果鏈的掌握。',
-      quiz_title: 'IC 設計六支柱隨堂快測（12 題實務檢核）',
-      quiz_sub: '每支柱 2 題，點選選項即時顯示工程解析與對應章節；作答進度自動保存。',
-      quiz_reset: '重置測驗',
+      calc_title: '五大 IC 設計即時工程計算器',
+      calc_subtitle: '即時試算 STA Slack、CMOS 功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW）。',
+      paths_title: '工程角色快速索引',
+      paths_subtitle: '依職能快速定位核心參考章節；工程自檢題庫預設收合，需要時再展開。',
+      quiz_drawer_title: '工程自檢題庫（12 題，預設收合 — 點擊展開）',
+      quiz_sub: '每支柱 2 題實務檢核，點選選項即時顯示工程解析；作答進度自動保存。',
+      quiz_reset: '重置自檢',
       glossary_title: 'IC 設計雙語權威術語表（72 詞條）',
-      glossary_subtitle: '統一跨支柱中英術語與縮寫口徑，隨語系切換呈現完整繁體中文或英文工程定義。',
+      glossary_subtitle: '預設精簡顯示 12 筆，輸入關鍵字或點選展開即可查閱全部 72 筆中英定義。',
+      glossary_show_all: '展開全部 72 筆術語',
+      glossary_collapse: '收合至前 12 筆',
       glossary_search_ph: '搜尋中英術語、縮寫或定義...',
       th_term: '英文術語 / 縮寫',
       th_zh: '繁體中文',
       th_pillar: '支柱',
       th_tier: '證據',
       th_def: '工程定義',
-      footer_left: 'IC Design Knowledge Hub v1.2.0 · 由 Research Swarm（10 位代理）建置',
+      footer_left: 'IC Design Knowledge Hub v1.3.0 · Silicon Engineering Reference Atlas',
       footer_right: 'Editorial Silicon-Light · 繁中／英文雙語 · 100% 離線自包含',
+      tab_flow: '流程與交接',
+      tab_principles: '原理與公式',
+      tab_tradeoffs: 'PPA 與地雷',
+      tab_refs: '權威來源',
       sec1: '1. 定位與上下游交接契約（Context & Handoff）',
       sec2: '2. 核心物理與架構原理（Core Principles）',
       sec3: '3. 關鍵方程式與工程數值範例（Governing Equations）',
@@ -83,44 +88,49 @@
       nav_toolchain: 'EDA Tool Chain',
       nav_chapters: '24 Chapters',
       nav_calculators: 'Calculators',
-      nav_paths: 'Tracks & Quiz',
       nav_glossary: 'Glossary',
-      hero_eyebrow: 'Research Swarm Flagship Deliverable · L1 Open Engineering Knowledge',
-      hero_sub: 'End-to-End Integrated Circuit Design, Verification, Physical Implementation & Silicon Bring-Up',
-      hero_desc: 'Spans the full silicon lifecycle from product definition and SoC architecture through digital RTL, UPF low-power design, UVM verification and DFT, logic synthesis, STA, physical implementation and tape-out signoff, to analog/mixed-signal, memory, advanced packaging (CoWoS/Chiplet/UCIe), ATE, and silicon bring-up. Supports instant ZH/EN bilingual switching.',
-      kpi_pillars_label: 'Knowledge Pillars',
-      kpi_pillars_val: '06 Pillars',
-      kpi_pillars_sub: 'Full Spec-to-Silicon coverage',
-      kpi_chapters_label: 'Technical Chapters',
-      kpi_chapters_sub: '7-layer depth with ZH/EN toggle',
-      kpi_calcs_label: 'Interactive Tools',
-      kpi_calcs_val: '05 Calcs',
+      hero_eyebrow: 'Silicon Engineering Reference Atlas · L1 Open Technical Spec',
+      hero_sub: 'End-to-End Silicon Flow, EDA Tool Chain & Advanced-Node Signoff Atlas',
+      hero_desc: 'Visual-first IC engineering reference: Front-End (Spec/RTL/UVM/DFT) to Back-End (Synthesis/STA/P&R/Calibre/RedHawk/CoWoS) tool chains, bespoke SVG schematics for all 24 chapters, and 5 live calculators.',
+      kpi_pillars_label: 'Schematic Atlas',
+      kpi_pillars_sub: 'Bespoke engineering SVG per chapter',
+      kpi_tc_label: 'EDA Tool Matrix',
+      kpi_tc_val: '7 FE · 7 BE · 6 Adv',
+      kpi_tc_sub: 'Includes ≤7nm / GAA / 3D-IC gates',
+      kpi_calcs_label: 'Live Calculators',
+      kpi_calcs_val: '05 Tools',
       kpi_terms_label: 'Bilingual Glossary',
-      kpi_terms_sub: 'Tagged with E1–E3 evidence tiers',
-      flow_title: 'End-to-End IC Design Interactive Flow Map',
-      flow_subtitle: 'Click any pillar block to filter and jump directly to its chapters; handoff labels indicate primary engineering artifacts (Spec / RTL / SDC / Netlist / DEF / GDSII / STDF).',
-      tc_title: 'IC Design EDA Tool Chain: Front-End, Back-End & Advanced-Node Signoff',
-      tc_subtitle: 'Separates Front-End and Back-End EDA options across Synopsys, Cadence, Siemens EDA, Ansys, and open-source tools, highlights industry golden standards (Calibre, PrimeTime, RedHawk-SC, Virtuoso, Tessent, Verdi), and isolates mandatory extra checks for advanced nodes (≤7nm / GAA / 2nm BSPDN / 3D-IC).',
-      chapters_title: 'Six Pillars, 24 Complete Technical Chapters',
-      chapters_subtitle: 'Filter by pillar or search across chapters, equations, formats, and terms (press / to focus search). Select any chapter to inspect all 7 engineering layers.',
+      kpi_terms_sub: 'Instant ZH / EN switch',
+      flow_title: 'Multi-Lane Silicon Realization Flow Map (Front-End / Back-End / Advanced Node)',
+      flow_subtitle: 'Click any block to jump to its chapters or EDA Tool Chain tab; top lane = Front-End, middle = Back-End & Silicon, bottom = Analog track & Advanced-Node gates.',
+      tc_title: 'EDA Tool Chain Matrix: Front-End, Back-End & Advanced-Node Gates',
+      tc_subtitle: 'Highlights industry golden standards (Calibre, PrimeTime, RedHawk-SC, Virtuoso, Tessent, Verdi) and 4-vendor options; rationale and primary sources expand on demand.',
+      chapters_title: '24-Chapter Bespoke Schematics & Engineering Datasheet',
+      chapters_subtitle: 'Diagram-first layout with tabbed technical sections (Flow / Principles & Math / Trade-Offs & Pitfalls / Refs). Press / to search.',
       chapter_search_ph: 'Search chapters, equations, formats, or terms...',
-      calc_title: 'Five Interactive IC Design Engineering Calculators',
-      calc_subtitle: 'Adjust parameters live to inspect timing slack, CMOS power, RC Elmore delay, ADC ENOB, and wafer yield (GDPW).',
-      paths_title: 'Three Learning Tracks & 12-Question Engineering Quiz',
-      paths_subtitle: 'Follow a role-specific reading sequence and verify your grasp of key causal chains with 2 engineering questions per pillar.',
-      quiz_title: 'Six-Pillar Quick Engineering Check (12 Questions)',
-      quiz_sub: 'Two practical questions per pillar with instant engineering explanations; progress is saved locally.',
-      quiz_reset: 'Reset Quiz',
+      calc_title: 'Five Live IC Design Engineering Calculators',
+      calc_subtitle: 'Compute STA slack, CMOS power, RC interconnect delay, ADC ENOB, and wafer yield (GDPW).',
+      paths_title: 'Role-Based Reference Shortcuts',
+      paths_subtitle: 'Jump straight to core chapters by engineering role; self-check questions stay collapsed by default.',
+      quiz_drawer_title: 'Engineering Self-Check (12 Items, Collapsed — Click to Expand)',
+      quiz_sub: 'Two practical checks per pillar with instant engineering notes; progress saves locally.',
+      quiz_reset: 'Reset',
       glossary_title: 'Unified Bilingual IC Design Glossary (72 Terms)',
-      glossary_subtitle: 'Consistent English and Traditional Chinese terminology across all 6 pillars with E1–E3 evidence tiers.',
+      glossary_subtitle: 'Shows top 12 compactly by default; search or expand to browse all 72 definitions.',
+      glossary_show_all: 'Show All 72 Terms',
+      glossary_collapse: 'Collapse to Top 12',
       glossary_search_ph: 'Search English/Chinese terms, acronyms, or definitions...',
       th_term: 'English Term / Acronym',
       th_zh: 'Traditional Chinese',
       th_pillar: 'Pillar',
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
-      footer_left: 'IC Design Knowledge Hub v1.2.0 · Built by Research Swarm (10 Subagents)',
+      footer_left: 'IC Design Knowledge Hub v1.3.0 · Silicon Engineering Reference Atlas',
       footer_right: 'Editorial Silicon-Light · Bilingual ZH/EN · 100% Offline Self-Contained',
+      tab_flow: 'Flow & Handoff',
+      tab_principles: 'Principles & Math',
+      tab_tradeoffs: 'Trade-Offs & Pitfalls',
+      tab_refs: 'References',
       sec1: '1. Context & Upstream/Downstream Handoff',
       sec2: '2. Core Physical & Architectural Principles',
       sec3: '3. Governing Equations & Worked Numerical Examples',
@@ -606,8 +616,10 @@
     let activePillar = 'all';
     let chapterQuery = '';
     let activeChapterId = chapters[0] ? chapters[0].id : '';
+    let activeReaderTab = 'flow';
     let glossPillar = 'all';
     let glossQuery = '';
+    let glossExpanded = false;
 
     const pillarTabsEl = document.getElementById('pillar-tabs');
     const chapterListEl = document.getElementById('chapter-list');
@@ -741,12 +753,20 @@
           <h3>${esc(ch.titleMain)}</h3>
           <p class="reader-en">${esc(ch.titleSub)}</p>
           <p class="reader-tagline">${esc(ch.tagline)}</p>
-          <p class="reader-summary">${esc(ch.summary)}</p>
         </div>
 
-        <div class="reader-block">
-          <h4>${esc(dict.sec1)}</h4>
-          <div class="handoff-grid">
+        ${global.IcDiagrams.renderChapterDiagram(rawCh.id, ch.diagramSpec || {}, lang)}
+
+        <div class="reader-subtabs" role="tablist">
+          <button type="button" class="reader-subtab-btn" data-rtab="flow" aria-selected="${activeReaderTab === 'flow'}">${esc(dict.tab_flow)}</button>
+          <button type="button" class="reader-subtab-btn" data-rtab="principles" aria-selected="${activeReaderTab === 'principles'}">${esc(dict.tab_principles)} (${(ch.corePrinciples || []).length}+${(ch.equations || []).length})</button>
+          <button type="button" class="reader-subtab-btn" data-rtab="tradeoffs" aria-selected="${activeReaderTab === 'tradeoffs'}">${esc(dict.tab_tradeoffs)} (${(ch.tradeoffs || []).length}+${(ch.pitfalls || []).length})</button>
+          <button type="button" class="reader-subtab-btn" data-rtab="refs" aria-selected="${activeReaderTab === 'refs'}">${esc(dict.tab_refs)} (${(ch.references || []).length})</button>
+        </div>
+
+        <div id="reader-tab-flow" ${activeReaderTab === 'flow' ? '' : 'hidden'}>
+          <p class="reader-summary" style="margin-bottom:14px;">${esc(ch.summary)}</p>
+          <div class="handoff-grid" style="margin-bottom:16px;">
             <div class="handoff-card">
               <h5>Upstream Inputs</h5>
               <ul>${(ch.handoff.upstreamInputs || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -760,11 +780,13 @@
               <ul>${(ch.handoff.keyFormats || []).map((x) => `<li><code>${esc(x)}</code></li>`).join('')}</ul>
             </div>
           </div>
+          <ol class="flow-ol">
+            ${(ch.flowSteps || []).map((fs) => `<li><strong>${esc(fs.step)}</strong> — ${esc(fs.detail)}</li>`).join('')}
+          </ol>
         </div>
 
-        <div class="reader-block">
-          <h4>${esc(dict.sec2)}</h4>
-          <div class="principles-grid">
+        <div id="reader-tab-principles" ${activeReaderTab === 'principles' ? '' : 'hidden'}>
+          <div class="principles-grid" style="margin-bottom:16px;">
             ${(ch.corePrinciples || []).map((cp) => `
               <div class="principle-card">
                 <strong>${esc(cp.heading)}</strong>
@@ -772,24 +794,11 @@
               </div>
             `).join('')}
           </div>
-        </div>
-
-        <div class="reader-block">
-          <h4>${esc(dict.sec3)}</h4>
           ${eqHtml}
         </div>
 
-        <div class="reader-block">
-          <h4>${esc(dict.sec4)}</h4>
-          ${global.IcDiagrams.renderChapterDiagram(ch.diagramSpec || {}, lang)}
-          <ol class="flow-ol" style="margin-top:12px;">
-            ${(ch.flowSteps || []).map((fs) => `<li><strong>${esc(fs.step)}</strong> — ${esc(fs.detail)}</li>`).join('')}
-          </ol>
-        </div>
-
-        <div class="reader-block">
-          <h4>${esc(dict.sec5)}</h4>
-          <div class="table-wrap">
+        <div id="reader-tab-tradeoffs" ${activeReaderTab === 'tradeoffs' ? '' : 'hidden'}>
+          <div class="table-wrap" style="margin-bottom:16px;">
             <table class="data-table">
               <thead>
                 <tr>
@@ -803,15 +812,10 @@
               <tbody>${tradeoffRows}</tbody>
             </table>
           </div>
-        </div>
-
-        <div class="reader-block">
-          <h4>${esc(dict.sec6)}</h4>
           ${pitfallHtml}
         </div>
 
-        <div class="reader-block">
-          <h4>${esc(dict.sec7)}</h4>
+        <div id="reader-tab-refs" ${activeReaderTab === 'refs' ? '' : 'hidden'}>
           <ul class="ref-list">${refHtml}</ul>
         </div>
 
@@ -824,6 +828,13 @@
           </button>
         </div>
       `;
+
+      chapterReaderEl.querySelectorAll('[data-rtab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeReaderTab = btn.getAttribute('data-rtab');
+          renderChapterReader(rawCh);
+        });
+      });
 
       const prevBtn = document.getElementById('btn-prev-ch');
       const nextBtn = document.getElementById('btn-next-ch');
@@ -946,7 +957,19 @@
         return [t.term, t.abbr, t.zh, defText].join(' ').toLowerCase().indexOf(q) >= 0;
       });
 
-      glossBodyEl.innerHTML = filtered.map((t) => {
+      const visible = (glossExpanded || q || glossPillar !== 'all') ? filtered : filtered.slice(0, 12);
+      const expandWrap = document.getElementById('glossary-expand-wrap');
+      const expandBtn = document.getElementById('glossary-expand-btn');
+      if (expandWrap && expandBtn) {
+        if (q || glossPillar !== 'all' || filtered.length <= 12) {
+          expandWrap.hidden = true;
+        } else {
+          expandWrap.hidden = false;
+          expandBtn.textContent = glossExpanded ? dict.glossary_collapse : dict.glossary_show_all;
+        }
+      }
+
+      glossBodyEl.innerHTML = visible.map((t) => {
         const tierCls = t.tier === 'E1' ? 'badge-e1' : (t.tier === 'E2' ? 'badge-e2' : 'badge-e3');
         const abbrPart = t.abbr ? ` <code>${esc(t.abbr)}</code>` : '';
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
@@ -973,6 +996,12 @@
           chapterSearchEl.value = '';
           renderChapterLibrary();
           document.getElementById('chapters').scrollIntoView({ behavior: 'smooth' });
+        },
+        (tcTab) => {
+          if (global.IcToolchain && typeof global.IcToolchain.selectTab === 'function') {
+            global.IcToolchain.selectTab(tcTab);
+          }
+          document.getElementById('toolchain').scrollIntoView({ behavior: 'smooth' });
         }
       );
       renderChapterLibrary();
@@ -1066,6 +1095,14 @@
       glossQuery = glossSearchEl.value;
       renderGlossary();
     });
+
+    const glossExpandBtn = document.getElementById('glossary-expand-btn');
+    if (glossExpandBtn) {
+      glossExpandBtn.addEventListener('click', () => {
+        glossExpanded = !glossExpanded;
+        renderGlossary();
+      });
+    }
 
     // Quick keyboard shortcut: '/' focuses chapter search
     document.addEventListener('keydown', (ev) => {
