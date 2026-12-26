@@ -1,5 +1,19 @@
 # 修訂歷史（Revision History）
 
+## v1.1.0 · 2026-12-26 · 全站繁中／英文雙語切換與互動體驗升級
+
+- **修改原因與內容**：
+  1. 啟動 5 路平行 Research Swarm 雙語專家子代理，完成全部 **24 章完整英文工程內文**（`02-domain-notes-en/chapters-p*-en.json`）與 **72 筆英文術語定義**（`03-knowledge-architecture/glossary-en.json`），零中文混雜、完整保留所有公式與數值範例。
+  2. 於 [index.html](ic-design-knowledge-hub/index.html) 頂部導覽列新增 **繁中 / EN 即時切換器**（`localStorage` 記憶偏好），同步雙語化全站介面、流程圖、24 章 7 層內容、5 款互動計算器、三軌學習路徑、隨堂快測與 72 筆術語表。
+  3. 優化工程視覺與閱讀體驗：於 `js/diagrams.js` 依章節類型提供專屬工程 SVG 圖解（Timing 波形、Architecture 匯流排、Cross-Section 堆疊、Circuit 模組、Flow 管線）；新增章節閱讀進度追蹤（`localStorage`）、上下章快速導覽、`/` 鍵盤搜尋快捷鍵，並將隨堂快測擴充為每支柱 2 題共 **12 題雙語實務檢核**（含重置按鈕）。
+  4. 升級 `scripts/build-hub-data.mjs` 合併 24 章中英內容與 72 筆中英術語（`schemaVersion: 2`），強制驗證 24/24 EN 章節與 72/72 EN 術語零缺漏且零中文字符。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 通過（24 ZH+EN 章、72 ZH+EN 詞條、0 中文字符混入英文資料）。
+  - 全 JS 模組通過 `node --check`；自動化合規掃描 0 Emoji、0 個人姓名、0 外部 CDN。
+  - GitHub Actions `verify` + `deploy` 與線上網址實測通過。
+- **已知限制**：
+  - 尚未執行跨瀏覽器多尺寸視覺截圖回歸。
+
 ## v1.0.0 · 2026-12-26 · 首版建立 Research Swarm 與 IC Design Knowledge Hub
 
 - **修改原因與內容**：
