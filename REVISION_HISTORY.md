@@ -1,5 +1,15 @@
 # 修訂歷史（Revision History）
 
+## v2.1.0 · 2026-12-27 · 新增十階段具體範例圖解（Stage 01–10 Visual Worked Examples）
+
+- **修改原因與內容**：
+  1. 啟動 3 路平行視覺繪圖蜂群，將 IC 設計十個核心階段（`01 Spec/SoC`、`02 RTL 程式碼→電路`、`03 UVM 波形與 SVA 抓蟲`、`04 DFT 掃描鏈與故障偵測`、`05 邏輯合成 RTL→Standard Cells`、`06 STA 違規與修復前後對比`、`07 P&R 四步驟演進`、`08 Calibre DRC/LVS/IR Drop 實例`、`09 類比差動對→Common-Centroid 佈局`、`10 CoWoS 2.5D + Wafer Map & Shmoo`）全部製成高可讀、具體易懂的雙語工程範例 SVG 圖（`js/stage-figures-fe.js`、`js/stage-figures-be.js`）。
+  2. 新增互動切換與總覽檢視器 `js/stage-figures-view.js`，同步內嵌於 `#home` 全景首頁並開設獨立 `#figures`（「階段範例圖」）專頁，每張圖皆附 `輸入 → 轉換動作 → 產出` 邏輯帶、業界標準 EDA 工具徽章與直達對應章節按鈕。
+- **實際驗證結果**：
+  - 全部 12 個 JS 模組通過 `node --check`；VM 測試驗證 10/10 階段範例圖在 ZH 與 EN 模式下皆輸出有效 `<svg>` 且 EN 模式零中文字符、零 Emoji、零外部 CDN。
+- **已知限制**：
+  - 本機提交完成，尚未推送至遠端或重新部署 GitHub Pages（待使用者確認後推送）。
+
 ## v2.0.0 · 2026-12-27 · 網站蜂群架構躍升：多視圖 App-Shell 專業工程知識平台
 
 - **修改原因與內容**：

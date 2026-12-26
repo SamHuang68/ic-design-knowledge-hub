@@ -16,7 +16,7 @@ function main() {
   const sandbox = { console };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/diagrams.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/diagrams.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -49,6 +49,16 @@ function main() {
     'en'
   ).includes('ppa-vis-card');
 
+  // 2b. Verify all 10 Stage Example Figures in ZH & EN (zero Han in EN)
+  const feZh = sandbox.IcStageFiguresFE.getStages('zh');
+  const beZh = sandbox.IcStageFiguresBE.getStages('zh');
+  const feEn = sandbox.IcStageFiguresFE.getStages('en');
+  const beEn = sandbox.IcStageFiguresBE.getStages('en');
+  const stageFigZh = feZh.concat(beZh).filter((s) => s.svg && s.svg.includes('<svg')).length;
+  const stageFigEnList = feEn.concat(beEn);
+  const stageFigEn = stageFigEnList.filter((s) => s.svg && s.svg.includes('<svg')).length;
+  const stageFigEnHan = stageFigEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
+
   // 3. Verify static compliance & collapsed quiz drawer
   const html = fs.readFileSync(path.join(HUB_ROOT, 'index.html'), 'utf8');
   const allJs = ['js/svg-frontend.js', 'js/svg-backend.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/app.js']
@@ -71,6 +81,9 @@ function main() {
     ppaOk,
     toolchainHasSvg,
     calcHasSvg,
+    stageFigZh,
+    stageFigEn,
+    stageFigEnHan,
     quizCollapsed,
     hasEmoji,
     cdnCount,
@@ -86,6 +99,9 @@ function main() {
     !ppaOk ||
     !toolchainHasSvg ||
     !calcHasSvg ||
+    stageFigZh !== 10 ||
+    stageFigEn !== 10 ||
+    stageFigEnHan !== 0 ||
     !quizCollapsed ||
     hasEmoji ||
     cdnCount > 0

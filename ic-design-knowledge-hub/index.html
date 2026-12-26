@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.0.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.1.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,12 +27,13 @@
           </svg>
         </span>
         <span class="brand-name">IC Design Knowledge Hub</span>
-        <span class="version-pill tabular-nums">v2.0</span>
+        <span class="version-pill tabular-nums">v2.1</span>
       </a>
     </div>
 
     <nav class="header-nav" aria-label="Primary navigation">
       <a href="#home" class="nav-route-link" data-nav-route="home" data-i18n="nav_home">全景首頁</a>
+      <a href="#figures" class="nav-route-link" data-nav-route="figures" data-i18n="nav_figures">階段範例圖</a>
       <a href="#ch01" class="nav-route-link" data-nav-route="chapter" data-i18n="nav_chapters">24 章圖譜</a>
       <a href="#toolchain" class="nav-route-link" data-nav-route="toolchain" data-i18n="nav_toolchain">EDA 工具鏈</a>
       <a href="#calculators" class="nav-route-link" data-nav-route="calculators" data-i18n="nav_calculators">工程計算器</a>
@@ -72,6 +73,18 @@
 
       <!-- View 1: Home Flagship Atlas -->
       <section id="view-home" class="app-view" hidden></section>
+
+      <!-- View 1.5: Dedicated 10-Stage Visual Example Figures Gallery -->
+      <section id="view-figures" class="app-view" hidden>
+        <div class="view-container">
+          <div class="view-header">
+            <span class="eyebrow">10-Stage Worked Visual Examples · Spec to Silicon</span>
+            <h1 class="view-title" data-i18n="fig_title">IC 設計十階段範例圖解（看圖秒懂每個 Stage 在做什麼）</h1>
+            <p class="view-lead" data-i18n="fig_lead">以具體工程實例圖解每個階段的實際輸入、轉換動作與產出——從 RTL 程式碼變硬體電路、UVM 波形抓蟲、DFT 掃描鏈、STA 違規修復到 P&amp;R、Calibre DRC/LVS、Common-Centroid 佈局與 CoWoS 封裝測試。</p>
+          </div>
+          <div id="figures-gallery-root"></div>
+        </div>
+      </section>
 
       <!-- View 2: Dedicated Full-Width Chapter Page -->
       <section id="view-chapter" class="app-view" hidden></section>
@@ -155,6 +168,9 @@
   <script src="./js/hub-data-bundle.js"></script>
   <script src="./js/svg-frontend.js"></script>
   <script src="./js/svg-backend.js"></script>
+  <script src="./js/stage-figures-fe.js"></script>
+  <script src="./js/stage-figures-be.js"></script>
+  <script src="./js/stage-figures-view.js"></script>
   <script src="./js/diagrams.js"></script>
   <script src="./js/toolchain.js"></script>
   <script src="./js/calculators.js"></script>

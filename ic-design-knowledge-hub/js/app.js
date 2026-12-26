@@ -14,6 +14,7 @@
     zh: {
       page_title: 'IC Design Knowledge Hub | 積體電路設計工程知識中心',
       nav_home: '全景首頁',
+      nav_figures: '階段範例圖',
       nav_chapters: '24 章圖譜',
       nav_toolchain: 'EDA 工具鏈',
       nav_calculators: '工程計算器',
@@ -23,6 +24,8 @@
       theme_amber: '黃光',
       sidebar_title: '6 大支柱 · 24 章目錄',
       tc_title: 'EDA 工具鏈矩陣：Front-End、Back-End 與先進製程門禁',
+      fig_title: 'IC 設計十階段範例圖解（看圖秒懂每個 Stage 在做什麼）',
+      fig_lead: '以具體工程實例圖解每個階段的實際輸入、轉換動作與產出——從 RTL 程式碼變硬體電路、UVM 波形抓蟲、DFT 掃描鏈、STA 違規修復到 P&R、Calibre DRC/LVS、Common-Centroid 佈局與 CoWoS 封裝測試。',
       tc_lead: '依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選上方流程節點即可直達對應項目。',
       calc_title: '五大 IC 設計即時圖表計算器',
       calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW），右側同步重繪物理曲線。',
@@ -38,7 +41,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.0.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.1.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -66,6 +69,7 @@
     en: {
       page_title: 'IC Design Knowledge Hub | Silicon Engineering Knowledge Platform',
       nav_home: 'Atlas Home',
+      nav_figures: 'Stage Figures',
       nav_chapters: '24 Chapters',
       nav_toolchain: 'EDA Tool Chain',
       nav_calculators: 'Calculators',
@@ -75,6 +79,8 @@
       theme_amber: 'Amber',
       sidebar_title: '6 Pillars · 24 Chapters',
       tc_title: 'EDA Tool Chain Matrix: Front-End, Back-End & Advanced-Node Gates',
+      fig_title: '10-Stage Visual Example Figures (What Each Stage Actually Does)',
+      fig_lead: 'Concrete visual examples of every IC design transformation—from RTL code to gates, UVM waveform bug catching, DFT scan chains, STA violation fixing, 4-step P&R, Calibre DRC/LVS/IR Drop, Common-Centroid layout, to CoWoS & Shmoo testing.',
       tc_lead: 'Separates Front-End, Back-End, and Advanced-Node (≤7nm / GAA / 2nm BSPDN / 3D-IC) golden standards and 4-vendor options. Click any SVG node to jump to its card.',
       calc_title: 'Five Live-Chart IC Design Calculators',
       calc_lead: 'Compute STA Setup/Hold slack, CMOS power, RC interconnect delay, ADC ENOB, and wafer yield (GDPW) with reactive engineering plots.',
@@ -90,7 +96,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.0.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.1.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -240,6 +246,7 @@
 
     const views = {
       home: document.getElementById('view-home'),
+      figures: document.getElementById('view-figures'),
       chapter: document.getElementById('view-chapter'),
       toolchain: document.getElementById('view-toolchain'),
       calculators: document.getElementById('view-calculators'),
@@ -562,7 +569,7 @@
       if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(rawHash)) {
         viewKey = 'chapter';
         currentRoute = rawHash;
-      } else if (rawHash === 'toolchain' || rawHash === 'calculators' || rawHash === 'glossary') {
+      } else if (rawHash === 'figures' || rawHash === 'toolchain' || rawHash === 'calculators' || rawHash === 'glossary') {
         viewKey = rawHash;
         currentRoute = rawHash;
       } else {
@@ -588,6 +595,12 @@
           onOpenChapter: (chId) => navigate(chId),
           onOpenRoute: (r, tab) => navigate(r, tab ? { tab } : null),
         });
+      } else if (viewKey === 'figures' && global.IcStageFigures) {
+        global.IcStageFigures.renderFullGallery(
+          document.getElementById('figures-gallery-root'),
+          lang,
+          (chId) => navigate(chId)
+        );
       } else if (viewKey === 'chapter') {
         renderChapterPage(currentRoute);
       } else if (viewKey === 'toolchain' && global.IcToolchain) {

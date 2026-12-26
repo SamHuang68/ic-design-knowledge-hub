@@ -571,13 +571,23 @@
     const counts = getDatasetCounts(data);
     const readCount = chapters.filter((c) => safeReadSet.has(c.id)).length;
 
+    const stageSectionHead = safeLang === 'en'
+      ? '<section class="stage-fig-section"><div class="section-header compact-header"><div><span class="eyebrow">10-Stage Worked Visual Examples</span><h2 class="section-title">What Each IC Design Stage Actually Does (01 Spec → 10 Silicon)</h2></div><a href="#figures" class="btn-outline" data-home-open-route="figures">Open Full 10-Figure Gallery &rarr;</a></div><div id="home-stage-figures-box"></div></section>'
+      : '<section class="stage-fig-section"><div class="section-header compact-header"><div><span class="eyebrow">10-Stage Worked Visual Examples</span><h2 class="section-title">十階段範例圖解：看圖秒懂每個 Stage 在做什麼（01 規格 → 10 封測）</h2></div><a href="#figures" class="btn-outline" data-home-open-route="figures">檢視全部 10 張大圖總覽 &rarr;</a></div><div id="home-stage-figures-box"></div></section>';
+
     container.innerHTML = `
       <div class="view-container home-atlas-container">
         ${renderHeroBand(copy, counts)}
         ${renderAtlasBand(copy, readCount, chapters.length || 24)}
+        ${stageSectionHead}
         ${renderDirectoryBand(copy, chapters, safeLang, safeReadSet)}
       </div>
     `;
+
+    const stageBox = container.querySelector('#home-stage-figures-box');
+    if (stageBox && global.IcStageFigures && typeof global.IcStageFigures.renderInteractive === 'function') {
+      global.IcStageFigures.renderInteractive(stageBox, safeLang, onOpenChapter);
+    }
 
     // Mount Whole-Picture Command Atlas SVG into #home-flow-map-box
     const flowBox = container.querySelector('#home-flow-map-box');
