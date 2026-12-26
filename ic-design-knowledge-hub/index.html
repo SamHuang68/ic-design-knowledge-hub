@@ -1,205 +1,156 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="editorial-light" data-version="1.4.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.0.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IC Design Knowledge Hub | 積體電路設計視覺工程圖譜</title>
-  <meta name="description" content="IC Design Knowledge Hub: Visual-first bilingual (ZH/EN) IC engineering atlas with Command Atlas flow map, EDA Tool Chain escalation charts, 24 bespoke SVG chapters, 5 live-chart calculators, and 72 glossary terms.">
-  <link rel="stylesheet" href="./styles.css">
+  <title>IC Design Knowledge Hub | 積體電路設計工程知識中心</title>
+  <meta name="description" content="IC Design Knowledge Hub v2.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform covering 24 chapters with bespoke SVGs, Front-End/Back-End & Advanced-Node EDA Tool Chain, 5 live-chart calculators, and 72 glossary terms.">
+  <link rel="stylesheet" href="./css/design-system.css">
+  <link rel="stylesheet" href="./css/views.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
+  <div class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-bar" id="reading-progress-bar"></div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-left">
+      <button type="button" class="icon-btn" id="sidebar-toggle-btn" aria-label="Toggle chapter directory" aria-expanded="true" aria-controls="app-sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a href="#home" class="brand-link" data-route="home">
         <span class="brand-mark" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <rect x="6" y="6" width="12" height="12" rx="1.5"></rect>
             <rect x="9.5" y="9.5" width="5" height="5" rx="0.5"></rect>
             <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
           </svg>
         </span>
-        <span>IC Design Knowledge Hub</span>
-        <span class="version-pill tabular-nums">v1.4.0</span>
+        <span class="brand-name">IC Design Knowledge Hub</span>
+        <span class="version-pill tabular-nums">v2.0</span>
+      </a>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a href="#home" class="nav-route-link" data-nav-route="home" data-i18n="nav_home">全景首頁</a>
+      <a href="#ch01" class="nav-route-link" data-nav-route="chapter" data-i18n="nav_chapters">24 章圖譜</a>
+      <a href="#toolchain" class="nav-route-link" data-nav-route="toolchain" data-i18n="nav_toolchain">EDA 工具鏈</a>
+      <a href="#calculators" class="nav-route-link" data-nav-route="calculators" data-i18n="nav_calculators">工程計算器</a>
+      <a href="#glossary" class="nav-route-link" data-nav-route="glossary" data-i18n="nav_glossary">術語與自檢</a>
+    </nav>
+
+    <div class="header-controls">
+      <button type="button" class="search-trigger" id="global-search-btn" aria-label="Open global search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span data-i18n="search_btn">搜尋</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <div class="segmented-toggle" role="group" aria-label="Theme switch">
+        <button type="button" class="seg-btn" data-theme-btn="light" aria-pressed="true" data-i18n="theme_light">亮色</button>
+        <button type="button" class="seg-btn" data-theme-btn="litho-amber" aria-pressed="false" data-i18n="theme_amber">黃光</button>
       </div>
 
-      <div class="topbar-right">
-        <nav class="topbar-nav" aria-label="主導覽列">
-          <div class="topbar-links">
-            <a href="#flow-map" data-i18n="nav_flow">全景總圖</a>
-            <a href="#chapters" data-i18n="nav_chapters">24 章圖譜</a>
-            <a href="#toolchain" data-i18n="nav_toolchain">EDA 工具鏈</a>
-            <a href="#calculators" data-i18n="nav_calculators">圖表計算器</a>
-            <a href="#glossary" data-i18n="nav_glossary">術語表</a>
-          </div>
-        </nav>
-
-        <div class="lang-toggle" role="group" aria-label="Language switch">
-          <button type="button" class="lang-btn" data-lang-btn="zh" aria-pressed="true">繁中</button>
-          <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">EN</button>
-        </div>
+      <div class="segmented-toggle" role="group" aria-label="Language switch">
+        <button type="button" class="seg-btn" data-lang-btn="zh" aria-pressed="true">繁中</button>
+        <button type="button" class="seg-btn" data-lang-btn="en" aria-pressed="false">EN</button>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- Compact Command Strip Hero (Above-the-Fold Visual Priority) -->
-    <section class="hero-strip" aria-labelledby="hero-heading">
-      <div class="container hero-strip-inner">
-        <div class="hero-strip-title">
-          <h1 id="hero-heading">IC Design Knowledge Hub</h1>
-          <span class="hero-strip-sub" data-i18n="hero_sub">Spec-to-Silicon 全景流程、EDA 工具鏈與先進製程簽核圖譜</span>
-        </div>
-        <div class="hero-pills" aria-label="核心規格速覽">
-          <a href="#chapters" class="kpi-pill tabular-nums" id="kpi-chapter-count">24 章專屬圖解</a>
-          <a href="#toolchain" class="kpi-pill tabular-nums" data-i18n="kpi_tc_val">7 FE · 7 BE · 6 Adv</a>
-          <a href="#calculators" class="kpi-pill tabular-nums" data-i18n="kpi_calcs_val">5 圖表計算器</a>
-          <a href="#glossary" class="kpi-pill tabular-nums" id="kpi-term-count">72 雙語術語</a>
-        </div>
+  <div class="app-shell" id="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Chapter directory">
+      <div class="sidebar-top">
+        <span class="sidebar-title" data-i18n="sidebar_title">6 大支柱 · 24 章目錄</span>
+        <span class="badge badge-e1 tabular-nums" id="sidebar-progress">0 / 24</span>
       </div>
-      <div class="container">
-        <div id="hub-error-banner" class="error-banner" role="alert" hidden></div>
-      </div>
-    </section>
+      <div id="sidebar-tree" class="sidebar-tree"></div>
+    </aside>
 
-    <!-- Section 1 (Above the Fold): Whole-Picture Command Atlas Flow Map -->
-    <section id="flow-map" class="section section-atlas" aria-labelledby="flow-heading">
-      <div class="container">
-        <div class="section-header compact-header">
-          <div>
-            <h2 id="flow-heading" class="section-title" data-i18n="flow_title">IC 設計全景流程總圖（Front-End → Back-End → Signoff → Silicon 閉環）</h2>
+    <main class="app-main" id="app-main" tabindex="-1">
+      <div id="hub-error-banner" class="error-banner" role="alert" hidden></div>
+
+      <!-- View 1: Home Flagship Atlas -->
+      <section id="view-home" class="app-view" hidden></section>
+
+      <!-- View 2: Dedicated Full-Width Chapter Page -->
+      <section id="view-chapter" class="app-view" hidden></section>
+
+      <!-- View 3: Dedicated EDA Tool Chain & Advanced-Node Signoff Page -->
+      <section id="view-toolchain" class="app-view" hidden>
+        <div class="view-container">
+          <div class="view-header">
+            <span class="eyebrow">Industry EDA Landscape &amp; Signoff Escalation</span>
+            <h1 class="view-title" data-i18n="tc_title">EDA 工具鏈矩陣：Front-End、Back-End 與先進製程門禁</h1>
+            <p class="view-lead" data-i18n="tc_lead">依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選上方流程節點即可直達對應項目。</p>
           </div>
-          <span class="atlas-hint" data-i18n="flow_hint">點選任一節點直接檢視對應章節或工具鏈</span>
+          <div id="toolchain-tabs" class="filter-bar" role="tablist"></div>
+          <div id="toolchain-panel" aria-live="polite"></div>
         </div>
-        <div id="flow-map-container" class="flow-map-card"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 2: 24-Chapter Visual-First Engineering Datasheet -->
-    <section id="chapters" class="section" aria-labelledby="chapters-heading">
-      <div class="container">
-        <div class="section-header compact-header">
-          <div>
-            <span class="eyebrow">Diagram-First Engineering Atlas</span>
-            <h2 id="chapters-heading" class="section-title" data-i18n="chapters_title">24 章專屬圖解與規格參考</h2>
-          </div>
-          <div class="chapter-controls-right">
-            <span id="reading-progress-badge" class="badge badge-e1 tabular-nums">已瀏覽 0 / 24</span>
-            <div class="chapter-search-box">
-              <label for="chapter-search" class="sr-only">Search chapters</label>
-              <input id="chapter-search" type="search" placeholder="搜尋章節、公式、格式或術語 (/)">
-            </div>
-          </div>
-        </div>
-
-        <div id="pillar-tabs" class="filter-bar" role="tablist" aria-label="Pillar filter"></div>
-
-        <div class="library-layout">
-          <aside class="chapter-sidebar" aria-label="Chapter directory">
-            <div id="chapter-list" class="chapter-nav-list"></div>
-          </aside>
-          <article id="chapter-reader" class="chapter-reader" aria-live="polite"></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 3: EDA Tool Chain Visual Matrix (Front-End / Back-End / Advanced Node) -->
-    <section id="toolchain" class="section" aria-labelledby="toolchain-heading">
-      <div class="container">
-        <div class="section-header compact-header">
-          <div>
-            <span class="eyebrow">Industry EDA Landscape &amp; Escalation Matrix</span>
-            <h2 id="toolchain-heading" class="section-title" data-i18n="tc_title">EDA 工具鏈視覺總覽：Front-End、Back-End 與先進製程門禁</h2>
-          </div>
-        </div>
-        <div id="toolchain-tabs" class="filter-bar" role="tablist" aria-label="EDA Tool Chain selector"></div>
-        <div id="toolchain-panel" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- Section 4: Interactive Live-Chart Engineering Calculators -->
-    <section id="calculators" class="section" aria-labelledby="calc-heading">
-      <div class="container">
-        <div class="section-header compact-header">
-          <div>
+      <!-- View 4: Dedicated Interactive Live-Chart Calculators Page -->
+      <section id="view-calculators" class="app-view" hidden>
+        <div class="view-container">
+          <div class="view-header">
             <span class="eyebrow">Live SVG Engineering Workbench</span>
-            <h2 id="calc-heading" class="section-title" data-i18n="calc_title">五大 IC 設計即時圖表計算器</h2>
+            <h1 class="view-title" data-i18n="calc_title">五大 IC 設計即時圖表計算器</h1>
+            <p class="view-lead" data-i18n="calc_lead">即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW），右側同步重繪物理曲線。</p>
           </div>
+          <div id="calc-tabs" class="filter-bar" role="tablist"></div>
+          <div id="calc-panel" class="calc-card" aria-live="polite"></div>
         </div>
-        <div id="calc-tabs" class="filter-bar" role="tablist" aria-label="Calculator selector"></div>
-        <div id="calc-panel" class="calc-card" aria-live="polite"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 5: Reference Dock (Role Shortcuts + Collapsed Self-Check + Glossary) -->
-    <section id="paths" class="section" aria-labelledby="paths-heading">
-      <div class="container">
-        <div class="section-header compact-header">
-          <div>
-            <span class="eyebrow">Role Shortcuts &amp; Engineering Reference</span>
-            <h2 id="paths-heading" class="section-title" data-i18n="paths_title">工程角色快速索引</h2>
+      <!-- View 5: Dedicated Bilingual Glossary & Collapsed Self-Check Drawer -->
+      <section id="view-glossary" class="app-view" hidden>
+        <div class="view-container">
+          <div class="view-header">
+            <span class="eyebrow">Unified Bilingual Glossary &amp; Reference</span>
+            <h1 class="view-title" data-i18n="glossary_title">IC 設計雙語權威術語表（72 詞條）</h1>
+            <p class="view-lead" data-i18n="glossary_lead">統一跨支柱中英術語口徑並標註 E1–E3 證據等級；工程自檢題庫預設收合於下方。</p>
           </div>
-        </div>
+          <div class="glossary-toolbar">
+            <div id="glossary-pillar-filter" class="filter-bar" role="group"></div>
+            <input id="glossary-search" class="search-inline-input" type="search" placeholder="搜尋中英術語、縮寫或定義...">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" aria-label="IC Design bilingual glossary">
+              <thead>
+                <tr>
+                  <th data-i18n="th_term">英文術語 / 縮寫</th>
+                  <th data-i18n="th_zh">繁體中文</th>
+                  <th data-i18n="th_pillar">支柱</th>
+                  <th data-i18n="th_tier">證據</th>
+                  <th data-i18n="th_def">工程定義</th>
+                </tr>
+              </thead>
+              <tbody id="glossary-tbody"></tbody>
+            </table>
+          </div>
 
-        <div id="learning-tracks-grid" class="tracks-grid"></div>
-
-        <!-- Quiz collapsed by default (Engineering Reference Atlas) -->
-        <details id="quiz-drawer" class="collapsible-drawer">
-          <summary class="drawer-summary">
-            <span class="drawer-title" data-i18n="quiz_drawer_title">工程自檢題庫（12 題，預設收合 — 點擊展開）</span>
-            <span id="quiz-score" class="badge badge-core tabular-nums">已答 0 / 12</span>
-          </summary>
-          <div class="drawer-body">
-            <div class="quiz-header">
-              <p class="quiz-sub" data-i18n="quiz_sub">每支柱 2 題實務檢核，點選選項即時顯示工程解析；作答進度自動保存。</p>
-              <button id="quiz-reset-btn" type="button" class="btn-outline" data-i18n="quiz_reset">重置自檢</button>
+          <details id="quiz-drawer" class="collapsible-drawer" style="margin-top:28px;">
+            <summary class="drawer-summary">
+              <span class="drawer-title" data-i18n="quiz_drawer_title">工程自檢題庫（12 題，預設收合 — 點擊展開）</span>
+              <span id="quiz-score" class="badge badge-core tabular-nums">已答 0 / 12</span>
+            </summary>
+            <div class="drawer-body">
+              <div class="quiz-header">
+                <p class="quiz-sub" data-i18n="quiz_sub">每支柱 2 題實務檢核，點選選項即時顯示工程解析；作答進度自動保存。</p>
+                <button id="quiz-reset-btn" type="button" class="btn-outline" data-i18n="quiz_reset">重置自檢</button>
+              </div>
+              <div id="quiz-container" class="quiz-grid"></div>
             </div>
-            <div id="quiz-container" class="quiz-grid"></div>
-          </div>
-        </details>
-      </div>
-    </section>
+          </details>
+        </div>
+      </section>
 
-    <!-- Section 6: Bilingual Glossary -->
-    <section id="glossary" class="section" aria-labelledby="glossary-heading">
-      <div class="container">
-        <div class="section-header compact-header">
-          <div>
-            <span class="eyebrow">Unified Bilingual Glossary</span>
-            <h2 id="glossary-heading" class="section-title" data-i18n="glossary_title">IC 設計雙語權威術語表（72 詞條）</h2>
-          </div>
-          <div class="chapter-search-box">
-            <label for="glossary-search" class="sr-only">Search glossary</label>
-            <input id="glossary-search" type="search" placeholder="搜尋中英術語、縮寫或定義...">
-          </div>
-        </div>
-        <div id="glossary-pillar-filter" class="filter-bar" role="group" aria-label="Glossary pillar filter"></div>
-        <div class="table-wrap" style="margin-top:12px;">
-          <table class="data-table" aria-label="IC Design bilingual glossary">
-            <thead>
-              <tr>
-                <th data-i18n="th_term">英文術語 / 縮寫</th>
-                <th data-i18n="th_zh">繁體中文</th>
-                <th data-i18n="th_pillar">支柱</th>
-                <th data-i18n="th_tier">證據</th>
-                <th data-i18n="th_def">工程定義</th>
-              </tr>
-            </thead>
-            <tbody id="glossary-tbody"></tbody>
-          </table>
-        </div>
-        <div id="glossary-expand-wrap" style="margin-top:12px;text-align:center;">
-          <button id="glossary-expand-btn" type="button" class="btn-outline" data-i18n="glossary_show_all">展開全部 72 筆術語</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span data-i18n="footer_left">IC Design Knowledge Hub v1.4.0 · Silicon Engineering Visual Atlas</span>
-      <span data-i18n="footer_right">Editorial Silicon-Light · Bilingual ZH/EN · 100% Offline Self-Contained</span>
-    </div>
-  </footer>
+      <footer class="app-footer">
+        <span data-i18n="footer_left">IC Design Knowledge Hub v2.0.0 · Silicon Engineering Knowledge Platform</span>
+        <span data-i18n="footer_right">Cleanroom Light &amp; 500nm Litho Amber · Bilingual ZH/EN · 100% Offline</span>
+      </footer>
+    </main>
+  </div>
 
   <script src="./js/hub-data-bundle.js"></script>
   <script src="./js/svg-frontend.js"></script>
@@ -207,6 +158,8 @@
   <script src="./js/diagrams.js"></script>
   <script src="./js/toolchain.js"></script>
   <script src="./js/calculators.js"></script>
+  <script src="./js/search-palette.js"></script>
+  <script src="./js/home-view.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

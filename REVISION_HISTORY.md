@@ -1,5 +1,19 @@
 # 修訂歷史（Revision History）
 
+## v2.0.0 · 2026-12-27 · 網站蜂群架構躍升：多視圖 App-Shell 專業工程知識平台
+
+- **修改原因與內容**：
+  1. 參照 `Semiconductor Knowledge Hub` 專業知識網站基準，將單頁捲動式 Prototype 全面升級為 **多視圖 Hash-Routed App-Shell 專業工程知識平台**（`#home`、`#ch01`–`#ch24`、`#toolchain`、`#calculators`、`#glossary`）。
+  2. **設計系統與雙淺色主題**（`css/design-system.css`、`css/views.css`）：建立無塵室亮色（Cleanroom Precision Light）與 500nm 黃光微影濾光（Litho Amber Light，100% 符合 Rule 0003 淺色原則）切換、頂部閱讀進度條、可收合 6 大支柱 24 章側邊目錄欄與列印樣式。
+  3. **獨立全寬章節頁與黏性「本章目錄」**（`js/app.js`）：每章擁有獨立網址（`#ch01`–`#ch24`）、麵包屑導覽、右側黏性 TOC、全寬專屬工程 SVG（支援放大）、視覺化 IPO 管線帶、公式範例、PPA 視覺條、3 欄水平因果地雷卡，並支援 `[` / `]` 鍵盤前後翻章。
+  4. **全域即時搜尋指令面板**（`js/search-palette.js`）：支援 `Ctrl+K` / `/` 跨 24 章（中英）、20 項 EDA 工具鏈與 72 筆術語即時檢索與鍵盤直達跳轉。
+  5. **旗艦全景首頁**（`js/home-view.js`）：編輯式矽工程主視覺、Command Atlas 閉環總圖與 6 大支柱 24 章視覺目錄網格。
+- **實際驗證結果**：
+  - 全部 9 個 JS 模組通過 `node --check`；`scripts/verify-visual-qa.mjs` 通過 24/24 章雙語 SVG、EN 零漢字、Quiz 預設收合、零 Emoji、零外部 CDN。
+  - 零降規對帳（Rule 0009）：既有 24 章、21 套獨立 SVG、20 項 EDA 工具鏈、5 款即時圖表計算器、72 詞條、12 題預設收合自檢、ZH/EN 雙語切換與離線自包含 100% 保留。
+- **已知限制**：
+  - 本機提交完成，尚未推送至遠端或重新部署 GitHub Pages（待使用者確認後推送）。
+
 ## v1.4.0 · 2026-12-27 · 四階段全景圖表優先重構（首屏全景、工具鏈視覺圖、5 大即時計算器圖表、章節 IPO/PPA 視覺化）
 
 - **修改原因與內容**：

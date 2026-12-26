@@ -3,14 +3,16 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v1.4.0`（2026-12-27）
+- **版本**：`v2.0.0`（2026-12-27）
 
 ## 專案結構
 
-- [`ic-design-knowledge-hub/`](./ic-design-knowledge-hub/) — 離線自包含雙語（繁中／英文）互動知識中心（Editorial Silicon-Light 淺色工程美學）
-  - 全站繁體中文／英文即時切換（24 章完整中英內文、72 筆中英術語定義、EDA 工具鏈、5 款計算器與 12 題隨堂快測全面雙語化）
-  - **IC 設計 EDA 工具鏈全景**：區分 Front-End（7 階段）與 Back-End（7 階段）各廠牌選項與業界事實標準（Calibre / PrimeTime / RedHawk-SC / Virtuoso / Tessent / Verdi / Jasper / Conformal），並獨立拆解先進製程（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）6 大追加必跑檢查與工具
-  - 6 大支柱 24 章完整積體電路設計解析、領域專屬工程 SVG 示意圖（Timing / Architecture / Cross-Section / Circuit / Flow）、閱讀進度追蹤與上下章導覽
+- [`ic-design-knowledge-hub/`](./ic-design-knowledge-hub/) — 多視圖專業工程知識平台（Hash Router：`#home` / `#ch01`–`#ch24` / `#toolchain` / `#calculators` / `#glossary`）
+  - **App-Shell 專業架構**：可收合 6 大支柱側邊導覽欄、頂部閱讀進度條、全域 `Ctrl+K` / `/` 即時搜尋（橫跨 24 章、20 項 EDA 工具鏈與 72 詞條）、Cleanroom Light 與 500nm 黃光雙淺色主題切換、全站繁中／英文即時切換
+  - **全景首頁（`#home`）**：編輯式矽工程主視覺、Command Atlas 閉環主流程圖與 6 大支柱 24 章目錄網格
+  - **獨立全寬章節頁（`#ch01`–`#ch24`）**：麵包屑導覽、右側黏性「本章目錄」、21 套專屬工程 SVG 圖解（支援放大）、視覺化 IPO 交接管線帶、公式範例、PPA 視覺條與 3 欄因果地雷卡（支援 `[` / `]` 鍵盤換章）
+  - **EDA 工具鏈專頁（`#toolchain`）**：Front-End 7 站管線 SVG、Back-End 匯聚簽核 SVG、先進製程（28nm+ → 2nm GAA/BSPDN/3D-IC）6 門禁演進矩陣 SVG 與四廠牌對照
+  - **即時圖表計算器專頁（`#calculators`）** 與 **術語／預設收合自檢專頁（`#glossary`）**
   - 5 款互動式 IC 設計工程計算器（STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連 Elmore 延遲、ADC ENOB、晶圓良率 GDPW/Poisson）
   - 72 筆雙語權威術語表（附 E1–E3 證據等級）、三軌學習路徑與 12 題六支柱隨堂快測
 - [`research-swarm/`](./research-swarm/) — 彈性多代理研究蜂群架構（`6 Core + N Scalable Domain Specialists`，不限於 5 位 Subagent）

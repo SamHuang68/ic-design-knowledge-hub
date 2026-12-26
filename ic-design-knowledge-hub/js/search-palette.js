@@ -1,0 +1,947 @@
+/**
+ * @fileoverview Global Command-K Search Palette for IC Design Knowledge Hub v2.0.0.
+ * Provides a native <dialog> modal indexing all 24 chapters, 20 EDA Toolchain items
+ * (Front-End, Back-End, and Advanced-Node Gates), and 72 bilingual glossary terms.
+ * Supports Ctrl+K / Cmd+K / '/' shortcuts, fuzzy/substring ranking, full keyboard
+ * navigation, and dynamic ZH/EN localization with zero Han characters in EN mode.
+ */
+
+(function initSearchPaletteModule(global) {
+  'use strict';
+
+  const DIALOG_ID = 'globalSearchModal';
+  const STYLE_ID = 'ic-search-palette-fallback-style';
+  const MAX_RESULTS = 14;
+
+  const DOMAIN_ORDER = {
+    chapter: 0,
+    'eda-fe': 1,
+    'eda-be': 2,
+    'adv-gate': 3,
+    glossary: 4,
+  };
+
+  const GROUP_ORDER = ['chapters', 'toolchain', 'glossary'];
+
+  const UI_TEXT = {
+    zh: {
+      dialogLabel: '全域知識檢索',
+      placeholder: '搜尋 24 章節、EDA 工具（如 Calibre / PrimeTime / SpyGlass）或 72 術語...',
+      closeLabel: '關閉搜尋視窗',
+      closeBtn: '關閉',
+      statusIndexed: '共索引 {total} 筆（24 章 · 20 EDA 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
+      statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆）',
+      statusEmpty: '查無與「{query}」相符的章節、EDA 工具或術語',
+      emptyHint: '建議嘗試關鍵字：STA、CDC、Calibre、PrimeTime、BSPDN、FinFET、UVM、ch14',
+      groupChapters: '核心章節',
+      groupToolchain: 'EDA 工具鏈與先進製程門禁',
+      groupGlossary: '雙語權威術語',
+      hintNav: '選擇項目',
+      hintJump: '立即跳轉',
+      hintClose: '關閉',
+    },
+    en: {
+      dialogLabel: 'Global Knowledge Search',
+      placeholder: 'Search 24 chapters, EDA tools (Calibre, PrimeTime, SpyGlass), or 72 glossary terms...',
+      closeLabel: 'Close search dialog',
+      closeBtn: 'Close',
+      statusIndexed: 'Indexed {total} items (24 chapters, 20 EDA toolchain stages, 72 glossary terms) - showing {shown} quick jumps',
+      statusFound: 'Found {matched} matching items (showing top {shown})',
+      statusEmpty: 'No chapters, EDA tools, or glossary terms matched "{query}"',
+      emptyHint: 'Try keywords such as STA, CDC, Calibre, PrimeTime, BSPDN, FinFET, UVM, or ch14',
+      groupChapters: 'Core Chapters',
+      groupToolchain: 'EDA Tool Chain & Advanced-Node Gates',
+      groupGlossary: 'Bilingual Glossary',
+      hintNav: 'select',
+      hintJump: 'jump',
+      hintClose: 'close',
+    },
+  };
+
+  /** @type {!Array<!Object>} */
+  let searchIndex = [];
+  /** @type {function(): string} */
+  let getLangFn = () => 'zh';
+  /** @type {function(string, !Object): void} */
+  let onNavigateFn = () => {};
+  /** @type {?HTMLDialogElement} */
+  let dialogEl = null;
+  /** @type {?HTMLInputElement} */
+  let inputEl = null;
+  /** @type {?HTMLElement} */
+  let statusEl = null;
+  /** @type {?HTMLElement} */
+  let resultsEl = null;
+  /** @type {?HTMLElement} */
+  let closeBtnEl = null;
+  /** @type {?HTMLElement} */
+  let footerEl = null;
+  /** @type {!Array<!Object>} */
+  let currentMatches = [];
+  /** @type {number} */
+  let activeIndex = -1;
+  /** @type {boolean} */
+  let isInitialized = false;
+
+  /**
+   * Escapes HTML special characters for safe template rendering.
+   * @param {*} value Raw value to escape.
+   * @return {string} HTML-escaped string.
+   */
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /**
+   * Formats a localized UI template with named placeholders.
+   * @param {string} template Template containing {key} placeholders.
+   * @param {!Object<string, (string|number)>} vars Replacement values.
+   * @return {string} Formatted string.
+   */
+  function formatText(template, vars) {
+    return template.replace(/\{(\w+)\}/g, (_, key) =>
+      Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : ''
+    );
+  }
+
+  /**
+   * Returns the normalized active language ('en' or 'zh').
+   * @return {string} Active language code.
+   */
+  function getActiveLang() {
+    try {
+      return getLangFn() === 'en' ? 'en' : 'zh';
+    } catch (err) {
+      return 'zh';
+    }
+  }
+
+  /**
+   * Normalizes text for case-insensitive matching.
+   * @param {*} text Raw text or array of strings.
+   * @return {string} Lowercased normalized string.
+   */
+  function normalizeText(text) {
+    if (Array.isArray(text)) {
+      return text.join(' ').toLowerCase();
+    }
+    return String(text == null ? '' : text).toLowerCase();
+  }
+
+  /**
+   * Truncates a string cleanly to a maximum character count.
+   * @param {string} text Raw text.
+   * @param {number} maxLen Maximum length.
+   * @return {string} Clamped string.
+   */
+  function clampText(text, maxLen) {
+    const clean = String(text || '').trim();
+    if (clean.length <= maxLen) {
+      return clean;
+    }
+    return `${clean.slice(0, Math.max(1, maxLen - 3)).trim()}...`;
+  }
+
+  /**
+   * Checks whether the event target is an editable input context.
+   * @param {?EventTarget} target DOM event target.
+   * @return {boolean} True when user is typing in an editable control.
+   */
+  function isEditableTarget(target) {
+    if (!target || typeof target !== 'object') {
+      return false;
+    }
+    const el = /** @type {!HTMLElement} */ (target);
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      return true;
+    }
+    return Boolean(el.isContentEditable);
+  }
+
+  /**
+   * Injects low-specificity fallback CSS using :where() so external stylesheets
+   * (design-system.css / views.css) always take precedence when present.
+   */
+  function ensureFallbackStyles() {
+    if (document.getElementById(STYLE_ID)) {
+      return;
+    }
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = [
+      ':where(dialog.search-modal){padding:0;border:1px solid var(--border-strong,#AEBBCB);border-radius:14px;width:min(720px,calc(100vw - 24px));max-height:min(82vh,680px);background:var(--bg-surface,#FFFFFF);color:var(--text-primary,#0F172A);box-shadow:0 24px 64px rgba(15,23,42,0.28);overflow:hidden;}',
+      ':where(dialog.search-modal[open]){display:flex;flex-direction:column;}',
+      ':where(dialog.search-modal)::backdrop{background:rgba(15,23,42,0.52);backdrop-filter:blur(3px);}',
+      ':where(.search-modal-head){display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-subtle,#D8E0EA);}',
+      ':where(.search-modal-icon){display:inline-flex;color:var(--text-muted,#526071);flex:0 0 auto;}',
+      ':where(.search-modal-input){flex:1 1 auto;min-width:0;border:0;outline:none;background:transparent;color:inherit;font:inherit;font-size:15px;}',
+      ':where(.search-modal-close){border:1px solid var(--border-subtle,#D8E0EA);background:var(--bg-surface-subtle,#EEF2F6);color:var(--text-secondary,#334155);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;}',
+      ':where(.search-modal-status){padding:7px 16px;font-size:12px;color:var(--text-muted,#526071);background:var(--bg-surface-subtle,#EEF2F6);border-bottom:1px solid var(--border-subtle,#D8E0EA);}',
+      ':where(.search-modal-list){flex:1 1 auto;overflow-y:auto;padding:8px 10px;}',
+      ':where(.search-modal-group){padding:8px 8px 4px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted,#526071);}',
+      ':where(.search-modal-item){display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font:inherit;}',
+      ':where(.search-modal-item.is-active),:where(.search-modal-item:hover){background:var(--accent-primary-soft,#E8F1F8);border-color:var(--accent-primary,#0F4C81);}',
+      ':where(.search-modal-badge){flex:0 0 auto;min-width:68px;text-align:center;font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;margin-top:2px;background:var(--bg-surface-subtle,#EEF2F6);color:var(--accent-primary,#0F4C81);border:1px solid var(--border-subtle,#D8E0EA);}',
+      ':where(.search-modal-badge[data-kind="eda-fe"]){color:#0F4C81;background:#E8F1F8;}',
+      ':where(.search-modal-badge[data-kind="eda-be"]){color:#9A4A1C;background:#FDF1E8;}',
+      ':where(.search-modal-badge[data-kind="adv-gate"]){color:#992323;background:#FBEAEA;}',
+      ':where(.search-modal-badge[data-kind="glossary"]){color:#165B3E;background:#E6F4EC;}',
+      ':where(.search-modal-body){flex:1 1 auto;min-width:0;}',
+      ':where(.search-modal-title){font-size:14px;font-weight:600;line-height:1.35;color:var(--text-primary,#0F172A);}',
+      ':where(.search-modal-sub){font-size:12px;line-height:1.45;color:var(--text-secondary,#334155);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      ':where(.search-modal-item mark){background:rgba(217,119,6,0.22);color:inherit;padding:0 2px;border-radius:3px;}',
+      ':where(.search-modal-empty){padding:28px 16px;text-align:center;color:var(--text-muted,#526071);font-size:13px;}',
+      ':where(.search-modal-foot){display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:9px 16px;border-top:1px solid var(--border-subtle,#D8E0EA);background:var(--bg-surface-subtle,#EEF2F6);font-size:12px;color:var(--text-muted,#526071);}',
+      ':where(.search-modal-foot kbd){font-family:var(--font-mono,monospace);font-size:11px;padding:1px 5px;border-radius:4px;border:1px solid var(--border-strong,#AEBBCB);background:var(--bg-surface,#FFFFFF);color:var(--text-primary,#0F172A);}',
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  /**
+   * Builds the unified search index across chapters, EDA toolchain, and glossary.
+   * @param {!Object} data Hub dataset loaded from hub-data.json.
+   * @return {!Array<!Object>} Normalized searchable entries.
+   */
+  function buildSearchIndex(data) {
+    const entries = [];
+    const chapters = Array.isArray(data && data.chapters) ? data.chapters : [];
+    const toolchain = (data && data.toolchain) || {};
+    const glossary = Array.isArray(data && data.glossary) ? data.glossary : [];
+
+    // 1. Index 24 Chapters (#ch01..#ch24)
+    chapters.forEach((ch, idx) => {
+      const numStr = String(ch.number || idx + 1).padStart(2, '0');
+      const id = ch.id || `ch${numStr}`;
+      const en = ch.en || {};
+      const keyFormats = []
+        .concat((ch.handoff && ch.handoff.keyFormats) || [])
+        .concat((en.handoff && en.handoff.keyFormats) || [])
+        .concat(ch.keyFormats || []);
+
+      entries.push({
+        uid: `chapter:${id}`,
+        group: 'chapters',
+        kind: 'chapter',
+        order: idx,
+        badge: `CH ${numStr}`,
+        titleZh: `${ch.titleZh || ''} (${ch.titleEn || ''})`.trim(),
+        titleEn: ch.titleEn || `Chapter ${numStr}`,
+        subZh: ch.tagline || ch.summary || '',
+        subEn: en.tagline || en.summary || '',
+        exactKeys: [
+          id.toLowerCase(),
+          numStr,
+          String(Number(numStr)),
+          `ch ${numStr}`,
+          `ch${numStr}`,
+        ],
+        primaryText: normalizeText([
+          id,
+          `ch ${numStr}`,
+          numStr,
+          ch.titleZh,
+          ch.titleEn,
+        ]),
+        secondaryText: normalizeText([
+          ch.pillar,
+          keyFormats.join(' '),
+        ]),
+        detailText: normalizeText([
+          ch.tagline,
+          ch.summary,
+          en.tagline,
+          en.summary,
+        ]),
+        route: id,
+        meta: { route: id },
+      });
+    });
+
+    // 2. Index EDA Toolchain Front-End (7) & Back-End (7)
+    const addStageItems = (list, tab, badge, kind) => {
+      (Array.isArray(list) ? list : []).forEach((item, idx) => {
+        const vendors = item.vendors || {};
+        const vendorValues = [
+          vendors.synopsys || '',
+          vendors.cadence || '',
+          vendors.siemens || '',
+          vendors.otherOpen || '',
+        ].filter(Boolean);
+
+        entries.push({
+          uid: `tc:${tab}:${item.id}`,
+          group: 'toolchain',
+          kind: kind,
+          order: idx,
+          badge: badge,
+          titleZh: item.stageZh || item.stageEn || item.id,
+          titleEn: item.stageEn || item.id,
+          subZh: item.goldenStandard || vendorValues.join(' | '),
+          subEn: item.goldenStandard || vendorValues.join(' | '),
+          exactKeys: [String(item.id || '').toLowerCase()],
+          primaryText: normalizeText([
+            item.id,
+            item.stageZh,
+            item.stageEn,
+            item.goldenStandard,
+          ]),
+          secondaryText: normalizeText([
+            vendors.synopsys,
+            vendors.cadence,
+            vendors.siemens,
+            vendors.otherOpen,
+            Array.isArray(item.keyArtifacts) ? item.keyArtifacts.join(' ') : '',
+            Array.isArray(item.chapters) ? item.chapters.join(' ') : '',
+          ]),
+          detailText: normalizeText([
+            item.marketDominanceZh,
+            item.marketDominanceEn,
+          ]),
+          route: 'toolchain',
+          meta: { route: 'toolchain', tab: tab, cardId: item.id },
+        });
+      });
+    };
+
+    addStageItems(toolchain.frontend, 'frontend', 'EDA FE', 'eda-fe');
+    addStageItems(toolchain.backend, 'backend', 'EDA BE', 'eda-be');
+
+    // 3. Index EDA Toolchain Advanced-Node Gates (6)
+    const advList = Array.isArray(toolchain.advancedNode) ? toolchain.advancedNode : [];
+    advList.forEach((item, idx) => {
+      const mandatory = Array.isArray(item.mandatoryTools) ? item.mandatoryTools : [];
+      const threshold = item.nodeThreshold ? `[${item.nodeThreshold}] ` : '';
+      entries.push({
+        uid: `tc:advanced:${item.id}`,
+        group: 'toolchain',
+        kind: 'adv-gate',
+        order: idx,
+        badge: 'ADV GATE',
+        titleZh: item.titleZh || item.titleEn || item.id,
+        titleEn: item.titleEn || item.id,
+        subZh: `${threshold}${mandatory.join(', ')}`.trim(),
+        subEn: `${threshold}${mandatory.join(', ')}`.trim(),
+        exactKeys: [String(item.id || '').toLowerCase()],
+        primaryText: normalizeText([
+          item.id,
+          item.titleZh,
+          item.titleEn,
+          item.nodeThreshold,
+        ]),
+        secondaryText: normalizeText([
+          item.domainSide,
+          mandatory.join(' '),
+        ]),
+        detailText: normalizeText([
+          item.advancedRequirementZh,
+          item.advancedRequirementEn,
+          item.matureNodePracticeZh,
+          item.matureNodePracticeEn,
+        ]),
+        route: 'toolchain',
+        meta: { route: 'toolchain', tab: 'advanced', cardId: item.id },
+      });
+    });
+
+    // 4. Index 72 Bilingual Glossary Terms (#glossary)
+    glossary.forEach((item, idx) => {
+      const term = item.term || '';
+      const abbr = item.abbr || '';
+      const zh = item.zh || '';
+      const enTitle = abbr && abbr.toLowerCase() !== term.toLowerCase()
+        ? `${term} (${abbr})`
+        : term;
+      const zhTitle = zh
+        ? `${zh} — ${enTitle}`
+        : enTitle;
+
+      entries.push({
+        uid: `glossary:${idx}`,
+        group: 'glossary',
+        kind: 'glossary',
+        order: idx,
+        badge: 'GLOSSARY',
+        titleZh: zhTitle,
+        titleEn: enTitle,
+        subZh: item.definition || '',
+        subEn: item.definitionEn || '',
+        exactKeys: [term.toLowerCase(), abbr.toLowerCase(), zh.toLowerCase()].filter(Boolean),
+        primaryText: normalizeText([term, abbr, zh]),
+        secondaryText: normalizeText([item.pillar, item.tier]),
+        detailText: normalizeText([item.definition, item.definitionEn]),
+        route: 'glossary',
+        meta: { route: 'glossary', query: term || abbr },
+      });
+    });
+
+    return entries;
+  }
+
+  /**
+   * Computes an ordered-character fuzzy subsequence score for a token.
+   * @param {string} haystack Lowercased candidate string.
+   * @param {string} needle Lowercased search token.
+   * @return {number} Positive score if matched, otherwise 0.
+   */
+  function fuzzySubsequenceScore(haystack, needle) {
+    if (!needle || needle.length < 2 || needle.length > haystack.length) {
+      return 0;
+    }
+    let hIdx = 0;
+    let firstMatch = -1;
+    let consecutive = 0;
+    for (let nIdx = 0; nIdx < needle.length; nIdx++) {
+      const ch = needle[nIdx];
+      const found = haystack.indexOf(ch, hIdx);
+      if (found < 0) {
+        return 0;
+      }
+      if (firstMatch < 0) {
+        firstMatch = found;
+      }
+      if (found === hIdx) {
+        consecutive++;
+      }
+      hIdx = found + 1;
+    }
+    const span = Math.max(1, hIdx - firstMatch);
+    const density = needle.length / span;
+    if (density < 0.35 && consecutive < 2) {
+      return 0;
+    }
+    return 10 + Math.round(density * 12) + Math.min(8, consecutive * 2);
+  }
+
+  /**
+   * Checks whether a matched substring sits on alphanumeric word boundaries.
+   * @param {string} text Normalized haystack.
+   * @param {number} idx Start index of match.
+   * @param {number} len Length of matched token.
+   * @return {{left: boolean, right: boolean}} Boundary flags.
+   */
+  function getWordBoundaries(text, idx, len) {
+    const prev = idx > 0 ? text.charAt(idx - 1) : '';
+    const next = idx + len < text.length ? text.charAt(idx + len) : '';
+    return {
+      left: idx === 0 || !/[a-z0-9]/.test(prev),
+      right: idx + len >= text.length || !/[a-z0-9]/.test(next),
+    };
+  }
+
+  /**
+   * Finds the best substring match score in a field, preferring whole-word matches.
+   * @param {string} text Normalized field text.
+   * @param {string} token Normalized search token.
+   * @param {number} wholeScore Score for whole-word match.
+   * @param {number} prefixScore Score for word-start prefix match.
+   * @param {number} subScore Score for general substring match.
+   * @return {number} Best score (0 if not found).
+   */
+  function matchFieldScore(text, token, wholeScore, prefixScore, subScore) {
+    let idx = text.indexOf(token);
+    if (idx < 0) {
+      return 0;
+    }
+    let best = subScore;
+    while (idx >= 0) {
+      const b = getWordBoundaries(text, idx, token.length);
+      if (b.left && b.right) {
+        return wholeScore;
+      }
+      if (b.left && best < prefixScore) {
+        best = prefixScore;
+      }
+      idx = text.indexOf(token, idx + 1);
+    }
+    return best;
+  }
+
+  /**
+   * Scores a single index entry against tokenized query terms.
+   * @param {!Object} entry Search index entry.
+   * @param {string} fullQuery Normalized full query string.
+   * @param {!Array<string>} tokens Whitespace-separated normalized query tokens.
+   * @return {number} Relevance score (0 means non-match).
+   */
+  function scoreEntry(entry, fullQuery, tokens) {
+    let totalScore = 0;
+
+    if (entry.exactKeys.indexOf(fullQuery) >= 0) {
+      totalScore += 150;
+    } else if (entry.primaryText.indexOf(fullQuery) >= 0) {
+      totalScore += matchFieldScore(entry.primaryText, fullQuery, 65, 45, 30);
+    }
+
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      let tokenScore = 0;
+
+      if (entry.exactKeys.indexOf(token) >= 0) {
+        tokenScore = 120;
+      } else {
+        tokenScore = matchFieldScore(entry.primaryText, token, 96, 78, 52);
+        if (tokenScore <= 0) {
+          tokenScore = matchFieldScore(entry.secondaryText, token, 54, 42, 30);
+        }
+        if (tokenScore <= 0) {
+          tokenScore = matchFieldScore(entry.detailText, token, 32, 22, 14);
+        }
+        if (tokenScore <= 0) {
+          tokenScore = fuzzySubsequenceScore(entry.primaryText, token);
+        }
+      }
+
+      if (tokenScore <= 0) {
+        return 0;
+      }
+      totalScore += tokenScore;
+    }
+
+    return totalScore;
+  }
+
+  /**
+   * Returns a curated quick-jump subset when the search input is empty.
+   * @return {!Array<!Object>} Up to MAX_RESULTS default entries across all domains.
+   */
+  function getDefaultQuickJumps() {
+    const pick = (kind, count) =>
+      searchIndex.filter((item) => item.kind === kind).slice(0, count);
+
+    return []
+      .concat(pick('chapter', 6))
+      .concat(pick('eda-fe', 2))
+      .concat(pick('eda-be', 2))
+      .concat(pick('adv-gate', 2))
+      .concat(pick('glossary', 2))
+      .slice(0, MAX_RESULTS);
+  }
+
+  /**
+   * Filters and ranks indexed entries for the given query string.
+   * @param {string} rawQuery Raw input value.
+   * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean}} Search result payload.
+   */
+  function queryIndex(rawQuery) {
+    const trimmed = String(rawQuery || '').trim().toLowerCase();
+    if (!trimmed) {
+      const defaults = getDefaultQuickJumps();
+      return { items: defaults, totalMatched: searchIndex.length, isDefault: true };
+    }
+
+    const tokens = trimmed.split(/\s+/).filter(Boolean);
+    const scored = [];
+
+    for (let i = 0; i < searchIndex.length; i++) {
+      const entry = searchIndex[i];
+      const score = scoreEntry(entry, trimmed, tokens);
+      if (score > 0) {
+        scored.push({ entry: entry, score: score });
+      }
+    }
+
+    scored.sort((a, b) => {
+      if (b.score !== a.score) {
+        return b.score - a.score;
+      }
+      const domA = DOMAIN_ORDER[a.entry.kind] || 99;
+      const domB = DOMAIN_ORDER[b.entry.kind] || 99;
+      if (domA !== domB) {
+        return domA - domB;
+      }
+      return a.entry.order - b.entry.order;
+    });
+
+    const topItems = scored.slice(0, MAX_RESULTS).map((s) => s.entry);
+    return {
+      items: topItems,
+      totalMatched: scored.length,
+      isDefault: false,
+    };
+  }
+
+  /**
+   * Highlights matching query substrings inside plain text safely.
+   * @param {string} text Plain display string.
+   * @param {string} rawQuery Current search query.
+   * @return {string} Safe HTML string with <mark> highlights.
+   */
+  function highlightText(text, rawQuery) {
+    const cleanText = String(text || '');
+    const tokens = String(rawQuery || '')
+      .trim()
+      .split(/\s+/)
+      .filter((t) => t.length >= 2)
+      .sort((a, b) => b.length - a.length);
+
+    if (!tokens.length) {
+      return escapeHtml(cleanText);
+    }
+
+    const escapedTokens = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const regex = new RegExp(`(${escapedTokens.join('|')})`, 'gi');
+    const parts = cleanText.split(regex);
+
+    return parts.map((part, idx) => (
+      idx % 2 === 1 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)
+    )).join('');
+  }
+
+  /**
+   * Returns localized group heading text.
+   * @param {string} groupKey Group identifier ('chapters' | 'toolchain' | 'glossary').
+   * @param {!Object} dict Localized UI string dictionary.
+   * @return {string} Localized group label.
+   */
+  function getGroupLabel(groupKey, dict) {
+    if (groupKey === 'chapters') {
+      return dict.groupChapters;
+    }
+    if (groupKey === 'toolchain') {
+      return dict.groupToolchain;
+    }
+    return dict.groupGlossary;
+  }
+
+  /**
+   * Synchronizes modal chrome labels with the active language.
+   */
+  function syncChromeLanguage() {
+    if (!dialogEl) {
+      return;
+    }
+    const lang = getActiveLang();
+    const dict = UI_TEXT[lang];
+    dialogEl.setAttribute('aria-label', dict.dialogLabel);
+    if (inputEl) {
+      inputEl.setAttribute('placeholder', dict.placeholder);
+      inputEl.setAttribute('aria-label', dict.dialogLabel);
+    }
+    if (closeBtnEl) {
+      closeBtnEl.setAttribute('aria-label', dict.closeLabel);
+      closeBtnEl.textContent = dict.closeBtn;
+    }
+    if (footerEl) {
+      footerEl.innerHTML = [
+        `<span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> ${escapeHtml(dict.hintNav)}</span>`,
+        `<span><kbd>Enter</kbd> ${escapeHtml(dict.hintJump)}</span>`,
+        `<span><kbd>Esc</kbd> ${escapeHtml(dict.hintClose)}</span>`,
+      ].join('');
+    }
+  }
+
+  /**
+   * Updates the visual active selection state and aria-activedescendant.
+   * @param {number} nextIndex Target active result index.
+   * @param {boolean} shouldScroll Whether to scroll active option into view.
+   */
+  function setActiveIndex(nextIndex, shouldScroll) {
+    if (!resultsEl) {
+      return;
+    }
+    const optionEls = resultsEl.querySelectorAll('.search-modal-item');
+    if (!optionEls.length) {
+      activeIndex = -1;
+      if (inputEl) {
+        inputEl.removeAttribute('aria-activedescendant');
+      }
+      return;
+    }
+
+    const bounded = ((nextIndex % optionEls.length) + optionEls.length) % optionEls.length;
+    activeIndex = bounded;
+
+    optionEls.forEach((el, idx) => {
+      const isSelected = idx === activeIndex;
+      el.classList.toggle('is-active', isSelected);
+      el.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      if (isSelected && inputEl) {
+        inputEl.setAttribute('aria-activedescendant', el.id);
+      }
+      if (isSelected && shouldScroll) {
+        el.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  /**
+   * Renders the filtered and grouped result list for the current query.
+   */
+  function renderResults() {
+    if (!resultsEl || !statusEl || !inputEl) {
+      return;
+    }
+    const lang = getActiveLang();
+    const dict = UI_TEXT[lang];
+    const rawQuery = inputEl.value || '';
+    const result = queryIndex(rawQuery);
+
+    // Group the top results while maintaining deterministic group order.
+    const grouped = { chapters: [], toolchain: [], glossary: [] };
+    result.items.forEach((item) => {
+      if (grouped[item.group]) {
+        grouped[item.group].push(item);
+      }
+    });
+
+    const orderedFlat = [];
+    GROUP_ORDER.forEach((gKey) => {
+      grouped[gKey].forEach((item) => orderedFlat.push(item));
+    });
+    currentMatches = orderedFlat;
+
+    if (result.isDefault) {
+      statusEl.textContent = formatText(dict.statusIndexed, {
+        total: searchIndex.length,
+        shown: orderedFlat.length,
+      });
+    } else if (orderedFlat.length > 0) {
+      statusEl.textContent = formatText(dict.statusFound, {
+        matched: result.totalMatched,
+        shown: orderedFlat.length,
+      });
+    } else {
+      statusEl.textContent = formatText(dict.statusEmpty, {
+        query: rawQuery.trim(),
+      });
+    }
+
+    if (!orderedFlat.length) {
+      resultsEl.innerHTML = `<div class="search-modal-empty">${escapeHtml(dict.emptyHint)}</div>`;
+      activeIndex = -1;
+      inputEl.removeAttribute('aria-activedescendant');
+      return;
+    }
+
+    let flatIdx = 0;
+    const htmlParts = [];
+
+    GROUP_ORDER.forEach((gKey) => {
+      const items = grouped[gKey];
+      if (!items.length) {
+        return;
+      }
+      htmlParts.push(`<div class="search-modal-group" role="presentation">${escapeHtml(getGroupLabel(gKey, dict))}</div>`);
+      items.forEach((item) => {
+        const idx = flatIdx++;
+        const title = lang === 'en' ? item.titleEn : item.titleZh;
+        const sub = clampText(lang === 'en' ? item.subEn : item.subZh, 128);
+        htmlParts.push(
+          `<button type="button" class="search-modal-item" id="search-opt-${idx}" role="option" aria-selected="false" data-idx="${idx}">` +
+            `<span class="search-modal-badge" data-kind="${escapeHtml(item.kind)}">${escapeHtml(item.badge)}</span>` +
+            `<span class="search-modal-body">` +
+              `<span class="search-modal-title">${highlightText(title, rawQuery)}</span>` +
+              `<span class="search-modal-sub">${highlightText(sub, rawQuery)}</span>` +
+            `</span>` +
+          `</button>`
+        );
+      });
+    });
+
+    resultsEl.innerHTML = htmlParts.join('');
+    setActiveIndex(0, false);
+  }
+
+  /**
+   * Closes the search modal cleanly if open.
+   */
+  function closeModal() {
+    if (dialogEl && dialogEl.open) {
+      dialogEl.close();
+    }
+  }
+
+  /**
+   * Activates a result by index, closes the modal, and invokes onNavigate.
+   * @param {number} index Index in currentMatches.
+   */
+  function selectMatch(index) {
+    const item = currentMatches[index];
+    if (!item) {
+      return;
+    }
+    closeModal();
+    onNavigateFn(item.route, item.meta);
+  }
+
+  /**
+   * Creates or reuses the native <dialog id="globalSearchModal"> DOM structure.
+   */
+  function ensureDialogDom() {
+    ensureFallbackStyles();
+
+    const existing = document.getElementById(DIALOG_ID);
+    if (existing && existing.tagName === 'DIALOG') {
+      dialogEl = /** @type {!HTMLDialogElement} */ (existing);
+      inputEl = dialogEl.querySelector('.search-modal-input');
+      statusEl = dialogEl.querySelector('.search-modal-status');
+      resultsEl = dialogEl.querySelector('.search-modal-list');
+      closeBtnEl = dialogEl.querySelector('.search-modal-close');
+      footerEl = dialogEl.querySelector('.search-modal-foot');
+      return;
+    }
+
+    dialogEl = document.createElement('dialog');
+    dialogEl.id = DIALOG_ID;
+    dialogEl.className = 'search-modal';
+    dialogEl.setAttribute('aria-modal', 'true');
+
+    dialogEl.innerHTML = [
+      '<div class="search-modal-head">',
+      '  <span class="search-modal-icon" aria-hidden="true">',
+      '    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">',
+      '      <circle cx="11" cy="11" r="7"></circle>',
+      '      <path d="M21 21l-4.35-4.35"></path>',
+      '    </svg>',
+      '  </span>',
+      '  <input type="search" class="search-modal-input" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="globalSearchResults" aria-autocomplete="list">',
+      '  <button type="button" class="search-modal-close">Close</button>',
+      '</div>',
+      '<div class="search-modal-status" aria-live="polite"></div>',
+      '<div id="globalSearchResults" class="search-modal-list" role="listbox"></div>',
+      '<div class="search-modal-foot"></div>',
+    ].join('');
+
+    document.body.appendChild(dialogEl);
+
+    inputEl = dialogEl.querySelector('.search-modal-input');
+    statusEl = dialogEl.querySelector('.search-modal-status');
+    resultsEl = dialogEl.querySelector('.search-modal-list');
+    closeBtnEl = dialogEl.querySelector('.search-modal-close');
+    footerEl = dialogEl.querySelector('.search-modal-foot');
+
+    if (inputEl) {
+      inputEl.addEventListener('input', () => {
+        renderResults();
+      });
+    }
+
+    if (closeBtnEl) {
+      closeBtnEl.addEventListener('click', () => {
+        closeModal();
+      });
+    }
+
+    if (resultsEl) {
+      resultsEl.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.search-modal-item');
+        if (btn) {
+          selectMatch(Number(btn.getAttribute('data-idx')));
+        }
+      });
+
+      resultsEl.addEventListener('mousemove', (ev) => {
+        const btn = ev.target.closest('.search-modal-item');
+        if (!btn) {
+          return;
+        }
+        const hoveredIdx = Number(btn.getAttribute('data-idx'));
+        if (hoveredIdx !== activeIndex) {
+          setActiveIndex(hoveredIdx, false);
+        }
+      });
+    }
+
+    dialogEl.addEventListener('click', (ev) => {
+      if (ev.target === dialogEl) {
+        closeModal();
+      }
+    });
+
+    dialogEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        setActiveIndex(activeIndex + 1, true);
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        setActiveIndex(activeIndex - 1, true);
+      } else if (ev.key === 'Enter') {
+        if (activeIndex >= 0 && currentMatches[activeIndex]) {
+          ev.preventDefault();
+          selectMatch(activeIndex);
+        }
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeModal();
+      }
+    });
+  }
+
+  /**
+   * Handles global keyboard shortcuts (Ctrl+K, Cmd+K, and '/').
+   * @param {!KeyboardEvent} ev Keyboard event.
+   */
+  function handleGlobalKeydown(ev) {
+    const keyLower = String(ev.key || '').toLowerCase();
+    if ((ev.ctrlKey || ev.metaKey) && keyLower === 'k') {
+      ev.preventDefault();
+      open();
+      return;
+    }
+    if (
+      ev.key === '/' &&
+      !ev.ctrlKey &&
+      !ev.metaKey &&
+      !ev.altKey &&
+      !isEditableTarget(ev.target) &&
+      (!dialogEl || !dialogEl.open)
+    ) {
+      ev.preventDefault();
+      open();
+    }
+  }
+
+  /**
+   * Initializes the search palette with hub data, language getter, and router callback.
+   * @param {!Object} data Hub dataset containing chapters, toolchain, and glossary.
+   * @param {function(): string} getLang Callback returning active language ('zh' | 'en').
+   * @param {function(string, !Object): void} onNavigate Navigation callback.
+   */
+  function init(data, getLang, onNavigate) {
+    if (typeof getLang === 'function') {
+      getLangFn = getLang;
+    }
+    if (typeof onNavigate === 'function') {
+      onNavigateFn = onNavigate;
+    }
+    searchIndex = buildSearchIndex(data || {});
+    ensureDialogDom();
+    syncChromeLanguage();
+
+    if (!isInitialized) {
+      document.addEventListener('keydown', handleGlobalKeydown);
+      isInitialized = true;
+    }
+  }
+
+  /**
+   * Opens the global search modal, refreshes language labels, and focuses the input.
+   */
+  function open() {
+    ensureDialogDom();
+    syncChromeLanguage();
+    if (dialogEl && !dialogEl.open) {
+      if (typeof dialogEl.showModal === 'function') {
+        dialogEl.showModal();
+      } else {
+        dialogEl.setAttribute('open', '');
+      }
+    }
+    renderResults();
+    if (inputEl) {
+      inputEl.focus();
+      inputEl.select();
+    }
+  }
+
+  global.IcSearchPalette = {
+    init: init,
+    open: open,
+  };
+}(window));
