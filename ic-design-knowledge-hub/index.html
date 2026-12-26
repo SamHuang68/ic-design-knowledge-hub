@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="editorial-light" data-version="1.1.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="editorial-light" data-version="1.2.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,13 +19,14 @@
           </svg>
         </span>
         <span>IC Design Knowledge Hub</span>
-        <span class="version-pill tabular-nums">v1.1.0</span>
+        <span class="version-pill tabular-nums">v1.2.0</span>
       </div>
 
       <div class="topbar-right">
         <nav class="topbar-nav" aria-label="主導覽列">
           <div class="topbar-links">
             <a href="#flow-map" data-i18n="nav_flow">全景流程</a>
+            <a href="#toolchain" data-i18n="nav_toolchain">EDA 工具鏈</a>
             <a href="#chapters" data-i18n="nav_chapters">24 章知識庫</a>
             <a href="#calculators" data-i18n="nav_calculators">工程計算器</a>
             <a href="#paths" data-i18n="nav_paths">學習路徑與快測</a>
@@ -94,6 +95,23 @@
           </div>
         </div>
         <div id="flow-map-container" class="flow-map-card"></div>
+      </div>
+    </section>
+
+    <!-- Section 1.5: EDA Tool Chain (Front-End / Back-End / Advanced Node) -->
+    <section id="toolchain" class="section" aria-labelledby="toolchain-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Industry EDA Landscape &amp; Advanced-Node Signoff</span>
+            <h2 id="toolchain-heading" class="section-title" data-i18n="tc_title">IC 設計 EDA 工具鏈：Front-End、Back-End 與先進製程追加簽核</h2>
+            <p class="section-subtitle" data-i18n="tc_subtitle">
+              依前端（Front-End）與後端（Back-End）拆解各階段 Synopsys / Cadence / Siemens EDA / Ansys 與開源工具選項，標註業界事實標準（如 Calibre、PrimeTime、RedHawk-SC、Virtuoso、Tessent、Verdi），並獨立區隔先進製程（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）額外必跑的檢查門禁。
+            </p>
+          </div>
+        </div>
+        <div id="toolchain-tabs" class="filter-bar" role="tablist" aria-label="EDA Tool Chain selector"></div>
+        <div id="toolchain-panel" aria-live="polite"></div>
       </div>
     </section>
 
@@ -220,6 +238,7 @@
 
   <script src="./js/hub-data-bundle.js"></script>
   <script src="./js/diagrams.js"></script>
+  <script src="./js/toolchain.js"></script>
   <script src="./js/calculators.js"></script>
   <script src="./js/app.js"></script>
 </body>

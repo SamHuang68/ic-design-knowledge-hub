@@ -1,5 +1,20 @@
 # 修訂歷史（Revision History）
 
+## v1.2.0 · 2026-12-26 · 新增深度研究 EDA 工具鏈（Front-End / Back-End / 先進製程追加簽核）
+
+- **修改原因與內容**：
+  1. 執行 3 路平行 Deep Research 研究蜂群（共 74 筆一手官方與產業來源，零中系 EDA 工具），系統性盤點 Synopsys（含 2025 年併購 Ansys）、Cadence、Siemens EDA、Keysight 與開源 EDA（Verilator / Yosys / OpenROAD / KLayout / Magic）之工具選項與業界事實標準。
+  2. 新增雙語（繁中／英文）互動專區 **`#toolchain`**（`js/toolchain.js`），切分為三大檢視頁籤：
+     - **Front-End 前端工具鏈（7 階段）**：ESL/VP、Lint/CDC/RDC/UPF、Simulation/Debug（Verdi）、Formal/LEC（Jasper / Conformal / Formality）、Emulation/FPGA（Palladium / ZeBu / Veloce）、DFT（Tessent）與 Logic Synthesis。
+     - **Back-End 後端與簽核工具鏈（7 階段）**：P&R（Fusion Compiler / Innovus）、STA/SI（PrimeTime）、PEX（StarRC / Calibre xACT）、Physical Verification（Calibre nmDRC/nmLVS/PERC 壓倒性標準）、Power Integrity/IR/EM（RedHawk-SC / Totem / Voltus）、Analog/Custom（Virtuoso / Spectre X / PrimeSim HSPICE）與 Package/3D-IC。
+     - **先進製程追加工具與簽核門禁（6 大類別）**：對照成熟製程（28nm+）與先進製程（≤ 7nm FinFET → 2nm GAA / BSPDN 與 2.5D/3D-IC），涵蓋 Multi-Patterning/EUV/LFD/SmartFill、POCV/LVF 與 BTI/HCI/SHE、IR-Aware STA 與 BSPDN、全晶片 ESD/Latch-up（Calibre PERC）、多電壓域 UPF Formal（VC LP / CLP）及 3D-IC 熱力翹曲／3D LVS／SLM。
+  3. 升級 `scripts/build-hub-data.mjs`（`schemaVersion: 3`），自動合併 3 份工具鏈 JSON 並驗證英文欄位零中文字符。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 通過（24 ZH+EN 章、72 詞條、7 FE / 7 BE / 6 Adv 工具鏈）。
+  - 全部 5 個 JS 模組通過 `node --check`；自動化合規掃描零 Emoji、零個人姓名、零中系工具、零外部 CDN。
+- **已知限制**：
+  - 本機提交完成，尚未推送至遠端或重新部署 GitHub Pages（待使用者授權後推送）。
+
 ## v1.1.0 · 2026-12-26 · 全站繁中／英文雙語切換與互動體驗升級
 
 - **修改原因與內容**：

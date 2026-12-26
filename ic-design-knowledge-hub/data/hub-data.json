@@ -1,12 +1,886 @@
 {
-  "schemaVersion": 2,
-  "version": "1.1.0",
+  "schemaVersion": 3,
+  "version": "1.2.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-26T11:32:29.339Z",
+  "generatedUtc": "2026-12-26T14:10:35.858Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
   "enGlossaryCount": 72,
+  "toolchainCounts": {
+    "frontend": 7,
+    "backend": 7,
+    "advancedNode": 6
+  },
+  "toolchain": {
+    "frontend": [
+      {
+        "id": "fe-esl-vp",
+        "order": 1,
+        "stageZh": "系統架構探索、虛擬原型與高階合成（ESL）",
+        "stageEn": "System Architecture and Virtual Prototyping / ESL",
+        "chapters": [
+          "ch02",
+          "ch03",
+          "ch04"
+        ],
+        "goldenStandard": "Synopsys Platform Architect & Virtualizer (VP/ESL); Siemens Catapult HLS (HLS)",
+        "marketDominanceZh": "Synopsys Platform Architect 與 Virtualizer 以 SystemC/TLM 效能分析與 VDK 生態主導 SoC 虛擬原型；Siemens Catapult HLS 則居高階合成標竿。",
+        "marketDominanceEn": "Synopsys Platform Architect and Virtualizer lead SoC architecture exploration and virtual prototyping via mature SystemC/TLM-2.0 and VDK ecosystems, while Siemens Catapult HLS dominates C++/SystemC-to-RTL high-level synthesis.",
+        "vendors": {
+          "synopsys": "Platform Architect, Virtualizer (VDK)",
+          "cadence": "Helium Virtual and Hybrid Studio, Perspec System Verifier, Stratus HLS",
+          "siemens": "Catapult HLS, Vista Virtual Prototyping",
+          "otherOpen": "Accellera SystemC / TLM-2.0, QEMU, gem5"
+        },
+        "keyArtifacts": [
+          ".cpp",
+          ".h (SystemC/TLM-2.0)",
+          ".xml (IP-XACT)",
+          "VDK",
+          "Architecture PPA Report"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys Platform Architect Official Page",
+            "url": "https://www.synopsys.com/verification/virtual-prototyping/platform-architect.html"
+          },
+          {
+            "title": "Synopsys Virtual Prototyping and Virtualizer",
+            "url": "https://www.synopsys.com/zh-tw/verification/virtual-prototyping.html"
+          },
+          {
+            "title": "Cadence Virtual Platforms and Helium Studio",
+            "url": "https://www.cadence.com/en_US/home/explore/virtual-platform.html"
+          },
+          {
+            "title": "Siemens Catapult High-Level Synthesis Platform",
+            "url": "https://www.siemens.com/en-us/products/ic/ic-design/high-level-synthesis-and-verification-platform/"
+          }
+        ]
+      },
+      {
+        "id": "fe-lint-cdc",
+        "order": 2,
+        "stageZh": "RTL 靜態檢查（Lint）、CDC/RDC 與低功耗意圖（UPF）",
+        "stageEn": "RTL Lint, CDC/RDC, and Low-Power Intent (UPF)",
+        "chapters": [
+          "ch05",
+          "ch06",
+          "ch07",
+          "ch08",
+          "ch11"
+        ],
+        "goldenStandard": "Synopsys VC SpyGlass (Lint/CDC/RDC) & VC LP; Cadence Jasper Superlint / CDC",
+        "marketDominanceZh": "Synopsys VC SpyGlass 承襲深厚規則庫與晶圓廠 IP 簽核認證，搭配 VC LP 成為最普及的 RTL 靜態與 UPF 低功耗檢查標準；Cadence Jasper Apps 則以原生形式引擎有效降低偽違規。",
+        "marketDominanceEn": "Synopsys VC SpyGlass and VC LP serve as the most widely adopted RTL signoff standard for Lint, CDC/RDC, and IEEE 1801 UPF checks due to mature rule decks, while Cadence Jasper Static Apps reduce false violations with formal engines.",
+        "vendors": {
+          "synopsys": "VC SpyGlass (Lint / CDC / RDC), VC LP",
+          "cadence": "Jasper Superlint App, Jasper CDC / RDC Apps, Conformal Low Power",
+          "siemens": "Questa One CDC / RDC, Questa Lint, Questa Power Aware",
+          "otherOpen": "Verible (CHIPS Alliance), Verilator --lint-only"
+        },
+        "keyArtifacts": [
+          ".sv",
+          ".v",
+          ".upf (IEEE 1801)",
+          ".sgdc",
+          ".waiver",
+          "CDC/RDC Signoff Report"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys VC SpyGlass RTL Signoff Platform",
+            "url": "https://www.synopsys.com/zh-tw/verification/static-and-formal-verification/vc-spyglass.html"
+          },
+          {
+            "title": "Synopsys VC SpyGlass CDC",
+            "url": "https://www.synopsys.com/zh-tw/verification/static-and-formal-verification/vc-spyglass/vc-spyglass-cdc.html"
+          },
+          {
+            "title": "Cadence Jasper Static Verification Apps",
+            "url": "https://www.cadence.com/en_US/home/tools/system-design-and-verification/formal-and-static-verification/jasper-static-verification-apps.html"
+          },
+          {
+            "title": "Siemens Questa One Clock-Domain Crossing",
+            "url": "https://www.siemens.com/en-us/products/ic/questa-one/design-solutions/clock-domain-crossing/"
+          },
+          {
+            "title": "CHIPS Alliance Verible GitHub Repository",
+            "url": "https://github.com/chipsalliance/verible"
+          }
+        ]
+      },
+      {
+        "id": "fe-sim-debug",
+        "order": 3,
+        "stageZh": "功能模擬（Simulation）與波形除錯（Waveform Debug）",
+        "stageEn": "Functional Simulation and Waveform Debug",
+        "chapters": [
+          "ch09",
+          "ch10"
+        ],
+        "goldenStandard": "Synopsys VCS + Verdi; Cadence Xcelium + Verisium Debug",
+        "marketDominanceZh": "商業模擬呈現 VCS、Xcelium、Questa Sim 三強格局，而 Synopsys Verdi 與其 FSDB 波形格式已成跨模擬器的全業界事實除錯標準；開源領域則以多執行緒編譯的 Verilator 為主流。",
+        "marketDominanceEn": "Commercial simulation is shared across Synopsys VCS, Cadence Xcelium, and Siemens Questa Sim, while Synopsys Verdi and its FSDB format act as the cross-simulator de-facto debug standard; Verilator leads open-source RTL simulation.",
+        "vendors": {
+          "synopsys": "VCS, Verdi Automated Debug System",
+          "cadence": "Xcelium Logic Simulator, Verisium Debug",
+          "siemens": "Questa Sim (Questa One), Questa Visualizer",
+          "otherOpen": "Verilator, Icarus Verilog, Cocotb, GTKWave"
+        },
+        "keyArtifacts": [
+          ".sv (UVM/SVA)",
+          ".fsdb",
+          ".shm",
+          ".wlf",
+          ".fst / .vcd",
+          ".ucdb / .vdb"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys VCS Functional Verification Solution",
+            "url": "https://www.synopsys.com/verification/simulation/vcs.html"
+          },
+          {
+            "title": "Synopsys Verdi Automated Debug and AI Debug",
+            "url": "https://www.synopsys.com/zh-tw/taiwan/blog/using-ai-to-debug-more-quickly-and-accurately.html"
+          },
+          {
+            "title": "Cadence Verisium Debug Official Page",
+            "url": "https://www.cadence.com/en_US/home/tools/system-design-and-verification/ai-driven-verification/verisium-debug.html"
+          },
+          {
+            "title": "Siemens Questa One Visualizer Debug",
+            "url": "https://www.siemens.com/en-us/products/ic/questa-one/debug-analysis/visualizer-debug/"
+          },
+          {
+            "title": "2024 Wilson Research Group Functional Verification Study",
+            "url": "https://resources.sw.siemens.com/en-US/white-paper-2024-wilson-research-group-ic-asic-functional-verification-trend-report/"
+          },
+          {
+            "title": "Verilator Official GitHub Repository",
+            "url": "https://github.com/verilator/verilator"
+          }
+        ]
+      },
+      {
+        "id": "fe-formal-lec",
+        "order": 4,
+        "stageZh": "形式驗證（Formal Verification）與邏輯等價性檢查（LEC）",
+        "stageEn": "Formal Verification and Logic Equivalence Checking (LEC)",
+        "chapters": [
+          "ch09",
+          "ch11"
+        ],
+        "goldenStandard": "Cadence Jasper (Formal) & Conformal LEC; Synopsys Formality (LEC)",
+        "marketDominanceZh": "Cadence Jasper 憑藉完整形式驗證 App 與求解器調度長期稱霸屬性驗證；邏輯等價性簽核則由 Synopsys Formality 與 Cadence Conformal LEC 雙雄壟斷，後者常作為跨廠獨立簽核標準。",
+        "marketDominanceEn": "Cadence Jasper leads formal property verification with its mature app ecosystem and solver orchestration, while RTL-to-gate and ECO equivalence signoff is a duopoly of Synopsys Formality and Cadence Conformal LEC.",
+        "vendors": {
+          "synopsys": "VC Formal, Formality (LEC)",
+          "cadence": "Jasper Formal Verification Platform, Conformal LEC",
+          "siemens": "Questa Formal (OneSpin), FormalPro / Questa SLEC",
+          "otherOpen": "SymbiYosys (sby), Yosys equiv, Z3 / Bitwuzla"
+        },
+        "keyArtifacts": [
+          ".sva",
+          ".svf (Formality Guidance)",
+          ".do (Conformal Script)",
+          "CEX Waveform",
+          "LEC Signoff Report"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Cadence Jasper Static and Formal Verification",
+            "url": "https://www.cadence.com/en_US/home/tools/system-design-and-verification/formal-and-static-verification/jasper-static-verification-apps.html"
+          },
+          {
+            "title": "Cadence Conformal Logic Equivalence Checking",
+            "url": "https://www.cadence.com/en_US/home/explore/logic-equivalence-checking.html"
+          },
+          {
+            "title": "Synopsys VC Formal Verification Solution",
+            "url": "https://www.synopsys.com/verification/static-and-formal-verification/vc-formal.html"
+          },
+          {
+            "title": "Synopsys Equivalence Checking and Formality Overview",
+            "url": "https://www.synopsys.com/glossary/what-is-equivalence-checking.html"
+          }
+        ]
+      },
+      {
+        "id": "fe-emulation-fpga",
+        "order": 5,
+        "stageZh": "硬體加速模擬（Emulation）與 FPGA 原型驗證（Prototyping）",
+        "stageEn": "Hardware Emulation and FPGA Prototyping",
+        "chapters": [
+          "ch04",
+          "ch12"
+        ],
+        "goldenStandard": "Cadence Palladium Z Series + Protium; Synopsys ZeBu + HAPS; Siemens Veloce Strato",
+        "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium 擅長高速編譯除錯，Synopsys ZeBu/HAPS 裝機量領先，Siemens Veloce 具完整虛擬實驗室生態。",
+        "marketDominanceEn": "Hyperscale AI and SoC hardware-assisted verification is concentrated among three dual-tier platforms: Cadence Palladium/Protium for enterprise compile speed, Synopsys ZeBu/HAPS for high-throughput emulation and FPGA prototyping, and Siemens Veloce Strato/Primo.",
+        "vendors": {
+          "synopsys": "ZeBu Server / ZeBu EP, HAPS-100 Prototyping",
+          "cadence": "Palladium Z2 / Z3, Protium X2 / X3",
+          "siemens": "Veloce Strato / Veloce CS, Veloce Primo / proFPGA",
+          "otherOpen": "Commercial FPGA dev boards (AMD/Intel) with custom partitioning (no hyperscale open-source equivalent)"
+        },
+        "keyArtifacts": [
+          "Multi-FPGA Bitstreams",
+          "SCE-MI Transactors",
+          "Dynamic Power Trace (SAIF/FSDB)",
+          "OS Boot Bring-Up Logs"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys ZeBu and HAPS Emulation and Prototyping",
+            "url": "https://www.synopsys.com/zh-tw/taiwan/blog/emulation-prototyping-for-ai-chip.html"
+          },
+          {
+            "title": "Semiconductor Engineering: What's Next For Emulation",
+            "url": "https://semiengineering.com/whats-next-for-emulation/"
+          }
+        ]
+      },
+      {
+        "id": "fe-dft",
+        "order": 6,
+        "stageZh": "可測性設計（DFT / ATPG / MBIST / IJTAG）",
+        "stageEn": "Design for Testability (DFT / ATPG / MBIST / IJTAG)",
+        "chapters": [
+          "ch12",
+          "ch22"
+        ],
+        "goldenStandard": "Siemens EDA Tessent (EDT / ATPG / MBIST / IJTAG)",
+        "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 線上測試方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
+        "marketDominanceEn": "Siemens EDA Tessent holds a commanding market lead in complex SoC DFT through EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, frequently deployed across third-party implementation flows.",
+        "vendors": {
+          "synopsys": "TestMAX (DFT / ATPG / MBIST / Manager)",
+          "cadence": "Modus DFT Software Solution (2D Elastic Compression)",
+          "siemens": "Tessent (EDT / TestKompress / ATPG / MBIST / IJTAG / RTL Pro)",
+          "otherOpen": "Fault (research/academic only; no production-grade open-source ATPG/MBIST suite)"
+        },
+        "keyArtifacts": [
+          ".stil / .wgl",
+          ".icl / .pdl (IEEE 1687)",
+          ".bsdl (IEEE 1149.1)",
+          "Scan DEF",
+          "Fault Coverage Report"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Siemens EDA Tessent DFT and the Competitive Edge",
+            "url": "https://blogs.sw.siemens.com/tessent/2021/09/01/dft-and-the-competitive-edge-2/"
+          },
+          {
+            "title": "Siemens EDA Tessent RTL Pro Announcement",
+            "url": "https://news.siemens.com/en-us/tessent-rtl-pro/"
+          },
+          {
+            "title": "Synopsys TestMAX Test Automation Solutions",
+            "url": "https://www.synopsys.com/implementation-and-signoff/test-automation.html"
+          },
+          {
+            "title": "Cadence Modus DFT Software Solution",
+            "url": "https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/test-automation/modus-dft-software.html"
+          }
+        ]
+      },
+      {
+        "id": "fe-synthesis",
+        "order": 7,
+        "stageZh": "邏輯合成（Logic Synthesis / RTL-to-Gate）",
+        "stageEn": "Logic Synthesis (RTL-to-Gate)",
+        "chapters": [
+          "ch06",
+          "ch08",
+          "ch13"
+        ],
+        "goldenStandard": "Synopsys Design Compiler NXT / Fusion Compiler; Cadence Genus Synthesis Solution",
+        "marketDominanceZh": "Synopsys Design Compiler 奠定 SDC 與合成標準並以 Fusion Compiler 融合繞線；Cadence Genus 憑平行架構緊追，開源則以 Yosys 為核心。",
+        "marketDominanceEn": "Synopsys Design Compiler NXT established the industry SDC and synthesis standard and extends into unified RTL-to-GDSII with Fusion Compiler, while Cadence Genus competes strongly via massively parallel physical synthesis; Yosys anchors open-source synthesis.",
+        "vendors": {
+          "synopsys": "Design Compiler NXT, Fusion Compiler",
+          "cadence": "Genus Synthesis Solution",
+          "siemens": "Oasys-RTL",
+          "otherOpen": "Yosys Open Synthesis Suite (with OpenROAD / ABC)"
+        },
+        "keyArtifacts": [
+          ".v (Gate-Level Netlist)",
+          ".sdc",
+          ".ddc / .db",
+          ".svf",
+          ".def",
+          "PPA Synthesis Report"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys Design Compiler Official Page",
+            "url": "https://www.synopsys.com/implementation-and-signoff/rtl-synthesis/design-compiler.html"
+          },
+          {
+            "title": "Synopsys Fusion Compiler Official Page",
+            "url": "https://www.synopsys.com/implementation-and-signoff/rtl-to-gdsii-solution/fusion-compiler.html"
+          },
+          {
+            "title": "Cadence Genus Synthesis Solution Official Page",
+            "url": "https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html"
+          },
+          {
+            "title": "Siemens Oasys-RTL Official Page",
+            "url": "https://www.sw.siemens.com/en-US/ic-design/oasys-rtl/"
+          },
+          {
+            "title": "Yosys Open Synthesis Suite GitHub Repository",
+            "url": "https://github.com/YosysHQ/yosys"
+          }
+        ]
+      }
+    ],
+    "backend": [
+      {
+        "id": "be-pnr",
+        "order": 1,
+        "stageZh": "實體設計與自動佈局繞線（P&R）",
+        "stageEn": "Place and Route (Floorplan, Placement, CTS, Routing)",
+        "chapters": [
+          "ch15",
+          "ch24"
+        ],
+        "goldenStandard": "Synopsys Fusion Compiler / IC Compiler II & Cadence Innovus",
+        "marketDominanceZh": "先進製程由 Synopsys Fusion Compiler 與 Cadence Innovus 雙寡頭主導。兩者均獲 TSMC OIP 認證並整合單一資料模型，能同步收斂 PPA。",
+        "marketDominanceEn": "Advanced-node digital implementation (TSMC N3/N2/A16) is a duopoly between Synopsys Fusion Compiler and Cadence Innovus. Both hold TSMC OIP certification and unify synthesis-to-routing data models with AI-driven optimization to close PPA concurrently, creating strong flow stickiness.",
+        "vendors": {
+          "synopsys": "Fusion Compiler (unified RTL-to-GDSII), IC Compiler II (ICC2)",
+          "cadence": "Innovus Implementation System (paired with Cerebrus AI optimization)",
+          "siemens": "Aprisa (hierarchical and block-level digital P&R)",
+          "otherOpen": "OpenROAD (OpenLane / OpenROAD-flow-scripts)"
+        },
+        "keyArtifacts": [
+          ".v",
+          ".sdc",
+          ".upf",
+          ".lef",
+          ".def",
+          ".lib",
+          ".gds",
+          ".oasis"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys Fusion Compiler RTL-to-GDSII Product Page",
+            "url": "https://www.synopsys.com/implementation-and-signoff/physical-implementation/fusion-compiler.html"
+          },
+          {
+            "title": "Synopsys and TSMC Certified EDA Flows on A16 and N2P Processes (2025)",
+            "url": "https://investor.synopsys.com/news/news-details/2025/Synopsys-and-TSMC-Usher-In-Angstrom-Scale-Designs-with-Certified-EDA-Flows-on-Advanced-TSMC-A16-and-N2P-Processes/default.aspx"
+          },
+          {
+            "title": "Cadence Digital and Signoff Full-Flow Certified by TSMC",
+            "url": "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2019/cadence-digital-and-signoff-full-flow-and-custom-analog-tools-ce.html"
+          },
+          {
+            "title": "TSMC Open Innovation Platform (OIP) EDA Alliance",
+            "url": "https://www.tsmc.com/english/dedicatedFoundry/oip/eda_alliance"
+          }
+        ]
+      },
+      {
+        "id": "be-sta",
+        "order": 2,
+        "stageZh": "靜態時序分析（STA）與訊號完整性（SI）簽核",
+        "stageEn": "Static Timing Analysis (STA) and Crosstalk/SI Signoff",
+        "chapters": [
+          "ch14",
+          "ch16",
+          "ch24"
+        ],
+        "goldenStandard": "Synopsys PrimeTime / PrimeTime SI",
+        "marketDominanceZh": "Synopsys PrimeTime 為業界與 Foundry 公認的時序簽核黃金標準。標準元件庫與 POCV 變異模型均以此校準，跨流程團隊仍常以它作最終簽核。",
+        "marketDominanceEn": "Synopsys PrimeTime has long served as the de facto golden reference for timing and crosstalk signoff. Foundries calibrate standard cell libraries (.lib) and POCV/multi-input switching models against PrimeTime, so even Innovus-based teams frequently require PrimeTime for final tapeout signoff.",
+        "vendors": {
+          "synopsys": "PrimeTime, PrimeTime SI, PrimeTime ADV (POCV, ECO, parametric signoff)",
+          "cadence": "Tempus Timing Signoff Solution (distributed STA, SI, and ECO)",
+          "siemens": "No standalone full-chip STA signoff competitor (integrates with Synopsys/Cadence signoff flows)",
+          "otherOpen": "OpenSTA (integrated in OpenROAD)"
+        },
+        "keyArtifacts": [
+          ".lib",
+          ".db",
+          ".sdc",
+          ".spef",
+          ".sdf",
+          ".rpt"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys and TSMC Certified EDA Flows on A16 and N2P Processes (2025)",
+            "url": "https://investor.synopsys.com/news/news-details/2025/Synopsys-and-TSMC-Usher-In-Angstrom-Scale-Designs-with-Certified-EDA-Flows-on-Advanced-TSMC-A16-and-N2P-Processes/default.aspx"
+          },
+          {
+            "title": "Cadence Digital and Signoff Full-Flow Certified by TSMC",
+            "url": "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2019/cadence-digital-and-signoff-full-flow-and-custom-analog-tools-ce.html"
+          },
+          {
+            "title": "TSMC Open Innovation Platform (OIP) EDA Alliance",
+            "url": "https://www.tsmc.com/english/dedicatedFoundry/oip/eda_alliance"
+          }
+        ]
+      },
+      {
+        "id": "be-pex",
+        "order": 3,
+        "stageZh": "寄生參數萃取（PEX / RC Extraction）",
+        "stageEn": "Parasitic Extraction (PEX and RC Extraction)",
+        "chapters": [
+          "ch14",
+          "ch16",
+          "ch20"
+        ],
+        "goldenStandard": "Synopsys StarRC (Digital) & Siemens Calibre xACT / xRC (Custom/Analog)",
+        "marketDominanceZh": "數位簽核由 Synopsys StarRC 主導，獲 Foundry 優先釋出加密製程檔並緊密對齊 PrimeTime；類比客製則以 Siemens Calibre xACT/xRC 為首選。",
+        "marketDominanceEn": "Synopsys StarRC dominates digital SoC parasitic extraction due to tight correlation with PrimeTime and RedHawk-SC plus early foundry-certified tech files. For analog and custom blocks, Siemens Calibre xACT/xRC leads via native Calibre LVS device recognition, while Cadence Quantus serves unified Cadence flows.",
+        "vendors": {
+          "synopsys": "StarRC (digital and custom signoff RC extraction with 3D field-solver calibration)",
+          "cadence": "Quantus Extraction Solution (QRC, unified digital and custom extraction)",
+          "siemens": "Calibre xACT / Calibre xRC (3D field-solver and rule-based transistor-level PEX)",
+          "otherOpen": "OpenRCX (OpenROAD), Magic (SPICE RC extraction)"
+        },
+        "keyArtifacts": [
+          ".spef",
+          ".dspf",
+          ".spf",
+          ".itf",
+          ".nxtgrd",
+          ".qrcTechFile"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys and TSMC Certified EDA Flows on A16 and N2P Processes (2025)",
+            "url": "https://investor.synopsys.com/news/news-details/2025/Synopsys-and-TSMC-Usher-In-Angstrom-Scale-Designs-with-Certified-EDA-Flows-on-Advanced-TSMC-A16-and-N2P-Processes/default.aspx"
+          },
+          {
+            "title": "Siemens EDA Calibre Physical Verification and Extraction Overview",
+            "url": "https://www.siemens.com/en-us/products/ic/calibre-design/physical-verification/"
+          },
+          {
+            "title": "Cadence Digital and Signoff Full-Flow Certified by TSMC",
+            "url": "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2019/cadence-digital-and-signoff-full-flow-and-custom-analog-tools-ce.html"
+          }
+        ]
+      },
+      {
+        "id": "be-pv",
+        "order": 4,
+        "stageZh": "實體驗證與可製造性簽核（DRC / LVS / PERC / DFM）",
+        "stageEn": "Physical Verification (DRC, LVS, Fill, and DFM)",
+        "chapters": [
+          "ch16",
+          "ch20",
+          "ch24"
+        ],
+        "goldenStandard": "Siemens EDA Calibre (nmDRC, nmLVS, PERC, YieldEnhancer)",
+        "marketDominanceZh": "Siemens Calibre 幾近壟斷晶圓代工實體驗證簽核。核心壁壘在於全球 Foundry 均以專屬 SVRF/TVF 語法優先發布黃金 DRC、LVS 與 PERC 規則檔。",
+        "marketDominanceEn": "Siemens EDA Calibre holds near-monopoly status in foundry physical verification signoff. Its moat rests on foundries such as TSMC authoring and releasing golden DRC, LVS, CMP fill, and ESD/latch-up PERC rule decks first in Calibre's proprietary SVRF/TVF syntax.",
+        "vendors": {
+          "synopsys": "IC Validator (ICV, in-design and signoff DRC/LVS/Fill)",
+          "cadence": "Pegasus Verification System / PVS (cloud-scalable DRC/LVS/Fill)",
+          "siemens": "Calibre nmDRC, Calibre nmLVS, Calibre PERC, Calibre RealTime Custom, Calibre SmartFill",
+          "otherOpen": "KLayout (DRC/LVS scripting), Magic (DRC), Netgen (LVS)"
+        },
+        "keyArtifacts": [
+          ".gds",
+          ".oasis",
+          ".svrf",
+          ".tvf",
+          ".cdl",
+          ".rve"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Siemens EDA Calibre Physical Verification Platform",
+            "url": "https://www.siemens.com/en-us/products/ic/calibre-design/physical-verification/"
+          },
+          {
+            "title": "Siemens EDA Calibre Design Rule Checking (DRC) and SVRF Guide",
+            "url": "https://blogs.sw.siemens.com/calibre/2025/10/30/design-rule-checking-guide/"
+          },
+          {
+            "title": "Siemens EDA Calibre PERC Reliability Verification",
+            "url": "https://www.siemens.com/en-us/products/ic/calibre-design/reliability-verification/perc/"
+          },
+          {
+            "title": "Open Circuit Design (Magic and Netgen Open-Source Flow)",
+            "url": "https://opencircuitdesign.com/welcome.html"
+          }
+        ]
+      },
+      {
+        "id": "be-pi-em",
+        "order": 5,
+        "stageZh": "電源完整性、動態壓降（IR Drop）與電遷移（EM）簽核",
+        "stageEn": "Power Integrity, Dynamic IR Drop, and Electromigration (EM) Signoff",
+        "chapters": [
+          "ch08",
+          "ch16",
+          "ch23"
+        ],
+        "goldenStandard": "Synopsys (Ansys) RedHawk-SC (Digital) & Totem (Analog/Custom)",
+        "marketDominanceZh": "RedHawk-SC（數位）與 Totem（類比）是動態 IR Drop 與 EM 簽核黃金標準。Synopsys 於 2025 年 7 月併購 Ansys 後深化端到端整合，對決 Cadence Voltus。",
+        "marketDominanceEn": "RedHawk-SC (full-chip digital) and Totem (transistor-level custom) are the entrenched golden standards for dynamic IR drop, electromigration, and electrothermal signoff. Following Synopsys's July 2025 acquisition of Ansys, deep integration with Fusion Compiler and 3DIC Compiler strengthens its lead against Cadence Voltus and Voltus-XFi.",
+        "vendors": {
+          "synopsys": "RedHawk-SC, Totem / Totem-SC (integrated via July 2025 Ansys acquisition), PrimePower",
+          "cadence": "Voltus IC Power Integrity Solution (digital), Voltus-XFi / Voltus-Fi (custom/analog)",
+          "siemens": "mPower (scalable digital and analog EM/IR signoff)",
+          "otherOpen": "PDNSim (OpenROAD static IR drop analysis)"
+        },
+        "keyArtifacts": [
+          ".fsdb",
+          ".vcd",
+          ".saif",
+          ".def",
+          ".spef",
+          ".cpm",
+          ".ctm"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys Completes Acquisition of Ansys (July 17, 2025)",
+            "url": "https://investor.synopsys.com/news/news-details/2025/Synopsys-Completes-Acquisition-of-Ansys/default.aspx"
+          },
+          {
+            "title": "Synopsys RedHawk-SC Power Integrity and Reliability Signoff",
+            "url": "https://www.synopsys.com/implementation-and-signoff/signoff/redhawk-sc.html"
+          },
+          {
+            "title": "Synopsys Totem Transistor-Level Power Integrity Signoff",
+            "url": "https://www.synopsys.com/implementation-and-signoff/signoff/totem.html"
+          },
+          {
+            "title": "Cadence Voltus IC Power Integrity Solution",
+            "url": "https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/silicon-signoff/voltus-ic-power-integrity-solution.html"
+          }
+        ]
+      },
+      {
+        "id": "be-analog-custom",
+        "order": 6,
+        "stageZh": "類比與客製電路設計、SPICE 模擬與實體佈局",
+        "stageEn": "Analog and Custom Schematic, SPICE Simulation, and Layout",
+        "chapters": [
+          "ch17",
+          "ch18",
+          "ch19",
+          "ch20"
+        ],
+        "goldenStandard": "Cadence Virtuoso Studio (Layout/Schematic) + Spectre X / Synopsys PrimeSim HSPICE",
+        "marketDominanceZh": "Cadence Virtuoso 憑藉 OpenAccess、SKILL 與 Foundry 優先 PDK 壟斷類比佈局；模擬則由 Spectre X、PrimeSim HSPICE 與 Siemens AFS 三強分庭抗禮。",
+        "marketDominanceEn": "Cadence Virtuoso dominates custom and analog IC authoring through its OpenAccess database, SKILL scripting ecosystem, and foundry-first PDK/PCell delivery. Circuit simulation is shared across Cadence Spectre X (tight Virtuoso integration), Synopsys PrimeSim HSPICE (golden accuracy reference), and Siemens AFS (high-speed nanometer SPICE).",
+        "vendors": {
+          "synopsys": "Custom Compiler (iPDK/Python/Tcl), PrimeSim HSPICE, PrimeSim SPICE / CustomSim",
+          "cadence": "Virtuoso Studio (Schematic, Layout, ADE), Spectre X / Spectre RF / Spectre AMS Designer",
+          "siemens": "Analog FastSPICE (AFS), Symphony Mixed-Signal Platform, Tanner EDA",
+          "otherOpen": "Keysight ADS / RFPro (RFIC and microwave); Open-Source: Xschem, ngspice, Magic, KLayout"
+        },
+        "keyArtifacts": [
+          ".oa",
+          ".sp",
+          ".scs",
+          ".cdl",
+          ".gds",
+          ".oasis",
+          ".il"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Cadence Spectre X Circuit Simulator",
+            "url": "https://www.cadence.com/en_US/home/tools/custom-ic-analog-rf-design/circuit-simulation/spectre-x-simulator.html"
+          },
+          {
+            "title": "Synopsys PrimeSim HSPICE Golden Circuit Simulator",
+            "url": "https://www.synopsys.com/implementation-and-signoff/ams-simulation/primesim-hspice.html"
+          },
+          {
+            "title": "Keysight Advanced Design System (ADS) for RFIC and High-Speed Design",
+            "url": "https://www.keysight.com/us/en/products/design-engineering-software/electronic-design-automation/advanced-design-system-ads.html"
+          },
+          {
+            "title": "Open Circuit Design (Magic, Netgen, and Open_PDKs)",
+            "url": "https://opencircuitdesign.com/welcome.html"
+          }
+        ]
+      },
+      {
+        "id": "be-pkg-3dic",
+        "order": 7,
+        "stageZh": "封裝、載板與 2.5D/3D-IC 異質整合協同設計",
+        "stageEn": "Package, Board, and 2.5D/3D-IC Co-Design",
+        "chapters": [
+          "ch21",
+          "ch24"
+        ],
+        "goldenStandard": "Synopsys 3DIC Compiler, Cadence Integrity 3D-IC / Allegro X & Siemens Calibre 3DSTACK",
+        "marketDominanceZh": "TSMC 3DFabric/3Dblox 異質整合由 Synopsys 3DIC Compiler（含 Ansys 多物理場）與 Cadence Integrity 3D-IC/Allegro X 主導，跨晶粒實體簽核則仰賴 Calibre 3DSTACK。",
+        "marketDominanceEn": "2.5D/3D-IC heterogeneous integration (TSMC CoWoS, InFO, SoIC) spans dies, interposers, and package substrates under TSMC 3Dblox. System planning and co-design are led by Synopsys 3DIC Compiler (with Ansys multiphysics) and Cadence Integrity 3D-IC/Allegro X, while cross-die DRC/LVS signoff relies on Siemens Calibre 3DSTACK.",
+        "vendors": {
+          "synopsys": "3DIC Compiler (multi-die exploration/implementation) + Ansys RedHawk-SC Electrothermal / HFSS",
+          "cadence": "Integrity 3D-IC, Allegro X (IC package and PCB), Sigrity X (SI/PI), Clarity 3D, Celsius Thermal",
+          "siemens": "Xpedition Package Designer / Enterprise, Calibre 3DSTACK (cross-die DRC/LVS), HyperLynx",
+          "otherOpen": "Keysight ADS / PathWave SIPro & PIPro (high-speed interconnects); Open-Source: KiCad (PCB)"
+        },
+        "keyArtifacts": [
+          ".3dblox",
+          ".gds",
+          ".oasis",
+          ".mcm",
+          ".sip",
+          ".snp",
+          ".ctm",
+          ".cpm"
+        ],
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys 3DIC Compiler Multi-Die System Design",
+            "url": "https://www.synopsys.com/implementation-and-signoff/3dic-design.html"
+          },
+          {
+            "title": "Synopsys and TSMC 2D/3D-IC Multi-Die Design and Multiphysics Signoff (2025)",
+            "url": "https://ansys.synopsys.com/zh-tw/news-center/press-releases/9-24-25-snps-tsmc-enable-2d-3d-design-solutions"
+          },
+          {
+            "title": "Cadence Integrity 3D-IC Design Flows with TSMC 3DFabric and 3Dblox",
+            "url": "https://www.cadence.com/zh_TW/home/company/newsroom/press-releases/pr/2023/cadence-delivers-new-design-flows-based-on-the-integrity-3d-ic.html"
+          },
+          {
+            "title": "Siemens EDA Calibre 3DSTACK Multi-Die Physical Verification",
+            "url": "https://www.siemens.com/zh-tw/products/ic/calibre-design/calibre-3d-ic/3dstack/"
+          }
+        ]
+      }
+    ],
+    "advancedNode": [
+      {
+        "id": "adv-litho-dpt",
+        "order": 1,
+        "nodeThreshold": "≤ 16nm / 7nm EUV / 3nm–2nm",
+        "domainSide": "Back-End",
+        "titleZh": "多重曝光著色、EUV 微影／OPC／LFD 與 CMP 智慧填金屬",
+        "titleEn": "Multi-Patterning Coloring, EUV Litho/OPC/LFD & CMP SmartFill",
+        "matureNodePracticeZh": "28nm 以上成熟製程多採單次 DUV 曝光，僅需基本 DRC、規則式 OPC 與均勻密度假金屬填補即可滿足平坦化需求。",
+        "matureNodePracticeEn": "Mature nodes (28nm+) typically rely on single-exposure DUV lithography, standard DRC, rule-based OPC, and uniform dummy metal fill for CMP planarization.",
+        "advancedRequirementZh": "16nm 以下至 7nm EUV 與 3nm/2nm GAA 特徵尺寸遠小於波長，須強制執行多重曝光著色分解（DPT/MPT）、EUV 隨機效應與光罩 3D 陰影（M3D）LFD 熱點模擬，以及寄生意識 CMP 智慧填金屬（SmartFill），以控制邊緣放置誤差（EPE）與耦合電容。",
+        "advancedRequirementEn": "At 16nm and below through 7nm EUV and 3nm/2nm GAA, feature pitches fall far below optical resolution limits, requiring mandatory multi-patterning decomposition and coloring checks, EUV stochastic and mask 3D (M3D) lithography-friendly design (LFD) hotspot simulation, and parasitic-aware CMP SmartFill to control edge placement error (EPE) and coupling capacitance.",
+        "mandatoryTools": [
+          "Siemens Calibre Multi-Patterning",
+          "Siemens Calibre YieldEnhancer SmartFill",
+          "Siemens Calibre LFD & OPC",
+          "Synopsys IC Validator"
+        ],
+        "failureRiskZh": "漏跑將導致著色衝突無法拆版、EUV 微影橋接或斷線熱點，以及 CMP 碟陷引發寄生失真與晶圓良率崩跌。",
+        "failureRiskEn": "Skipping these checks causes unresolvable coloring conflicts, EUV bridging or pinching hotspots, and CMP dishing that degrades parasitics and collapses wafer yield.",
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Siemens EDA and TSMC Collaborate on N2/N2P, N3, A16 and 3DFabric Certifications (OIP 2025)",
+            "url": "https://news.siemens.com/en-us/siemens-tsmc-oip-2025/"
+          },
+          {
+            "title": "Siemens Expands TSMC Certifications for N2P, A16 and Calibre Vision AI (OIP NA 2025)",
+            "url": "https://news.siemens.com/en-us/siemens-tsmc-oip-na-2025/"
+          }
+        ]
+      },
+      {
+        "id": "adv-pocv-aging-she",
+        "order": 2,
+        "nodeThreshold": "≤ 16nm / 7nm–3nm FinFET / 2nm GAA",
+        "domainSide": "Back-End",
+        "titleZh": "統計變異意識時序分析（POCV/SOCV + LVF）與老化／自熱效應",
+        "titleEn": "Statistical Variation-Aware Timing (POCV/SOCV + LVF) & Aging / Self-Heating",
+        "matureNodePracticeZh": "28nm 以上製程以固定全局 OCV 降額係數（Flat Derate）搭配常規 PVT 角落即可收斂時序，老化與自熱多以靜態餘裕估算。",
+        "matureNodePracticeEn": "Mature nodes (28nm+) close timing using flat global OCV derates across standard PVT corners, while aging and thermal effects are absorbed into coarse guardbands.",
+        "advancedRequirementZh": "7nm/3nm FinFET 與 2nm GAA 奈米片隨機變異劇增且通道受閘極包覆致散熱受阻，固定降額過於悲觀。須導入含平均值與標準差的 LVF 元件庫，以 POCV/SOCV 執行統計時序簽核，並耦合動態熱圖驗證自熱效應（SHE）與 BTI/HCI 壽命終期老化。",
+        "advancedRequirementEn": "In 7nm/3nm FinFET and 2nm GAA nanosheet devices, random local variations surge and all-around gate confinement traps heat, making flat derates overly pessimistic. Mandatory signoff requires LVF-characterized libraries with POCV/SOCV statistical timing, coupled with power-driven thermal maps for self-heating effects (SHE) and BTI/HCI end-of-life (EOL) aging degradation.",
+        "mandatoryTools": [
+          "Synopsys PrimeTime (POCV/LVF & Multiphysics)",
+          "Cadence Tempus Timing Signoff (SOCV/LVF)",
+          "Synopsys StarRC / Cadence Quantus",
+          "Synopsys PrimeSim Reliability / Cadence Voltus"
+        ],
+        "failureRiskZh": "漏跑會造成時序餘裕誤判、量產晶片在壽命中後期因 BTI/HCI 頻率衰減失效，或局部過熱引發隱藏建立／保持違規。",
+        "failureRiskEn": "Skipping these checks leads to mispredicted timing margins, in-field frequency degradation from BTI/HCI aging, and localized thermal-induced setup or hold failures.",
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys PrimeTime Timing Signoff Solution",
+            "url": "https://www.synopsys.com/implementation-and-signoff/signoff/primetime.html"
+          },
+          {
+            "title": "TSMC Logic Technology Research (N3 FinFET and N2 GAA Nanosheet)",
+            "url": "https://research.tsmc.com/english/research/logic/publish-time-1.html"
+          }
+        ]
+      },
+      {
+        "id": "adv-ir-em-bspdn",
+        "order": 3,
+        "nodeThreshold": "≤ 7nm / 3nm FinFET / 2nm–A16 BSPDN",
+        "domainSide": "Back-End",
+        "titleZh": "動態 IR 壓降意識時序、Fin／閘極級電遷移與背面供電（BSPDN）",
+        "titleEn": "Dynamic IR-Aware STA, Fin/Gate-Level EM & Backside Power Delivery (BSPDN)",
+        "matureNodePracticeZh": "28nm 以上製程電源網格寬鬆，僅需靜態 IR 壓降與上層金屬平均電流 EM 檢查，STA 亦假設晶片各處供電電壓一致。",
+        "matureNodePracticeEn": "Mature nodes (28nm+) feature wide front-side power rails where static IR drop and upper-metal average-current EM checks suffice, assuming uniform supply voltage during STA.",
+        "advancedRequirementZh": "7nm 以下低壓高電流使瞬態壓降直接劣化延遲，須將動態壓降場回灌 STA 逐胞元重算延遲（IR-Aware STA），並檢查 Fin／接點級電遷移（EM）。導入 TSMC A16 或 Intel 18A 背面供電（BSPDN）後，更須驗證背面金屬與垂直貫孔的 3D 電流密度與焦耳熱。",
+        "advancedRequirementEn": "At 7nm and below, low supply voltages and high current densities make timing highly sensitive to transient droops, mandating dynamic IR-aware STA for per-instance delay recalculation plus fin- and contact-level EM signoff. With TSMC A16 Super Power Rail and Intel 18A PowerVia BSPDN, 3D electro-thermal and current-density verification across backside rails and vertical backside contacts becomes mandatory.",
+        "mandatoryTools": [
+          "Ansys RedHawk-SC",
+          "Ansys Totem",
+          "Cadence Voltus IC Power Integrity Solution",
+          "Synopsys PrimeTime / Cadence Tempus (IR-Aware STA)"
+        ],
+        "failureRiskZh": "漏跑將導致高負載瞬間壓降引發靜默時序當機、微細接點或背面供電貫孔早期電遷移斷路與局部燒毀。",
+        "failureRiskEn": "Skipping these checks risks silent timing crashes under peak switching droops, early EM open-circuit wearout in fine contacts or backside vias, and localized thermal runaway.",
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Cadence and TSMC Expand Certified AI and HPC Flows Across N2, A16 and 3D-IC",
+            "url": "https://www.eetasia.com/cadence-and-tsmc-expand-certified-ai-and-hpc-flows-across-advanced-nodes-chiplets-and-3d-ic/"
+          },
+          {
+            "title": "Ansys Multiphysics Signoff Solutions Certified for Intel 18A PowerVia and RibbonFET",
+            "url": "https://ansys.synopsys.com/zh-tw/news-center/press-releases/4-29-25-anss-intel-18a-cert"
+          },
+          {
+            "title": "Cadence Certifies AI-Driven Reference Flows for Intel 18A-P and Intel 14A",
+            "url": "https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/cadence-certifies-ai-driven-reference-flows-for-intel-18a-p-and-intel-14a"
+          }
+        ]
+      },
+      {
+        "id": "adv-esd-latchup-perc",
+        "order": 4,
+        "nodeThreshold": "≤ 16nm / 7nm–2nm FinFET & GAA",
+        "domainSide": "Back-End",
+        "titleZh": "全晶片 ESD、閂鎖效應與多電源域電氣可靠度驗證（Calibre PERC）",
+        "titleEn": "Whole-Chip ESD, Latch-Up & Multi-Power-Domain Electrical Reliability",
+        "matureNodePracticeZh": "28nm 以上製程仰賴傳統 DRC 幾何間距檢查與 I/O 環人工檢視 ESD 保護元件，跨電源域電氣規則多靠設計規範把關。",
+        "matureNodePracticeEn": "Mature nodes (28nm+) depend on geometric DRC spacing rules and manual I/O ring inspection for ESD clamps, relying on design checklists for cross-domain electrical rules.",
+        "advancedRequirementZh": "16nm 至 2nm FinFET／GAA 超薄閘極氧化層耐壓極低且多電源域高度交錯，幾何 DRC 無法辨識跨網表風險。須以情境意識工具結合佈局與 SPICE 網表，全面檢查 ESD 路徑點對點電阻（P2P）與電流密度（CD）、跨電源域過壓保護及閂鎖保護環完整性。",
+        "advancedRequirementEn": "In 16nm through 2nm FinFET and GAA nodes, ultra-thin gate oxides and dense multi-power-domain topologies expose failure paths that geometric DRC cannot see. Context-aware electrical reliability signoff linking layout and SPICE netlists is mandatory to verify ESD discharge path point-to-point resistance and current density, cross-domain EOS protection, and aggressor-victim latch-up guard-ring compliance.",
+        "mandatoryTools": [
+          "Siemens Calibre PERC",
+          "Ansys PathFinder-SC",
+          "Cadence Voltus-XFi / Pegasus"
+        ],
+        "failureRiskZh": "漏跑將導致封測或終端靜電事件擊穿核心薄氧化層、跨電源域漏電損毀，或少數載子注入觸發晶片不可逆閂鎖燒毀。",
+        "failureRiskEn": "Skipping these checks can cause gate-oxide breakdown during ESD events, cross-domain electrical overstress damage, or minority-carrier-triggered latch-up destroying the die.",
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Siemens Calibre PERC Reliability Verification Platform",
+            "url": "https://www.siemens.com/en-us/products/ic/calibre-design/reliability-verification/perc/"
+          },
+          {
+            "title": "Siemens Calibre nmPlatform and PERC Certifications for TSMC N3/N2 (OIP 2025)",
+            "url": "https://news.siemens.com/en-us/siemens-tsmc-oip-2025/"
+          }
+        ]
+      },
+      {
+        "id": "adv-upf-formal-lp",
+        "order": 5,
+        "nodeThreshold": "≤ 28nm SoC / Mandatory ≤ 7nm–2nm",
+        "domainSide": "Front-End",
+        "titleZh": "多電壓 UPF 形式驗證與低功耗意識等價性檢查（前端進階檢查）",
+        "titleEn": "Multi-Voltage UPF Formal & Power-Aware Verification",
+        "matureNodePracticeZh": "28nm 以上簡單晶片多為單一或雙電源域，低功耗控制邏輯常僅靠 RTL 功能模擬與傳統無電源意識 LEC 驗證。",
+        "matureNodePracticeEn": "Simple designs at 28nm+ typically use one or two power domains, validating power control through standard RTL simulation and non-power-aware logic equivalence checking.",
+        "advancedRequirementZh": "7nm 以下 SoC 具數十個 DVFS 與斷電孤島以抑制漏電。前端須依 IEEE 1801（UPF）電源意圖，從 RTL 到閘級全程執行靜態低功耗規則檢查、隔離胞元／位準轉換器／保留暫存器完整性驗證，以及電源意識等價性檢查（PA-LEC）與上下電形式驗證。",
+        "advancedRequirementEn": "Sub-7nm HPC and mobile SoCs implement dozens of DVFS and power-gated islands to curb leakage. Front-end signoff mandates IEEE 1801 (UPF) static low-power rule checking, structural verification of isolation cells, level shifters, and retention registers across voltage crossings, plus power-aware logic equivalence checking (PA-LEC) and formal verification of power-up/down sequences.",
+        "mandatoryTools": [
+          "Synopsys VC LP",
+          "Synopsys VC Formal",
+          "Cadence Conformal Low Power (CLP)",
+          "Siemens Questa Power-Aware Verification"
+        ],
+        "failureRiskZh": "漏跑將導致斷電域浮接訊號引發短路大電流、跨壓域邏輯值誤判，或喚醒順序錯誤造成晶片永久當機而無法靠軟體補救。",
+        "failureRiskEn": "Skipping these checks causes floating-signal crowbar currents from powered-down domains, logic corruption across voltage crossings, and unrecoverable wake-up deadlocks in silicon.",
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys VC LP Static Low-Power Verification Datasheet",
+            "url": "https://www.synopsys.com/content/dam/synopsys/verification/datasheets/vc-lp-ds.pdf"
+          },
+          {
+            "title": "Cadence Conformal Low Power Datasheet",
+            "url": "https://www.cadence.com/en_US/home/resources/datasheets/encounter-conformal-low-power-ds.html"
+          },
+          {
+            "title": "Accellera / IEEE 1801 Unified Power Format (UPF) Low-Power Methodology",
+            "url": "https://www.accellera.org/images/resources/videos/Low_Power_with_UPF_2013.pdf"
+          }
+        ]
+      },
+      {
+        "id": "adv-3dic-multiphysics-slm",
+        "order": 6,
+        "nodeThreshold": "2.5D/3D-IC CoWoS / SoIC / ≤ 5nm–2nm",
+        "domainSide": "System / Cross-Domain",
+        "titleZh": "2.5D/3D-IC 多物理場協同簽核（熱／翹曲應力／3D LVS／UCIe）與矽生命週期管理（SLM）",
+        "titleEn": "2.5D/3D-IC Multi-Physics Co-Signoff & Silicon Lifecycle Management (SLM)",
+        "matureNodePracticeZh": "28nm 以上單晶片封裝採晶片與封裝分段獨立驗證，熱阻以簡化模型估算，測試與壽命監控多止於出廠前基本 ATE 掃描。",
+        "matureNodePracticeEn": "Monolithic 28nm+ packages verify die and package separately using simplified thermal models, with test and health checks limited to standard pre-shipment ATE scan.",
+        "advancedRequirementZh": "CoWoS、SoIC 與小晶片異質整合引發跨晶片熱耦合與熱機械翹曲應力，須協同簽核熱－電－應力、3Dblox 3D LVS/DRC、高速晶片間互連（UCIe）SI/PI 與多晶片 DFT；並內嵌矽生命週期管理（SLM）PVT 與退化感測器，持續監控現場老化與熱偏移。",
+        "advancedRequirementEn": "When advanced compute exceeds reticle limits via CoWoS, SoIC, and chiplet integration, mandatory co-signoff spans electro-thermal coupling, thermo-mechanical warpage and stress, 3Dblox-based 3D LVS/DRC across stacked dies, die-to-die UCIe SI/PI, and multi-die DFT. Embedded Silicon Lifecycle Management (SLM) PVT and degradation monitors are also required for continuous in-field health telemetry.",
+        "mandatoryTools": [
+          "Synopsys 3DIC Compiler & SLM",
+          "Ansys RedHawk-SC Electrothermal",
+          "Cadence Integrity 3D-IC Platform",
+          "Siemens Calibre 3DSTACK & Tessent Multi-die"
+        ],
+        "failureRiskZh": "漏跑將導致堆疊晶片局部熱失控、微凸塊或混合鍵合因翹曲應力開裂、跨晶片錯線報廢昂貴已知良裸晶（KGD），以及現場突發可靠度失效。",
+        "failureRiskEn": "Skipping these checks risks thermal runaway in stacked dies, warpage-induced micro-bump or hybrid-bond cracking, inter-die connectivity mismatches scrapping expensive known-good dies, and unpredicted in-field failures.",
+        "confidence": "高",
+        "sources": [
+          {
+            "title": "Synopsys 3DIC Compiler Multi-Die Design Platform",
+            "url": "https://www.synopsys.com/zh-tw/implementation-and-signoff/3dic-design.html"
+          },
+          {
+            "title": "Ansys RedHawk-SC Electrothermal Multi-Physics Signoff",
+            "url": "https://www.synopsys.com/zh-tw/implementation-and-signoff/signoff/redhawk-sc-electrothermal.html"
+          },
+          {
+            "title": "Siemens Tessent Multi-Die DFT for 2.5D/3D-IC",
+            "url": "https://www.siemens.com/zh-tw/products/ic/tessent/test/multi-die/"
+          },
+          {
+            "title": "Synopsys Silicon Lifecycle Management (SLM) Platform",
+            "url": "https://www.synopsys.com/solutions/silicon-lifecycle-management.html"
+          },
+          {
+            "title": "TSMC 3DFabric Technology Overview",
+            "url": "https://esg.tsmc.com/en-US/articles/285"
+          }
+        ]
+      }
+    ]
+  },
   "chapters": [
     {
       "id": "ch01",

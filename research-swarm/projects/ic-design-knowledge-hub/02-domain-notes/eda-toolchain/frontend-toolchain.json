@@ -1,0 +1,265 @@
+{
+  "track": "frontend",
+  "stages": [
+    {
+      "id": "fe-esl-vp",
+      "order": 1,
+      "stageZh": "系統架構探索、虛擬原型與高階合成（ESL）",
+      "stageEn": "System Architecture and Virtual Prototyping / ESL",
+      "chapters": ["ch02", "ch03", "ch04"],
+      "goldenStandard": "Synopsys Platform Architect & Virtualizer (VP/ESL); Siemens Catapult HLS (HLS)",
+      "marketDominanceZh": "Synopsys Platform Architect 與 Virtualizer 以 SystemC/TLM 效能分析與 VDK 生態主導 SoC 虛擬原型；Siemens Catapult HLS 則居高階合成標竿。",
+      "marketDominanceEn": "Synopsys Platform Architect and Virtualizer lead SoC architecture exploration and virtual prototyping via mature SystemC/TLM-2.0 and VDK ecosystems, while Siemens Catapult HLS dominates C++/SystemC-to-RTL high-level synthesis.",
+      "vendors": {
+        "synopsys": "Platform Architect, Virtualizer (VDK)",
+        "cadence": "Helium Virtual and Hybrid Studio, Perspec System Verifier, Stratus HLS",
+        "siemens": "Catapult HLS, Vista Virtual Prototyping",
+        "otherOpen": "Accellera SystemC / TLM-2.0, QEMU, gem5"
+      },
+      "keyArtifacts": [".cpp", ".h (SystemC/TLM-2.0)", ".xml (IP-XACT)", "VDK", "Architecture PPA Report"],
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys Platform Architect Official Page",
+          "url": "https://www.synopsys.com/verification/virtual-prototyping/platform-architect.html"
+        },
+        {
+          "title": "Synopsys Virtual Prototyping and Virtualizer",
+          "url": "https://www.synopsys.com/zh-tw/verification/virtual-prototyping.html"
+        },
+        {
+          "title": "Cadence Virtual Platforms and Helium Studio",
+          "url": "https://www.cadence.com/en_US/home/explore/virtual-platform.html"
+        },
+        {
+          "title": "Siemens Catapult High-Level Synthesis Platform",
+          "url": "https://www.siemens.com/en-us/products/ic/ic-design/high-level-synthesis-and-verification-platform/"
+        }
+      ]
+    },
+    {
+      "id": "fe-lint-cdc",
+      "order": 2,
+      "stageZh": "RTL 靜態檢查（Lint）、CDC/RDC 與低功耗意圖（UPF）",
+      "stageEn": "RTL Lint, CDC/RDC, and Low-Power Intent (UPF)",
+      "chapters": ["ch05", "ch06", "ch07", "ch08", "ch11"],
+      "goldenStandard": "Synopsys VC SpyGlass (Lint/CDC/RDC) & VC LP; Cadence Jasper Superlint / CDC",
+      "marketDominanceZh": "Synopsys VC SpyGlass 承襲深厚規則庫與晶圓廠 IP 簽核認證，搭配 VC LP 成為最普及的 RTL 靜態與 UPF 低功耗檢查標準；Cadence Jasper Apps 則以原生形式引擎有效降低偽違規。",
+      "marketDominanceEn": "Synopsys VC SpyGlass and VC LP serve as the most widely adopted RTL signoff standard for Lint, CDC/RDC, and IEEE 1801 UPF checks due to mature rule decks, while Cadence Jasper Static Apps reduce false violations with formal engines.",
+      "vendors": {
+        "synopsys": "VC SpyGlass (Lint / CDC / RDC), VC LP",
+        "cadence": "Jasper Superlint App, Jasper CDC / RDC Apps, Conformal Low Power",
+        "siemens": "Questa One CDC / RDC, Questa Lint, Questa Power Aware",
+        "otherOpen": "Verible (CHIPS Alliance), Verilator --lint-only"
+      },
+      "keyArtifacts": [".sv", ".v", ".upf (IEEE 1801)", ".sgdc", ".waiver", "CDC/RDC Signoff Report"],
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys VC SpyGlass RTL Signoff Platform",
+          "url": "https://www.synopsys.com/zh-tw/verification/static-and-formal-verification/vc-spyglass.html"
+        },
+        {
+          "title": "Synopsys VC SpyGlass CDC",
+          "url": "https://www.synopsys.com/zh-tw/verification/static-and-formal-verification/vc-spyglass/vc-spyglass-cdc.html"
+        },
+        {
+          "title": "Cadence Jasper Static Verification Apps",
+          "url": "https://www.cadence.com/en_US/home/tools/system-design-and-verification/formal-and-static-verification/jasper-static-verification-apps.html"
+        },
+        {
+          "title": "Siemens Questa One Clock-Domain Crossing",
+          "url": "https://www.siemens.com/en-us/products/ic/questa-one/design-solutions/clock-domain-crossing/"
+        },
+        {
+          "title": "CHIPS Alliance Verible GitHub Repository",
+          "url": "https://github.com/chipsalliance/verible"
+        }
+      ]
+    },
+    {
+      "id": "fe-sim-debug",
+      "order": 3,
+      "stageZh": "功能模擬（Simulation）與波形除錯（Waveform Debug）",
+      "stageEn": "Functional Simulation and Waveform Debug",
+      "chapters": ["ch09", "ch10"],
+      "goldenStandard": "Synopsys VCS + Verdi; Cadence Xcelium + Verisium Debug",
+      "marketDominanceZh": "商業模擬呈現 VCS、Xcelium、Questa Sim 三強格局，而 Synopsys Verdi 與其 FSDB 波形格式已成跨模擬器的全業界事實除錯標準；開源領域則以多執行緒編譯的 Verilator 為主流。",
+      "marketDominanceEn": "Commercial simulation is shared across Synopsys VCS, Cadence Xcelium, and Siemens Questa Sim, while Synopsys Verdi and its FSDB format act as the cross-simulator de-facto debug standard; Verilator leads open-source RTL simulation.",
+      "vendors": {
+        "synopsys": "VCS, Verdi Automated Debug System",
+        "cadence": "Xcelium Logic Simulator, Verisium Debug",
+        "siemens": "Questa Sim (Questa One), Questa Visualizer",
+        "otherOpen": "Verilator, Icarus Verilog, Cocotb, GTKWave"
+      },
+      "keyArtifacts": [".sv (UVM/SVA)", ".fsdb", ".shm", ".wlf", ".fst / .vcd", ".ucdb / .vdb"],
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys VCS Functional Verification Solution",
+          "url": "https://www.synopsys.com/verification/simulation/vcs.html"
+        },
+        {
+          "title": "Synopsys Verdi Automated Debug and AI Debug",
+          "url": "https://www.synopsys.com/zh-tw/taiwan/blog/using-ai-to-debug-more-quickly-and-accurately.html"
+        },
+        {
+          "title": "Cadence Verisium Debug Official Page",
+          "url": "https://www.cadence.com/en_US/home/tools/system-design-and-verification/ai-driven-verification/verisium-debug.html"
+        },
+        {
+          "title": "Siemens Questa One Visualizer Debug",
+          "url": "https://www.siemens.com/en-us/products/ic/questa-one/debug-analysis/visualizer-debug/"
+        },
+        {
+          "title": "2024 Wilson Research Group Functional Verification Study",
+          "url": "https://resources.sw.siemens.com/en-US/white-paper-2024-wilson-research-group-ic-asic-functional-verification-trend-report/"
+        },
+        {
+          "title": "Verilator Official GitHub Repository",
+          "url": "https://github.com/verilator/verilator"
+        }
+      ]
+    },
+    {
+      "id": "fe-formal-lec",
+      "order": 4,
+      "stageZh": "形式驗證（Formal Verification）與邏輯等價性檢查（LEC）",
+      "stageEn": "Formal Verification and Logic Equivalence Checking (LEC)",
+      "chapters": ["ch09", "ch11"],
+      "goldenStandard": "Cadence Jasper (Formal) & Conformal LEC; Synopsys Formality (LEC)",
+      "marketDominanceZh": "Cadence Jasper 憑藉完整形式驗證 App 與求解器調度長期稱霸屬性驗證；邏輯等價性簽核則由 Synopsys Formality 與 Cadence Conformal LEC 雙雄壟斷，後者常作為跨廠獨立簽核標準。",
+      "marketDominanceEn": "Cadence Jasper leads formal property verification with its mature app ecosystem and solver orchestration, while RTL-to-gate and ECO equivalence signoff is a duopoly of Synopsys Formality and Cadence Conformal LEC.",
+      "vendors": {
+        "synopsys": "VC Formal, Formality (LEC)",
+        "cadence": "Jasper Formal Verification Platform, Conformal LEC",
+        "siemens": "Questa Formal (OneSpin), FormalPro / Questa SLEC",
+        "otherOpen": "SymbiYosys (sby), Yosys equiv, Z3 / Bitwuzla"
+      },
+      "keyArtifacts": [".sva", ".svf (Formality Guidance)", ".do (Conformal Script)", "CEX Waveform", "LEC Signoff Report"],
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Cadence Jasper Static and Formal Verification",
+          "url": "https://www.cadence.com/en_US/home/tools/system-design-and-verification/formal-and-static-verification/jasper-static-verification-apps.html"
+        },
+        {
+          "title": "Cadence Conformal Logic Equivalence Checking",
+          "url": "https://www.cadence.com/en_US/home/explore/logic-equivalence-checking.html"
+        },
+        {
+          "title": "Synopsys VC Formal Verification Solution",
+          "url": "https://www.synopsys.com/verification/static-and-formal-verification/vc-formal.html"
+        },
+        {
+          "title": "Synopsys Equivalence Checking and Formality Overview",
+          "url": "https://www.synopsys.com/glossary/what-is-equivalence-checking.html"
+        }
+      ]
+    },
+    {
+      "id": "fe-emulation-fpga",
+      "order": 5,
+      "stageZh": "硬體加速模擬（Emulation）與 FPGA 原型驗證（Prototyping）",
+      "stageEn": "Hardware Emulation and FPGA Prototyping",
+      "chapters": ["ch04", "ch12"],
+      "goldenStandard": "Cadence Palladium Z Series + Protium; Synopsys ZeBu + HAPS; Siemens Veloce Strato",
+      "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium 擅長高速編譯除錯，Synopsys ZeBu/HAPS 裝機量領先，Siemens Veloce 具完整虛擬實驗室生態。",
+      "marketDominanceEn": "Hyperscale AI and SoC hardware-assisted verification is concentrated among three dual-tier platforms: Cadence Palladium/Protium for enterprise compile speed, Synopsys ZeBu/HAPS for high-throughput emulation and FPGA prototyping, and Siemens Veloce Strato/Primo.",
+      "vendors": {
+        "synopsys": "ZeBu Server / ZeBu EP, HAPS-100 Prototyping",
+        "cadence": "Palladium Z2 / Z3, Protium X2 / X3",
+        "siemens": "Veloce Strato / Veloce CS, Veloce Primo / proFPGA",
+        "otherOpen": "Commercial FPGA dev boards (AMD/Intel) with custom partitioning (no hyperscale open-source equivalent)"
+      },
+      "keyArtifacts": ["Multi-FPGA Bitstreams", "SCE-MI Transactors", "Dynamic Power Trace (SAIF/FSDB)", "OS Boot Bring-Up Logs"],
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys ZeBu and HAPS Emulation and Prototyping",
+          "url": "https://www.synopsys.com/zh-tw/taiwan/blog/emulation-prototyping-for-ai-chip.html"
+        },
+        {
+          "title": "Semiconductor Engineering: What's Next For Emulation",
+          "url": "https://semiengineering.com/whats-next-for-emulation/"
+        }
+      ]
+    },
+    {
+      "id": "fe-dft",
+      "order": 6,
+      "stageZh": "可測性設計（DFT / ATPG / MBIST / IJTAG）",
+      "stageEn": "Design for Testability (DFT / ATPG / MBIST / IJTAG)",
+      "chapters": ["ch12", "ch22"],
+      "goldenStandard": "Siemens EDA Tessent (EDT / ATPG / MBIST / IJTAG)",
+      "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 線上測試方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
+      "marketDominanceEn": "Siemens EDA Tessent holds a commanding market lead in complex SoC DFT through EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, frequently deployed across third-party implementation flows.",
+      "vendors": {
+        "synopsys": "TestMAX (DFT / ATPG / MBIST / Manager)",
+        "cadence": "Modus DFT Software Solution (2D Elastic Compression)",
+        "siemens": "Tessent (EDT / TestKompress / ATPG / MBIST / IJTAG / RTL Pro)",
+        "otherOpen": "Fault (research/academic only; no production-grade open-source ATPG/MBIST suite)"
+      },
+      "keyArtifacts": [".stil / .wgl", ".icl / .pdl (IEEE 1687)", ".bsdl (IEEE 1149.1)", "Scan DEF", "Fault Coverage Report"],
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Siemens EDA Tessent DFT and the Competitive Edge",
+          "url": "https://blogs.sw.siemens.com/tessent/2021/09/01/dft-and-the-competitive-edge-2/"
+        },
+        {
+          "title": "Siemens EDA Tessent RTL Pro Announcement",
+          "url": "https://news.siemens.com/en-us/tessent-rtl-pro/"
+        },
+        {
+          "title": "Synopsys TestMAX Test Automation Solutions",
+          "url": "https://www.synopsys.com/implementation-and-signoff/test-automation.html"
+        },
+        {
+          "title": "Cadence Modus DFT Software Solution",
+          "url": "https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/test-automation/modus-dft-software.html"
+        }
+      ]
+    },
+    {
+      "id": "fe-synthesis",
+      "order": 7,
+      "stageZh": "邏輯合成（Logic Synthesis / RTL-to-Gate）",
+      "stageEn": "Logic Synthesis (RTL-to-Gate)",
+      "chapters": ["ch06", "ch08", "ch13"],
+      "goldenStandard": "Synopsys Design Compiler NXT / Fusion Compiler; Cadence Genus Synthesis Solution",
+      "marketDominanceZh": "Synopsys Design Compiler 奠定 SDC 與合成標準並以 Fusion Compiler 融合繞線；Cadence Genus 憑平行架構緊追，開源則以 Yosys 為核心。",
+      "marketDominanceEn": "Synopsys Design Compiler NXT established the industry SDC and synthesis standard and extends into unified RTL-to-GDSII with Fusion Compiler, while Cadence Genus competes strongly via massively parallel physical synthesis; Yosys anchors open-source synthesis.",
+      "vendors": {
+        "synopsys": "Design Compiler NXT, Fusion Compiler",
+        "cadence": "Genus Synthesis Solution",
+        "siemens": "Oasys-RTL",
+        "otherOpen": "Yosys Open Synthesis Suite (with OpenROAD / ABC)"
+      },
+      "keyArtifacts": [".v (Gate-Level Netlist)", ".sdc", ".ddc / .db", ".svf", ".def", "PPA Synthesis Report"],
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys Design Compiler Official Page",
+          "url": "https://www.synopsys.com/implementation-and-signoff/rtl-synthesis/design-compiler.html"
+        },
+        {
+          "title": "Synopsys Fusion Compiler Official Page",
+          "url": "https://www.synopsys.com/implementation-and-signoff/rtl-to-gdsii-solution/fusion-compiler.html"
+        },
+        {
+          "title": "Cadence Genus Synthesis Solution Official Page",
+          "url": "https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html"
+        },
+        {
+          "title": "Siemens Oasys-RTL Official Page",
+          "url": "https://www.sw.siemens.com/en-US/ic-design/oasys-rtl/"
+        },
+        {
+          "title": "Yosys Open Synthesis Suite GitHub Repository",
+          "url": "https://github.com/YosysHQ/yosys"
+        }
+      ]
+    }
+  ]
+}

@@ -30,6 +30,7 @@ const EN_FILES = [
 
 const GLOSSARY_ZH_FILE = path.join(SWARM_PROJ, '03-knowledge-architecture/glossary-master.json');
 const GLOSSARY_EN_FILE = path.join(SWARM_PROJ, '03-knowledge-architecture/glossary-en.json');
+const TOOLCHAIN_DIR = path.join(SWARM_PROJ, '02-domain-notes/eda-toolchain');
 
 /**
  * Reads and parses a UTF-8 JSON file.
@@ -116,15 +117,47 @@ function main() {
     issues.push(`Expected >= 60 glossary terms, got ${glossary.length}`);
   }
 
+  // Merge EDA Tool Chain (Front-End, Back-End, Advanced-Node)
+  const feTc = readJson(path.join(TOOLCHAIN_DIR, 'frontend-toolchain.json'));
+  const beTc = readJson(path.join(TOOLCHAIN_DIR, 'backend-toolchain.json'));
+  const advTc = readJson(path.join(TOOLCHAIN_DIR, 'advanced-node-checks.json'));
+
+  const toolchain = {
+    frontend: (feTc.stages || []).sort((a, b) => Number(a.order) - Number(b.order)),
+    backend: (beTc.stages || []).sort((a, b) => Number(a.order) - Number(b.order)),
+    advancedNode: (advTc.checks || []).sort((a, b) => Number(a.order) - Number(b.order)),
+  };
+
+  if (toolchain.frontend.length < 7) issues.push(`Expected >= 7 frontend toolchain stages, got ${toolchain.frontend.length}`);
+  if (toolchain.backend.length < 7) issues.push(`Expected >= 7 backend toolchain stages, got ${toolchain.backend.length}`);
+  if (toolchain.advancedNode.length < 6) issues.push(`Expected >= 6 advanced-node checks, got ${toolchain.advancedNode.length}`);
+
+  for (const st of [...toolchain.frontend, ...toolchain.backend]) {
+    if (/\p{Script=Han}/u.test(String(st.stageEn || '') + String(st.marketDominanceEn || ''))) {
+      issues.push(`Toolchain stage ${st.id} has Han characters in EN fields`);
+    }
+  }
+  for (const ck of toolchain.advancedNode) {
+    if (/\p{Script=Han}/u.test(String(ck.titleEn || '') + String(ck.matureNodePracticeEn || '') + String(ck.advancedRequirementEn || '') + String(ck.failureRiskEn || ''))) {
+      issues.push(`Advanced check ${ck.id} has Han characters in EN fields`);
+    }
+  }
+
   const unified = {
-    schemaVersion: 2,
-    version: '1.1.0',
+    schemaVersion: 3,
+    version: '1.2.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
     enChapterCount: enChapterCount,
     glossaryCount: glossary.length,
     enGlossaryCount: enTermCount,
+    toolchainCounts: {
+      frontend: toolchain.frontend.length,
+      backend: toolchain.backend.length,
+      advancedNode: toolchain.advancedNode.length,
+    },
+    toolchain: toolchain,
     chapters: allChapters,
     glossary: glossary,
   };
@@ -142,7 +175,7 @@ function main() {
     console.error('BUILD ISSUES:\n' + issues.map((x) => `  - ${x}`).join('\n'));
     process.exit(2);
   }
-  console.log(`BUILD OK v1.1.0: ${allChapters.length} ZH+EN chapters (${enChapterCount} EN), ${glossary.length} glossary terms (${enTermCount} EN) -> ${jsonOut}`);
+  console.log(`BUILD OK v1.2.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
 }
 
 main();

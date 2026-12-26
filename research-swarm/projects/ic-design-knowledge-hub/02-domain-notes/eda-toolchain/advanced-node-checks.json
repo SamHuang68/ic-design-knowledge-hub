@@ -1,0 +1,210 @@
+{
+  "track": "advanced-node",
+  "checks": [
+    {
+      "id": "adv-litho-dpt",
+      "order": 1,
+      "nodeThreshold": "≤ 16nm / 7nm EUV / 3nm–2nm",
+      "domainSide": "Back-End",
+      "titleZh": "多重曝光著色、EUV 微影／OPC／LFD 與 CMP 智慧填金屬",
+      "titleEn": "Multi-Patterning Coloring, EUV Litho/OPC/LFD & CMP SmartFill",
+      "matureNodePracticeZh": "28nm 以上成熟製程多採單次 DUV 曝光，僅需基本 DRC、規則式 OPC 與均勻密度假金屬填補即可滿足平坦化需求。",
+      "matureNodePracticeEn": "Mature nodes (28nm+) typically rely on single-exposure DUV lithography, standard DRC, rule-based OPC, and uniform dummy metal fill for CMP planarization.",
+      "advancedRequirementZh": "16nm 以下至 7nm EUV 與 3nm/2nm GAA 特徵尺寸遠小於波長，須強制執行多重曝光著色分解（DPT/MPT）、EUV 隨機效應與光罩 3D 陰影（M3D）LFD 熱點模擬，以及寄生意識 CMP 智慧填金屬（SmartFill），以控制邊緣放置誤差（EPE）與耦合電容。",
+      "advancedRequirementEn": "At 16nm and below through 7nm EUV and 3nm/2nm GAA, feature pitches fall far below optical resolution limits, requiring mandatory multi-patterning decomposition and coloring checks, EUV stochastic and mask 3D (M3D) lithography-friendly design (LFD) hotspot simulation, and parasitic-aware CMP SmartFill to control edge placement error (EPE) and coupling capacitance.",
+      "mandatoryTools": [
+        "Siemens Calibre Multi-Patterning",
+        "Siemens Calibre YieldEnhancer SmartFill",
+        "Siemens Calibre LFD & OPC",
+        "Synopsys IC Validator"
+      ],
+      "failureRiskZh": "漏跑將導致著色衝突無法拆版、EUV 微影橋接或斷線熱點，以及 CMP 碟陷引發寄生失真與晶圓良率崩跌。",
+      "failureRiskEn": "Skipping these checks causes unresolvable coloring conflicts, EUV bridging or pinching hotspots, and CMP dishing that degrades parasitics and collapses wafer yield.",
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Siemens EDA and TSMC Collaborate on N2/N2P, N3, A16 and 3DFabric Certifications (OIP 2025)",
+          "url": "https://news.siemens.com/en-us/siemens-tsmc-oip-2025/"
+        },
+        {
+          "title": "Siemens Expands TSMC Certifications for N2P, A16 and Calibre Vision AI (OIP NA 2025)",
+          "url": "https://news.siemens.com/en-us/siemens-tsmc-oip-na-2025/"
+        }
+      ]
+    },
+    {
+      "id": "adv-pocv-aging-she",
+      "order": 2,
+      "nodeThreshold": "≤ 16nm / 7nm–3nm FinFET / 2nm GAA",
+      "domainSide": "Back-End",
+      "titleZh": "統計變異意識時序分析（POCV/SOCV + LVF）與老化／自熱效應",
+      "titleEn": "Statistical Variation-Aware Timing (POCV/SOCV + LVF) & Aging / Self-Heating",
+      "matureNodePracticeZh": "28nm 以上製程以固定全局 OCV 降額係數（Flat Derate）搭配常規 PVT 角落即可收斂時序，老化與自熱多以靜態餘裕估算。",
+      "matureNodePracticeEn": "Mature nodes (28nm+) close timing using flat global OCV derates across standard PVT corners, while aging and thermal effects are absorbed into coarse guardbands.",
+      "advancedRequirementZh": "7nm/3nm FinFET 與 2nm GAA 奈米片隨機變異劇增且通道受閘極包覆致散熱受阻，固定降額過於悲觀。須導入含平均值與標準差的 LVF 元件庫，以 POCV/SOCV 執行統計時序簽核，並耦合動態熱圖驗證自熱效應（SHE）與 BTI/HCI 壽命終期老化。",
+      "advancedRequirementEn": "In 7nm/3nm FinFET and 2nm GAA nanosheet devices, random local variations surge and all-around gate confinement traps heat, making flat derates overly pessimistic. Mandatory signoff requires LVF-characterized libraries with POCV/SOCV statistical timing, coupled with power-driven thermal maps for self-heating effects (SHE) and BTI/HCI end-of-life (EOL) aging degradation.",
+      "mandatoryTools": [
+        "Synopsys PrimeTime (POCV/LVF & Multiphysics)",
+        "Cadence Tempus Timing Signoff (SOCV/LVF)",
+        "Synopsys StarRC / Cadence Quantus",
+        "Synopsys PrimeSim Reliability / Cadence Voltus"
+      ],
+      "failureRiskZh": "漏跑會造成時序餘裕誤判、量產晶片在壽命中後期因 BTI/HCI 頻率衰減失效，或局部過熱引發隱藏建立／保持違規。",
+      "failureRiskEn": "Skipping these checks leads to mispredicted timing margins, in-field frequency degradation from BTI/HCI aging, and localized thermal-induced setup or hold failures.",
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys PrimeTime Timing Signoff Solution",
+          "url": "https://www.synopsys.com/implementation-and-signoff/signoff/primetime.html"
+        },
+        {
+          "title": "TSMC Logic Technology Research (N3 FinFET and N2 GAA Nanosheet)",
+          "url": "https://research.tsmc.com/english/research/logic/publish-time-1.html"
+        }
+      ]
+    },
+    {
+      "id": "adv-ir-em-bspdn",
+      "order": 3,
+      "nodeThreshold": "≤ 7nm / 3nm FinFET / 2nm–A16 BSPDN",
+      "domainSide": "Back-End",
+      "titleZh": "動態 IR 壓降意識時序、Fin／閘極級電遷移與背面供電（BSPDN）",
+      "titleEn": "Dynamic IR-Aware STA, Fin/Gate-Level EM & Backside Power Delivery (BSPDN)",
+      "matureNodePracticeZh": "28nm 以上製程電源網格寬鬆，僅需靜態 IR 壓降與上層金屬平均電流 EM 檢查，STA 亦假設晶片各處供電電壓一致。",
+      "matureNodePracticeEn": "Mature nodes (28nm+) feature wide front-side power rails where static IR drop and upper-metal average-current EM checks suffice, assuming uniform supply voltage during STA.",
+      "advancedRequirementZh": "7nm 以下低壓高電流使瞬態壓降直接劣化延遲，須將動態壓降場回灌 STA 逐胞元重算延遲（IR-Aware STA），並檢查 Fin／接點級電遷移（EM）。導入 TSMC A16 或 Intel 18A 背面供電（BSPDN）後，更須驗證背面金屬與垂直貫孔的 3D 電流密度與焦耳熱。",
+      "advancedRequirementEn": "At 7nm and below, low supply voltages and high current densities make timing highly sensitive to transient droops, mandating dynamic IR-aware STA for per-instance delay recalculation plus fin- and contact-level EM signoff. With TSMC A16 Super Power Rail and Intel 18A PowerVia BSPDN, 3D electro-thermal and current-density verification across backside rails and vertical backside contacts becomes mandatory.",
+      "mandatoryTools": [
+        "Ansys RedHawk-SC",
+        "Ansys Totem",
+        "Cadence Voltus IC Power Integrity Solution",
+        "Synopsys PrimeTime / Cadence Tempus (IR-Aware STA)"
+      ],
+      "failureRiskZh": "漏跑將導致高負載瞬間壓降引發靜默時序當機、微細接點或背面供電貫孔早期電遷移斷路與局部燒毀。",
+      "failureRiskEn": "Skipping these checks risks silent timing crashes under peak switching droops, early EM open-circuit wearout in fine contacts or backside vias, and localized thermal runaway.",
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Cadence and TSMC Expand Certified AI and HPC Flows Across N2, A16 and 3D-IC",
+          "url": "https://www.eetasia.com/cadence-and-tsmc-expand-certified-ai-and-hpc-flows-across-advanced-nodes-chiplets-and-3d-ic/"
+        },
+        {
+          "title": "Ansys Multiphysics Signoff Solutions Certified for Intel 18A PowerVia and RibbonFET",
+          "url": "https://ansys.synopsys.com/zh-tw/news-center/press-releases/4-29-25-anss-intel-18a-cert"
+        },
+        {
+          "title": "Cadence Certifies AI-Driven Reference Flows for Intel 18A-P and Intel 14A",
+          "url": "https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/cadence-certifies-ai-driven-reference-flows-for-intel-18a-p-and-intel-14a"
+        }
+      ]
+    },
+    {
+      "id": "adv-esd-latchup-perc",
+      "order": 4,
+      "nodeThreshold": "≤ 16nm / 7nm–2nm FinFET & GAA",
+      "domainSide": "Back-End",
+      "titleZh": "全晶片 ESD、閂鎖效應與多電源域電氣可靠度驗證（Calibre PERC）",
+      "titleEn": "Whole-Chip ESD, Latch-Up & Multi-Power-Domain Electrical Reliability",
+      "matureNodePracticeZh": "28nm 以上製程仰賴傳統 DRC 幾何間距檢查與 I/O 環人工檢視 ESD 保護元件，跨電源域電氣規則多靠設計規範把關。",
+      "matureNodePracticeEn": "Mature nodes (28nm+) depend on geometric DRC spacing rules and manual I/O ring inspection for ESD clamps, relying on design checklists for cross-domain electrical rules.",
+      "advancedRequirementZh": "16nm 至 2nm FinFET／GAA 超薄閘極氧化層耐壓極低且多電源域高度交錯，幾何 DRC 無法辨識跨網表風險。須以情境意識工具結合佈局與 SPICE 網表，全面檢查 ESD 路徑點對點電阻（P2P）與電流密度（CD）、跨電源域過壓保護及閂鎖保護環完整性。",
+      "advancedRequirementEn": "In 16nm through 2nm FinFET and GAA nodes, ultra-thin gate oxides and dense multi-power-domain topologies expose failure paths that geometric DRC cannot see. Context-aware electrical reliability signoff linking layout and SPICE netlists is mandatory to verify ESD discharge path point-to-point resistance and current density, cross-domain EOS protection, and aggressor-victim latch-up guard-ring compliance.",
+      "mandatoryTools": [
+        "Siemens Calibre PERC",
+        "Ansys PathFinder-SC",
+        "Cadence Voltus-XFi / Pegasus"
+      ],
+      "failureRiskZh": "漏跑將導致封測或終端靜電事件擊穿核心薄氧化層、跨電源域漏電損毀，或少數載子注入觸發晶片不可逆閂鎖燒毀。",
+      "failureRiskEn": "Skipping these checks can cause gate-oxide breakdown during ESD events, cross-domain electrical overstress damage, or minority-carrier-triggered latch-up destroying the die.",
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Siemens Calibre PERC Reliability Verification Platform",
+          "url": "https://www.siemens.com/en-us/products/ic/calibre-design/reliability-verification/perc/"
+        },
+        {
+          "title": "Siemens Calibre nmPlatform and PERC Certifications for TSMC N3/N2 (OIP 2025)",
+          "url": "https://news.siemens.com/en-us/siemens-tsmc-oip-2025/"
+        }
+      ]
+    },
+    {
+      "id": "adv-upf-formal-lp",
+      "order": 5,
+      "nodeThreshold": "≤ 28nm SoC / Mandatory ≤ 7nm–2nm",
+      "domainSide": "Front-End",
+      "titleZh": "多電壓 UPF 形式驗證與低功耗意識等價性檢查（前端進階檢查）",
+      "titleEn": "Multi-Voltage UPF Formal & Power-Aware Verification",
+      "matureNodePracticeZh": "28nm 以上簡單晶片多為單一或雙電源域，低功耗控制邏輯常僅靠 RTL 功能模擬與傳統無電源意識 LEC 驗證。",
+      "matureNodePracticeEn": "Simple designs at 28nm+ typically use one or two power domains, validating power control through standard RTL simulation and non-power-aware logic equivalence checking.",
+      "advancedRequirementZh": "7nm 以下 SoC 具數十個 DVFS 與斷電孤島以抑制漏電。前端須依 IEEE 1801（UPF）電源意圖，從 RTL 到閘級全程執行靜態低功耗規則檢查、隔離胞元／位準轉換器／保留暫存器完整性驗證，以及電源意識等價性檢查（PA-LEC）與上下電形式驗證。",
+      "advancedRequirementEn": "Sub-7nm HPC and mobile SoCs implement dozens of DVFS and power-gated islands to curb leakage. Front-end signoff mandates IEEE 1801 (UPF) static low-power rule checking, structural verification of isolation cells, level shifters, and retention registers across voltage crossings, plus power-aware logic equivalence checking (PA-LEC) and formal verification of power-up/down sequences.",
+      "mandatoryTools": [
+        "Synopsys VC LP",
+        "Synopsys VC Formal",
+        "Cadence Conformal Low Power (CLP)",
+        "Siemens Questa Power-Aware Verification"
+      ],
+      "failureRiskZh": "漏跑將導致斷電域浮接訊號引發短路大電流、跨壓域邏輯值誤判，或喚醒順序錯誤造成晶片永久當機而無法靠軟體補救。",
+      "failureRiskEn": "Skipping these checks causes floating-signal crowbar currents from powered-down domains, logic corruption across voltage crossings, and unrecoverable wake-up deadlocks in silicon.",
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys VC LP Static Low-Power Verification Datasheet",
+          "url": "https://www.synopsys.com/content/dam/synopsys/verification/datasheets/vc-lp-ds.pdf"
+        },
+        {
+          "title": "Cadence Conformal Low Power Datasheet",
+          "url": "https://www.cadence.com/en_US/home/resources/datasheets/encounter-conformal-low-power-ds.html"
+        },
+        {
+          "title": "Accellera / IEEE 1801 Unified Power Format (UPF) Low-Power Methodology",
+          "url": "https://www.accellera.org/images/resources/videos/Low_Power_with_UPF_2013.pdf"
+        }
+      ]
+    },
+    {
+      "id": "adv-3dic-multiphysics-slm",
+      "order": 6,
+      "nodeThreshold": "2.5D/3D-IC CoWoS / SoIC / ≤ 5nm–2nm",
+      "domainSide": "System / Cross-Domain",
+      "titleZh": "2.5D/3D-IC 多物理場協同簽核（熱／翹曲應力／3D LVS／UCIe）與矽生命週期管理（SLM）",
+      "titleEn": "2.5D/3D-IC Multi-Physics Co-Signoff & Silicon Lifecycle Management (SLM)",
+      "matureNodePracticeZh": "28nm 以上單晶片封裝採晶片與封裝分段獨立驗證，熱阻以簡化模型估算，測試與壽命監控多止於出廠前基本 ATE 掃描。",
+      "matureNodePracticeEn": "Monolithic 28nm+ packages verify die and package separately using simplified thermal models, with test and health checks limited to standard pre-shipment ATE scan.",
+      "advancedRequirementZh": "CoWoS、SoIC 與小晶片異質整合引發跨晶片熱耦合與熱機械翹曲應力，須協同簽核熱－電－應力、3Dblox 3D LVS/DRC、高速晶片間互連（UCIe）SI/PI 與多晶片 DFT；並內嵌矽生命週期管理（SLM）PVT 與退化感測器，持續監控現場老化與熱偏移。",
+      "advancedRequirementEn": "When advanced compute exceeds reticle limits via CoWoS, SoIC, and chiplet integration, mandatory co-signoff spans electro-thermal coupling, thermo-mechanical warpage and stress, 3Dblox-based 3D LVS/DRC across stacked dies, die-to-die UCIe SI/PI, and multi-die DFT. Embedded Silicon Lifecycle Management (SLM) PVT and degradation monitors are also required for continuous in-field health telemetry.",
+      "mandatoryTools": [
+        "Synopsys 3DIC Compiler & SLM",
+        "Ansys RedHawk-SC Electrothermal",
+        "Cadence Integrity 3D-IC Platform",
+        "Siemens Calibre 3DSTACK & Tessent Multi-die"
+      ],
+      "failureRiskZh": "漏跑將導致堆疊晶片局部熱失控、微凸塊或混合鍵合因翹曲應力開裂、跨晶片錯線報廢昂貴已知良裸晶（KGD），以及現場突發可靠度失效。",
+      "failureRiskEn": "Skipping these checks risks thermal runaway in stacked dies, warpage-induced micro-bump or hybrid-bond cracking, inter-die connectivity mismatches scrapping expensive known-good dies, and unpredicted in-field failures.",
+      "confidence": "高",
+      "sources": [
+        {
+          "title": "Synopsys 3DIC Compiler Multi-Die Design Platform",
+          "url": "https://www.synopsys.com/zh-tw/implementation-and-signoff/3dic-design.html"
+        },
+        {
+          "title": "Ansys RedHawk-SC Electrothermal Multi-Physics Signoff",
+          "url": "https://www.synopsys.com/zh-tw/implementation-and-signoff/signoff/redhawk-sc-electrothermal.html"
+        },
+        {
+          "title": "Siemens Tessent Multi-Die DFT for 2.5D/3D-IC",
+          "url": "https://www.siemens.com/zh-tw/products/ic/tessent/test/multi-die/"
+        },
+        {
+          "title": "Synopsys Silicon Lifecycle Management (SLM) Platform",
+          "url": "https://www.synopsys.com/solutions/silicon-lifecycle-management.html"
+        },
+        {
+          "title": "TSMC 3DFabric Technology Overview",
+          "url": "https://esg.tsmc.com/en-US/articles/285"
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@
     zh: {
       page_title: 'IC Design Knowledge Hub | 積體電路設計完整知識中心',
       nav_flow: '全景流程',
+      nav_toolchain: 'EDA 工具鏈',
       nav_chapters: '24 章知識庫',
       nav_calculators: '工程計算器',
       nav_paths: '學習路徑與快測',
@@ -30,6 +31,8 @@
       kpi_terms_sub: '附 E1–E3 證據等級標註',
       flow_title: '端到端 IC 設計全流程互動地圖',
       flow_subtitle: '點選任一支柱節點即可直接篩選對應章節並跳轉閱讀；箭頭標示上下游主要工程交接檔案格式（Spec / RTL / SDC / Netlist / DEF / GDSII / STDF）。',
+      tc_title: 'IC 設計 EDA 工具鏈：Front-End、Back-End 與先進製程追加簽核',
+      tc_subtitle: '依前端（Front-End）與後端（Back-End）拆解各階段 Synopsys / Cadence / Siemens EDA / Ansys 與開源工具選項，標註業界事實標準（如 Calibre、PrimeTime、RedHawk-SC、Virtuoso、Tessent、Verdi），並獨立區隔先進製程（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）額外必跑的檢查門禁。',
       chapters_title: '六大支柱 24 章完整技術解析',
       chapters_subtitle: '支援依支柱篩選或全文關鍵字檢索（按 / 快速聚焦搜尋），點選左側章節檢視完整 7 層工程內容與專屬圖解。',
       chapter_search_ph: '搜尋章節、公式、格式或術語...',
@@ -48,7 +51,7 @@
       th_pillar: '支柱',
       th_tier: '證據',
       th_def: '工程定義',
-      footer_left: 'IC Design Knowledge Hub v1.1.0 · 由 Research Swarm（10 位代理）建置',
+      footer_left: 'IC Design Knowledge Hub v1.2.0 · 由 Research Swarm（10 位代理）建置',
       footer_right: 'Editorial Silicon-Light · 繁中／英文雙語 · 100% 離線自包含',
       sec1: '1. 定位與上下游交接契約（Context & Handoff）',
       sec2: '2. 核心物理與架構原理（Core Principles）',
@@ -77,6 +80,7 @@
     en: {
       page_title: 'IC Design Knowledge Hub | End-to-End Integrated Circuit Reference',
       nav_flow: 'Flow Map',
+      nav_toolchain: 'EDA Tool Chain',
       nav_chapters: '24 Chapters',
       nav_calculators: 'Calculators',
       nav_paths: 'Tracks & Quiz',
@@ -95,6 +99,8 @@
       kpi_terms_sub: 'Tagged with E1–E3 evidence tiers',
       flow_title: 'End-to-End IC Design Interactive Flow Map',
       flow_subtitle: 'Click any pillar block to filter and jump directly to its chapters; handoff labels indicate primary engineering artifacts (Spec / RTL / SDC / Netlist / DEF / GDSII / STDF).',
+      tc_title: 'IC Design EDA Tool Chain: Front-End, Back-End & Advanced-Node Signoff',
+      tc_subtitle: 'Separates Front-End and Back-End EDA options across Synopsys, Cadence, Siemens EDA, Ansys, and open-source tools, highlights industry golden standards (Calibre, PrimeTime, RedHawk-SC, Virtuoso, Tessent, Verdi), and isolates mandatory extra checks for advanced nodes (≤7nm / GAA / 2nm BSPDN / 3D-IC).',
       chapters_title: 'Six Pillars, 24 Complete Technical Chapters',
       chapters_subtitle: 'Filter by pillar or search across chapters, equations, formats, and terms (press / to focus search). Select any chapter to inspect all 7 engineering layers.',
       chapter_search_ph: 'Search chapters, equations, formats, or terms...',
@@ -113,7 +119,7 @@
       th_pillar: 'Pillar',
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
-      footer_left: 'IC Design Knowledge Hub v1.1.0 · Built by Research Swarm (10 Subagents)',
+      footer_left: 'IC Design Knowledge Hub v1.2.0 · Built by Research Swarm (10 Subagents)',
       footer_right: 'Editorial Silicon-Light · Bilingual ZH/EN · 100% Offline Self-Contained',
       sec1: '1. Context & Upstream/Downstream Handoff',
       sec2: '2. Core Physical & Architectural Principles',
@@ -970,6 +976,15 @@
         }
       );
       renderChapterLibrary();
+      if (global.IcToolchain && data.toolchain) {
+        global.IcToolchain.mountToolchain(
+          document.getElementById('toolchain-tabs'),
+          document.getElementById('toolchain-panel'),
+          data.toolchain,
+          lang,
+          jumpToChapter
+        );
+      }
       global.IcCalculators.mountCalculators(
         document.getElementById('calc-tabs'),
         document.getElementById('calc-panel'),

@@ -3,12 +3,13 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v1.1.0`（2026-12-26）
+- **版本**：`v1.2.0`（2026-12-26）
 
 ## 專案結構
 
 - [`ic-design-knowledge-hub/`](./ic-design-knowledge-hub/) — 離線自包含雙語（繁中／英文）互動知識中心（Editorial Silicon-Light 淺色工程美學）
-  - 全站繁體中文／英文即時切換（24 章完整中英內文、72 筆中英術語定義、5 款計算器與 12 題隨堂快測全面雙語化）
+  - 全站繁體中文／英文即時切換（24 章完整中英內文、72 筆中英術語定義、EDA 工具鏈、5 款計算器與 12 題隨堂快測全面雙語化）
+  - **IC 設計 EDA 工具鏈全景**：區分 Front-End（7 階段）與 Back-End（7 階段）各廠牌選項與業界事實標準（Calibre / PrimeTime / RedHawk-SC / Virtuoso / Tessent / Verdi / Jasper / Conformal），並獨立拆解先進製程（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）6 大追加必跑檢查與工具
   - 6 大支柱 24 章完整積體電路設計解析、領域專屬工程 SVG 示意圖（Timing / Architecture / Cross-Section / Circuit / Flow）、閱讀進度追蹤與上下章導覽
   - 5 款互動式 IC 設計工程計算器（STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連 Elmore 延遲、ADC ENOB、晶圓良率 GDPW/Poisson）
   - 72 筆雙語權威術語表（附 E1–E3 證據等級）、三軌學習路徑與 12 題六支柱隨堂快測
