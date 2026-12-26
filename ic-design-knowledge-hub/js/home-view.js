@@ -12,7 +12,7 @@
   /** @const {!Object<string, !Object<string, string>>} */
   const COPY = {
     zh: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.0.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.2.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
@@ -41,7 +41,7 @@
       rolesTitle: '依工程師角色快速切入',
     },
     en: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.0.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.2.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
@@ -571,9 +571,7 @@
     const counts = getDatasetCounts(data);
     const readCount = chapters.filter((c) => safeReadSet.has(c.id)).length;
 
-    const stageSectionHead = safeLang === 'en'
-      ? '<section class="stage-fig-section"><div class="section-header compact-header"><div><span class="eyebrow">10-Stage Worked Visual Examples</span><h2 class="section-title">What Each IC Design Stage Actually Does (01 Spec → 10 Silicon)</h2></div><a href="#figures" class="btn-outline" data-home-open-route="figures">Open Full 10-Figure Gallery &rarr;</a></div><div id="home-stage-figures-box"></div></section>'
-      : '<section class="stage-fig-section"><div class="section-header compact-header"><div><span class="eyebrow">10-Stage Worked Visual Examples</span><h2 class="section-title">十階段範例圖解：看圖秒懂每個 Stage 在做什麼（01 規格 → 10 封測）</h2></div><a href="#figures" class="btn-outline" data-home-open-route="figures">檢視全部 10 張大圖總覽 &rarr;</a></div><div id="home-stage-figures-box"></div></section>';
+    const stageSectionHead = '<section class="stage-fig-section"><div id="home-stage-figures-box"></div></section>';
 
     container.innerHTML = `
       <div class="view-container home-atlas-container">

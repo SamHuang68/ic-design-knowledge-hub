@@ -41,7 +41,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.1.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.2.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -96,7 +96,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.1.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.2.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -354,6 +354,27 @@
         </div>
       `).join('');
 
+      const snippet = (global.IcEdaSnippets && typeof global.IcEdaSnippets.getSnippet === 'function')
+        ? global.IcEdaSnippets.getSnippet(rawCh.id, lang)
+        : null;
+
+      const snippetHtml = snippet ? `
+        <section id="ch-sec-snippet" class="chapter-section">
+          <h2>${lang === 'en' ? 'Practical Industry Syntax / Artifact Example' : '實務工程語法與檔案範例'}</h2>
+          <div class="snippet-card">
+            <div class="snippet-head">
+              <div>
+                <span class="badge badge-core">${esc(snippet.format)}</span>
+                <strong style="margin-left:8px;">${esc(snippet.title)}</strong>
+              </div>
+              <button type="button" class="btn-outline" id="btn-copy-snippet">${lang === 'en' ? 'Copy' : '複製'}</button>
+            </div>
+            <pre class="snippet-code" id="ch-snippet-code"><code>${esc(snippet.code)}</code></pre>
+            <p class="snippet-caption">${esc(snippet.caption)}</p>
+          </div>
+        </section>
+      ` : '';
+
       const refHtml = (ch.references || []).map((r) => {
         const tierCls = r.tier === 'E1' ? 'badge-e1' : (r.tier === 'E2' ? 'badge-e2' : 'badge-e3');
         return `<li><span class="badge ${tierCls}">${esc(r.tier)}</span><span>${esc(r.citation)}</span></li>`;
@@ -398,6 +419,8 @@
                 <h2>${esc(dict.sec_math)}</h2>
                 ${eqHtml}
               </section>
+
+              ${snippetHtml}
 
               <section id="ch-sec-principles" class="chapter-section">
                 <h2>${esc(dict.sec_principles)}</h2>
@@ -447,6 +470,7 @@
               <a href="#ch-sec-diagram" class="toc-link">${esc(dict.sec_diagram)}</a>
               <a href="#ch-sec-ipo" class="toc-link">${esc(dict.sec_ipo)}</a>
               <a href="#ch-sec-math" class="toc-link">${esc(dict.sec_math)}</a>
+              ${snippet ? `<a href="#ch-sec-snippet" class="toc-link">${lang === 'en' ? 'Industry Syntax' : '實務語法範例'}</a>` : ''}
               <a href="#ch-sec-principles" class="toc-link">${esc(dict.sec_principles)}</a>
               <a href="#ch-sec-ppa" class="toc-link">${esc(dict.sec_ppa)}</a>
               <a href="#ch-sec-refs" class="toc-link">${esc(dict.sec_refs)}</a>
@@ -459,6 +483,17 @@
       const diagBox = document.getElementById('chapter-diagram-box');
       if (zoomBtn && diagBox) {
         zoomBtn.onclick = () => diagBox.classList.toggle('is-zoomed');
+      }
+      const copySnipBtn = document.getElementById('btn-copy-snippet');
+      const snipCodeEl = document.getElementById('ch-snippet-code');
+      if (copySnipBtn && snipCodeEl) {
+        copySnipBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(snipCodeEl.textContent);
+            copySnipBtn.textContent = lang === 'en' ? 'Copied' : '已複製';
+            setTimeout(() => { copySnipBtn.textContent = lang === 'en' ? 'Copy' : '複製'; }, 1400);
+          } catch (e) {}
+        };
       }
       views.chapter.querySelectorAll('.toc-link').forEach((link) => {
         link.addEventListener('click', (ev) => {

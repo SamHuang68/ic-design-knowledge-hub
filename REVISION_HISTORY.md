@@ -1,5 +1,21 @@
 # 修訂歷史（Revision History）
 
+## v2.2.0 · 2026-12-27 · 達成 24/24 全章獨立 SVG、10 章業界語法範例與實機瀏覽器 QA 缺陷修復
+
+- **修改原因與內容**：
+  1. **24/24 全章 100% 獨立工程 SVG**：補齊最後 3 章專屬圖解（`ch04` HW/SW Co-Design & RISC-V、`ch06` 5 級 RTL Pipeline 與 Forwarding/Hazard Stall、`ch10` UVM Agent/Scoreboard 與 Coverage 閉環），達成全站 24/24 獨立專屬雙語 SVG。
+  2. **10 章實務業界語法與檔案範例**（`js/eda-snippets.js`）：為 `ch06`（SystemVerilog）、`ch07`（CDC/Gray）、`ch08`（UPF）、`ch09`（SVA）、`ch10`（UVM）、`ch12`（DFT/ATPG）、`ch13`（SDC）、`ch14`（PrimeTime `report_timing`）、`ch16`（DRC/LVS）與 `ch20`（SPICE）新增可一鍵複製之標準語法範例卡，並同步收錄至右側黏性「本章目錄」。
+  3. **實機瀏覽器視覺與互動 QA 修復**（1440×900 實測 6 大路由與控制項）：
+     - 修復 `Ctrl+K` 全域搜尋視窗結果項標題與副標橫向串接與水平捲軸問題（改為垂直堆疊與自動換行）。
+     - 移除 `#home` 十階段圖解區重複標題與按鈕。
+     - 修正 Command Atlas 主流程圖底部回饋虛線壓字與右緣重疊問題（改走右側外緣並加白底標籤框）。
+     - 統一全站版本標示（導覽列 `v2.2`、首頁與頁尾 `v2.2.0`）。
+- **實際驗證結果**：
+  - 實機瀏覽器驗證全 6 路由（`#home`、`#figures`、`#ch14`、`#toolchain`、`#calculators`、`#glossary`）、EN 切換、500nm 黃光切換、`Ctrl+K` 搜尋皆通過且零 Console 錯誤、零橫向溢位。
+  - `node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 通過（`uniqueSvgCount: 24`, `stageFigZh: 10`, `stageFigEn: 10`, `snippetZhCount: 10`, `snippetEnCount: 10`, EN 零漢字）；全部 13 個 JS 模組通過 `node --check`。
+- **已知限制**：
+  - 本機提交完成（含 `v2.1.0` 與 `v2.2.0` 共 2 個待推送提交），尚未推送至遠端或重新部署 GitHub Pages（待使用者確認後推送）。
+
 ## v2.1.0 · 2026-12-27 · 新增十階段具體範例圖解（Stage 01–10 Visual Worked Examples）
 
 - **修改原因與內容**：

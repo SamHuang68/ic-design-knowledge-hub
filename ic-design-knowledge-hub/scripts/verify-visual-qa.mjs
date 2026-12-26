@@ -16,7 +16,7 @@ function main() {
   const sandbox = { console };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/diagrams.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/diagrams.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -59,6 +59,12 @@ function main() {
   const stageFigEn = stageFigEnList.filter((s) => s.svg && s.svg.includes('<svg')).length;
   const stageFigEnHan = stageFigEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
 
+  // 2c. Verify 10 Industry EDA Snippets in ZH & EN
+  const snippetIds = ['ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch12', 'ch13', 'ch14', 'ch16', 'ch20'];
+  const snippetZhCount = snippetIds.filter((id) => Boolean(sandbox.IcEdaSnippets.getSnippet(id, 'zh'))).length;
+  const snippetEnList = snippetIds.map((id) => sandbox.IcEdaSnippets.getSnippet(id, 'en')).filter(Boolean);
+  const snippetEnHan = snippetEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
+
   // 3. Verify static compliance & collapsed quiz drawer
   const html = fs.readFileSync(path.join(HUB_ROOT, 'index.html'), 'utf8');
   const allJs = ['js/svg-frontend.js', 'js/svg-backend.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/app.js']
@@ -84,6 +90,9 @@ function main() {
     stageFigZh,
     stageFigEn,
     stageFigEnHan,
+    snippetZhCount,
+    snippetEnCount: snippetEnList.length,
+    snippetEnHan,
     quizCollapsed,
     hasEmoji,
     cdnCount,
@@ -93,7 +102,7 @@ function main() {
   if (
     okZh !== 24 ||
     okEn !== 24 ||
-    uniqueEnSvgs.size < 20 ||
+    uniqueEnSvgs.size !== 24 ||
     enHan !== 0 ||
     !ipoOk ||
     !ppaOk ||
@@ -102,6 +111,9 @@ function main() {
     stageFigZh !== 10 ||
     stageFigEn !== 10 ||
     stageFigEnHan !== 0 ||
+    snippetZhCount !== 10 ||
+    snippetEnList.length !== 10 ||
+    snippetEnHan !== 0 ||
     !quizCollapsed ||
     hasEmoji ||
     cdnCount > 0

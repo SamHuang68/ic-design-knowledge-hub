@@ -335,7 +335,7 @@
   }
 
   /**
-   * Diagram 3 (ch03, ch04): SoC Architecture Bus Interconnect.
+   * Diagram 3 (ch03): SoC Architecture Bus Interconnect.
    * @param {boolean} isEn True for English labels.
    * @return {string} Inline SVG markup.
    */
@@ -427,7 +427,105 @@
   }
 
   /**
-   * Diagram 4 (ch05, ch06): Synchronous Pipeline & FSM Microarchitecture.
+   * Diagram 3b (ch04): HW/SW Co-Design & Open-Source RISC-V / IP Reuse Architecture.
+   * @param {boolean} isEn True for English labels.
+   * @return {string} Inline SVG markup.
+   */
+  function renderCh04HwSwRiscv(isEn) {
+    const body = `
+      <text x="18" y="22" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'HW/SW CO-DESIGN & OPEN-SOURCE RISC-V / IP REUSE', '軟硬體協同設計與開源 RISC-V / IP 重用架構')}</text>
+      <text x="762" y="22" text-anchor="end" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Shift-Left Virtual Prototyping -> Silicon', '左移虛擬原型驗證 -> 實體晶片')}</text>
+      <line x1="18" y1="30" x2="762" y2="30" stroke="${PALETTE.border}" stroke-width="1"/>
+
+      <!-- Tier 1: Software Stack / Firmware / HAL -->
+      <rect x="18" y="40" width="146" height="124" rx="7" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <text x="91" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">SW STACK / HAL</text>
+
+      <rect x="28" y="64" width="126" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1"/>
+      <text x="91" y="80.5" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'OS / AI Runtime', '作業系統 / AI 執行期')}</text>
+
+      <rect x="28" y="96" width="126" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1"/>
+      <text x="91" y="112.5" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Drivers & HAL', '驅動程式與 HAL')}</text>
+
+      <rect x="28" y="128" width="126" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1"/>
+      <text x="91" y="144.5" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'BootROM / FW', '開機韌體 / BootROM')}</text>
+
+      ${arrowRight(164, 194, 102, PALETTE.blue)}
+      <text x="179" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">ELF</text>
+
+      <!-- Tier 2: Virtual Platform / ISS -->
+      <rect x="194" y="40" width="148" height="124" rx="7" fill="${PALETTE.subtle}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <text x="268" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">VIRTUAL PLATFORM</text>
+
+      <rect x="204" y="64" width="128" height="42" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
+      <text x="268" y="81" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">ISS / QEMU / Spike</text>
+      <text x="268" y="96" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" fill="${PALETTE.muted}">${t(isEn, 'Fast ISA Simulation', '高速指令集功能模擬')}</text>
+
+      <rect x="204" y="112" width="128" height="42" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.1"/>
+      <text x="268" y="129" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.green}">SystemC TLM-2.0</text>
+      <text x="268" y="144" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" fill="${PALETTE.muted}">${t(isEn, 'Cycle-Approx Perf', '近似週期效能評估')}</text>
+
+      ${arrowRight(342, 372, 102, PALETTE.green)}
+      <text x="357" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.green}">RTL</text>
+
+      <!-- Tier 3: RISC-V Core + Custom ISA + Reusable Verified IP -->
+      <rect x="372" y="40" width="254" height="124" rx="7" fill="${PALETTE.greenSoft}" fill-opacity="0.4" stroke="${PALETTE.green}" stroke-width="1.6"/>
+      <text x="499" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'RISC-V CORE & VERIFIED IP REUSE', 'RISC-V 核心與可重用驗證 IP 子系統')}</text>
+
+      <!-- RISC-V Core + Custom ISA -->
+      <rect x="382" y="63" width="112" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
+      <text x="438" y="80" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">RISC-V Core</text>
+      <text x="438" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">RV64GC + Vector</text>
+
+      <line x1="494" y1="84" x2="504" y2="84" stroke="${PALETTE.copper}" stroke-width="1.8"/>
+
+      <rect x="504" y="63" width="112" height="42" rx="5" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.3"/>
+      <text x="560" y="80" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Custom ISA Ext', '客製化指令擴充')}</text>
+      <text x="560" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">RoCC / X-IF Accel</text>
+
+      <!-- AXI / TileLink Bus Bar -->
+      <rect x="382" y="111" width="234" height="19" rx="4" fill="${PALETTE.green}"/>
+      <text x="499" y="123.8" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.canvas}">AXI4 / TileLink Coherent Interconnect</text>
+
+      <!-- Reusable Verified IP Blocks -->
+      <rect x="382" y="135" width="74" height="22" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
+      <text x="419" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.text}">DMA / SRAM</text>
+
+      <rect x="462" y="135" width="74" height="22" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
+      <text x="499" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.text}">Crypto / RoT</text>
+
+      <rect x="542" y="135" width="74" height="22" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
+      <text x="579" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.text}">PCIe / UART</text>
+
+      ${arrowRight(626, 656, 102, PALETTE.copper)}
+      <text x="641" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">GDSII</text>
+
+      <!-- Tier 4: Target Silicon -->
+      <rect x="656" y="40" width="106" height="124" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.6"/>
+      <text x="709" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.copper}">SILICON</text>
+      <text x="709" y="79" text-anchor="middle" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'ASIC / SoC', '實體晶片')}</text>
+
+      <rect x="666" y="90" width="86" height="28" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1"/>
+      <text x="709" y="107.5" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'FPGA Proto', 'FPGA 原型')}</text>
+
+      <rect x="666" y="124" width="86" height="28" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1"/>
+      <text x="709" y="141.5" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Day-1 Boot', '首日開機驗證')}</text>
+
+      <!-- Closed-Loop HW/SW Partitioning Feedback -->
+      <path d="M709 164 V199 H91 V170" fill="none" stroke="${PALETTE.blue}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <polygon points="87.5,172 91,165 94.5,172" fill="${PALETTE.blue}"/>
+      <rect x="210" y="188" width="360" height="22" rx="11" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
+      <text x="390" y="202.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Shift-Left Co-Design: Perf Profiling & HW/SW Partitioning', '左移協同回饋：效能剖析、指令集調優與軟硬體切分')}</text>
+    `;
+
+    return wrapSvg(
+      isEn ? 'HW/SW Co-Design and Open-Source RISC-V IP Reuse Architecture Schematic' : '軟硬體協同設計與開源 RISC-V IP 重用架構圖',
+      body
+    );
+  }
+
+  /**
+   * Diagram 4 (ch05): Synchronous Pipeline & FSM Microarchitecture.
    * @param {boolean} isEn True for English labels.
    * @return {string} Inline SVG markup.
    */
@@ -520,6 +618,138 @@
 
     return wrapSvg(
       isEn ? 'Synchronous Pipeline and FSM Microarchitecture Schematic' : '同步管線與有限狀態機微架構圖',
+      body
+    );
+  }
+
+  /**
+   * Diagram 4b (ch06): Synthesizable RTL Pipeline with Data Forwarding & Hazard Stall Unit.
+   * @param {boolean} isEn True for English labels.
+   * @return {string} Inline SVG markup.
+   */
+  function renderCh06RtlPipelineHazard(isEn) {
+    /**
+     * Draws a thin vertical pipeline register bar with vertical label.
+     * @param {number} x Left X coordinate.
+     * @param {string} label Register stage boundary label.
+     * @return {string} SVG markup.
+     */
+    function drawPipeReg(x, label) {
+      return [
+        `<rect x="${x}" y="74" width="22" height="58" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>`,
+        `<text x="${x + 11}" y="103" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 ${x + 11} 103)" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">${esc(label)}</text>`,
+      ].join('\n');
+    }
+
+    const body = `
+      <text x="18" y="21" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, '5-STAGE RTL PIPELINE: DATA FORWARDING & HAZARD STALL', '五級可合成 RTL 管線：資料前遞與危害停頓控制')}</text>
+      <text x="762" y="21" text-anchor="end" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.copper}">${t(isEn, 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall', 'RAW 旁路前遞 + Load-Use 氣泡停頓')}</text>
+      <line x1="18" y1="29" x2="762" y2="29" stroke="${PALETTE.border}" stroke-width="1"/>
+
+      <!-- Forwarding Arc 2 (Outer): MEM/WB -> EX -->
+      <path d="M645 103 V40 H322 V72" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <polygon points="318.5,70 322,76 325.5,70" fill="${PALETTE.blue}"/>
+      <rect x="518" y="32" width="114" height="16" rx="4" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="0.9"/>
+      <text x="575" y="43" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">MEM/WB -&gt; EX Fwd</text>
+
+      <!-- Forwarding Arc 1 (Inner): EX/MEM -> EX -->
+      <path d="M497 103 V57 H334 V72" fill="none" stroke="${PALETTE.green}" stroke-width="1.6"/>
+      <polygon points="330.5,70 334,76 337.5,70" fill="${PALETTE.green}"/>
+      <rect x="366" y="49" width="114" height="16" rx="4" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="0.9"/>
+      <text x="423" y="60" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.green}">EX/MEM -&gt; EX Fwd</text>
+
+      <!-- Stage 1: IF -->
+      <rect x="18" y="76" width="98" height="54" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
+      <text x="67" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">IF</text>
+      <text x="67" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Inst Fetch', '指令擷取')}</text>
+      <text x="67" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">PC / I-Cache</text>
+      ${arrowRight(116, 128, 103, PALETTE.text)}
+
+      <!-- IF/ID Pipe Reg -->
+      ${drawPipeReg(128, 'IF/ID')}
+      ${arrowRight(150, 162, 103, PALETTE.text)}
+
+      <!-- Stage 2: ID -->
+      <rect x="162" y="76" width="102" height="54" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
+      <text x="213" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">ID</text>
+      <text x="213" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Decode / RF', '解碼 / 暫存器')}</text>
+      <text x="213" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">rs1, rs2, rd</text>
+      ${arrowRight(264, 276, 103, PALETTE.text)}
+
+      <!-- ID/EX Pipe Reg -->
+      ${drawPipeReg(276, 'ID/EX')}
+      ${arrowRight(298, 314, 103, PALETTE.text)}
+
+      <!-- Forwarding MUX (3:1 Trapezoid) -->
+      <polygon points="314,76 344,84 344,122 314,130" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.5"/>
+      <text x="329" y="101" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.green}">FWD</text>
+      <text x="329" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="${PALETTE.text}">MUX</text>
+      ${arrowRight(344, 360, 103, PALETTE.green)}
+
+      <!-- Stage 3: EX -->
+      <rect x="360" y="76" width="98" height="54" rx="6" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.6"/>
+      <text x="409" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.copper}">EX</text>
+      <text x="409" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'ALU / Branch', '運算 / 分支')}</text>
+      <text x="409" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">Addr / Zero</text>
+      ${arrowRight(458, 470, 103, PALETTE.text)}
+
+      <!-- EX/MEM Pipe Reg -->
+      ${drawPipeReg(470, 'EX/MEM')}
+      ${arrowRight(492, 504, 103, PALETTE.text)}
+
+      <!-- Stage 4: MEM -->
+      <rect x="504" y="76" width="102" height="54" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
+      <text x="555" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.green}">MEM</text>
+      <text x="555" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'D-Cache / LD', '資料快取存取')}</text>
+      <text x="555" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">Load / Store</text>
+      ${arrowRight(606, 618, 103, PALETTE.text)}
+
+      <!-- MEM/WB Pipe Reg -->
+      ${drawPipeReg(618, 'MEM/WB')}
+      ${arrowRight(640, 652, 103, PALETTE.text)}
+
+      <!-- Stage 5: WB -->
+      <rect x="652" y="76" width="108" height="54" rx="6" fill="${PALETTE.subtle}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
+      <text x="706" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">WB</text>
+      <text x="706" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Write-Back', '結果寫回')}</text>
+      <text x="706" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">rd -&gt; RegFile</text>
+
+      <!-- Hazard Detection Stall Arrows (Upward to IF, IF/ID, ID/EX) -->
+      ${arrowUp(67, 158, 131, PALETTE.copper, '3 2')}
+      <text x="86" y="148" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="${PALETTE.copper}">PC_Hold</text>
+
+      ${arrowUp(139, 158, 133, PALETTE.copper, '3 2')}
+      <text x="158" y="148" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="${PALETTE.copper}">Stall</text>
+
+      ${arrowUp(287, 158, 133, PALETTE.copper, '3 2')}
+      <text x="275" y="148" text-anchor="end" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="${PALETTE.copper}">NOP</text>
+
+      <!-- Hazard Detection & Stall Unit -->
+      <rect x="18" y="158" width="322" height="56" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.5"/>
+      <text x="179" y="176" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.4" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Hazard Detection & Stall Unit', '資料危害偵測與停頓控制單元')}</text>
+      <text x="179" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.text}">${t(isEn, 'Load-Use RAW: PC_Hold + IF/ID.Hold + Bubble', 'Load-Use 危害：凍結 PC / IF/ID，插入 ID/EX 氣泡')}</text>
+      <text x="179" y="205" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Branch Mispredict -> Flush IF/ID & ID/EX', '分支預測失誤 -> 沖刷管線 (Flush)')}</text>
+
+      <!-- Forwarding Control Unit Arrows -->
+      <path d="M376 178 H329 V132" fill="none" stroke="${PALETTE.green}" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <polygon points="325.5,134 329,127 332.5,134" fill="${PALETTE.green}"/>
+      <text x="355" y="148" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="${PALETTE.green}">FwdA/B</text>
+
+      ${arrowDown(481, 132, 158, PALETTE.blue, '3 2')}
+      <text x="488" y="148" font-family="${FONT_MONO}" font-size="7.6" fill="${PALETTE.blue}">EX/MEM.rd</text>
+
+      ${arrowDown(629, 132, 158, PALETTE.blue, '3 2')}
+      <text x="636" y="148" font-family="${FONT_MONO}" font-size="7.6" fill="${PALETTE.blue}">MEM/WB.rd</text>
+
+      <!-- Forwarding Control Unit -->
+      <rect x="376" y="158" width="384" height="56" rx="7" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <text x="568" y="176" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.4" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Forwarding Unit (Bypass Mux Control)', '資料前遞控制單元（旁路多工器選擇）')}</text>
+      <text x="568" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.text}">${t(isEn, 'Compare ID/EX.(rs1,rs2) vs. EX/MEM.rd & MEM/WB.rd', '比對 ID/EX.(rs1,rs2) 與 EX/MEM.rd、MEM/WB.rd 暫存器')}</text>
+      <text x="568" y="205" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Zero-Cycle Penalty for ALU-to-ALU RAW Dependencies', '消除 ALU 至 ALU 相依停頓（零週期效能損失）')}</text>
+    `;
+
+    return wrapSvg(
+      isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖',
       body
     );
   }
@@ -699,7 +929,7 @@
   }
 
   /**
-   * Diagram 7 (ch09, ch10, ch11): Verification & Formal Architecture.
+   * Diagram 7 (ch09): Verification & Formal Architecture Overview.
    * @param {boolean} isEn True for English labels.
    * @return {string} Inline SVG markup.
    */
@@ -776,6 +1006,113 @@
 
     return wrapSvg(
       isEn ? 'UVM Verification and Formal Architecture Schematic' : 'UVM 驗證與形式驗證架構圖',
+      body
+    );
+  }
+
+  /**
+   * Diagram 7a (ch10): UVM Verification Environment & Coverage Closure Loop.
+   * @param {boolean} isEn True for English labels.
+   * @return {string} Inline SVG markup.
+   */
+  function renderCh10UvmCoverage(isEn) {
+    const body = `
+      <text x="18" y="21" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'UVM VERIFICATION ENVIRONMENT & COVERAGE CLOSURE LOOP', 'UVM 驗證環境架構與覆蓋率收斂閉環')}</text>
+      <text x="762" y="21" text-anchor="end" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.muted}">IEEE 1800.2 · TLM-2.0 · CDV</text>
+      <line x1="18" y1="29" x2="762" y2="29" stroke="${PALETTE.border}" stroke-width="1"/>
+
+      <!-- UVM Environment Container -->
+      <rect x="14" y="35" width="752" height="140" rx="8" fill="${PALETTE.subtle}" stroke="${PALETTE.border}" stroke-width="1.2"/>
+
+      <!-- Col 1: UVM Test -> Virtual Sequencer -->
+      <rect x="22" y="42" width="114" height="44" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
+      <text x="79" y="60" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">UVM Test</text>
+      <text x="79" y="75" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Config / Factory', '組態與工廠覆寫')}</text>
+
+      ${arrowDown(79, 86, 102, PALETTE.blue)}
+
+      <rect x="22" y="102" width="114" height="62" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <text x="79" y="121" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Virtual Seq', '虛擬序列器')}</text>
+      <text x="79" y="136" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.text}">v_sequencer</text>
+      <text x="79" y="151" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'CRV Sequences', '約束隨機序列')}</text>
+
+      <!-- Route Virtual Sequencer -> Agent Sequencer -->
+      <path d="M136 126 H146 V81 H156" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <polygon points="154,77.5 161,81 154,84.5" fill="${PALETTE.blue}"/>
+
+      <!-- Col 2: UVM Agent [Sequencer / Driver / Monitor] -->
+      <rect x="154" y="42" width="192" height="122" rx="7" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.3" stroke-dasharray="4 2"/>
+      <text x="163" y="54" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">uvm_agent (Active)</text>
+
+      <rect x="162" y="60" width="82" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
+      <text x="203" y="78" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">Sequencer</text>
+      <text x="203" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">seq_item</text>
+
+      ${arrowRight(244, 256, 81, PALETTE.blue)}
+
+      <rect x="256" y="60" width="82" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
+      <text x="297" y="78" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">Driver</text>
+      <text x="297" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">TLM -&gt; Pin</text>
+
+      <rect x="162" y="114" width="176" height="42" rx="5" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.3"/>
+      <text x="250" y="131" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.green}">Monitor</text>
+      <text x="250" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">${t(isEn, 'Pin -> TLM Analysis Port', '訊號取樣 -> 分析埠廣播')}</text>
+
+      <!-- Driver -> Virtual Interface & Virtual Interface -> Monitor -->
+      ${arrowRight(338, 364, 81, PALETTE.blue)}
+      ${arrowLeft(364, 338, 135, PALETTE.green)}
+
+      <!-- Col 3: Virtual Interface -->
+      <rect x="364" y="60" width="80" height="86" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.muted}" stroke-width="1.5"/>
+      <text x="404" y="88" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">Virtual</text>
+      <text x="404" y="102" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">Interface</text>
+      <text x="404" y="120" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">SVA / ClkBlk</text>
+
+      <!-- Virtual Interface <-> DUT -->
+      ${arrowRight(444, 462, 90, PALETTE.copper)}
+      ${arrowLeft(462, 444, 118, PALETTE.green)}
+
+      <!-- Col 4: DUT -->
+      <rect x="462" y="60" width="82" height="86" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.9"/>
+      <text x="503" y="96" text-anchor="middle" font-family="${FONT_MONO}" font-size="11.5" font-weight="700" fill="${PALETTE.copper}">DUT</text>
+      <text x="503" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${PALETTE.text}">(RTL)</text>
+      <text x="503" y="128" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'Under Test', '待測設計')}</text>
+
+      <!-- TLM Analysis Port Bus from Monitor under Virtual IF & DUT -->
+      <path d="M250 156 V164 H553 V67 H557" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
+      <polygon points="555,63.5 562,67 555,70.5" fill="${PALETTE.green}"/>
+      <path d="M553 138 H557" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
+      <polygon points="555,134.5 562,138 555,141.5" fill="${PALETTE.green}"/>
+      <text x="448" y="160" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="${PALETTE.green}">TLM uvm_analysis_port</text>
+
+      <!-- Col 5: Reference Model + Scoreboard -->
+      <rect x="562" y="42" width="194" height="50" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
+      <text x="659" y="61" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Reference Model (Golden)', '黃金參考模型 (C / SV)')}</text>
+      <text x="659" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Predict Expected Outputs', '運算預期交易輸出')}</text>
+
+      ${arrowDown(659, 92, 112, PALETTE.blue)}
+
+      <rect x="562" y="112" width="194" height="52" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.5"/>
+      <text x="659" y="132" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'UVM Scoreboard', 'UVM 記分板比對器')}</text>
+      <text x="659" y="148" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Actual vs. Expected Check', '實際 vs. 預期自動檢查')}</text>
+
+      <!-- Down to Coverage Collector -->
+      ${arrowDown(659, 164, 184, PALETTE.green)}
+
+      <!-- Bottom Right: Functional & Code Coverage Collector -->
+      <rect x="462" y="184" width="294" height="35" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.6"/>
+      <text x="609" y="199" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Functional & Code Coverage Closure', '功能覆蓋率與程式碼覆蓋率收斂')}</text>
+      <text x="609" y="213" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">Covergroup / Cross / Branch / Toggle &gt;= 99%</text>
+
+      <!-- Closed-Loop CDV Feedback to Virtual Sequencer -->
+      <path d="M462 201.5 H79 V170" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <polygon points="75.5,172 79,165 82.5,172" fill="${PALETTE.blue}"/>
+      <rect x="132" y="190" width="276" height="22" rx="11" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
+      <text x="270" y="204.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'CDV Closure: Tune Constraints & Directed Tests', 'CDV 收斂閉環：調整約束權重與定向補測')}</text>
+    `;
+
+    return wrapSvg(
+      isEn ? 'UVM Verification Environment and Coverage Closure Loop Schematic' : 'UVM 驗證環境與覆蓋率收斂閉環架構圖',
       body
     );
   }
@@ -987,13 +1324,13 @@
     ch01: renderCh01ValueChain,
     ch02: renderCh02PpaRoofline,
     ch03: renderCh03SocInterconnect,
-    ch04: renderCh03SocInterconnect,
+    ch04: renderCh04HwSwRiscv,
     ch05: renderCh05PipelineFsm,
-    ch06: renderCh05PipelineFsm,
+    ch06: renderCh06RtlPipelineHazard,
     ch07: renderCh07CdcAsyncFifo,
     ch08: renderCh08UpfPowerDomain,
     ch09: renderCh09VerificationFormal,
-    ch10: renderCh09VerificationFormal,
+    ch10: renderCh10UvmCoverage,
     ch11: renderCh11FormalLec,
     ch12: renderCh12DftScan,
   };

@@ -44,7 +44,7 @@
     const isEn = lang === 'en';
 
     container.innerHTML = `
-      <svg viewBox="0 0 1040 392" width="100%" style="min-width:860px;display:block;" role="img" aria-label="Whole-Picture Silicon Realization Command Atlas">
+      <svg viewBox="0 0 1052 406" width="100%" style="min-width:860px;display:block;" role="img" aria-label="Whole-Picture Silicon Realization Command Atlas">
         <!-- Top Legend Bar -->
         <rect x="8" y="6" width="1024" height="24" rx="6" fill="#EEF2F6"/>
         <text x="20" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#0F4C81">■ FRONT-END (RTL/Verif)</text>
@@ -188,9 +188,11 @@
         <line x1="922" y1="278" x2="922" y2="250" stroke="#992323" stroke-width="1.5" stroke-dasharray="3 2"/>
         <polygon points="918,253 922,246 926,253" fill="#992323"/>
 
-        <!-- Bottom Silicon Bring-Up Feedback Rail -->
-        <path d="M980 246 V378 H210 V365" fill="none" stroke="#526071" stroke-width="1.2" stroke-dasharray="4 3"/>
-        <text x="595" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#526071">${isEn ? '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin &amp; AI-EDA Model Calibration) ←' : '← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←'}</text>
+        <!-- Bottom Silicon Bring-Up Feedback Rail (routed cleanly outside boxes with pill backdrop) -->
+        <path d="M1016 209 H1042 V386 H210 V366" fill="none" stroke="#526071" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <polygon points="206,369 210,362 214,369" fill="#526071"/>
+        <rect x="330" y="376" width="540" height="20" rx="4" fill="#FFFFFF" stroke="#D8E0EA"/>
+        <text x="600" y="389" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="600" fill="#334155">${isEn ? '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin &amp; AI-EDA Calibration) ←' : '← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←'}</text>
       </svg>
     `;
 

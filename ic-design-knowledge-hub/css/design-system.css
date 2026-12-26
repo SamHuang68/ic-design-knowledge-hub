@@ -1204,3 +1204,44 @@ dialog.search-modal::backdrop {
     break-inside: avoid;
   }
 }
+
+
+/* Search Modal Item Vertical Stack & Overflow Fix (v2.2.0 Browser QA) */
+.search-modal .search-results,
+.search-modal .search-modal-results {
+  overflow-x: hidden;
+}
+
+.search-modal .search-item,
+.search-modal .search-modal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.search-modal .search-item > span:not(.badge):not(.search-modal-badge),
+.search-modal .search-modal-item > div,
+.search-modal .search-modal-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.search-modal .search-modal-item-title,
+.search-modal .search-item-title {
+  display: block;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.search-modal .search-modal-item-sub,
+.search-modal .search-item-sub {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ds-muted, #475569);
+}
