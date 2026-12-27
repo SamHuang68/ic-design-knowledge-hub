@@ -457,7 +457,7 @@
           "bestUseCase": "Area- and cost-sensitive high-capacity on-chip memory"
         },
         {
-          "option": "8T Dual-Port / Decoupled-Read SRAM",
+          "option": "8T Two-Port (1R1W) Decoupled-Read SRAM",
           "performance": "Decoupled read port eliminates read disturb, enabling ultra-low Vmin and high speed",
           "power": "Low-voltage operation sharply cuts dynamic power, though extra transistors slightly increase leakage",
           "area": "Roughly 25%-35% larger than 6T",
@@ -829,7 +829,7 @@
           "bestUseCase": "Non-fatal corner-case bugs avoidable via register reconfiguration or scheduling"
         },
         {
-          "option": "Metal-Only ECO (Upper Metal Mask Respin)",
+          "option": "Metal-Only ECO (Metal and Via Masks Only)",
           "performance": "Cleanly fixes logic and timing defects while preserving base transistor layers",
           "power": "Virtually unchanged",
           "area": "Relies on pre-placed spare cells; mask cost and cycle time are ~20%-35% of an all-layer respin",

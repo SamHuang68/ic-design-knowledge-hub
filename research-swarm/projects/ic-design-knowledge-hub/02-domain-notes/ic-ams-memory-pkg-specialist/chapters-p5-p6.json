@@ -516,7 +516,7 @@
           "bestUseCase": "面積與成本敏感的大容量片上記憶體"
         },
         {
-          "option": "8T Dual-Port / Decoupled-Read SRAM",
+          "option": "8T Two-Port（1R1W）Decoupled-Read SRAM",
           "performance": "讀寫路徑分離徹底消除讀取干擾，可操作於極低 Vmin 與高速",
           "power": "低壓操作大幅降低動態功耗，但額外電晶體略增漏電",
           "area": "比 6T 增大約 25%–35%",
@@ -942,7 +942,7 @@
           "bestUseCase": "非致命邊界條件 Bug、可透過暫存器重設或排程避開的瑕疵"
         },
         {
-          "option": "Metal-Only ECO（僅改動上層金屬光罩）",
+          "option": "Metal-Only ECO（僅改動金屬與導孔層光罩）",
           "performance": "可徹底修復邏輯與時序問題，保留原始元件層特性",
           "power": "幾乎無變化",
           "area": "仰賴 Tape-out 前預埋的 Spare Cells，光罩成本與週期僅為全層改版的 20%–35%",

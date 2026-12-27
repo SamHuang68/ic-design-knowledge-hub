@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.47.0",
+  "version": "2.48.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T13:04:27.445Z",
+  "generatedUtc": "2026-12-27T13:09:02.510Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -2369,9 +2369,9 @@
           "bestUseCase": "高頻處理器核心、高速網路封包處理管線與串流型 DSP/AI 引擎"
         },
         {
-          "option": "時分多工資源共享（Time-Multiplexed Resource Sharing）",
+          "option": "分時多工資源共享（Time-Multiplexed Resource Sharing）",
           "performance": "吞吐量隨共享倍數等比下降，且需承擔多工器延遲",
-          "power": "降低靜態漏電面積，但高切換率之共享匯流排與多工器可能提高局部動態功耗",
+          "power": "運算單元減少使靜態漏電下降，但高切換率之共享匯流排與多工器可能提高局部動態功耗",
           "area": "大幅節省昂貴運算單元（如浮點單元、大型乘法器）之矽面積",
           "bestUseCase": "成本與面積高度敏感、且工作負載吞吐需求低於單一運算單元峰值之應用"
         }
@@ -2514,7 +2514,7 @@
           {
             "option": "Time-Multiplexed Resource Sharing",
             "performance": "Throughput scales down proportionally with sharing factor, plus added mux delay",
-            "power": "Reduces static leakage area, though high-toggle shared buses and muxes can elevate local dynamic power",
+            "power": "Fewer operators reduce static leakage, though high-toggle shared buses and muxes can elevate local dynamic power",
             "area": "Substantially saves silicon area on expensive operators (FPUs, wide multipliers)",
             "bestUseCase": "Cost- and area-constrained designs whose workload throughput falls well below a single unit's peak"
           }
@@ -6332,7 +6332,7 @@
           "bestUseCase": "面積與成本敏感的大容量片上記憶體"
         },
         {
-          "option": "8T Dual-Port / Decoupled-Read SRAM",
+          "option": "8T Two-Port（1R1W）Decoupled-Read SRAM",
           "performance": "讀寫路徑分離徹底消除讀取干擾，可操作於極低 Vmin 與高速",
           "power": "低壓操作大幅降低動態功耗，但額外電晶體略增漏電",
           "area": "比 6T 增大約 25%–35%",
@@ -6480,7 +6480,7 @@
             "bestUseCase": "Area- and cost-sensitive high-capacity on-chip memory"
           },
           {
-            "option": "8T Dual-Port / Decoupled-Read SRAM",
+            "option": "8T Two-Port (1R1W) Decoupled-Read SRAM",
             "performance": "Decoupled read port eliminates read disturb, enabling ultra-low Vmin and high speed",
             "power": "Low-voltage operation sharply cuts dynamic power, though extra transistors slightly increase leakage",
             "area": "Roughly 25%-35% larger than 6T",
@@ -7180,7 +7180,7 @@
           "bestUseCase": "非致命邊界條件 Bug、可透過暫存器重設或排程避開的瑕疵"
         },
         {
-          "option": "Metal-Only ECO（僅改動上層金屬光罩）",
+          "option": "Metal-Only ECO（僅改動金屬與導孔層光罩）",
           "performance": "可徹底修復邏輯與時序問題，保留原始元件層特性",
           "power": "幾乎無變化",
           "area": "仰賴 Tape-out 前預埋的 Spare Cells，光罩成本與週期僅為全層改版的 20%–35%",
@@ -7320,7 +7320,7 @@
             "bestUseCase": "Non-fatal corner-case bugs avoidable via register reconfiguration or scheduling"
           },
           {
-            "option": "Metal-Only ECO (Upper Metal Mask Respin)",
+            "option": "Metal-Only ECO (Metal and Via Masks Only)",
             "performance": "Cleanly fixes logic and timing defects while preserving base transistor layers",
             "power": "Virtually unchanged",
             "area": "Relies on pre-placed spare cells; mask cost and cycle time are ~20%-35% of an all-layer respin",

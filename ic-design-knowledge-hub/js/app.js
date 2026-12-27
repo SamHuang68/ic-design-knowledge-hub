@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.47.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.48.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -114,7 +114,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.47.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.48.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -183,7 +183,7 @@
     { pillar: 'P2', q: { zh: 'UPF 電源域斷電輸出送往常開域前須插入何種元件？', en: 'What UPF cell must sit between a power-gated domain output and an always-on receiver?' }, options: { zh: ['Isolation Cell（隔離單元）', '一般高驅動 Buffer', 'Clock Divider'], en: ['Isolation Cell', 'High-drive buffer', 'Clock divider'] }, answer: 0, explain: { zh: '詳見 Ch 08：Isolation Cell 鉗位浮接輸出，防止短路電流與 X 態傳播。', en: 'See Ch 08: Isolation cells clamp floating nets to prevent crowbar current and X-propagation.' } },
     { pillar: 'P3', q: { zh: 'DFT 掃描鏈（Scan Chain）搭配 ATPG 的核心價值為何？', en: 'What is the core engineering value of Scan Chains + ATPG in DFT?' }, options: { zh: ['將內部循序邏輯轉化為高度可控與可觀測的組合邏輯故障測試', '取代所有 UVM 功能驗證', '降低晶片動態功耗'], en: ['Turns sequential logic into controllable/observable combinational fault testing', 'Replaces UVM verification', 'Reduces dynamic power'] }, answer: 0, explain: { zh: '詳見 Ch 12：Scan Chain 讓 ATPG 能以高覆蓋率篩除製造缺陷。', en: 'See Ch 12: Scan chains allow ATPG to screen manufacturing faults with high coverage.' } },
     { pillar: 'P3', q: { zh: '為何 Formal Verification 與 UVM 模擬在先進 SoC 驗證中是互補的？', en: 'Why are Formal Verification and UVM Simulation complementary in SoC verification?' }, options: { zh: ['Formal 擅長控制邏輯窮舉證明；UVM 擅長長週期系統場景', 'Formal 只能檢查語法', 'UVM 無法量測覆蓋率'], en: ['Formal proves control invariants exhaustively; UVM scales to long system scenarios', 'Formal only checks syntax', 'UVM cannot track coverage'] }, answer: 0, explain: { zh: '詳見 Ch 10 與 Ch 11：Formal 證明仲裁器/FIFO/LEC，UVM 驗證端到端系統資料流。', en: 'See Ch 10 & Ch 11: Formal proves arbiters/FIFOs/LEC while UVM covers system-level transactions.' } },
-    { pillar: 'P4', q: { zh: '關於 STA 中的 Hold Time 違規，下列哪一項正確？', en: 'Which statement about STA Hold Time violations is correct?' }, options: { zh: ['降低操作頻率即可修復 Hold Violation', 'Hold 與時脈週期無關，降頻無效，流片前須以延遲緩衝器或偏斜修復', 'Hold 只發生在 SS Corner'], en: ['Slowing clock fixes Hold violations', 'Hold is independent of T_clk and must be fixed pre-tape-out', 'Hold only fails at SS corner'] }, answer: 1, explain: { zh: '詳見 Ch 14：Hold 為 0-cycle 檢查且通常在 FF Corner 最嚴峻，流片後無法降頻補救。', en: 'See Ch 14: Hold is a 0-cycle check (usually worst at the FF corner); silicon with hold failures fails at any frequency.' } },
+    { pillar: 'P4', q: { zh: '關於 STA 中的 Hold Time 違規，下列哪一項正確？', en: 'Which statement about STA Hold Time violations is correct?' }, options: { zh: ['降低操作頻率即可修復 Hold Violation', 'Hold 與時脈週期無關，降頻無效，流片前須以延遲緩衝器或偏斜修復', 'Hold 只發生在 SS Corner'], en: ['Slowing clock fixes Hold violations', 'Hold is independent of T_clk, so slowing down does not help; fix it with delay buffers or skew before tape-out', 'Hold only fails at SS corner'] }, answer: 1, explain: { zh: '詳見 Ch 14：Hold 為 0-cycle 檢查且通常在 FF Corner 最嚴峻，流片後無法降頻補救。', en: 'See Ch 14: Hold is a 0-cycle check (usually worst at the FF corner); silicon with hold failures fails at any frequency.' } },
     { pillar: 'P4', q: { zh: '動態 IR Drop 過大為何會直接引發晶片功能失效？', en: 'Why can excessive dynamic IR Drop cause functional silicon failure?' }, options: { zh: ['局部壓降增加元件與時脈延遲，導致原本通過 STA 的路徑實機違規', '只會讓封裝雷射字模糊', '會刪除合成網表暫存器'], en: ['Local supply droop slows cells/clocks, breaking STA-clean paths on silicon', 'Only affects package markings', 'Deletes netlist flip-flops'] }, answer: 0, explain: { zh: '詳見 Ch 16：需透過 Power Grid 強化、Decap 與 IR-Aware STA 聯動簽核解決。', en: 'See Ch 16: Mitigated via power grid reinforcement, decaps, and IR-aware STA signoff.' } },
     { pillar: 'P5', q: { zh: '類比客製佈局為何採用 Common-Centroid 與 Dummy 元件？', en: 'Why do analog layouts use Common-Centroid and Dummy devices?' }, options: { zh: ['縮短合成時間', '抵銷晶圓線性製程/溫度梯度並統一邊界蝕刻環境', '最大化金屬電阻'], en: ['Speed up synthesis', 'Cancel first-order process/thermal gradients and equalize boundary etch', 'Maximize metal resistance'] }, answer: 1, explain: { zh: '詳見 Ch 17 與 Ch 20：類比差動對與電流鏡高度依賴元件匹配以壓低輸入偏移。', en: 'See Ch 17 & Ch 20: Cancels gradients and boundary effects to minimize offset and mismatch.' } },
     { pillar: 'P5', q: { zh: '依 Pelgrom 定律，要將隨機 Vth 失配標準差縮小一半，面積 W·L 須如何調整？', en: 'By Pelgrom’s law, how must W·L area change to halve random Vth mismatch?' }, options: { zh: ['放大為 4 倍（4x）', '放大為 2 倍（2x）', '縮小一半'], en: ['Increase area by 4x', 'Increase area by 2x', 'Halve area'] }, answer: 0, explain: { zh: '詳見 Ch 20：失配與 1/√(W·L) 成正比，σ 減半需 4x 面積。', en: 'See Ch 20: Mismatch scales as 1/√(W·L), so halving σ requires 4x area.' } },
@@ -281,7 +281,12 @@
         const savedRead = JSON.parse(global.localStorage.getItem('ic_hub_read_chapters') || '[]');
         if (Array.isArray(savedRead)) readSet = new Set(savedRead.filter((id) => chapters.some((c) => c.id === id)));
         const savedQuiz = JSON.parse(global.localStorage.getItem('ic_hub_quiz_v11') || '{}');
-        if (savedQuiz && typeof savedQuiz === 'object') quizAnswers = savedQuiz;
+        if (savedQuiz && typeof savedQuiz === 'object') {
+          // Drop entries that match no question or option; they would break the score count
+          quizAnswers = Object.fromEntries(Object.entries(savedQuiz).filter(([q, o]) => (
+            QUIZ_ITEMS[q] && Number.isInteger(o) && o >= 0 && o < QUIZ_ITEMS[q].options.zh.length
+          )));
+        }
       } catch (e) {
         // Ignore storage restrictions
       }
@@ -1076,8 +1081,8 @@
         return `
           <div class="quiz-card">
             <span class="badge badge-specialist">${esc(item.pillar)}</span>
-            <div class="quiz-q">${qIdx + 1}. ${esc(item.q[lang])}</div>
-            <div class="quiz-opts">
+            <div class="quiz-q" id="quiz-q-${qIdx}">${qIdx + 1}. ${esc(item.q[lang])}</div>
+            <div class="quiz-opts" role="group" aria-labelledby="quiz-q-${qIdx}">
               ${item.options[lang].map((opt, oIdx) => {
                 let cls = '';
                 let mark = ''; // Text label, so the result does not rely on color alone

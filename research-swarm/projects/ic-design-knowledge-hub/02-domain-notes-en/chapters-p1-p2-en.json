@@ -731,7 +731,7 @@
         {
           "option": "Time-Multiplexed Resource Sharing",
           "performance": "Throughput scales down proportionally with sharing factor, plus added mux delay",
-          "power": "Reduces static leakage area, though high-toggle shared buses and muxes can elevate local dynamic power",
+          "power": "Fewer operators reduce static leakage, though high-toggle shared buses and muxes can elevate local dynamic power",
           "area": "Substantially saves silicon area on expensive operators (FPUs, wide multipliers)",
           "bestUseCase": "Cost- and area-constrained designs whose workload throughput falls well below a single unit's peak"
         }

@@ -824,9 +824,9 @@
           "bestUseCase": "高頻處理器核心、高速網路封包處理管線與串流型 DSP/AI 引擎"
         },
         {
-          "option": "時分多工資源共享（Time-Multiplexed Resource Sharing）",
+          "option": "分時多工資源共享（Time-Multiplexed Resource Sharing）",
           "performance": "吞吐量隨共享倍數等比下降，且需承擔多工器延遲",
-          "power": "降低靜態漏電面積，但高切換率之共享匯流排與多工器可能提高局部動態功耗",
+          "power": "運算單元減少使靜態漏電下降，但高切換率之共享匯流排與多工器可能提高局部動態功耗",
           "area": "大幅節省昂貴運算單元（如浮點單元、大型乘法器）之矽面積",
           "bestUseCase": "成本與面積高度敏感、且工作負載吞吐需求低於單一運算單元峰值之應用"
         }
