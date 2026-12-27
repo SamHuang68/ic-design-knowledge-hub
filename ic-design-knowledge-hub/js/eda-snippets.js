@@ -843,7 +843,7 @@
     [
       '(?<comment>\\/\\*[\\s\\S]*?\\*\\/|\\/\\*[\\s\\S]*$|\\/\\/.*$|<!--.*?-->|(?<!#)#(?:\\s.*|$))',
       '(?<string>"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])+\')',
-      '(?<keyword>(?:^|(?<=\\s))\\.(?:lib|temp|param|ac|dc|tran|meas|model|subckt|ends|end)\\b|\\b(?:module|endmodule|interface|endinterface|modport|parameter|input|output|inout|logic|bit|int|real|void|unsigned|class|endclass|extends|rand|constraint|virtual|task|endtask|function|endfunction|begin|end|always_ff|always|posedge|negedge|if|else|assign|property|endproperty|assert|cover|disable|iff|forever|return|analog|electrical|white_noise|cell|pin|timing|STIL|Signals|Timing|WaveformTable|Period|Waveforms|Pattern|LAYER|INTERNAL|EXTERNAL|LVS)\\b)',
+      '(?<keyword>(?:^|(?<=\\s))\\.(?:lib|temp|param|ac|dc|tran|meas|model|subckt|ends|end)\\b|\\b(?:module|endmodule|interface|endinterface|modport|parameter|input|output|inout|logic|bit|int|real|void|unsigned|class|endclass|extends|rand|constraint|virtual|task|endtask|function|endfunction|begin|end|always_ff|always_comb|always|typedef|enum|unique|case|endcase|default|posedge|negedge|if|else|assign|property|endproperty|assert|cover|disable|iff|forever|return|analog|electrical|white_noise|cell|pin|timing|STIL|Signals|Timing|WaveformTable|Period|Waveforms|Pattern|LAYER|INTERNAL|EXTERNAL|LVS)\\b)',
       '(?<number>\\b(?:\\d+\'[bBdDhHoO][0-9a-fA-F_xXzZ]+|0[xX][0-9a-fA-F_]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?(?:[fFpPnNuUmMkKgGtT]|ps|ns|us|ms|Hz|kHz|MHz|GHz|mV|V|mW|W|mA|uA|pF|fF|pct|C)?)\\b)',
     ].join('|'),
     'g'

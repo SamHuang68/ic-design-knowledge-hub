@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.17.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.18.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -108,7 +108,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.17.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.18.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -848,8 +848,8 @@
       const PILLAR_LEAD_CH = { P1: 'ch01', P2: 'ch05', P3: 'ch09', P4: 'ch13', P5: 'ch17', P6: 'ch21' };
       if (filtered.length === 0) {
         bodyEl.innerHTML = `
-          <tr>
-            <td colspan="5" class="glossary-empty-cell">
+          <tr role="row">
+            <td role="cell" colspan="5" class="glossary-empty-cell">
               <p style="margin:0 0 10px;">${lang === 'en' ? 'No glossary terms match the current filter.' : '目前篩選條件下無符合的術語詞條。'}</p>
               <button type="button" class="btn-outline" id="glossary-empty-reset-btn">${lang === 'en' ? 'Reset Filters' : '重置篩選'}</button>
             </td>
@@ -867,12 +867,12 @@
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
         const leadCh = PILLAR_LEAD_CH[t.pillar] || 'ch01';
         return `
-          <tr>
-            <td><strong>${esc(t.term)}</strong>${abbrPart}</td>
-            <td>${esc(t.zh)}</td>
-            <td><a href="#${esc(leadCh)}" class="badge badge-core" data-gloss-pillar-ch="${esc(leadCh)}" title="${esc(PILLAR_NAMES[lang][t.pillar] || t.pillar)}">${esc(t.pillar)}</a></td>
-            <td><span class="badge ${tierCls}">${esc(t.tier)}</span></td>
-            <td>
+          <tr role="row">
+            <td role="cell"><strong>${esc(t.term)}</strong>${abbrPart}</td>
+            <td role="cell">${esc(t.zh)}</td>
+            <td role="cell"><a href="#${esc(leadCh)}" class="badge badge-core" data-gloss-pillar-ch="${esc(leadCh)}" title="${esc(PILLAR_NAMES[lang][t.pillar] || t.pillar)}">${esc(t.pillar)}</a></td>
+            <td role="cell"><span class="badge ${tierCls}">${esc(t.tier)}</span></td>
+            <td role="cell">
               <div class="gloss-def-cell">
                 <span>${esc(defText)}</span>
                 <button type="button" class="gloss-copy-btn" data-gcopy="${idx}" title="${lang === 'en' ? 'Copy term & definition' : '複製術語與定義'}">${lang === 'en' ? 'Copy' : '複製'}</button>

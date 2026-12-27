@@ -30,6 +30,8 @@
   const UI_TEXT = {
     zh: {
       dialogLabel: '全域知識檢索',
+      filterLabel: '搜尋分類篩選',
+      resultsLabel: '搜尋結果',
       placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、12 除錯案例、工具鏈、計算器或 72 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
@@ -52,6 +54,8 @@
     },
     en: {
       dialogLabel: 'Global Knowledge Search',
+      filterLabel: 'Search category filter',
+      resultsLabel: 'Search results',
       placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 12 debug cases, tools, calculators, or 72 terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
@@ -757,8 +761,9 @@
       if (b.score !== a.score) {
         return b.score - a.score;
       }
-      const domA = DOMAIN_ORDER[a.entry.kind] || 99;
-      const domB = DOMAIN_ORDER[b.entry.kind] || 99;
+      // Chapters rank 0, so a plain `|| 99` fallback would push them last
+      const domA = DOMAIN_ORDER[a.entry.kind] ?? 99;
+      const domB = DOMAIN_ORDER[b.entry.kind] ?? 99;
       if (domA !== domB) {
         return domA - domB;
       }
@@ -842,6 +847,9 @@
       inputEl.setAttribute('placeholder', dict.placeholder);
       inputEl.setAttribute('aria-label', dict.dialogLabel);
     }
+    if (resultsEl) {
+      resultsEl.setAttribute('aria-label', dict.resultsLabel);
+    }
     if (closeBtnEl) {
       closeBtnEl.setAttribute('aria-label', dict.closeLabel);
       closeBtnEl.textContent = dict.closeBtn;
@@ -854,6 +862,7 @@
       ].join('');
     }
     if (filterBarEl) {
+      filterBarEl.setAttribute('aria-label', dict.filterLabel);
       const cats = lang === 'en'
         ? [
             { key: 'all', label: 'All' },
@@ -965,6 +974,8 @@
       });
     }
 
+    inputEl.setAttribute('aria-expanded', orderedFlat.length ? 'true' : 'false');
+
     if (!orderedFlat.length) {
       const resetHtml = activeCategoryFilter !== 'all'
         ? `<div><button type="button" class="search-empty-reset" data-search-reset-cat="true">${escapeHtml(dict.resetCategoryBtn)}</button></div>`
@@ -989,7 +1000,7 @@
         const title = lang === 'en' ? item.titleEn : item.titleZh;
         const sub = clampText(lang === 'en' ? item.subEn : item.subZh, 128);
         htmlParts.push(
-          `<button type="button" class="search-modal-item" id="search-opt-${idx}" role="option" aria-selected="false" data-idx="${idx}">` +
+          `<button type="button" class="search-modal-item" id="search-opt-${idx}" role="option" tabindex="-1" aria-selected="false" data-idx="${idx}">` +
             `<span class="search-modal-badge" data-kind="${escapeHtml(item.kind)}">${escapeHtml(item.badge)}</span>` +
             `<span class="search-modal-body">` +
               `<span class="search-modal-title">${highlightText(title, rawQuery)}</span>` +
@@ -1001,6 +1012,7 @@
     });
 
     resultsEl.innerHTML = htmlParts.join('');
+    resultsEl.scrollTop = 0; // Keep the newly selected first result in view
     setActiveIndex(0, false);
   }
 
@@ -1079,7 +1091,10 @@
         const btn = ev.target.closest('[data-search-cat]');
         if (!btn) return;
         activeCategoryFilter = btn.getAttribute('data-search-cat') || 'all';
-        syncChromeLanguage();
+        // Update state in place: rebuilding the pills would drop keyboard focus
+        filterBarEl.querySelectorAll('[data-search-cat]').forEach((pill) => {
+          pill.setAttribute('aria-pressed', pill === btn ? 'true' : 'false');
+        });
         renderResults();
       });
     }
@@ -1131,12 +1146,18 @@
     });
 
     dialogEl.addEventListener('keydown', (ev) => {
-      if (ev.key === 'ArrowDown') {
+      // While an IME is composing (e.g. Zhuyin), Enter/arrows/Esc belong to the IME.
+      // Safari reports the committing Enter with keyCode 229 after composition ends.
+      if (ev.isComposing || ev.keyCode === 229) {
+        return;
+      }
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault();
-        setActiveIndex(activeIndex + 1, true);
-      } else if (ev.key === 'ArrowUp') {
-        ev.preventDefault();
-        setActiveIndex(activeIndex - 1, true);
+        // Return focus to the input so a following Enter opens the active result
+        if (inputEl && ev.target !== inputEl) {
+          inputEl.focus();
+        }
+        setActiveIndex(activeIndex + (ev.key === 'ArrowDown' ? 1 : -1), true);
       } else if (ev.key === 'Enter') {
         if (ev.target !== inputEl && ev.target.closest('button')) {
           return;

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.17.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.18.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IC Design Knowledge Hub | 積體電路設計工程知識中心</title>
-  <meta name="description" content="IC Design Knowledge Hub v2.17.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform with 24 unique zoomable SVGs, 24 aligned industry EDA snippets, 12 silicon debug case studies, 10 stage example figures, 18-gate Tape-Out Signoff Checklist, EDA Tool Chain with vendor and node filters, 5 preset calculators, and 72 glossary terms.">
+  <meta name="description" content="IC Design Knowledge Hub v2.18.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform with 24 unique zoomable SVGs, 24 aligned industry EDA snippets, 12 silicon debug case studies, 10 stage example figures, 18-gate Tape-Out Signoff Checklist, EDA Tool Chain with vendor and node filters, 5 preset calculators, and 72 glossary terms.">
   <link rel="stylesheet" href="./css/design-system.css">
   <link rel="stylesheet" href="./css/views.css">
   <link rel="stylesheet" href="./css/layout-pro.css">
@@ -29,7 +29,7 @@
           </svg>
         </span>
         <span class="brand-name">IC Design Knowledge Hub</span>
-        <span class="version-pill tabular-nums">v2.17</span>
+        <span class="version-pill tabular-nums">v2.18</span>
       </a>
     </div>
 
@@ -132,17 +132,18 @@
           </div>
           <div id="glossary-status-bar" class="glossary-status-bar" aria-live="polite"></div>
           <div class="table-wrap">
-            <table class="data-table" aria-label="IC 設計雙語術語表" data-i18n-aria="aria_gloss_table">
-              <thead>
-                <tr>
-                  <th data-i18n="th_term">英文術語 / 縮寫</th>
-                  <th data-i18n="th_zh">繁體中文</th>
-                  <th data-i18n="th_pillar">支柱</th>
-                  <th data-i18n="th_tier">證據</th>
-                  <th data-i18n="th_def">工程定義</th>
+            <!-- Explicit roles keep table semantics when the phone layout changes display -->
+            <table class="data-table" role="table" aria-label="IC 設計雙語術語表" data-i18n-aria="aria_gloss_table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" data-i18n="th_term">英文術語 / 縮寫</th>
+                  <th role="columnheader" data-i18n="th_zh">繁體中文</th>
+                  <th role="columnheader" data-i18n="th_pillar">支柱</th>
+                  <th role="columnheader" data-i18n="th_tier">證據</th>
+                  <th role="columnheader" data-i18n="th_def">工程定義</th>
                 </tr>
               </thead>
-              <tbody id="glossary-tbody"></tbody>
+              <tbody id="glossary-tbody" role="rowgroup"></tbody>
             </table>
           </div>
 
@@ -163,7 +164,7 @@
       </section>
 
       <footer class="app-footer">
-        <span data-i18n="footer_left">IC Design Knowledge Hub v2.17.0 · Silicon Engineering Knowledge Platform</span>
+        <span data-i18n="footer_left">IC Design Knowledge Hub v2.18.0 · Silicon Engineering Knowledge Platform</span>
         <span data-i18n="footer_right">Cleanroom Light &amp; 500nm Litho Amber · Bilingual ZH/EN · 100% Offline</span>
       </footer>
     </main>

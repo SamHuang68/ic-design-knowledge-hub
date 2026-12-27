@@ -2096,6 +2096,12 @@ dialog.svg-inspector-modal::backdrop {
   overflow-wrap: anywhere;
   white-space: normal !important;
 }
+/* Title and description are inline spans; stack them so they do not run together (v2.18.0) */
+.search-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .gloss-def-cell {
   display: flex;
   align-items: flex-start;
@@ -2196,6 +2202,55 @@ summary:focus-visible {
   }
 }
 
+/* v2.18.0 Phone glossary: stack each term so definitions need no sideways scrolling */
+@media screen and (max-width: 640px) {
+  #view-glossary .data-table,
+  #view-glossary .data-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  #view-glossary .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #view-glossary .table-wrap {
+    position: relative;
+  }
+  #view-glossary .data-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  #view-glossary .data-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  #view-glossary .data-table tbody td {
+    padding: 0;
+    border-bottom: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #view-glossary .data-table tbody td:nth-child(1) { grid-area: 1 / 1; }
+  #view-glossary .data-table tbody td:nth-child(2) { grid-area: 2 / 1 / auto / -1; }
+  #view-glossary .data-table tbody td:nth-child(3) { grid-area: 1 / 2; }
+  #view-glossary .data-table tbody td:nth-child(4) { grid-area: 1 / 3; }
+  #view-glossary .data-table tbody td:nth-child(5) { grid-area: 3 / 1 / auto / -1; }
+  #view-glossary .data-table tbody td.glossary-empty-cell {
+    grid-area: 1 / 1 / auto / -1;
+    padding: 16px 0;
+  }
+  /* iOS Safari zooms the page when a focused input is smaller than 16px */
+  .search-modal-input,
+  .search-inline-input {
+    font-size: 16px;
+  }
+}
+
 /* v2.4.0 / v2.10.0 Clean Engineering Spec Sheet Print Mode (R11) */
 @media print {
   .skip-link,
@@ -2214,6 +2269,7 @@ summary:focus-visible {
   dialog.svg-inspector-modal,
   .btn-zoom,
   #btn-copy-snippet,
+  .gloss-copy-btn,
   .app-footer,
   .reading-progress-track {
     display: none !important;

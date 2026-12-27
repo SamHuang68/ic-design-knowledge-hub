@@ -862,7 +862,7 @@
       <!-- Power Switch Header -->
       <rect x="122" y="64" width="164" height="32" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1.6"/>
       <text x="204" y="79" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Power Switch (MTCMOS)', '電源開關 Power Switch')}</text>
-      <text x="204" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">VDD_AO -&gt; VVDD</text>
+      <text x="204" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">VDD 0.75V -&gt; VVDD</text>
 
       <!-- Virtual Rail down to Logic and Retention FF -->
       <line x1="204" y1="96" x2="204" y2="112" stroke="${PALETTE.copper}" stroke-width="1.6"/>
@@ -882,7 +882,7 @@
       <text x="274" y="178" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">SAVE / RESTORE</text>
       ${arrowRight(156, 176, 157, PALETTE.text)}
 
-      <text x="30" y="206" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">${t(isEn, 'Sleep: Power Switch OFF -> Zero Static Leakage', '休眠模式：切斷 VVDD，消除靜態漏電')}</text>
+      <text x="30" y="206" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">${t(isEn, 'Sleep: Switch OFF -> Only Switch + RFF Leakage Remains', '休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電')}</text>
 
       <!-- Boundary Cells (Isolation + Level Shifter) -->
       ${arrowRight(372, 412, 134, PALETTE.green)}

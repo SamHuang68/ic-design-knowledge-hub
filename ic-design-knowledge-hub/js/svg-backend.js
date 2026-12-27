@@ -72,7 +72,7 @@
     const tMapSub = isEn ? 'Std-Cell Binding' : '標準元件綁定';
     const tOpt = isEn ? 'PPA Optimization' : 'PPA 迭代最佳化';
     const tOptSub = isEn ? 'Sizing · VT · Buf' : '尺寸 · VT · 緩衝';
-    const tOutputs = isEn ? 'SIGNOFF OUTPUTS' : '合成輸出產物';
+    const tOutputs = isEn ? 'SYNTHESIS OUTPUTS' : '合成輸出產物';
     const tNetlist = isEn ? 'Gate Netlist (.v)' : '閘級網表 (.v)';
     const tQor = isEn ? 'QoR / Timing Rpt' : 'QoR / 時序報告';
     const tLoop = isEn
@@ -1074,7 +1074,7 @@
   /**
    * ch22, ch23, ch24: Silicon Bring-Up, ATE Shmoo Plot, Wafer Map & AI-EDA Loop
    * 2D V_DD vs Frequency Pass/Fail Matrix (Green Pass Zone, Red Setup Wall,
-   * Hold Hole) + Wafer Map + Closed-Loop AI-EDA Tuning.
+   * Hold Fail) + Wafer Map + Closed-Loop AI-EDA Tuning.
    * @param {boolean} isEn Whether English labels should be rendered.
    * @return {string} Inline SVG string.
    */
@@ -1085,9 +1085,10 @@
     const tLoop = isEn ? 'SILICON-TO-EDA / AI-EDA LOOP' : '矽驗證與 AI-EDA 閉環最佳化';
 
     // 6 rows (VDD high->low: 0.95V..0.70V) x 8 cols (Freq 1.0..3.8 GHz)
-    // P = Pass (green), F = Setup Wall (red), H = Hold Hole (copper)
+    // P = Pass (green), F = Setup Wall (red), H = Hold Fail (copper)
+    // Hold slack does not depend on the clock period, so the whole high-VDD row fails
     const matrix = [
-      ['H', 'H', 'P', 'P', 'P', 'P', 'P', 'F'],
+      ['H', 'H', 'H', 'H', 'H', 'H', 'H', 'H'],
       ['P', 'P', 'P', 'P', 'P', 'P', 'F', 'F'],
       ['P', 'P', 'P', 'P', 'P', 'F', 'F', 'F'],
       ['P', 'P', 'P', 'P', 'F', 'F', 'F', 'F'],
@@ -1161,7 +1162,7 @@
       <text x="385" y="99" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-hold, #992323)">Wall</text>
       <rect x="364" y="112" width="42" height="28" rx="3" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)"/>
       <text x="385" y="124" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">H: Hold</text>
-      <text x="385" y="135" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">Hole</text>
+      <text x="385" y="135" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">Fail</text>
 
       <!-- Top-Right Panel: Wafer Map -->
       <rect x="434" y="14" width="332" height="114" rx="8" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)"/>
@@ -1305,7 +1306,7 @@
       <text x="344" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HB5</text>
 
       <text x="30" y="194" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-pass, #165B3E)">${isEn ? 'SB101 Prime | SB102 Low-Freq' : 'SB101 頂級頻率 | SB102 降頻檔'}</text>
-      <text x="30" y="208" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'HB4: Scan/Logic (8%) · HB5: IDDQ/Leak (6%)' : 'HB4: 掃描/邏輯失效 (8%) · HB5: 漏電/開短路 (6%)'}</text>
+      <text x="30" y="208" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'HB4: Scan/Logic (8%) · HB5: IDDQ/Leak (6%)' : 'HB4: 掃描/邏輯失效 (8%) · HB5: IDDQ/漏電 (6%)'}</text>
 
       <!-- Bottom-Right: Wafer Map & Spatial Diagnosis -->
       <rect x="388" y="130" width="374" height="86" rx="7" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.2"/>
