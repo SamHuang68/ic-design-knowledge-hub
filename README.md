@@ -3,17 +3,17 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v2.3.0`（2026-12-27）
+- **版本**：`v2.4.0`（2026-12-27）
 
 ## 專案結構
 
 - [`ic-design-knowledge-hub/`](./ic-design-knowledge-hub/) — 多視圖專業工程知識平台（Hash Router：`#home` / `#figures` / `#ch01`–`#ch24` / `#toolchain` / `#calculators` / `#glossary`）
-  - **App-Shell 專業架構**：可收合 6 大支柱側邊導覽欄、頂部閱讀進度條、全域 `Ctrl+K` / `/` 即時搜尋（橫跨 142 筆項目：24 章、10 階段範例圖、16 份 EDA 語法範本、20 項 EDA 工具鏈與 72 詞條）、Cleanroom Light 與 500nm 黃光雙淺色主題切換、全站繁中／英文即時切換
-  - **全站互動式 SVG 圖解檢視器**（`js/svg-inspector.js`）：全站 38+ 張工程圖表皆內建「放大檢視」工具列，支援滾輪縮放（50%–300%）、滑鼠拖曳平移、一鍵重設與獨立 `.svg` 檔案匯出
-  - **全景首頁（`#home`）與十階段範例圖（`#figures`）**：編輯式矽工程主視覺、Command Atlas 閉環主流程圖、10 張具體雙語階段範例 SVG 圖解與 6 大支柱 24 章目錄網格
-  - **獨立全寬章節頁（`#ch01`–`#ch24`）**：麵包屑導覽、右側黏性「本章目錄」、24/24 套獨立專屬工程 SVG 圖解、16 章可一鍵複製 L1 業界標準 EDA 語法範本、視覺化 IPO 交接管線帶、公式範例、PPA 視覺條與 3 欄因果地雷卡（支援 `[` / `]` 鍵盤換章）
-  - **EDA 工具鏈專頁（`#toolchain`）**：Front-End 7 站管線 SVG、Back-End 匯聚簽核 SVG、先進製程（28nm+ → 2nm GAA/BSPDN/3D-IC）6 門禁演進矩陣 SVG 與四廠牌對照
-  - **即時圖表計算器專頁（`#calculators`）** 與 **術語／預設收合自檢專頁（`#glossary`）**
+  - **App-Shell 專業架構**：可收合 6 大支柱側邊導覽欄、頂部閱讀進度條、全域 `Ctrl+K` / `/` 即時搜尋（橫跨 150 筆項目與分類濾鏡膠囊：24 章、10 階段範例圖、24 份 EDA 語法範本、20 項 EDA 工具鏈與 72 詞條）、Cleanroom Light 與 500nm 黃光雙淺色主題切換、全站繁中／英文即時切換
+  - **全站互動式 SVG 圖解檢視器**（`js/svg-inspector.js`）：全站 38+ 張工程圖表皆內建無遮擋頂部「放大檢視」按鈕，支援滾輪／鍵盤（`+`/`-`/`0`/方向鍵）縮放平移（50%–300%）與獨立 `.svg` 檔案匯出
+  - **全景首頁（`#home`）與十階段範例圖（`#figures`）**：編輯式矽工程主視覺、Command Atlas 閉環主流程圖、3 軌角色導向切入卡、10 張具體雙語階段範例 SVG 圖解（支援單欄詳圖／雙欄速覽切換）、6 大支柱 24 章目錄網格與 18 項互動式 **Tape-Out 簽核準備度檢查表**
+  - **獨立全寬章節頁（`#ch01`–`#ch24`）**：麵包屑導覽、跨視圖工程連結列（對應 EDA 工具鏈、十階段圖解、對應計算器直達、列印工程規格頁 `@media print`）、右側黏性「本章目錄」、24/24 套獨立專屬工程 SVG 圖解、24/24 章可一鍵複製並具語法高亮與行號之 L1 業界標準 EDA 語法範本、視覺化 IPO 交接管線帶、公式範例、PPA 視覺條與 3 欄因果地雷卡（支援 `[` / `]` 鍵盤換章）
+  - **EDA 工具鏈專頁（`#toolchain`）**：Front-End 7 站管線 SVG、Back-End 匯聚簽核 SVG、先進製程（28nm+ → 2nm GAA/BSPDN/3D-IC）6 門禁演進矩陣 SVG、四廠牌對照與 **EDA 供應商堆疊濾鏡高亮**（Synopsys / Cadence / Siemens EDA / Ansys & Keysight）
+  - **即時圖表計算器專頁（`#calculators`）**（5 款計算器共 15 組真實製程工程預設情境）與 **術語／預設收合自檢專頁（`#glossary`）**（支援支柱與 E1–E3 證據等級篩選與一鍵複製）
   - 5 款互動式 IC 設計工程計算器（STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連 Elmore 延遲、ADC ENOB、晶圓良率 GDPW/Poisson）
   - 72 筆雙語權威術語表（附 E1–E3 證據等級）、三軌學習路徑與 12 題六支柱隨堂快測
 - [`research-swarm/`](./research-swarm/) — 彈性多代理研究蜂群架構（`6 Core + N Scalable Domain Specialists`，不限於 5 位 Subagent）

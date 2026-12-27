@@ -32,7 +32,7 @@
       reset: '重設 100%',
       exportSvg: '匯出 SVG',
       close: '關閉',
-      hint: '滾輪縮放 · 拖曳平移 · Esc 關閉',
+      hint: '滾輪或 +/- 縮放 · 拖曳或方向鍵平移 · 0 重設 · Esc 關閉',
     },
     en: {
       inspectBtn: 'Inspect',
@@ -43,7 +43,7 @@
       reset: 'Reset 100%',
       exportSvg: 'Export SVG',
       close: 'Close',
-      hint: 'Wheel to zoom · Drag to pan · Esc to close',
+      hint: 'Wheel or +/- to zoom · Drag or Arrows to pan · 0 to reset · Esc to close',
     },
   };
 
@@ -210,6 +210,36 @@
     dialogEl.addEventListener('click', (ev) => {
       if (ev.target === dialogEl) {
         dialogEl.close();
+      }
+    });
+
+    dialogEl.addEventListener('keydown', (ev) => {
+      if (!dialogEl.open) return;
+      if (ev.key === '+' || ev.key === '=') {
+        ev.preventDefault();
+        setScale(currentScale + ZOOM_STEP);
+      } else if (ev.key === '-' || ev.key === '_') {
+        ev.preventDefault();
+        setScale(currentScale - ZOOM_STEP);
+      } else if (ev.key === '0') {
+        ev.preventDefault();
+        resetView();
+      } else if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        panX += 40;
+        applyTransform();
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        panX -= 40;
+        applyTransform();
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        panY += 40;
+        applyTransform();
+      } else if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        panY -= 40;
+        applyTransform();
       }
     });
 

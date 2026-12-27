@@ -1,0 +1,205 @@
+/**
+ * @fileoverview Interactive Tape-Out Signoff Readiness Checklist (R05) for
+ * IC Design Knowledge Hub v2.4.0.
+ * Provides 18 industry-standard Front-End, Back-End, Physical/EM, and
+ * Packaging/Silicon signoff gates with localStorage persistence, pass/waive
+ * progress tracking, and direct links to corresponding chapters and EDA tools.
+ */
+
+(function initSignoffChecklistModule(global) {
+  'use strict';
+
+  const STORAGE_KEY = 'ic_hub_signoff_checklist_v24';
+
+  /** @const {!Array<!Object>} */
+  const SIGNOFF_GATES = [
+    // Front-End Freeze
+    { id: 'sg-01', phase: 'fe', ch: 'ch06', tool: 'VC SpyGlass / Jasper', zh: 'RTL Lint 零 Error（無非預期 Latch、多驅動與位寬截斷）', en: 'RTL Lint Zero Errors (No unintended latch, multi-driver, or width mismatch)' },
+    { id: 'sg-02', phase: 'fe', ch: 'ch07', tool: 'VC SpyGlass CDC / Questa CDC', zh: 'CDC / RDC 跨時脈與重置域簽核完成（所有非同步路徑具同步器或 Waive）', en: 'CDC / RDC Signoff Clean (All async crossings synchronized or formally waived)' },
+    { id: 'sg-03', phase: 'fe', ch: 'ch08', tool: 'VC LP / Conformal Low Power', zh: 'UPF 低功耗靜態檢查通過（ISO、Level Shifter、Retention 電源域無遺漏）', en: 'UPF Low-Power Static Check Clean (ISO, Level Shifter, Retention verified)' },
+    { id: 'sg-04', phase: 'fe', ch: 'ch10', tool: 'VCS / Xcelium + UVM', zh: 'UVM 回歸測試 100% 通過且功能／程式碼覆蓋率達目標門檻', en: 'UVM Regression 100% Pass with Functional & Code Coverage Closure' },
+    { id: 'sg-05', phase: 'fe', ch: 'ch11', tool: 'Conformal LEC / Formality', zh: 'RTL-to-Gate 邏輯等價驗證（LEC）零 Non-Equivalent / 零 Abort', en: 'RTL-to-Gate Logic Equivalence (LEC) Zero Non-Equivalent / Zero Abort' },
+    { id: 'sg-06', phase: 'fe', ch: 'ch12', tool: 'Siemens Tessent', zh: 'DFT Stuck-At (>99%) 與 At-Speed Transition (>90%) 故障覆蓋率達標', en: 'DFT Stuck-At (>99%) & At-Speed Transition (>90%) Fault Coverage Met' },
+    // Timing & Synthesis
+    { id: 'sg-07', phase: 'timing', ch: 'ch13', tool: 'DC NXT / Genus + SDC', zh: 'SDC 時序約束完整稽核（無未約束路徑、錯誤 False Path 或遺漏時脈）', en: 'SDC Constraint Audit Clean (No unconstrained paths or unsafe false paths)' },
+    { id: 'sg-08', phase: 'timing', ch: 'ch14', tool: 'PrimeTime / Tempus', zh: 'Multi-Corner Multi-Mode (MCMM) Setup/Hold Slack >= 0（含 POCV/SI）', en: 'MCMM Setup & Hold Timing Clean (Slack >= 0 with POCV / SI Crosstalk)' },
+    { id: 'sg-09', phase: 'timing', ch: 'ch14', tool: 'PrimeTime / Tempus', zh: 'Max Transition、Max Capacitance 與 Noise Glitch 違規全數清零', en: 'Max Transition, Max Capacitance, and Crosstalk Glitch Violations = 0' },
+    // Physical & Power Signoff
+    { id: 'sg-10', phase: 'phys', ch: 'ch15', tool: 'Fusion Compiler / Innovus', zh: 'P&R 繞線零 Open / Short，Antenna Ratio 與 Double-Via 覆蓋達標', en: 'Post-Route Zero Opens/Shorts, Antenna Clean & Redundant Via Rate Met' },
+    { id: 'sg-11', phase: 'phys', ch: 'ch16', tool: 'Siemens Calibre DRC', zh: 'Foundry Golden Calibre DRC / DFM / Metal Density 規則簽核通過', en: 'Foundry Golden Calibre DRC / DFM / CMP Metal Density Signoff Clean' },
+    { id: 'sg-12', phase: 'phys', ch: 'ch16', tool: 'Siemens Calibre LVS', zh: 'Calibre LVS 網表與佈局 100% 匹配（含 ERC 與 Soft-Connect 檢查）', en: 'Calibre LVS Schematic-vs-Layout 100% Match (ERC & Soft-Connect Clean)' },
+    { id: 'sg-13', phase: 'phys', ch: 'ch17', tool: 'RedHawk-SC / Voltus', zh: '靜態與動態 IR Drop 低於簽核上限（典型 <3–5% VDD）且 EM 零違規', en: 'Static & Dynamic IR Drop Within Budget (<3-5% VDD) & Zero EM Violations' },
+    { id: 'sg-14', phase: 'phys', ch: 'ch18', tool: 'Conformal LEC (Post-ECO)', zh: 'Post-Route / Metal-Only ECO 變更完成 Gate-to-Gate LEC 與 STA 重簽', en: 'Post-Route / Metal-Only ECO Verified by Gate-to-Gate LEC & STA Re-Signoff' },
+    // Analog, Memory, Packaging & Test
+    { id: 'sg-15', phase: 'pkg', ch: 'ch20', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT + Monte Carlo Corners' },
+    { id: 'sg-16', phase: 'pkg', ch: 'ch21', tool: 'Calibre / SRAM Compiler', zh: 'SRAM 陣列 MBIST 修復（BIRA）與 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST/BIRA Redundancy & Read/Write Corner Margins Verified' },
+    { id: 'sg-17', phase: 'pkg', ch: 'ch23', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號完整性、Die-to-Die Skew 與電熱翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew & Electro-Thermal Signoff Clean' },
+    { id: 'sg-18', phase: 'pkg', ch: 'ch24', tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors Delivered' },
+  ];
+
+  const I18N = {
+    zh: {
+      summaryTitle: 'Tape-Out 簽核準備度檢查表（18 項業界必過門禁 — 點擊展開互動勾選）',
+      lead: '依循 Front-End → Timing → Physical/EM → Analog/Package 順序逐項勾選；進度自動保存於本機，點擊章節標籤可直接跳轉對應技術說明。',
+      reset: '重設勾選',
+      phaseFe: '前端凍結 (FE)',
+      phaseTiming: '時序簽核 (STA)',
+      phasePhys: '實體與電源 (PV/EM)',
+      phasePkg: '類比／封裝／量產',
+      doneLabel: '已通過',
+    },
+    en: {
+      summaryTitle: 'Tape-Out Signoff Readiness Checklist (18 Mandatory Industry Gates — Click to Expand)',
+      lead: 'Track signoff closure from Front-End Freeze through Timing, Physical/EM, and Packaging. Progress persists locally; click any chapter badge to jump directly to its guide.',
+      reset: 'Reset Checks',
+      phaseFe: 'Front-End Freeze',
+      phaseTiming: 'Timing Signoff',
+      phasePhys: 'Physical & Power',
+      phasePkg: 'AMS / Package / ATE',
+      doneLabel: 'Cleared',
+    },
+  };
+
+  /**
+   * Loads checked gate IDs from localStorage.
+   * @return {!Set<string>} Set of checked gate IDs.
+   */
+  function loadChecked() {
+    try {
+      const raw = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(raw)) return new Set(raw);
+    } catch (e) {}
+    return new Set();
+  }
+
+  /**
+   * Saves checked gate IDs to localStorage.
+   * @param {!Set<string>} set Checked gate IDs.
+   */
+  function saveChecked(set) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+    } catch (e) {}
+  }
+
+  /**
+   * Escapes HTML special characters.
+   * @param {string} val Raw string.
+   * @return {string} Escaped string.
+   */
+  function esc(val) {
+    return String(val || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
+   * Renders the collapsible interactive Tape-Out Signoff Checklist into a container.
+   * @param {?HTMLElement} container Target DOM element.
+   * @param {string} lang Active language ('zh'|'en').
+   * @param {function(string): void} onOpenChapter Chapter navigation callback.
+   */
+  function mount(container, lang, onOpenChapter) {
+    if (!container) return;
+    const isEn = lang === 'en';
+    const t = I18N[isEn ? 'en' : 'zh'];
+    const checked = loadChecked();
+
+    const phaseMeta = {
+      fe: { label: t.phaseFe, cls: 'badge-core' },
+      timing: { label: t.phaseTiming, cls: 'badge-e1' },
+      phys: { label: t.phasePhys, cls: 'badge-warn' },
+      pkg: { label: t.phasePkg, cls: 'badge-e2' },
+    };
+
+    const pct = Math.round((checked.size / SIGNOFF_GATES.length) * 100);
+    const wasOpen = Boolean(container.querySelector('#signoff-checklist-drawer[open]'));
+
+    const rowsHtml = SIGNOFF_GATES.map((g) => {
+      const isChecked = checked.has(g.id);
+      const pm = phaseMeta[g.phase] || phaseMeta.fe;
+      return `
+        <label class="sg-item ${isChecked ? 'is-checked' : ''}" data-sg-row="${esc(g.id)}">
+          <input type="checkbox" class="sg-checkbox" data-sg-id="${esc(g.id)}" ${isChecked ? 'checked' : ''}>
+          <span class="sg-body">
+            <span class="sg-text">${esc(isEn ? g.en : g.zh)}</span>
+            <span class="sg-meta">
+              <span class="badge ${pm.cls}">${esc(pm.label)}</span>
+              <span class="sg-tool">${esc(g.tool)}</span>
+              <button type="button" class="sg-ch-link" data-sg-ch="${esc(g.ch)}">${esc(g.ch.toUpperCase())}</button>
+            </span>
+          </span>
+        </label>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <details id="signoff-checklist-drawer" class="collapsible-drawer signoff-drawer" ${wasOpen ? 'open' : ''}>
+        <summary class="drawer-summary">
+          <span class="drawer-title">${esc(t.summaryTitle)}</span>
+          <span id="signoff-progress-badge" class="badge badge-e1 tabular-nums">${esc(t.doneLabel)} ${checked.size} / ${SIGNOFF_GATES.length} (${pct}%)</span>
+        </summary>
+        <div class="drawer-body">
+          <div class="sg-toolbar">
+            <p class="sg-lead">${esc(t.lead)}</p>
+            <button type="button" class="btn-outline" id="sg-reset-btn">${esc(t.reset)}</button>
+          </div>
+          <div class="sg-progress-track" aria-hidden="true">
+            <div class="sg-progress-fill" id="sg-progress-fill" style="width:${pct}%;"></div>
+          </div>
+          <div class="sg-grid">${rowsHtml}</div>
+        </div>
+      </details>
+    `;
+
+    container.querySelectorAll('.sg-checkbox').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const id = cb.getAttribute('data-sg-id');
+        const set = loadChecked();
+        if (cb.checked) set.add(id);
+        else set.delete(id);
+        saveChecked(set);
+        const row = container.querySelector(`[data-sg-row="${id}"]`);
+        if (row) row.classList.toggle('is-checked', cb.checked);
+        const nextPct = Math.round((set.size / SIGNOFF_GATES.length) * 100);
+        const badge = container.querySelector('#signoff-progress-badge');
+        const fill = container.querySelector('#sg-progress-fill');
+        if (badge) badge.textContent = `${t.doneLabel} ${set.size} / ${SIGNOFF_GATES.length} (${nextPct}%)`;
+        if (fill) fill.style.width = `${nextPct}%`;
+      });
+    });
+
+    container.querySelectorAll('.sg-ch-link').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof onOpenChapter === 'function') {
+          onOpenChapter(btn.getAttribute('data-sg-ch'));
+        }
+      });
+    });
+
+    const resetBtn = container.querySelector('#sg-reset-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        saveChecked(new Set());
+        mount(container, lang, onOpenChapter);
+      });
+    }
+  }
+
+  /**
+   * Returns total number of signoff gates for automated QA verification.
+   * @return {number} Gate count (18).
+   */
+  function getGateCount() {
+    return SIGNOFF_GATES.length;
+  }
+
+  global.IcSignoffChecklist = {
+    mount: mount,
+    getGateCount: getGateCount,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

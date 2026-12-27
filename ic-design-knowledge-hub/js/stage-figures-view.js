@@ -316,7 +316,7 @@
       : '';
 
     return `
-      <article class="stage-fig-card" data-stage-card="${escapeHtml(stage.id)}" style="${cardBorderStyle}">
+      <article class="stage-fig-card" id="stage-fig-card-${escapeHtml(stage.id)}" data-stage-card="${escapeHtml(stage.id)}" style="${cardBorderStyle}">
         <header class="stage-fig-head">
           <div style="min-width:0;flex:1;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;">
@@ -511,6 +511,7 @@
       { key: 'fe', label: copy.filterFe },
       { key: 'be', label: copy.filterBe },
     ];
+    let compactMode = false;
 
     function paintGallery() {
       const visible = stages.filter((st) => {
@@ -535,16 +536,23 @@
         midLabel: copy.actionLabel,
       })).join('');
 
+      const layoutLabel = safeLang === 'en'
+        ? (compactMode ? '1-Col Detailed View' : '2-Col Compact Grid')
+        : (compactMode ? '切換單欄詳圖' : '切換雙欄速覽');
+
       container.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:18px;">
           <div class="filter-bar" role="group" aria-label="${escapeHtml(copy.filterBarAria)}">
             ${filterButtonsHtml}
           </div>
-          <span class="badge badge-core tabular-nums">
-            ${escapeHtml(copy.showingPrefix)} ${visible.length} ${escapeHtml(copy.showingSuffix)}
-          </span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" id="stage-gallery-layout-btn" aria-pressed="${compactMode ? 'true' : 'false'}">${escapeHtml(layoutLabel)}</button>
+            <span class="badge badge-core tabular-nums">
+              ${escapeHtml(copy.showingPrefix)} ${visible.length} ${escapeHtml(copy.showingSuffix)}
+            </span>
+          </div>
         </div>
-        <div class="stage-gallery-list">
+        <div class="stage-gallery-list ${compactMode ? 'is-compact-grid' : ''}">
           ${cardsHtml}
         </div>
       `;
@@ -559,6 +567,14 @@
           }
         });
       });
+
+      const layoutBtn = container.querySelector('#stage-gallery-layout-btn');
+      if (layoutBtn) {
+        layoutBtn.addEventListener('click', () => {
+          compactMode = !compactMode;
+          paintGallery();
+        });
+      }
 
       // Bind chapter jump buttons
       container.querySelectorAll('[data-stage-jump]').forEach((btn) => {

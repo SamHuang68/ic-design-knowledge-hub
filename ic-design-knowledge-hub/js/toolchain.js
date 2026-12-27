@@ -10,7 +10,182 @@
   'use strict';
 
   let activeTab = 'frontend';
+  let activeVendor = 'all';
   let rerenderFn = null;
+
+  const VENDOR_OPTIONS = [
+    { id: 'all', labelEn: 'All Vendors', labelZh: '全部供應商' },
+    { id: 'synopsys', labelEn: 'Synopsys', labelZh: 'Synopsys' },
+    { id: 'cadence', labelEn: 'Cadence', labelZh: 'Cadence' },
+    { id: 'siemens', labelEn: 'Siemens EDA', labelZh: 'Siemens EDA' },
+    { id: 'ansys-keysight', labelEn: 'Ansys / Keysight', labelZh: 'Ansys / Keysight' },
+  ];
+
+  /**
+   * Injects minimal scoped CSS for the vendor stack filter bar and cell states.
+   * Uses design-system tokens so both Cleanroom Light and 500nm Litho Amber themes stay crisp.
+   */
+  function ensureVendorFilterStyles() {
+    if (typeof document === 'undefined' || document.getElementById('tc-vendor-filter-styles')) {
+      return;
+    }
+    const style = document.createElement('style');
+    style.id = 'tc-vendor-filter-styles';
+    style.textContent = [
+      '.tc-vendor-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 14px;margin:12px 0 14px;background:var(--bg-surface,#FFFFFF);border:1px solid var(--border-subtle,#D8E1EB);border-radius:var(--radius-md,10px);box-shadow:var(--shadow-sm,none);}',
+      '.tc-vendor-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
+      '.tc-vendor-filter-label{font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-muted,#4B5B6E);margin-right:4px;}',
+      '.tc-vendor-chip{appearance:none;border:1px solid var(--border-subtle,#D8E1EB);background:var(--bg-canvas,#F5F7FA);color:var(--text-secondary,#334155);border-radius:999px;padding:5px 11px;font-family:var(--font-sans,system-ui,sans-serif);font-size:12.5px;font-weight:600;line-height:1.25;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;}',
+      '.tc-vendor-chip:hover{background:var(--bg-surface-subtle,#EDF2F7);border-color:var(--accent-primary-border,#B3CEE5);color:var(--text-primary,#0F172A);}',
+      '.tc-vendor-chip:focus-visible{outline:2px solid var(--border-focus,#0B4A7E);outline-offset:2px;}',
+      '.tc-vendor-chip.is-active,.tc-vendor-chip[aria-pressed="true"]{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:#FFFFFF;}',
+      '.tc-vendor-summary-pill{font-family:var(--font-mono,monospace);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg-surface-subtle,#EDF2F7);border:1px solid var(--border-subtle,#D8E1EB);color:var(--text-secondary,#334155);white-space:nowrap;}',
+      '.tc-vendor-summary-pill.is-filtered{background:var(--accent-primary-soft,#E6F0F8);border-color:var(--accent-primary-border,#B3CEE5);color:var(--accent-primary,#0B4A7E);}',
+      '.tc-vendor-cell{transition:opacity 160ms ease,border-color 160ms ease,background-color 160ms ease,box-shadow 160ms ease;}',
+      '.tc-vendor-cell.is-vendor-focus{background:var(--accent-primary-soft,#E6F0F8);border-color:var(--accent-primary,#0B4A7E);box-shadow:inset 3px 0 0 var(--accent-primary,#0B4A7E),var(--shadow-sm,none);}',
+      '.tc-vendor-cell.is-vendor-focus .tc-v-name{color:var(--accent-primary,#0B4A7E);}',
+      '.tc-vendor-cell.is-vendor-dim{opacity:0.45;}',
+      '.tc-tools-pills .badge{transition:opacity 160ms ease,background-color 160ms ease,border-color 160ms ease,color 160ms ease;}',
+      '.tc-tools-pills .badge.is-vendor-focus{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:#FFFFFF;}',
+      '.tc-tools-pills .badge.is-vendor-dim{opacity:0.42;}',
+    ].join('');
+    document.head.appendChild(style);
+  }
+
+  /**
+   * Returns true if a vendor tool entry represents substantive tool coverage.
+   * @param {string} toolText Raw tool description string.
+   * @return {boolean} True when the cell lists actual tools.
+   */
+  function isSubstantiveToolText(toolText) {
+    const clean = String(toolText || '').trim();
+    if (!clean || clean === '—' || clean === '-') {
+      return false;
+    }
+    return !/^(no\s+standalone|none\b)/i.test(clean);
+  }
+
+  /**
+   * Checks whether a stage vendor cell matches the selected vendor filter.
+   * @param {string} cellKey Vendor lane key ('synopsys' | 'cadence' | 'siemens' | 'otherOpen').
+   * @param {string} toolText Cell tool text.
+   * @param {string} vendorId Active vendor filter ID.
+   * @return {boolean} True if the cell matches the active vendor.
+   */
+  function cellMatchesVendor(cellKey, toolText, vendorId) {
+    if (vendorId === 'all') {
+      return false;
+    }
+    if (vendorId === 'ansys-keysight') {
+      return /\b(ansys|keysight)\b/i.test(String(toolText || ''));
+    }
+    return cellKey === vendorId && isSubstantiveToolText(toolText);
+  }
+
+  /**
+   * Checks whether an advanced-node mandatory tool pill matches the selected vendor.
+   * @param {string} toolText Tool label from mandatoryTools.
+   * @param {string} vendorId Active vendor filter ID.
+   * @return {boolean} True if the tool belongs to the selected vendor.
+   */
+  function advToolMatchesVendor(toolText, vendorId) {
+    const text = String(toolText || '');
+    if (vendorId === 'synopsys') {
+      return /\bsynopsys\b/i.test(text);
+    }
+    if (vendorId === 'cadence') {
+      return /\bcadence\b/i.test(text);
+    }
+    if (vendorId === 'siemens') {
+      return /\bsiemens\b/i.test(text);
+    }
+    if (vendorId === 'ansys-keysight') {
+      return /\b(ansys|keysight)\b/i.test(text);
+    }
+    return false;
+  }
+
+  /**
+   * Computes how many stages/gates in the active tab are covered by the selected vendor.
+   * @param {!Array<!Object>} items Current tab items.
+   * @param {string} tabId Active tab ID ('frontend' | 'backend' | 'advanced').
+   * @param {string} vendorId Active vendor filter ID.
+   * @return {number} Count of covered items.
+   */
+  function countVendorCoverage(items, tabId, vendorId) {
+    if (vendorId === 'all') {
+      return items.length;
+    }
+    if (tabId === 'advanced') {
+      return items.filter((ck) =>
+        (ck.mandatoryTools || []).some((tool) => advToolMatchesVendor(tool, vendorId))
+      ).length;
+    }
+    const keys = ['synopsys', 'cadence', 'siemens', 'otherOpen'];
+    return items.filter((st) => {
+      const v = st.vendors || {};
+      return keys.some((k) => cellMatchesVendor(k, v[k], vendorId));
+    }).length;
+  }
+
+  /**
+   * Renders the bilingual EDA Vendor Stack Filter / Highlighter toolbar.
+   * @param {!Array<!Object>} items Current tab items.
+   * @param {string} tabId Active tab ID ('frontend' | 'backend' | 'advanced').
+   * @param {boolean} isEn English flag.
+   * @return {string} HTML markup for the vendor filter toolbar.
+   */
+  function renderVendorFilterBar(items, tabId, isEn) {
+    const total = items.length;
+    const isAdv = tabId === 'advanced';
+    const selectedOpt = VENDOR_OPTIONS.find((opt) => opt.id === activeVendor) || VENDOR_OPTIONS[0];
+    const covered = countVendorCoverage(items, tabId, activeVendor);
+
+    let summaryText = '';
+    if (activeVendor === 'all') {
+      if (isAdv) {
+        summaryText = isEn
+          ? `All stacks across ${total} gates`
+          : `顯示本分頁全部 ${total} 項門禁`;
+      } else {
+        summaryText = isEn
+          ? `All vendor lanes across ${total} stages`
+          : `顯示本分頁全部 ${total} 站點`;
+      }
+    } else {
+      const vendorName = isEn ? selectedOpt.labelEn : selectedOpt.labelZh;
+      if (isAdv) {
+        summaryText = isEn
+          ? `${vendorName} covers ${covered}/${total} gates in this tab`
+          : `${vendorName} 於本分頁涵蓋 ${covered}/${total} 項門禁`;
+      } else {
+        summaryText = isEn
+          ? `${vendorName} covers ${covered}/${total} stages in this tab`
+          : `${vendorName} 於本分頁涵蓋 ${covered}/${total} 站點`;
+      }
+    }
+
+    const chipsHtml = VENDOR_OPTIONS.map((opt) => {
+      const isActive = opt.id === activeVendor;
+      const label = isEn ? opt.labelEn : opt.labelZh;
+      return `
+        <button type="button" class="tc-vendor-chip${isActive ? ' is-active' : ''}" data-tc-vendor="${esc(opt.id)}" aria-pressed="${isActive ? 'true' : 'false'}">${esc(label)}</button>
+      `;
+    }).join('');
+
+    const barLabel = isEn ? 'EDA Vendor Stack Filter' : 'EDA 供應商工具鏈篩選';
+    const labelText = isEn ? 'Vendor Stack' : '供應商高亮';
+
+    return `
+      <div class="tc-vendor-filter-bar" role="region" aria-label="${esc(barLabel)}">
+        <div class="tc-vendor-filter-group" role="group" aria-label="${esc(barLabel)}">
+          <span class="tc-vendor-filter-label">${esc(labelText)}</span>
+          ${chipsHtml}
+        </div>
+        <span class="tc-vendor-summary-pill${activeVendor !== 'all' ? ' is-filtered' : ''}" aria-live="polite">${esc(summaryText)}</span>
+      </div>
+    `;
+  }
 
   /**
    * Escapes HTML/SVG special characters.
@@ -556,6 +731,25 @@
             `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`
           ).join(' · ');
 
+          const vendorCells = [
+            { key: 'synopsys', name: 'Synopsys', tools: v.synopsys || '—' },
+            { key: 'cadence', name: 'Cadence', tools: v.cadence || '—' },
+            { key: 'siemens', name: 'Siemens EDA', tools: v.siemens || '—' },
+            { key: 'otherOpen', name: isEn ? 'Other / Open' : '其他 / 開源', tools: v.otherOpen || '—' },
+          ].map((cell) => {
+            let stateCls = '';
+            if (activeVendor !== 'all') {
+              stateCls = cellMatchesVendor(cell.key, cell.tools, activeVendor)
+                ? ' is-vendor-focus'
+                : ' is-vendor-dim';
+            }
+            return `
+                <div class="tc-vendor-cell${stateCls}" data-tc-vendor-lane="${esc(cell.key)}">
+                  <span class="tc-v-name">${esc(cell.name)}</span>
+                  <span class="tc-v-tools">${esc(cell.tools)}</span>
+                </div>`;
+          }).join('');
+
           return `
             <article class="tc-card" id="tc-card-${esc(st.id)}">
               <div class="tc-card-head">
@@ -569,23 +763,7 @@
                 <div class="tc-chapters">${chChips}</div>
               </div>
 
-              <div class="tc-vendors-grid">
-                <div class="tc-vendor-cell">
-                  <span class="tc-v-name">Synopsys</span>
-                  <span class="tc-v-tools">${esc(v.synopsys || '—')}</span>
-                </div>
-                <div class="tc-vendor-cell">
-                  <span class="tc-v-name">Cadence</span>
-                  <span class="tc-v-tools">${esc(v.cadence || '—')}</span>
-                </div>
-                <div class="tc-vendor-cell">
-                  <span class="tc-v-name">Siemens EDA</span>
-                  <span class="tc-v-tools">${esc(v.siemens || '—')}</span>
-                </div>
-                <div class="tc-vendor-cell">
-                  <span class="tc-v-name">${isEn ? 'Other / Open' : '其他 / 開源'}</span>
-                  <span class="tc-v-tools">${esc(v.otherOpen || '—')}</span>
-                </div>
+              <div class="tc-vendors-grid">${vendorCells}
               </div>
 
               <details class="tc-details">
@@ -617,7 +795,15 @@
           const mature = isEn ? ck.matureNodePracticeEn : ck.matureNodePracticeZh;
           const adv = isEn ? ck.advancedRequirementEn : ck.advancedRequirementZh;
           const risk = isEn ? ck.failureRiskEn : ck.failureRiskZh;
-          const tools = (ck.mandatoryTools || []).map((t) => `<span class="badge badge-core">${esc(t)}</span>`).join(' ');
+          const tools = (ck.mandatoryTools || []).map((t) => {
+            let stateCls = '';
+            if (activeVendor !== 'all') {
+              stateCls = advToolMatchesVendor(t, activeVendor)
+                ? ' is-vendor-focus'
+                : ' is-vendor-dim';
+            }
+            return `<span class="badge badge-core${stateCls}">${esc(t)}</span>`;
+          }).join(' ');
           const srcs = (ck.sources || []).slice(0, 3).map((s) =>
             `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`
           ).join(' · ');
@@ -697,6 +883,7 @@
       panelEl.innerHTML = '<p style="color:#526071;">EDA Tool Chain dataset not loaded.</p>';
       return;
     }
+    ensureVendorFilterStyles();
     const isEn = lang === 'en';
     const fe = toolchainData.frontend || [];
     const be = toolchainData.backend || [];
@@ -714,12 +901,28 @@
       });
 
       if (activeTab === 'frontend') {
-        panelEl.innerHTML = renderFrontendBanner(fe, isEn) + renderStages(fe, 'FE', isEn);
+        panelEl.innerHTML = renderFrontendBanner(fe, isEn)
+          + renderVendorFilterBar(fe, 'frontend', isEn)
+          + renderStages(fe, 'FE', isEn);
       } else if (activeTab === 'backend') {
-        panelEl.innerHTML = renderBackendBanner(be, isEn) + renderStages(be, 'BE', isEn);
+        panelEl.innerHTML = renderBackendBanner(be, isEn)
+          + renderVendorFilterBar(be, 'backend', isEn)
+          + renderStages(be, 'BE', isEn);
       } else {
-        panelEl.innerHTML = renderAdvancedBanner(adv, isEn) + renderAdvancedChecks(adv, isEn);
+        panelEl.innerHTML = renderAdvancedBanner(adv, isEn)
+          + renderVendorFilterBar(adv, 'advanced', isEn)
+          + renderAdvancedChecks(adv, isEn);
       }
+
+      panelEl.querySelectorAll('[data-tc-vendor]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const nextVendor = chip.getAttribute('data-tc-vendor') || 'all';
+          if (nextVendor !== activeVendor) {
+            activeVendor = nextVendor;
+            renderActive();
+          }
+        });
+      });
 
       panelEl.querySelectorAll('[data-tc-jump]').forEach((btn) => {
         btn.addEventListener('click', () => onJumpChapter(btn.getAttribute('data-tc-jump')));

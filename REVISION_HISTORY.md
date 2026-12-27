@@ -1,5 +1,18 @@
 # 修訂歷史（Revision History）
 
+## v2.4.0 · 2026-12-27 · 連續 20 輪旗艦級工程優化（24/24 EDA 語法高亮、18 項 Tape-Out 簽核表、計算器 15 情境、供應商濾鏡、150 筆分類搜尋與實機 QA 精修）
+
+- **20 輪優化總覽（Wave 1–5 / R01–R20）**：
+  - **Wave 1（R01–R04）**：補齊最後 8 章 L1 業界標準語法範本（`ch01` PPA YAML、`ch02` BSIM-CMG `.model`、`ch03` IEEE 1685 IP-XACT XML、`ch04` SystemC TLM-2.0、`ch18` Metal-Only ECO TCL、`ch21` 6T SRAM SNM SPICE、`ch22` SerDes/PLL Verilog-AMS、`ch24` IEEE 1450 STIL），達成 **24/24 全章 100% 覆蓋**；並內建純 JS 零依賴語法高亮與行號（`IcEdaSnippets.highlightCode`）。
+  - **Wave 2（R05–R08）**：新增 18 項業界必過 **Tape-Out 簽核準備度互動檢查表**（`js/signoff-checklist.js`，`localStorage` 持久化）；為 24 章加上跨視圖連結列（對應 EDA 工具鏈、十階段圖解、對應計算器直達 `IcCalculators.selectTab`）；為 5 款計算器新增 15 組真實製程工程預設情境（3nm/5nm/7nm/28nm 與 Reticle-Limit 800mm² 等）。
+  - **Wave 3（R09–R12）**：SVG 檢視器新增鍵盤快捷鍵（`+`/`-`/`0`/方向鍵平移）；`#figures` 十階段圖解新增單欄詳圖／雙欄速覽切換與卡片錨點 ID；新增 `@media print` 乾淨工程規格列印模式與列印按鈕。
+  - **Wave 4（R13–R16）**：`Ctrl+K` 全域搜尋擴充至 **150 筆索引** 並加入分類篩選膠囊（全部／章節／階段圖／EDA 語法／工具鏈／術語）；`#glossary` 新增 E1–E3 證據等級篩選與一鍵複製術語；`#toolchain` 新增 **EDA 供應商堆疊濾鏡高亮**（Synopsys / Cadence / Siemens EDA / Ansys & Keysight）與即時涵蓋率徽章；`#home` 統整單一 3 軌角色導向工程閱讀卡。
+  - **Wave 5（R17–R20）**：響應式與 `:focus-visible` 無障礙強化；自動化 QA 腳本新增 24/24 語法、語法高亮、18 簽核門禁與雙重跳脫回歸檢查；實機 Chromium 1440×900 巡檢全部 7 大功能區全通過，並針對實機發現的 4 項視覺微瑕（重複角色軌道區塊、重複放大按鈕、術語表分隔線換行與搜尋欄寬度、搜尋彈窗長字換行）完成根因精修。
+- **實際驗證結果**：
+  - 全部 15 支 JS 模組通過 `node --check`；`node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 全項通過（`uniqueSvgCount: 24`, `snippetZhCount: 24`, `snippetEnCount: 24`, `highlightCodeReady: true`, `signoffGateCount: 18`, `stageFigDoubleEscaped: 0`, `enHan: 0`, `quizCollapsed: true`, `hasEmoji: false`, `cdnCount: 0`）。
+  - 實機 Chromium 瀏覽器驗證通過（零 Console 錯誤、零水平溢位），並於修正 4 項視覺微瑕後重驗自動化門禁全綠。
+- **發布狀態**：依使用者明確授權（「連續做20倫優化 再一次推上」），一次推送 `v2.3.0` + `v2.4.0` 至 `origin/main` 並驗證 GitHub Pages 線上實測 `HTTP 200`。
+
 ## v2.3.0 · 2026-12-27 · 全站 SVG 縮放平移檢視器、16 章 EDA 語法範本、142 筆全域檢索與 SVG 排版精修
 
 - **修改原因與內容**：

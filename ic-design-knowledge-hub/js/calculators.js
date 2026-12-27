@@ -72,6 +72,23 @@
         { key: 'tSkew', label: { zh: 'Clock Skew (Capture - Launch, ns)', en: 'Clock Skew (Capture - Launch, ns)' }, value: 0.03, step: 0.01 },
         { key: 'tUncert', label: { zh: 'Clock Uncertainty / Jitter (ns)', en: 'Clock Uncertainty / Jitter (ns)' }, value: 0.05, step: 0.01 },
       ],
+      presets: [
+        {
+          id: 'sta-3nm-mobile',
+          label: { zh: '3nm 旗艦手機 3.2GHz（緊繃）', en: '3nm Mobile 3.2GHz (Tight)' },
+          values: { tClk: 0.312, tCq: 0.032, tComb: 0.235, tSetup: 0.022, tHold: 0.012, tSkew: 0.01, tUncert: 0.025 },
+        },
+        {
+          id: 'sta-5nm-ai',
+          label: { zh: '5nm AI 加速器 1.8GHz（均衡）', en: '5nm AI Accel 1.8GHz (Balanced)' },
+          values: { tClk: 0.556, tCq: 0.055, tComb: 0.38, tSetup: 0.035, tHold: 0.02, tSkew: 0.015, tUncert: 0.035 },
+        },
+        {
+          id: 'sta-28nm-mcu',
+          label: { zh: '28nm 車用 MCU 200MHz（寬裕）', en: '28nm Auto MCU 200MHz (Relaxed)' },
+          values: { tClk: 5.0, tCq: 0.28, tComb: 2.85, tSetup: 0.18, tHold: 0.1, tSkew: 0.08, tUncert: 0.15 },
+        },
+      ],
       compute: (v, isEn) => {
         const arrival = v.tCq + v.tComb;
         const reqSetup = v.tClk + v.tSkew - v.tSetup - v.tUncert;
@@ -218,6 +235,23 @@
         { key: 'freqGhz', label: { zh: '操作頻率 f (GHz)', en: 'Clock Frequency f (GHz)' }, value: 2.0, step: 0.1 },
         { key: 'ileakMa', label: { zh: '靜態漏電流 I_leak (mA)', en: 'Leakage Current I_leak (mA)' }, value: 180, step: 10 },
       ],
+      presets: [
+        {
+          id: 'pwr-3nm-soc',
+          label: { zh: '3nm 旗艦 SoC (0.75V)', en: '3nm Flagship SoC (0.75V)' },
+          values: { alpha: 0.22, capNf: 28.0, vdd: 0.75, freqGhz: 3.2, ileakMa: 950 },
+        },
+        {
+          id: 'pwr-7nm-npu',
+          label: { zh: '7nm 邊緣 AI NPU (0.85V)', en: '7nm Edge NPU (0.85V)' },
+          values: { alpha: 0.35, capNf: 16.0, vdd: 0.85, freqGhz: 1.5, ileakMa: 420 },
+        },
+        {
+          id: 'pwr-28nm-iot',
+          label: { zh: '28nm IoT 超低功耗 (1.0V)', en: '28nm IoT Ultra-Low Power (1.0V)' },
+          values: { alpha: 0.08, capNf: 1.2, vdd: 1.0, freqGhz: 0.1, ileakMa: 15 },
+        },
+      ],
       compute: (v, isEn) => {
         const pDyn = v.alpha * (v.capNf * 1e-9) * v.vdd * v.vdd * (v.freqGhz * 1e9);
         const pStat = (v.ileakMa * 1e-3) * v.vdd;
@@ -355,6 +389,23 @@
         { key: 'lengthMm', label: { zh: '互連線長度 L (mm)', en: 'Wire Length L (mm)' }, value: 2.0, step: 0.2 },
         { key: 'segments', label: { zh: '均分 Repeater 段數 N (1=無)', en: 'Repeater Segments N (1=None)' }, value: 1, step: 1 },
       ],
+      presets: [
+        {
+          id: 'rc-local-m2',
+          label: { zh: 'Local M2 短距繞線', en: 'Local M2 Short Net' },
+          values: { rPerMm: 3200, cPerMm: 220, lengthMm: 0.25, segments: 1 },
+        },
+        {
+          id: 'rc-mid-m5',
+          label: { zh: 'Intermediate M5 中層匯流排', en: 'Intermediate M5 Bus' },
+          values: { rPerMm: 750, cPerMm: 200, lengthMm: 2.4, segments: 3 },
+        },
+        {
+          id: 'rc-global-m8',
+          label: { zh: 'Global M8 長距時脈／資料線', en: 'Global M8 Long Clock/Data' },
+          values: { rPerMm: 180, cPerMm: 190, lengthMm: 8.0, segments: 6 },
+        },
+      ],
       compute: (v, isEn) => {
         const n = Math.max(1, Math.round(v.segments));
         const lSeg = v.lengthMm / n;
@@ -465,6 +516,23 @@
         { key: 'bits', label: { zh: '標稱解析度 N (Bits)', en: 'Nominal Resolution N (Bits)' }, value: 12, step: 1 },
         { key: 'sinad', label: { zh: '實測 SINAD (dB)', en: 'Measured SINAD (dB)' }, value: 66.8, step: 0.5 },
         { key: 'vref', label: { zh: '滿刻度參考電壓 V_FS (V)', en: 'Full-Scale Reference V_FS (V)' }, value: 1.2, step: 0.1 },
+      ],
+      presets: [
+        {
+          id: 'adc-12b-rf',
+          label: { zh: '12-bit 1GSPS 射頻 ADC', en: '12-bit 1GSPS RF ADC' },
+          values: { bits: 12, sinad: 64.5, vref: 1.0 },
+        },
+        {
+          id: 'adc-16b-audio',
+          label: { zh: '16-bit 音訊 Sigma-Delta', en: '16-bit Audio Sigma-Delta' },
+          values: { bits: 16, sinad: 92.0, vref: 2.5 },
+        },
+        {
+          id: 'adc-8b-flash',
+          label: { zh: '8-bit 高速 Flash ADC', en: '8-bit High-Speed Flash' },
+          values: { bits: 8, sinad: 44.5, vref: 0.9 },
+        },
       ],
       compute: (v, isEn) => {
         const idealSnr = 6.02 * v.bits + 1.76;
@@ -582,6 +650,23 @@
         { key: 'waferMm', label: { zh: '晶圓直徑 (mm，常用 300)', en: 'Wafer Diameter (mm, typ. 300)' }, value: 300, step: 50 },
         { key: 'dieAreaMm2', label: { zh: '單顆晶粒面積 A (mm²)', en: 'Die Area A (mm²)' }, value: 120, step: 10 },
         { key: 'd0', label: { zh: '缺陷密度 D0 (defects/cm²)', en: 'Defect Density D0 (defects/cm²)' }, value: 0.15, step: 0.02 },
+      ],
+      presets: [
+        {
+          id: 'yield-ai-gpu',
+          label: { zh: '光罩極限 AI GPU (800mm²)', en: 'Reticle-Limit AI GPU (800mm²)' },
+          values: { waferMm: 300, dieAreaMm2: 800, d0: 0.09 },
+        },
+        {
+          id: 'yield-mobile-soc',
+          label: { zh: '旗艦手機 SoC (120mm²)', en: 'Mobile SoC (120mm²)' },
+          values: { waferMm: 300, dieAreaMm2: 120, d0: 0.12 },
+        },
+        {
+          id: 'yield-pmic-sensor',
+          label: { zh: 'PMIC／感測器小晶粒 (12mm²)', en: 'PMIC / Sensor Die (12mm²)' },
+          values: { waferMm: 200, dieAreaMm2: 12, d0: 0.18 },
+        },
       ],
       compute: (v, isEn) => {
         const safeAreaMm2 = Math.max(0.01, v.dieAreaMm2);
@@ -703,9 +788,22 @@
         values[f.key] = f.value;
       });
 
+      const presets = Array.isArray(calc.presets) ? calc.presets : [];
+      const presetsMarkup = presets.length > 0 ? `
+        <div class="calc-presets" role="group" aria-label="${isEn ? 'Engineering Preset Scenarios' : '工程預設情境'}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;">
+          <span class="calc-presets-label" style="font-size:12px;font-weight:700;color:#526071;letter-spacing:0.02em;margin-right:2px;">${isEn ? 'Engineering Presets:' : '工程情境預設：'}</span>
+          ${presets.map((p) => `
+            <button type="button" class="filter-btn calc-preset-btn" data-preset-id="${p.id}" aria-pressed="false" style="padding:4px 11px;font-size:12px;">
+              ${p.label[L]}
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
+
       panelEl.innerHTML = `
         <h3 style="margin:0 0 6px;font-size:18px;">${calc.name[L]}</h3>
-        <p style="margin:0 0 18px;font-size:14px;color:#334155;">${calc.desc[L]}</p>
+        <p style="margin:0 0 14px;font-size:14px;color:#334155;">${calc.desc[L]}</p>
+        ${presetsMarkup}
         <div class="calc-grid">
           <div class="calc-inputs">
             ${calc.fields.map((f) => `
@@ -724,6 +822,18 @@
 
       const chartBox = panelEl.querySelector('#calc-chart-box');
       const resultsBox = panelEl.querySelector('#calc-results-box');
+      const presetButtons = panelEl.querySelectorAll('.calc-preset-btn');
+
+      /**
+       * Synchronizes active aria-pressed state across preset buttons.
+       * @param {?string} selectedId Active preset ID, or null when customized.
+       */
+      function syncPresetButtons(selectedId) {
+        presetButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.presetId === selectedId ? 'true' : 'false');
+        });
+      }
+
       function updateResults() {
         if (chartBox && typeof calc.renderChart === 'function') {
           chartBox.innerHTML = calc.renderChart(values, isEn);
@@ -742,10 +852,28 @@
         }).join('');
       }
 
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = presets.find((p) => p.id === btn.dataset.presetId);
+          if (!preset || !preset.values) return;
+          calc.fields.forEach((f) => {
+            if (Object.prototype.hasOwnProperty.call(preset.values, f.key)) {
+              const nextVal = preset.values[f.key];
+              values[f.key] = nextVal;
+              const inp = panelEl.querySelector(`input[data-key="${f.key}"]`);
+              if (inp) inp.value = String(nextVal);
+            }
+          });
+          syncPresetButtons(preset.id);
+          updateResults();
+        });
+      });
+
       panelEl.querySelectorAll('input[data-key]').forEach((inp) => {
         inp.addEventListener('input', () => {
           const num = parseFloat(inp.value);
           values[inp.dataset.key] = Number.isFinite(num) ? num : 0;
+          syncPresetButtons(null);
           updateResults();
         });
       });
@@ -770,7 +898,18 @@
     renderActive();
   }
 
+  /**
+   * Selects the active calculator tab by ID before or during navigation.
+   * @param {string} id Calculator ID ('sta'|'power'|'rc'|'adc'|'yield').
+   */
+  function selectTab(id) {
+    if (CALCULATORS.some((c) => c.id === id)) {
+      activeId = id;
+    }
+  }
+
   global.IcCalculators = {
     mountCalculators: mountCalculators,
+    selectTab: selectTab,
   };
 }(window));

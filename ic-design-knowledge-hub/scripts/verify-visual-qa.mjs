@@ -16,7 +16,7 @@ function main() {
   const sandbox = { console };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/svg-inspector.js', 'js/diagrams.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -58,21 +58,24 @@ function main() {
   const stageFigEnList = feEn.concat(beEn);
   const stageFigEn = stageFigEnList.filter((s) => s.svg && s.svg.includes('<svg')).length;
   const stageFigEnHan = stageFigEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
+  const stageFigDoubleEscaped = stageFigEnList.filter((s) => /&amp;amp;/.test(s.svg || '')).length;
 
-  // 2c. Verify 16 Industry EDA Snippets in ZH & EN
-  const snippetIds = [
-    'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12',
-    'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch19', 'ch20', 'ch23',
-  ];
+  // 2c. Verify 24/24 Industry EDA Snippets in ZH & EN + Syntax Highlighter + 18-Gate Signoff Checklist
+  const snippetIds = Array.from({ length: 24 }, (_, idx) => 'ch' + String(idx + 1).padStart(2, '0'));
   const snippetZhCount = snippetIds.filter((id) => Boolean(sandbox.IcEdaSnippets.getSnippet(id, 'zh'))).length;
   const snippetEnList = snippetIds.map((id) => sandbox.IcEdaSnippets.getSnippet(id, 'en')).filter(Boolean);
   const snippetEnHan = snippetEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
   const snippetListCount = sandbox.IcEdaSnippets.listSnippets('en').length;
+  const highlightCodeReady = Boolean(
+    sandbox.IcEdaSnippets.highlightCode &&
+    sandbox.IcEdaSnippets.highlightCode('module a; // comment').includes('code-line')
+  );
+  const signoffGateCount = sandbox.IcSignoffChecklist ? sandbox.IcSignoffChecklist.getGateCount() : 0;
   const inspectorReady = Boolean(sandbox.IcSvgInspector && typeof sandbox.IcSvgInspector.init === 'function');
 
   // 3. Verify static compliance & collapsed quiz drawer
   const html = fs.readFileSync(path.join(HUB_ROOT, 'index.html'), 'utf8');
-  const allJs = ['js/svg-frontend.js', 'js/svg-backend.js', 'js/eda-snippets.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/search-palette.js', 'js/app.js']
+  const allJs = ['js/svg-frontend.js', 'js/svg-backend.js', 'js/eda-snippets.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/search-palette.js', 'js/app.js']
     .map((f) => fs.readFileSync(path.join(HUB_ROOT, f), 'utf8'))
     .join('\n');
 
@@ -95,10 +98,13 @@ function main() {
     stageFigZh,
     stageFigEn,
     stageFigEnHan,
+    stageFigDoubleEscaped,
     snippetZhCount,
     snippetEnCount: snippetEnList.length,
     snippetListCount,
     snippetEnHan,
+    highlightCodeReady,
+    signoffGateCount,
     inspectorReady,
     quizCollapsed,
     hasEmoji,
@@ -118,10 +124,13 @@ function main() {
     stageFigZh !== 10 ||
     stageFigEn !== 10 ||
     stageFigEnHan !== 0 ||
-    snippetZhCount !== 16 ||
-    snippetEnList.length !== 16 ||
-    snippetListCount !== 16 ||
+    stageFigDoubleEscaped !== 0 ||
+    snippetZhCount !== 24 ||
+    snippetEnList.length !== 24 ||
+    snippetListCount !== 24 ||
     snippetEnHan !== 0 ||
+    !highlightCodeReady ||
+    signoffGateCount !== 18 ||
     !inspectorReady ||
     !quizCollapsed ||
     hasEmoji ||

@@ -41,7 +41,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.3.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.4.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -96,7 +96,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.3.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.4.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -223,6 +223,7 @@
     let readSet = new Set();
     let quizAnswers = {};
     let glossPillar = 'all';
+    let glossTier = 'all';
     let glossQuery = '';
     let lastChapterId = 'ch01';
     let currentRoute = 'home';
@@ -358,6 +359,12 @@
         ? global.IcEdaSnippets.getSnippet(rawCh.id, lang)
         : null;
 
+      const highlightedSnippet = snippet
+        ? ((global.IcEdaSnippets && typeof global.IcEdaSnippets.highlightCode === 'function')
+            ? global.IcEdaSnippets.highlightCode(snippet.code)
+            : esc(snippet.code))
+        : '';
+
       const snippetHtml = snippet ? `
         <section id="ch-sec-snippet" class="chapter-section">
           <h2>${lang === 'en' ? 'Practical Industry Syntax / Artifact Example' : '實務工程語法與檔案範例'}</h2>
@@ -369,11 +376,42 @@
               </div>
               <button type="button" class="btn-outline" id="btn-copy-snippet">${lang === 'en' ? 'Copy' : '複製'}</button>
             </div>
-            <pre class="snippet-code" id="ch-snippet-code"><code>${esc(snippet.code)}</code></pre>
+            <pre class="snippet-code" id="ch-snippet-code"><code>${highlightedSnippet}</code></pre>
             <p class="snippet-caption">${esc(snippet.caption)}</p>
           </div>
         </section>
       ` : '';
+
+      // R06 & R07: Chapter Cross-References (Calculator / EDA Toolchain / Stage Figure) + R11 Print Spec
+      const CH_CALC_MAP = {
+        ch02: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
+        ch08: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
+        ch13: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
+        ch14: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
+        ch15: { tab: 'rc', zh: '開啟 RC 互連延遲計算器', en: 'Open RC Delay Calculator' },
+        ch17: { tab: 'rc', zh: '開啟 RC 互連延遲計算器', en: 'Open RC Delay Calculator' },
+        ch20: { tab: 'adc', zh: '開啟 ADC ENOB 計算器', en: 'Open ADC ENOB Calculator' },
+        ch22: { tab: 'adc', zh: '開啟 ADC ENOB 計算器', en: 'Open ADC ENOB Calculator' },
+        ch23: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
+        ch24: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
+      };
+      const chNumInt = Number(rawCh.number) || 1;
+      const tcTabKey = chNumInt <= 12 ? 'frontend' : (chNumInt <= 22 ? 'backend' : 'advanced');
+      const calcRef = CH_CALC_MAP[rawCh.id] || null;
+      const crossBarHtml = `
+        <div class="chapter-cross-bar">
+          <button type="button" class="btn-outline" id="btn-ch-toolchain" data-tc-tab="${tcTabKey}">
+            ${lang === 'en' ? 'Matching EDA Tool Chain' : '對應 EDA 工具鏈'} &rarr;
+          </button>
+          <button type="button" class="btn-outline" id="btn-ch-figures">
+            ${lang === 'en' ? '10-Stage Visual Figures' : '對照十階段範例圖'} &rarr;
+          </button>
+          ${calcRef ? `<button type="button" class="btn-outline btn-calc-jump" id="btn-ch-calc" data-calc-tab="${calcRef.tab}">${esc(lang === 'en' ? calcRef.en : calcRef.zh)} &rarr;</button>` : ''}
+          <button type="button" class="btn-outline" id="btn-ch-print">
+            ${lang === 'en' ? 'Print / Spec Sheet' : '列印工程規格頁'}
+          </button>
+        </div>
+      `;
 
       const refHtml = (ch.references || []).map((r) => {
         const tierCls = r.tier === 'E1' ? 'badge-e1' : (r.tier === 'E2' ? 'badge-e2' : 'badge-e3');
@@ -400,6 +438,7 @@
                 <h1>${esc(ch.titleMain)}</h1>
                 <p class="chapter-sub-en">${esc(ch.titleSub)}</p>
                 <p class="chapter-tagline">${esc(ch.tagline)}</p>
+                ${crossBarHtml}
               </header>
 
               <section id="ch-sec-diagram" class="chapter-section">
@@ -485,15 +524,30 @@
         zoomBtn.onclick = () => diagBox.classList.toggle('is-zoomed');
       }
       const copySnipBtn = document.getElementById('btn-copy-snippet');
-      const snipCodeEl = document.getElementById('ch-snippet-code');
-      if (copySnipBtn && snipCodeEl) {
+      if (copySnipBtn && snippet) {
         copySnipBtn.onclick = async () => {
           try {
-            await navigator.clipboard.writeText(snipCodeEl.textContent);
+            await navigator.clipboard.writeText(snippet.code);
             copySnipBtn.textContent = lang === 'en' ? 'Copied' : '已複製';
             setTimeout(() => { copySnipBtn.textContent = lang === 'en' ? 'Copy' : '複製'; }, 1400);
           } catch (e) {}
         };
+      }
+      const tcJumpBtn = document.getElementById('btn-ch-toolchain');
+      if (tcJumpBtn) {
+        tcJumpBtn.onclick = () => navigate('toolchain', { tab: tcJumpBtn.getAttribute('data-tc-tab') });
+      }
+      const figJumpBtn = document.getElementById('btn-ch-figures');
+      if (figJumpBtn) {
+        figJumpBtn.onclick = () => navigate('figures');
+      }
+      const calcJumpBtn = document.getElementById('btn-ch-calc');
+      if (calcJumpBtn) {
+        calcJumpBtn.onclick = () => navigate('calculators', { calcTab: calcJumpBtn.getAttribute('data-calc-tab') });
+      }
+      const printBtn = document.getElementById('btn-ch-print');
+      if (printBtn) {
+        printBtn.onclick = () => global.print();
       }
       views.chapter.querySelectorAll('.toc-link').forEach((link) => {
         link.addEventListener('click', (ev) => {
@@ -510,21 +564,27 @@
       const dict = UI_I18N[lang];
       const keys = ['all', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 
+      const tiers = ['all', 'E1', 'E2', 'E3'];
       filterEl.innerHTML = keys.map((k) => `
         <button type="button" class="filter-btn" data-gpillar="${k}" aria-pressed="${k === glossPillar ? 'true' : 'false'}">
           ${esc(k === 'all' ? dict.all_terms : PILLAR_NAMES[lang][k])}
+        </button>
+      `).join('') + tiers.map((tr) => `
+        <button type="button" class="filter-btn filter-btn-tier" data-gtier="${tr}" aria-pressed="${tr === glossTier ? 'true' : 'false'}">
+          ${esc(tr === 'all' ? (lang === 'en' ? 'All Tiers' : '全等級') : tr)}
         </button>
       `).join('');
 
       const q = glossQuery.trim().toLowerCase();
       const filtered = glossary.filter((t) => {
         if (glossPillar !== 'all' && t.pillar !== glossPillar) return false;
+        if (glossTier !== 'all' && t.tier !== glossTier) return false;
         if (!q) return true;
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
         return [t.term, t.abbr, t.zh, defText].join(' ').toLowerCase().indexOf(q) >= 0;
       });
 
-      bodyEl.innerHTML = filtered.map((t) => {
+      bodyEl.innerHTML = filtered.map((t, idx) => {
         const tierCls = t.tier === 'E1' ? 'badge-e1' : (t.tier === 'E2' ? 'badge-e2' : 'badge-e3');
         const abbrPart = t.abbr ? ` <code>${esc(t.abbr)}</code>` : '';
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
@@ -534,10 +594,29 @@
             <td>${esc(t.zh)}</td>
             <td><span class="badge badge-core">${esc(t.pillar)}</span></td>
             <td><span class="badge ${tierCls}">${esc(t.tier)}</span></td>
-            <td>${esc(defText)}</td>
+            <td>
+              <div class="gloss-def-cell">
+                <span>${esc(defText)}</span>
+                <button type="button" class="gloss-copy-btn" data-gcopy="${idx}" title="${lang === 'en' ? 'Copy term & definition' : '複製術語與定義'}">${lang === 'en' ? 'Copy' : '複製'}</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
+
+      bodyEl.querySelectorAll('.gloss-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const item = filtered[Number(btn.getAttribute('data-gcopy'))];
+          if (!item) return;
+          const defText = lang === 'en' ? (item.definitionEn || item.definition) : item.definition;
+          const text = `${item.term}${item.abbr ? ` (${item.abbr})` : ''} — ${item.zh}: ${defText}`;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = lang === 'en' ? 'Copied' : '已複製';
+            setTimeout(() => { btn.textContent = lang === 'en' ? 'Copy' : '複製'; }, 1200);
+          } catch (e) {}
+        });
+      });
     }
 
     function renderQuiz() {
@@ -578,6 +657,9 @@
     function navigate(route, meta) {
       if (route === 'toolchain' && meta && meta.tab && global.IcToolchain) {
         global.IcToolchain.selectTab(meta.tab);
+      }
+      if (route === 'calculators' && meta && meta.calcTab && global.IcCalculators && typeof global.IcCalculators.selectTab === 'function') {
+        global.IcCalculators.selectTab(meta.calcTab);
       }
       if (route === 'glossary' && meta && meta.query) {
         glossQuery = meta.query;
@@ -700,8 +782,12 @@
 
     document.getElementById('glossary-pillar-filter').addEventListener('click', (ev) => {
       const btn = ev.target.closest('.filter-btn');
-      if (btn) {
+      if (!btn) return;
+      if (btn.dataset.gpillar) {
         glossPillar = btn.dataset.gpillar;
+        renderGlossaryView();
+      } else if (btn.dataset.gtier) {
+        glossTier = btn.dataset.gtier;
         renderGlossaryView();
       }
     });

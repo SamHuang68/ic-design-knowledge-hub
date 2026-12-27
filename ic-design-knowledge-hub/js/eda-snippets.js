@@ -27,6 +27,127 @@
 
   /** @const {!Object<string, !RawSnippetEntry>} */
   const SNIPPET_CATALOG = {
+    ch01: {
+      format: 'YAML (.yaml)',
+      title: {
+        zh: '系統架構與 PPA 目標預算規格書 (YAML)',
+        en: 'System Architecture & PPA Target Budget Specification (YAML)',
+      },
+      caption: {
+        zh: '於架構探索階段定義目標製程節點、工作頻率、功耗封套、晶片面積與熱設計上限，並將面積與功耗預算拆解至各子系統。',
+        en: 'Defines target process node, operating frequency, power envelope, die area, and thermal ceiling during architecture exploration, with per-subsystem budgets.',
+      },
+      code: [
+        '# SoC System Architecture & PPA Target Budget (Conceptual Spec)',
+        'project:',
+        '  name: edge_ai_soc_v1',
+        '  process_node: "5nm_class_finfet"',
+        '  package: "fcbga_15x15mm"',
+        'ppa_targets:',
+        '  core_freq_ghz: 2.40',
+        '  vdd_nom_v: 0.75',
+        '  tdp_budget_w: 8.5',
+        '  leakage_max_mw: 180',
+        '  die_area_max_mm2: 36.0',
+        '  tj_max_c: 105',
+        'subsystems:',
+        '  - { name: cpu_cluster, cores: 4, area_pct: 28, power_pct: 32 }',
+        '  - { name: npu_array,   macs: 4096, area_pct: 38, power_pct: 42 }',
+        '  - { name: sram_l2_mb,  size: 8,    area_pct: 22, power_pct: 14 }',
+      ].join('\n'),
+    },
+
+    ch02: {
+      format: 'SPICE Model (.model)',
+      title: {
+        zh: 'FinFET / GAA MOSFET BSIM-CMG 概念元件模型卡 (.model)',
+        en: 'FinFET / GAA MOSFET BSIM-CMG Conceptual Device Model Card',
+      },
+      caption: {
+        zh: '以公開標準 BSIM-CMG (Level 72) 語法呈現閘極長度 L、鰭片數 NFIN、等效氧化層厚度 EOT、臨界電壓 VTH0 與遷移率 U0 等關鍵元件參數。',
+        en: 'Illustrates public BSIM-CMG (Level 72) syntax specifying gate length L, fin count NFIN, equivalent oxide thickness EOT, threshold voltage VTH0, and mobility U0.',
+      },
+      code: [
+        '* BSIM-CMG FinFET / GAA Conceptual Device Model Card (Public Level 72)',
+        '* Illustrative parameters only; not tied to any foundry PDK',
+        '.model nfet_svt nmos (',
+        '+ level   = 72',
+        '+ version = 111.1',
+        '+ devtype = 1',
+        '+ l       = 16n',
+        '+ tfin    = 6n',
+        '+ hfin    = 42n',
+        '+ nfin    = 4',
+        '+ eot     = 0.85n',
+        '+ vth0    = 0.24',
+        '+ u0      = 0.028',
+        '+ vsat    = 1.2e5',
+        '+ )',
+      ].join('\n'),
+    },
+
+    ch03: {
+      format: 'IEEE 1685 IP-XACT (.xml)',
+      title: {
+        zh: 'IEEE 1685 IP-XACT SoC 記憶體映射與暫存器描述檔 (.xml)',
+        en: 'IEEE 1685 IP-XACT SoC Register & Memory Map Descriptor (.xml)',
+      },
+      caption: {
+        zh: '以標準 IP-XACT XML 宣告周邊位址區塊的基底位址、區間大小、匯流排寬度與暫存器偏移量，供軟硬體自動化產生標頭檔與驗證模型。',
+        en: 'Declares peripheral baseAddress, range, bus width, and register offset in IEEE 1685 IP-XACT XML for automated header and verification model generation.',
+      },
+      code: [
+        '<!-- IEEE 1685 IP-XACT SoC Memory Map & Register Descriptor -->',
+        '<ipxact:memoryMap>',
+        '  <ipxact:name>soc_peri_map</ipxact:name>',
+        '  <ipxact:addressBlock>',
+        '    <ipxact:name>uart0_regs</ipxact:name>',
+        '    <ipxact:baseAddress>0x40010000</ipxact:baseAddress>',
+        '    <ipxact:range>0x1000</ipxact:range>',
+        '    <ipxact:width>32</ipxact:width>',
+        '    <ipxact:register>',
+        '      <ipxact:name>CTRL</ipxact:name>',
+        '      <ipxact:addressOffset>0x00</ipxact:addressOffset>',
+        '      <ipxact:size>32</ipxact:size>',
+        '      <ipxact:access>read-write</ipxact:access>',
+        '    </ipxact:register>',
+        '  </ipxact:addressBlock>',
+        '</ipxact:memoryMap>',
+      ].join('\n'),
+    },
+
+    ch04: {
+      format: 'SystemC TLM-2.0 (.cpp)',
+      title: {
+        zh: 'SystemC TLM-2.0 阻塞傳輸 (b_transport) 軟硬體協同模擬交易',
+        en: 'SystemC TLM-2.0 Blocking Transport (b_transport) HW/SW Co-Sim Transaction',
+      },
+      caption: {
+        zh: '展示 IEEE 1666 SystemC TLM-2.0 目標端以 b_transport 處理通用交易封包、檢查位址邊界並回傳近似時序延遲。',
+        en: 'Demonstrates an IEEE 1666 SystemC TLM-2.0 target handling a generic payload in b_transport with bounds checking and annotated timing delay.',
+      },
+      code: [
+        '// IEEE 1666 SystemC TLM-2.0 Blocking Transport (HW/SW Co-Sim)',
+        '#include <systemc>',
+        '#include <tlm.h>',
+        '',
+        'void dma_target::b_transport(tlm::tlm_generic_payload& trans,',
+        '                             sc_core::sc_time& delay) {',
+        '  uint64_t addr = trans.get_address();',
+        '  uint8_t* ptr  = trans.get_data_ptr();',
+        '  unsigned len  = trans.get_data_length();',
+        '  if (addr + len > MEM_SIZE) {',
+        '    trans.set_response_status(tlm::TLM_ADDRESS_ERROR_RESPONSE);',
+        '    return;',
+        '  }',
+        '  if (trans.is_write()) std::memcpy(&mem_[addr], ptr, len);',
+        '  else                  std::memcpy(ptr, &mem_[addr], len);',
+        '  delay += sc_core::sc_time(10, sc_core::SC_NS);',
+        '  trans.set_response_status(tlm::TLM_OK_RESPONSE);',
+        '}',
+      ].join('\n'),
+    },
+
     ch05: {
       format: 'SystemVerilog Interface (.sv)',
       title: {
@@ -360,6 +481,66 @@
       ].join('\n'),
     },
 
+    ch21: {
+      format: 'SPICE Netlist (.sp)',
+      title: {
+        zh: '6T SRAM 位元單元讀取／保持靜態雜訊邊限 (SNM) 蝴蝶曲線網表 (.sp)',
+        en: '6T SRAM Bitcell Read/Hold Static Noise Margin (SNM) Butterfly SPICE Deck',
+      },
+      caption: {
+        zh: '建立 6T SRAM 交叉耦合反相器與存取電晶體網表，設定讀取偏壓並進行 45 度旋轉軸直流掃描以萃取蝴蝶曲線 SNM。',
+        en: 'Models a 6T SRAM cross-coupled inverter pair with pass-gate access transistors under read bias and runs a rotated DC sweep to extract butterfly SNM.',
+      },
+      code: [
+        '* 6T SRAM Bitcell Read SNM Butterfly Curve Deck (Conceptual SPICE)',
+        '.param vdd=0.80',
+        'VDD   vdd 0 DC \'vdd\'',
+        'VWL   wl  0 DC \'vdd\'',
+        'VBL   bl  0 DC \'vdd\'',
+        'VBLB  blb 0 DC \'vdd\'',
+        '* Cross-coupled inverter pair + pass-gate access transistors',
+        'MP1   q   qb vdd vdd pmos_sram W=60n L=20n',
+        'MN1   q   qb 0   0   nmos_sram W=90n L=20n',
+        'MP2   qb  q  vdd vdd pmos_sram W=60n L=20n',
+        'MN2   qb  q  0   0   nmos_sram W=90n L=20n',
+        'MPG1  bl  wl q   0   nmos_sram W=65n L=20n',
+        'MPG2  blb wl qb  0   nmos_sram W=65n L=20n',
+        '* 45-degree rotated axis DC sweep for butterfly SNM extraction',
+        '.dc VSWEEP -0.80 0.80 0.005',
+        '.end',
+      ].join('\n'),
+    },
+
+    ch22: {
+      format: 'Verilog-AMS (.vams)',
+      title: {
+        zh: '高速 SerDes / PLL 壓控振盪器行為時脈與抖動模型 (.vams)',
+        en: 'High-Speed SerDes / PLL Behavioral Clock & Jitter Model (.vams)',
+      },
+      caption: {
+        zh: '以 Accellera Verilog-AMS 建構含隨機相位抖動之壓控振盪器行為模型，用於鎖相迴路與高速串列收發器之系統級混合訊號模擬。',
+        en: 'Models a behavioral VCO with random phase jitter in Accellera Verilog-AMS for mixed-signal PLL and high-speed SerDes system simulation.',
+      },
+      code: [
+        '// Accellera Verilog-AMS Behavioral VCO with Random Phase Jitter',
+        '`include "disciplines.vams"',
+        '',
+        'module pll_vco_behav #(parameter real F0 = 10.0e9, KVCO = 1.2e9,',
+        '                       parameter real JITTER_RMS = 0.35e-12) (',
+        '  input  electrical vctrl,',
+        '  output electrical clk_out',
+        ');',
+        '  real freq, phase, jitter_s;',
+        '  analog begin',
+        '    freq     = F0 + KVCO * V(vctrl);',
+        '    jitter_s = JITTER_RMS * white_noise(1.0, "vco_rj");',
+        '    phase    = 2.0 * `M_PI * idtmod(freq, 0.0, 1.0, -0.5);',
+        '    V(clk_out) <+ 0.4 * sin(phase + 2.0 * `M_PI * freq * jitter_s);',
+        '  end',
+        'endmodule',
+      ].join('\n'),
+    },
+
     ch11: {
       format: 'Formal LEC Script (.tcl)',
       title: {
@@ -437,6 +618,35 @@
       ].join('\n'),
     },
 
+    ch18: {
+      format: 'EDA ECO Tcl (.tcl)',
+      title: {
+        zh: '僅改金屬層凍結矽晶 ECO 備用單元修補腳本 (.tcl)',
+        en: 'Metal-Only Freeze-Silicon ECO Spare-Cell Patch Script (.tcl)',
+      },
+      caption: {
+        zh: '在凍結基底層 (freeze_silicon) 模式下，將邏輯修補對應至鄰近預置備用單元、重新接線並僅於金屬層進行繞線合法化與連線檢查。',
+        en: 'Maps a logic patch onto a pre-placed spare cell under freeze-silicon mode, rewires nets, legalizes metal-only routing, and verifies connectivity.',
+      },
+      code: [
+        '# Metal-Only Freeze-Silicon ECO Using Pre-Placed Spare Cells',
+        'set_eco_mode -freeze_silicon true',
+        '',
+        '# Map logical patch gate to nearest unused spare cell',
+        'map_spare_cell -new_cell u_eco_inv0 -spare_cell u_spare_blk0/SPARE_INV_X2',
+        '',
+        '# Disconnect broken net and rewire through spare inverter',
+        'disconnect_net n_irq_raw  [get_pins u_ctrl/u_sync/D]',
+        'connect_net    n_irq_raw  [get_pins u_eco_inv0/A]',
+        'create_net     n_irq_fix',
+        'connect_net    n_irq_fix  [get_pins {u_eco_inv0/ZN u_ctrl/u_sync/D}]',
+        '',
+        '# Legalize metal-only ECO routing & verify connectivity',
+        'eco_route -metal_layers {M2 M3 M4}',
+        'verify_connectivity -type regular -error 100',
+      ].join('\n'),
+    },
+
     ch19: {
       format: 'Liberty Timing (.lib)',
       title: {
@@ -493,6 +703,37 @@
         'run_thermal_signoff -ambient 45C -report out/3dic_hotspot.rpt',
       ].join('\n'),
     },
+
+    ch24: {
+      format: 'IEEE 1450 STIL (.stil)',
+      title: {
+        zh: 'IEEE 1450 STIL ATE 掃描測試向量與 Shmoo 時序規格 (.stil)',
+        en: 'IEEE 1450 STIL ATE Scan Vector & Shmoo Sweep Specification (.stil)',
+      },
+      caption: {
+        zh: '以 IEEE 1450 STIL 標準語法定義自動測試機台腳位方向、週期與波形表 (WaveformTable)，提供晶圓針測與 Shmoo 掃描向量基底。',
+        en: 'Defines ATE signal directions, period, WaveformTable timing edges, and scan burst vectors in IEEE 1450 STIL for wafer sort and Shmoo sweeps.',
+      },
+      code: [
+        '// IEEE 1450 STIL ATE Scan Pattern & Timing Specification',
+        'STIL 1.0;',
+        'Signals {',
+        '  "clk" In; "rst_n" In; "scan_en" In;',
+        '  "scan_in" In; "scan_out" Out;',
+        '}',
+        'Timing "shmoo_tset" {',
+        '  WaveformTable "wft_scan" {',
+        '    Period \'40ns\';',
+        '    Waveforms {',
+        '      "clk"      { P { \'0ns\' D; \'15ns\' U; \'25ns\' D; } }',
+        '      "scan_in"  { 01 { \'0ns\' D/U; } }',
+        '      "scan_out" { LH { \'32ns\' L/H; } }',
+        '    }',
+        '  }',
+        '}',
+        'Pattern "scan_burst" { W "wft_scan"; V { "clk"=P; "scan_in"=1; "scan_out"=H; } }',
+      ].join('\n'),
+    },
   };
 
   /**
@@ -544,8 +785,132 @@
       });
   }
 
+  /**
+   * Escapes HTML special characters for safe innerHTML rendering.
+   *
+   * @param {string} text Raw text segment.
+   * @return {string} HTML-escaped string.
+   */
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /**
+   * Single-pass tokenizer regex for highlighting comments, strings, keywords,
+   * and numeric literals across EDA/HDL/config languages without external libs.
+   *
+   * @const {!RegExp}
+   */
+  const TOKEN_REGEX = new RegExp(
+    [
+      '(?<comment>\\/\\*[\\s\\S]*?\\*\\/|\\/\\*[\\s\\S]*$|\\/\\/.*$|<!--.*?-->|(?<!#)#(?:\\s.*|$))',
+      '(?<string>"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])+\')',
+      '(?<keyword>(?:^|(?<=\\s))\\.(?:lib|temp|param|ac|dc|tran|meas|model|subckt|ends|end)\\b|\\b(?:module|endmodule|interface|endinterface|modport|parameter|input|output|inout|logic|bit|int|real|void|unsigned|class|endclass|extends|rand|constraint|virtual|task|endtask|function|endfunction|begin|end|always_ff|always|posedge|negedge|if|else|assign|property|endproperty|assert|cover|disable|iff|forever|return|analog|electrical|white_noise|cell|pin|timing|STIL|Signals|Timing|WaveformTable|Period|Waveforms|Pattern|LAYER|WIDTH|SPACE|LVS)\\b)',
+      '(?<number>\\b(?:\\d+\'[bBdDhHoO][0-9a-fA-F_xXzZ]+|0[xX][0-9a-fA-F_]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?(?:[fFpPnNuUmMkKgGtT]|ps|ns|us|ms|Hz|kHz|MHz|GHz|mV|V|mW|W|mA|uA|pF|fF|pct|C)?)\\b)',
+    ].join('|'),
+    'g'
+  );
+
+  /**
+   * Highlights raw EDA/HDL/config code into safe HTML with numbered line rows.
+   * Escapes all HTML entities and wraps comments, strings, keywords, and
+   * numeric literals in `<span class="tok-...">` elements.
+   *
+   * @param {string} code Raw source code string.
+   * @return {string} Safe highlighted HTML markup with `.code-line` rows.
+   */
+  function highlightCode(code) {
+    if (typeof code !== 'string' || code.length === 0) {
+      return '';
+    }
+
+    const lines = code.replace(/\r\n?/g, '\n').split('\n');
+    let inBlockComment = false;
+
+    const renderedLines = lines.map((line, index) => {
+      const lineNum = index + 1;
+      let cursor = 0;
+      let out = '';
+
+      if (inBlockComment) {
+        const endIdx = line.indexOf('*/');
+        if (endIdx === -1) {
+          return (
+            '<span class="code-line"><span class="code-ln">' +
+            lineNum +
+            '</span><span class="tok-comment">' +
+            escapeHtml(line) +
+            '</span></span>'
+          );
+        }
+        const closedPart = line.slice(0, endIdx + 2);
+        out += '<span class="tok-comment">' + escapeHtml(closedPart) + '</span>';
+        cursor = endIdx + 2;
+        inBlockComment = false;
+      } else if (/^\s*\*(?!\/)/.test(line)) {
+        return (
+          '<span class="code-line"><span class="code-ln">' +
+          lineNum +
+          '</span><span class="tok-comment">' +
+          escapeHtml(line) +
+          '</span></span>'
+        );
+      }
+
+      const segment = line.slice(cursor);
+      TOKEN_REGEX.lastIndex = 0;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = TOKEN_REGEX.exec(segment)) !== null) {
+        if (match.index > lastIndex) {
+          out += escapeHtml(segment.slice(lastIndex, match.index));
+        }
+        const tokenText = match[0];
+        const groups = match.groups || {};
+        let cls = '';
+        if (groups.comment !== undefined) {
+          cls = 'tok-comment';
+          if (tokenText.startsWith('/*') && !tokenText.endsWith('*/')) {
+            inBlockComment = true;
+          }
+        } else if (groups.string !== undefined) {
+          cls = 'tok-string';
+        } else if (groups.keyword !== undefined) {
+          cls = 'tok-keyword';
+        } else if (groups.number !== undefined) {
+          cls = 'tok-number';
+        }
+        out += cls
+          ? '<span class="' + cls + '">' + escapeHtml(tokenText) + '</span>'
+          : escapeHtml(tokenText);
+        lastIndex = TOKEN_REGEX.lastIndex;
+      }
+
+      if (lastIndex < segment.length) {
+        out += escapeHtml(segment.slice(lastIndex));
+      }
+
+      return (
+        '<span class="code-line"><span class="code-ln">' +
+        lineNum +
+        '</span>' +
+        out +
+        '</span>'
+      );
+    });
+
+    return renderedLines.join('\n');
+  }
+
   global.IcEdaSnippets = {
     getSnippet: getSnippet,
     listSnippets: listSnippets,
+    highlightCode: highlightCode,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

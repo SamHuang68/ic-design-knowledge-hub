@@ -12,7 +12,7 @@
   /** @const {!Object<string, !Object<string, string>>} */
   const COPY = {
     zh: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.3.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.4.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
@@ -41,7 +41,7 @@
       rolesTitle: '依工程師角色快速切入',
     },
     en: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.3.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.4.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
@@ -491,16 +491,6 @@
         <div class="pillar-directory-grid">
           ${pillarCardsHtml}
         </div>
-
-        <div class="role-entry-strip" aria-labelledby="home-roles-title">
-          <div class="role-strip-header">
-            <span class="eyebrow">${esc(copy.rolesEyebrow)}</span>
-            <h2 id="home-roles-title" class="role-strip-title">${esc(copy.rolesTitle)}</h2>
-          </div>
-          <div class="role-entry-grid">
-            ${roleCardsHtml}
-          </div>
-        </div>
       </section>
     `;
   }
@@ -573,14 +563,58 @@
 
     const stageSectionHead = '<section class="stage-fig-section"><div id="home-stage-figures-box"></div></section>';
 
+    const roleTracks = safeLang === 'en'
+      ? [
+          { tag: 'TRACK 1 · FRONT-END', title: 'RTL, Verification & DFT Engineer', desc: 'Microarchitecture, SystemVerilog RTL, CDC/UPF, UVM/SVA, Formal LEC, and Scan ATPG.', ch: 'ch06', pills: ['ch05', 'ch06', 'ch07', 'ch10', 'ch12'] },
+          { tag: 'TRACK 2 · BACK-END', title: 'Synthesis, STA, P&R & Signoff Engineer', desc: 'SDC constraints, MCMM STA, floorplan/CTS/route, Calibre DRC/LVS, IR Drop/EM, and ECO.', ch: 'ch14', pills: ['ch13', 'ch14', 'ch15', 'ch16', 'ch17'] },
+          { tag: 'TRACK 3 · AMS & 3D-IC', title: 'Analog, Memory & Packaging Engineer', desc: 'MOSFET/GAA physics, op-amp/PLL/SerDes, 6T SRAM, CoWoS 2.5D/3D-IC, and ATE bring-up.', ch: 'ch20', pills: ['ch02', 'ch20', 'ch21', 'ch23', 'ch24'] },
+        ]
+      : [
+          { tag: '軌道 1 · 前端設計與驗證', title: 'RTL、驗證與 DFT 工程師', desc: '涵蓋微架構、SystemVerilog RTL、CDC/UPF、UVM/SVA、Formal LEC 與 Scan ATPG。', ch: 'ch06', pills: ['ch05', 'ch06', 'ch07', 'ch10', 'ch12'] },
+          { tag: '軌道 2 · 後端實體與簽核', title: '合成、STA、P&R 與簽核工程師', desc: '涵蓋 SDC 約束、MCMM STA、佈局與繞線、Calibre DRC/LVS、IR Drop/EM 與 ECO。', ch: 'ch14', pills: ['ch13', 'ch14', 'ch15', 'ch16', 'ch17'] },
+          { tag: '軌道 3 · 類比／記憶體／封裝', title: '類比、SRAM 與先進封裝工程師', desc: '涵蓋 FinFET/GAA 物理、放大器/PLL/SerDes、6T SRAM、CoWoS 2.5D/3D-IC 與量產測試。', ch: 'ch20', pills: ['ch02', 'ch20', 'ch21', 'ch23', 'ch24'] },
+        ];
+
+    const roleTrackHtml = `
+      <section class="role-tracks-section" aria-label="${safeLang === 'en' ? 'Role-based engineering reference tracks' : '角色導向工程閱讀軌道'}">
+        <div class="section-header compact-header">
+          <div>
+            <span class="eyebrow">ROLE-BASED REFERENCE TRACKS</span>
+            <h2 class="section-title">${safeLang === 'en' ? 'Start by Engineering Role' : '依工程角色快速切入'}</h2>
+          </div>
+        </div>
+        <div class="role-tracks-grid">
+          ${roleTracks.map((tr) => `
+            <article class="role-track-card">
+              <span class="badge badge-core">${esc(tr.tag)}</span>
+              <h3>${esc(tr.title)}</h3>
+              <p>${esc(tr.desc)}</p>
+              <div class="role-track-pills">
+                ${tr.pills.map((cid) => `<button type="button" class="tc-ch-chip" data-home-open-ch="${cid}">${cid.toUpperCase()}</button>`).join('')}
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    `;
+
+    const signoffMountHtml = '<section class="home-signoff-section"><div id="home-signoff-checklist-box"></div></section>';
+
     container.innerHTML = `
       <div class="view-container home-atlas-container">
         ${renderHeroBand(copy, counts)}
         ${renderAtlasBand(copy, readCount, chapters.length || 24)}
+        ${roleTrackHtml}
         ${stageSectionHead}
         ${renderDirectoryBand(copy, chapters, safeLang, safeReadSet)}
+        ${signoffMountHtml}
       </div>
     `;
+
+    const signoffBox = container.querySelector('#home-signoff-checklist-box');
+    if (signoffBox && global.IcSignoffChecklist && typeof global.IcSignoffChecklist.mount === 'function') {
+      global.IcSignoffChecklist.mount(signoffBox, safeLang, onOpenChapter);
+    }
 
     const stageBox = container.querySelector('#home-stage-figures-box');
     if (stageBox && global.IcStageFigures && typeof global.IcStageFigures.renderInteractive === 'function') {

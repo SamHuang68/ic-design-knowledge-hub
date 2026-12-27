@@ -339,14 +339,12 @@
 
     const type = (spec && spec.type) ? String(spec.type).toUpperCase() : 'SCHEMATIC';
     const note = lang === 'en' ? '(Engineering Schematic · Not to scale)' : '（工程架構示意圖 · 非實測比例）';
-    const zoomLabel = lang === 'en' ? 'Toggle Zoom' : '放大 / 還原';
 
     return `
       <div class="diagram-box" id="chapter-diagram-box">
         <div class="diagram-head-bar">
           <span class="badge badge-core">${esc(type)}</span>
           <span class="diagram-title">${esc((spec && spec.title) || 'Engineering Schematic')}</span>
-          <button type="button" class="btn-zoom" id="btn-diagram-zoom">${esc(zoomLabel)}</button>
         </div>
         <div class="diagram-svg-wrap">${bespokeSvg}</div>
         <p class="diagram-caption">${esc((spec && spec.caption) || '')} ${note}</p>

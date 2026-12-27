@@ -28,10 +28,10 @@
   const UI_TEXT = {
     zh: {
       dialogLabel: '全域知識檢索',
-      placeholder: '搜尋 24 章節、10 階段範例圖、16 EDA 語法、工具鏈或 72 術語...',
+      placeholder: '搜尋 24 章節、10 階段範例圖、24 EDA 語法、工具鏈或 72 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 16 EDA 語法 · 20 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 EDA 語法 · 20 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆）',
       statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、工具或術語',
       emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、UVM、ch14',
@@ -46,10 +46,10 @@
     },
     en: {
       dialogLabel: 'Global Knowledge Search',
-      placeholder: 'Search 24 chapters, 10 stage figures, 16 EDA snippets, tools, or 72 glossary terms...',
+      placeholder: 'Search 24 chapters, 10 stage figures, 24 EDA snippets, tools, or 72 glossary terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 10 stage figures, 16 EDA snippets, 20 toolchain, 72 glossary) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 stage figures, 24 EDA snippets, 20 toolchain, 72 glossary) - showing {shown} quick jumps',
       statusFound: 'Found {matched} matching items (showing top {shown})',
       statusEmpty: 'No chapters, figures, EDA snippets, tools, or glossary terms matched "{query}"',
       emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, UVM, or ch14',
@@ -86,6 +86,10 @@
   let currentMatches = [];
   /** @type {number} */
   let activeIndex = -1;
+  /** @type {string} */
+  let activeCategoryFilter = 'all';
+  /** @type {?HTMLElement} */
+  let filterBarEl = null;
   /** @type {boolean} */
   let isInitialized = false;
 
@@ -597,16 +601,22 @@
    */
   function queryIndex(rawQuery) {
     const trimmed = String(rawQuery || '').trim().toLowerCase();
+    const pool = activeCategoryFilter === 'all'
+      ? searchIndex
+      : searchIndex.filter((item) => item.group === activeCategoryFilter);
+
     if (!trimmed) {
-      const defaults = getDefaultQuickJumps();
-      return { items: defaults, totalMatched: searchIndex.length, isDefault: true };
+      const defaults = activeCategoryFilter === 'all'
+        ? getDefaultQuickJumps()
+        : pool.slice(0, MAX_RESULTS);
+      return { items: defaults, totalMatched: pool.length, isDefault: true };
     }
 
     const tokens = trimmed.split(/\s+/).filter(Boolean);
     const scored = [];
 
-    for (let i = 0; i < searchIndex.length; i++) {
-      const entry = searchIndex[i];
+    for (let i = 0; i < pool.length; i++) {
+      const entry = pool[i];
       const score = scoreEntry(entry, trimmed, tokens);
       if (score > 0) {
         scored.push({ entry: entry, score: score });
@@ -706,6 +716,28 @@
         `<span><kbd>Enter</kbd> ${escapeHtml(dict.hintJump)}</span>`,
         `<span><kbd>Esc</kbd> ${escapeHtml(dict.hintClose)}</span>`,
       ].join('');
+    }
+    if (filterBarEl) {
+      const cats = lang === 'en'
+        ? [
+            { key: 'all', label: 'All' },
+            { key: 'chapters', label: 'Chapters' },
+            { key: 'figures', label: 'Figures' },
+            { key: 'snippets', label: 'Code' },
+            { key: 'toolchain', label: 'EDA Tools' },
+            { key: 'glossary', label: 'Glossary' },
+          ]
+        : [
+            { key: 'all', label: '全部' },
+            { key: 'chapters', label: '章節' },
+            { key: 'figures', label: '階段圖' },
+            { key: 'snippets', label: 'EDA 語法' },
+            { key: 'toolchain', label: '工具鏈' },
+            { key: 'glossary', label: '術語' },
+          ];
+      filterBarEl.innerHTML = cats.map((c) => (
+        `<button type="button" class="search-cat-pill" data-search-cat="${c.key}" aria-pressed="${c.key === activeCategoryFilter ? 'true' : 'false'}">${escapeHtml(c.label)}</button>`
+      )).join('');
     }
   }
 
@@ -876,6 +908,7 @@
       '  <input type="search" class="search-modal-input" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="globalSearchResults" aria-autocomplete="list">',
       '  <button type="button" class="search-modal-close">Close</button>',
       '</div>',
+      '<div class="search-modal-filters" role="group" aria-label="Search category filter"></div>',
       '<div class="search-modal-status" aria-live="polite"></div>',
       '<div id="globalSearchResults" class="search-modal-list" role="listbox"></div>',
       '<div class="search-modal-foot"></div>',
@@ -884,10 +917,21 @@
     document.body.appendChild(dialogEl);
 
     inputEl = dialogEl.querySelector('.search-modal-input');
+    filterBarEl = dialogEl.querySelector('.search-modal-filters');
     statusEl = dialogEl.querySelector('.search-modal-status');
     resultsEl = dialogEl.querySelector('.search-modal-list');
     closeBtnEl = dialogEl.querySelector('.search-modal-close');
     footerEl = dialogEl.querySelector('.search-modal-foot');
+
+    if (filterBarEl) {
+      filterBarEl.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-search-cat]');
+        if (!btn) return;
+        activeCategoryFilter = btn.getAttribute('data-search-cat') || 'all';
+        syncChromeLanguage();
+        renderResults();
+      });
+    }
 
     if (inputEl) {
       inputEl.addEventListener('input', () => {

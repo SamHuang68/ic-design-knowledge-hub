@@ -1787,3 +1787,315 @@ dialog.svg-inspector-modal::backdrop {
   color: var(--text-muted, #526071);
   text-align: right;
 }
+
+/* v2.4.0 Code Syntax Highlighting & Line Numbers (R04) */
+.snippet-code .code-line {
+  display: block;
+  min-height: 1.55em;
+}
+.snippet-code .code-ln {
+  display: inline-block;
+  width: 28px;
+  margin-right: 12px;
+  text-align: right;
+  color: var(--text-muted, #64748b);
+  user-select: none;
+  opacity: 0.65;
+  border-right: 1px solid var(--border-subtle, #d8e0ea);
+  padding-right: 8px;
+}
+.snippet-code .tok-comment { color: #526071; font-style: italic; }
+.snippet-code .tok-string { color: #165b3e; }
+.snippet-code .tok-keyword { color: #0f4c81; font-weight: 600; }
+.snippet-code .tok-number { color: #9a4a1c; }
+
+/* v2.4.0 Tape-Out Signoff Checklist (R05) */
+.home-signoff-section {
+  margin-top: 28px;
+}
+.sg-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.sg-lead {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary, #334155);
+}
+.sg-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-surface-subtle, #eef2f6);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.sg-progress-fill {
+  height: 100%;
+  background: var(--accent-emerald, #165b3e);
+  transition: width 200ms ease;
+}
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sg-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle, #d8e0ea);
+  border-radius: 10px;
+  background: var(--bg-surface, #ffffff);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.sg-item.is-checked {
+  background: var(--accent-emerald-soft, #e6f4ec);
+  border-color: rgba(22, 91, 62, 0.35);
+}
+.sg-checkbox {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: #165b3e;
+  flex: 0 0 auto;
+}
+.sg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.sg-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #0f172a);
+  line-height: 1.4;
+}
+.sg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sg-tool {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 11px;
+  color: var(--text-muted, #526071);
+}
+.sg-ch-link {
+  margin-left: auto;
+  border: 1px solid var(--border-strong, #aebccb);
+  background: var(--bg-surface, #ffffff);
+  color: var(--accent-primary, #0f4c81);
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sg-ch-link:hover {
+  background: var(--accent-primary-soft, #e8f1f8);
+}
+
+/* v2.4.0 Chapter Cross-Link Bar (R06/R07/R11) */
+.chapter-cross-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.btn-calc-jump {
+  border-color: var(--accent-primary, #0f4c81);
+  color: var(--accent-primary, #0f4c81);
+  background: var(--accent-primary-soft, #e8f1f8);
+}
+
+/* v2.4.0 Compact Stage Figures Grid (R10) */
+.stage-gallery-list.is-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.stage-gallery-list.is-compact-grid .stage-fig-card {
+  margin-bottom: 0;
+}
+
+/* v2.4.0 Search Modal Category Filter Pills (R13) */
+.search-modal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-subtle, #d8e0ea);
+  background: var(--bg-surface, #ffffff);
+}
+.search-cat-pill {
+  border: 1px solid var(--border-subtle, #d8e0ea);
+  background: var(--bg-surface-subtle, #f6f8fa);
+  color: var(--text-secondary, #334155);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.search-cat-pill[aria-pressed="true"] {
+  background: var(--accent-primary, #0f4c81);
+  border-color: var(--accent-primary, #0f4c81);
+  color: #ffffff;
+}
+
+/* v2.4.0 Glossary Tier Filter & Copy Button (R14) */
+.filter-btn-tier {
+  border-style: dashed;
+}
+.search-inline-input {
+  min-width: min(320px, 100%);
+}
+.search-modal-list {
+  overflow-x: hidden !important;
+}
+.search-modal-body,
+.search-modal-sub {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal !important;
+}
+.gloss-def-cell {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gloss-copy-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--border-subtle, #d8e0ea);
+  background: var(--bg-surface-subtle, #f6f8fa);
+  color: var(--text-secondary, #334155);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gloss-copy-btn:hover {
+  border-color: var(--accent-primary, #0f4c81);
+  color: var(--accent-primary, #0f4c81);
+}
+
+/* v2.4.0 Role-Based Reference Tracks (R16) */
+.role-tracks-section {
+  margin: 24px 0 28px;
+}
+.role-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.role-track-card {
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-subtle, #d8e0ea);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.role-track-card h3 {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  color: var(--text-primary, #0f172a);
+}
+.role-track-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary, #334155);
+  line-height: 1.5;
+  flex: 1 1 auto;
+}
+.role-track-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* v2.4.0 Calculator Presets & Toolchain Vendor Filter (R08 / R15) */
+.calc-preset-bar,
+.tc-vendor-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.calc-preset-label,
+.tc-vendor-filter-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #526071);
+  margin-right: 4px;
+}
+.tc-vendor-cell.is-vendor-focus {
+  border-color: var(--accent-primary, #0f4c81) !important;
+  background: var(--accent-primary-soft, #e8f1f8) !important;
+  box-shadow: 0 0 0 1px var(--accent-primary, #0f4c81);
+}
+.tc-vendor-cell.is-vendor-dim {
+  opacity: 0.42;
+}
+
+/* v2.4.0 Responsive & Accessibility Hardening (R17) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent-primary, #0f4c81);
+  outline-offset: 2px;
+}
+@media (max-width: 960px) {
+  .role-tracks-grid,
+  .sg-grid,
+  .stage-gallery-list.is-compact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* v2.4.0 Clean Engineering Spec Sheet Print Mode (R11) */
+@media print {
+  .app-header,
+  .app-sidebar,
+  .chapter-toc,
+  .chapter-cross-bar,
+  .chapter-pager,
+  .svg-inspect-trigger,
+  .btn-zoom,
+  #btn-copy-snippet,
+  .app-footer,
+  .reading-progress-track {
+    display: none !important;
+  }
+  .app-shell,
+  .chapter-page-grid {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+  }
+  .app-main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .chapter-section,
+  .snippet-card,
+  .diagram-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
