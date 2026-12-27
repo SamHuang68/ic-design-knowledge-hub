@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.30.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.31.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -111,7 +111,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.30.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.31.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -255,7 +255,8 @@
     let glossQuery = '';
     let lastChapterId = 'ch01';
     let currentRoute = 'home';
-    let tocObserver = null;
+    let updateTocActive = null; // Re-reads which chapter section is current; null off chapters
+    let tocPinnedId = ''; // Section last jumped to; settles ties at the end of the page
     let readObserver = null;
     let readTimer = 0;
     let hasRenderedOnce = false;
@@ -301,7 +302,6 @@
 
     const headerEl = document.querySelector('.app-header');
     let headerOffsetPx = 58;
-    let refreshTocObserver = null;
 
     /** Publishes the rendered header height; the header wraps to 2+ rows on narrow screens. */
     function syncHeaderOffset() {
@@ -309,8 +309,8 @@
       if (h > 0 && h !== headerOffsetPx) {
         headerOffsetPx = h;
         document.documentElement.style.setProperty('--header-offset', `${h}px`);
-        // ScrollSpy rootMargin depends on the header height; rebuild it after a wrap/unwrap
-        if (refreshTocObserver) refreshTocObserver();
+        // The current-section line sits below the header, so it moves after a wrap/unwrap
+        if (updateTocActive) updateTocActive();
       }
     }
 
@@ -880,48 +880,46 @@
           target.setAttribute('tabindex', '-1');
           target.focus({ preventScroll: true });
           target.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
+          // Near the end of the page a jump may not scroll at all, so update right away
+          tocPinnedId = targetId;
+          if (updateTocActive) updateTocActive();
         });
       });
 
-      refreshTocObserver = null;
-      if (tocObserver) {
-        tocObserver.disconnect();
-        tocObserver = null;
-      }
-      if (typeof global.IntersectionObserver === 'function' && tocLinks.length > 0) {
-        // The sidebar and compact TOCs list the same sections
-        const secIds = Array.from(new Set(tocLinks.map((a) => a.getAttribute('data-toc-target'))));
-        const setTocActive = (activeId) => {
-          tocLinks.forEach((a) => {
-            const isAct = a.getAttribute('data-toc-target') === activeId;
-            a.classList.toggle('is-active', isAct);
-            if (isAct) a.setAttribute('aria-current', 'location');
-            else a.removeAttribute('aria-current');
-          });
-        };
-        setTocActive(secIds[0]);
-        const tocObserverCallback = (entries) => {
-          const visible = entries.filter((e) => e.isIntersecting);
-          if (visible.length > 0) {
-            visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-            setTocActive(visible[0].target.id);
-          }
-        };
-        tocObserver = new global.IntersectionObserver(tocObserverCallback, { rootMargin: `-${headerOffsetPx + 22}px 0px -65% 0px`, threshold: 0 });
-        secIds.forEach((sid) => {
-          const secEl = document.getElementById(sid);
-          if (secEl) tocObserver.observe(secEl);
+      // The sidebar and compact TOCs list the same sections
+      const tocSections = Array.from(new Set(tocLinks.map((a) => a.getAttribute('data-toc-target'))))
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      let shownTocId = '';
+      tocPinnedId = '';
+      updateTocActive = () => {
+        if (!tocSections.length) return;
+        // Jumps land 18px below the header (scroll-padding-top), so the line sits a bit lower
+        const line = headerOffsetPx + 60;
+        const passed = tocSections.filter((sec) => sec.getBoundingClientRect().top <= line);
+        let active = passed[passed.length - 1] || tocSections[0];
+        // The closing sections are too short to ever reach the line at the end of the page
+        const atBottom = global.scrollY > 0
+          && global.scrollY + global.innerHeight >= document.documentElement.scrollHeight - 2;
+        if (atBottom) {
+          const pinned = tocSections.find((sec) => sec.id === tocPinnedId);
+          const rect = pinned ? pinned.getBoundingClientRect() : null;
+          active = rect && rect.bottom > line && rect.top < global.innerHeight
+            ? pinned
+            : tocSections[tocSections.length - 1];
+        } else if (active.id === tocPinnedId) {
+          tocPinnedId = '';
+        }
+        if (active.id === shownTocId) return;
+        shownTocId = active.id;
+        tocLinks.forEach((a) => {
+          const isAct = a.getAttribute('data-toc-target') === shownTocId;
+          a.classList.toggle('is-active', isAct);
+          if (isAct) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
         });
-        refreshTocObserver = () => {
-          if (!tocObserver) return;
-          tocObserver.disconnect();
-          tocObserver = new global.IntersectionObserver(tocObserverCallback, { rootMargin: `-${headerOffsetPx + 22}px 0px -65% 0px`, threshold: 0 });
-          secIds.forEach((sid) => {
-            const secEl = document.getElementById(sid);
-            if (secEl) tocObserver.observe(secEl);
-          });
-        };
-      }
+      };
+      updateTocActive();
     }
 
     function renderGlossaryView() {
@@ -1308,10 +1306,7 @@
       }
 
       stopReadTracking();
-      if (viewKey !== 'chapter' && tocObserver) {
-        tocObserver.disconnect();
-        tocObserver = null;
-      }
+      updateTocActive = null; // Set again when a chapter renders
 
       Object.keys(views).forEach((k) => {
         views[k].hidden = k !== viewKey;
@@ -1357,6 +1352,8 @@
                 && global.IcSignoffChecklist && typeof global.IcSignoffChecklist.focusChapterGates === 'function') {
                 global.IcSignoffChecklist.focusChapterGates(chParam);
               } else {
+                const summary = drawer.querySelector('summary');
+                if (summary) summary.focus({ preventScroll: true });
                 drawer.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
               }
             }
@@ -1402,6 +1399,7 @@
           setTimeout(() => {
             const el = document.getElementById(targetId);
             if (!el) return;
+            tocPinnedId = targetId;
             if (takesFocus) {
               // Otherwise focus stays in the header and the next Tab misses the section
               el.setAttribute('tabindex', '-1');
@@ -1646,6 +1644,7 @@
     global.addEventListener('scroll', () => {
       updateReadingProgress();
       recordScrollPosition();
+      if (updateTocActive) updateTocActive();
     }, { passive: true });
 
     // Views render after the hash changes, so the browser cannot restore the offset itself

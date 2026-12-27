@@ -224,7 +224,7 @@ window.RESEARCH_SWARM_FALLBACK = {
           "Ch 01：IC 設計產業分工（Fabless / Foundry / OSAT / IP / EDA）與完整晶片生命週期",
           "Ch 02：產品定義、PPA 目標分解（Performance / Power / Area）與系統架構探索",
           "Ch 03：SoC 系統架構：CPU/NPU/GPU、匯流排互連（AMBA AXI/CHI）與記憶體階層",
-          "Ch 04：硬體軟硬協同設計（HW/SW Co-Design）、開源矽生態（RISC-V）與 IP 重用"
+          "Ch 04：軟硬體協同設計（HW/SW Co-Design）、開源矽生態（RISC-V）與 IP 重用"
         ]
       },
       {

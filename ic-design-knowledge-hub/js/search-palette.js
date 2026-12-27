@@ -827,30 +827,52 @@
   }
 
   /**
-   * Highlights matching query substrings inside plain text safely.
+   * Highlights matching query substrings inside plain text safely. Follows the same rules as
+   * matching: case, full-width forms and hyphens are ignored, so "sign-off" marks "signoff".
    * @param {string} text Plain display string.
    * @param {string} rawQuery Current search query.
    * @return {string} Safe HTML string with <mark> highlights.
    */
   function highlightText(text, rawQuery) {
-    const cleanText = String(text || '');
-    const tokens = normalizeText(rawQuery)
-      .trim()
+    const chars = Array.from(String(text || ''));
+    const tokens = dropHyphens(normalizeText(rawQuery))
       .split(/\s+/)
-      .filter((t) => t.length >= 2)
-      .sort((a, b) => b.length - a.length);
+      .filter((t) => t.length >= 2);
 
     if (!tokens.length) {
-      return escapeHtml(cleanText);
+      return escapeHtml(chars.join(''));
     }
 
-    const escapedTokens = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    const regex = new RegExp(`(${escapedTokens.join('|')})`, 'gi');
-    const parts = cleanText.split(regex);
+    // Folding can drop or expand characters, so remember which one each folded unit came from
+    let folded = '';
+    const sourceIdx = [];
+    chars.forEach((ch, idx) => {
+      const unit = dropHyphens(normalizeText(ch));
+      folded += unit;
+      for (let i = 0; i < unit.length; i++) {
+        sourceIdx.push(idx);
+      }
+    });
 
-    return parts.map((part, idx) => (
-      idx % 2 === 1 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)
-    )).join('');
+    const marked = new Array(chars.length).fill(false);
+    tokens.forEach((token) => {
+      let at = folded.indexOf(token);
+      while (at >= 0) {
+        marked.fill(true, sourceIdx[at], sourceIdx[at + token.length - 1] + 1);
+        at = folded.indexOf(token, at + token.length);
+      }
+    });
+
+    let html = '';
+    let start = 0;
+    for (let i = 1; i <= chars.length; i++) {
+      if (i === chars.length || marked[i] !== marked[start]) {
+        const part = escapeHtml(chars.slice(start, i).join(''));
+        html += marked[start] ? `<mark>${part}</mark>` : part;
+        start = i;
+      }
+    }
+    return html;
   }
 
   /**

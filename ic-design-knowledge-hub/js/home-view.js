@@ -373,10 +373,10 @@
       {
         id: 'frontend',
         code: isEn ? 'Domain I · Front-End & Verification' : '領域一 · 前端架構、RTL 與驗證',
-        title: isEn ? 'Architecture, Synthesizable RTL, Verification & DFT' : '製程架構、RTL 設計、驗證閉環與可測性',
+        title: isEn ? 'Architecture, Synthesizable RTL, Verification & DFT' : '系統架構、可合成 RTL、驗證閉環與可測性',
         summary: isEn
-          ? 'Covers Ch 01–12 across CMOS/GAA physics, SoC microarchitecture, synthesizable SystemVerilog, CDC/UPF low-power intent, UVM/SVA, Formal LEC, and Scan ATPG.'
-          : '統整 Ch 01–12：涵蓋 FinFET/GAA 製程物理、SoC 微架構、可合成 SystemVerilog RTL、CDC/UPF 低功耗意圖、UVM/SVA 驗證、Formal LEC 與 Scan ATPG。',
+          ? 'Covers Ch 01–12 across the IC value chain, SoC architecture, CMOS logic and timing, synthesizable SystemVerilog, CDC/UPF low-power intent, UVM/SVA, Formal LEC, and Scan ATPG.'
+          : '統整 Ch 01–12：涵蓋產業分工、SoC 架構、CMOS 邏輯與時序、可合成 SystemVerilog RTL、CDC/UPF 低功耗意圖、UVM/SVA 驗證、Formal LEC 與 Scan ATPG。',
         img: './assets/img/domain-frontend-rtl.jpg',
         alt: isEn ? 'Isometric silicon logic datapath, clock tree and digital waveforms' : '前端矽邏輯資料路徑、時脈樹與數位驗證波形等角剖面視覺圖',
         pillars: ['P1', 'P2', 'P3'],
@@ -583,6 +583,9 @@
       el.classList.remove('is-highlighted');
     });
     card.classList.add('is-highlighted');
+    // Move keyboard focus too, so the next Tab reaches this pillar's chapters
+    card.setAttribute('tabindex', '-1');
+    card.focus({ preventScroll: true });
     card.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
     global.setTimeout(() => {
       card.classList.remove('is-highlighted');

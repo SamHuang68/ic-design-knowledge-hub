@@ -697,6 +697,9 @@
       card.classList.remove('is-highlighted');
     });
     el.classList.add('is-highlighted');
+    // Move keyboard focus too, so the next Tab continues from the card
+    el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
     el.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
     global.setTimeout(() => {
       el.classList.remove('is-highlighted');

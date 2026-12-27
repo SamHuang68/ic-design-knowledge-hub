@@ -182,7 +182,7 @@
       "corePrinciples": [
         {
           "heading": "Top-Down 預算分解與 Bottom-Up 估算閉環",
-          "explanation": "優秀的架構規劃必須同時驅動兩條資料流：由產品規格出發的 Top-Down 預算將晶片總面積、總功耗與端到端延遲拆解至 CPU、NPU、GPU、互連與 IO 各子系統；同時由前代矽片數據、綜合預估與 SRAM 編譯器報告進行 Bottom-Up 疊加。兩者之間的差額即為風險缺口，架構師須於 RTL 展開前透過演算法簡化、製程選項調整或規格折衝消弭缺口，並保留 10% 至 15% 作為後端實作裕度（Guardband）。"
+          "explanation": "優秀的架構規劃必須同時驅動兩條資料流：由產品規格出發的 Top-Down 預算將晶片總面積、總功耗與端到端延遲拆解至 CPU、NPU、GPU、互連與 IO 各子系統；同時由前代矽片數據、合成預估與 SRAM 編譯器報告進行 Bottom-Up 疊加。兩者之間的差額即為風險缺口，架構師須於 RTL 展開前透過演算法簡化、製程選項調整或規格折衝消弭缺口，並保留 10% 至 15% 作為後端實作裕度（Guardband）。"
         },
         {
           "heading": "PPA 三維帕累托邊界與熱設計功耗約束",
@@ -451,10 +451,10 @@
       "id": "ch04",
       "number": "04",
       "pillar": "P1",
-      "titleZh": "硬體軟硬協同設計（HW/SW Co-Design）、開源矽生態（RISC-V）與 IP 重用",
+      "titleZh": "軟硬體協同設計（HW/SW Co-Design）、開源矽生態（RISC-V）與 IP 重用",
       "titleEn": "Hardware-Software Co-Design, RISC-V Ecosystem, and IP Reuse",
       "tagline": "以標準化介面契約與早期虛擬平台打通軟體、開源指令集與跨世代 IP 重用",
-      "summary": "先進晶片往往包含數百萬行韌體與驅動程式碼，若等到實體矽片回片才啟動軟體開發，將錯失數季市場窗口。本章探討硬體軟硬協同設計（HW/SW Co-Design）的切分原則與左移（Shift-Left）虛擬驗證策略，解析如何透過 IP-XACT 與 SystemRDL 建立單一真值源達成高效率 IP 重用，並介紹以 RISC-V 與 OpenTitan 為代表的開源矽生態如何重塑客製化處理器與安全子系統開發模式。",
+      "summary": "先進晶片往往包含數百萬行韌體與驅動程式碼，若等到實體矽片回片才啟動軟體開發，將錯失數季市場窗口。本章探討軟硬體協同設計（HW/SW Co-Design）的切分原則與左移（Shift-Left）虛擬驗證策略，解析如何透過 IP-XACT 與 SystemRDL 建立單一真值源達成高效率 IP 重用，並介紹以 RISC-V 與 OpenTitan 為代表的開源矽生態如何重塑客製化處理器與安全子系統開發模式。",
       "handoff": {
         "upstreamInputs": [
           "演算法黃金參考模型（C/C++/Python Golden Model）與效能熱點剖析報告",
@@ -513,7 +513,7 @@
         },
         {
           "step": "4. 軟硬協同驗證與原型點亮（Co-Simulation & FPGA Prototyping）",
-          "detail": "透過 RTL/C 協同模擬（DPI-C）、硬體仿真器（Emulation）與 FPGA 原型板執行真實作業系統與應用堆疊，在 Tape-Out 前攔截介面與效能缺陷。"
+          "detail": "透過 RTL/C 協同模擬（DPI-C）、硬體模擬器（Emulation）與 FPGA 原型板執行真實作業系統與應用堆疊，在 Tape-Out 前攔截介面與效能缺陷。"
         }
       ],
       "tradeoffs": [
@@ -742,7 +742,7 @@
         "upstreamInputs": [
           "模組微架構規格書（MAS）含延遲、吞吐量與緩衝深度目標",
           "上下游介面握手協議規格（Valid/Ready、Credit-Based 或 AXI Stream）",
-          "目標時脈頻率、標準元件庫與早期綜合約束（SDC）",
+          "目標時脈頻率、標準元件庫與早期合成約束（SDC）",
           "團隊 SystemVerilog 編碼與命名規範"
         ],
         "downstreamOutputs": [

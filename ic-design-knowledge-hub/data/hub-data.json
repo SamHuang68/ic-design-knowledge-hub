@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.30.0",
+  "version": "2.31.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T11:07:51.011Z",
+  "generatedUtc": "2026-12-27T11:19:43.295Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -1220,7 +1220,7 @@
       "corePrinciples": [
         {
           "heading": "Top-Down 預算分解與 Bottom-Up 估算閉環",
-          "explanation": "優秀的架構規劃必須同時驅動兩條資料流：由產品規格出發的 Top-Down 預算將晶片總面積、總功耗與端到端延遲拆解至 CPU、NPU、GPU、互連與 IO 各子系統；同時由前代矽片數據、綜合預估與 SRAM 編譯器報告進行 Bottom-Up 疊加。兩者之間的差額即為風險缺口，架構師須於 RTL 展開前透過演算法簡化、製程選項調整或規格折衝消弭缺口，並保留 10% 至 15% 作為後端實作裕度（Guardband）。"
+          "explanation": "優秀的架構規劃必須同時驅動兩條資料流：由產品規格出發的 Top-Down 預算將晶片總面積、總功耗與端到端延遲拆解至 CPU、NPU、GPU、互連與 IO 各子系統；同時由前代矽片數據、合成預估與 SRAM 編譯器報告進行 Bottom-Up 疊加。兩者之間的差額即為風險缺口，架構師須於 RTL 展開前透過演算法簡化、製程選項調整或規格折衝消弭缺口，並保留 10% 至 15% 作為後端實作裕度（Guardband）。"
         },
         {
           "heading": "PPA 三維帕累托邊界與熱設計功耗約束",
@@ -1749,10 +1749,10 @@
       "id": "ch04",
       "number": "04",
       "pillar": "P1",
-      "titleZh": "硬體軟硬協同設計（HW/SW Co-Design）、開源矽生態（RISC-V）與 IP 重用",
+      "titleZh": "軟硬體協同設計（HW/SW Co-Design）、開源矽生態（RISC-V）與 IP 重用",
       "titleEn": "Hardware-Software Co-Design, RISC-V Ecosystem, and IP Reuse",
       "tagline": "以標準化介面契約與早期虛擬平台打通軟體、開源指令集與跨世代 IP 重用",
-      "summary": "先進晶片往往包含數百萬行韌體與驅動程式碼，若等到實體矽片回片才啟動軟體開發，將錯失數季市場窗口。本章探討硬體軟硬協同設計（HW/SW Co-Design）的切分原則與左移（Shift-Left）虛擬驗證策略，解析如何透過 IP-XACT 與 SystemRDL 建立單一真值源達成高效率 IP 重用，並介紹以 RISC-V 與 OpenTitan 為代表的開源矽生態如何重塑客製化處理器與安全子系統開發模式。",
+      "summary": "先進晶片往往包含數百萬行韌體與驅動程式碼，若等到實體矽片回片才啟動軟體開發，將錯失數季市場窗口。本章探討軟硬體協同設計（HW/SW Co-Design）的切分原則與左移（Shift-Left）虛擬驗證策略，解析如何透過 IP-XACT 與 SystemRDL 建立單一真值源達成高效率 IP 重用，並介紹以 RISC-V 與 OpenTitan 為代表的開源矽生態如何重塑客製化處理器與安全子系統開發模式。",
       "handoff": {
         "upstreamInputs": [
           "演算法黃金參考模型（C/C++/Python Golden Model）與效能熱點剖析報告",
@@ -1811,7 +1811,7 @@
         },
         {
           "step": "4. 軟硬協同驗證與原型點亮（Co-Simulation & FPGA Prototyping）",
-          "detail": "透過 RTL/C 協同模擬（DPI-C）、硬體仿真器（Emulation）與 FPGA 原型板執行真實作業系統與應用堆疊，在 Tape-Out 前攔截介面與效能缺陷。"
+          "detail": "透過 RTL/C 協同模擬（DPI-C）、硬體模擬器（Emulation）與 FPGA 原型板執行真實作業系統與應用堆疊，在 Tape-Out 前攔截介面與效能缺陷。"
         }
       ],
       "tradeoffs": [
@@ -2287,7 +2287,7 @@
         "upstreamInputs": [
           "模組微架構規格書（MAS）含延遲、吞吐量與緩衝深度目標",
           "上下游介面握手協議規格（Valid/Ready、Credit-Based 或 AXI Stream）",
-          "目標時脈頻率、標準元件庫與早期綜合約束（SDC）",
+          "目標時脈頻率、標準元件庫與早期合成約束（SDC）",
           "團隊 SystemVerilog 編碼與命名規範"
         ],
         "downstreamOutputs": [
@@ -3400,7 +3400,7 @@
       "titleZh": "UVM 驗證方法學、約束隨機驗證（CRV）與覆蓋率收斂（Code / Functional Coverage）",
       "titleEn": "UVM Methodology, Constrained-Random Verification, and Coverage Closure",
       "tagline": "以標準化可重用 UVM 元件、約束求解器與覆蓋率導向閉環，系統性探索龐大狀態空間並量化驗證完備度。",
-      "summary": "面對數億電晶體與錯綜複雜的並發互動，人工編寫定向測試已無法覆蓋隱蔽的角案例（Corner Cases）。本章深入探討 IEEE 1800.2 統一驗證方法學（UVM）的元件階層、執行階段同步（Phasing）與交易級建模（TLM）介面，說明如何結合約束隨機驗證（CRV）與暫存器抽象層（RAL）高效生成合法且多樣的壓力激勵，並以程式碼覆蓋率與功能覆蓋率雙軌驅動閉環收斂，建立具備垂直重用能力的企業級驗證架構。",
+      "summary": "面對數億電晶體與錯綜複雜的並發互動，人工編寫定向測試已無法覆蓋隱蔽的角案例（Corner Cases）。本章深入探討 IEEE 1800.2 通用驗證方法學（UVM）的元件階層、執行階段同步（Phasing）與交易級建模（TLM）介面，說明如何結合約束隨機驗證（CRV）與暫存器抽象層（RAL）高效生成合法且多樣的壓力激勵，並以程式碼覆蓋率與功能覆蓋率雙軌驅動閉環收斂，建立具備垂直重用能力的企業級驗證架構。",
       "handoff": {
         "upstreamInputs": [
           "已審查之驗證計畫與覆蓋率目標（vPlan & Coverage Targets）",
@@ -4351,7 +4351,7 @@
           "title": "未對 CDC 同步器與 Clock Gating 元件設定 Don't-Touch / Size-Only",
           "symptom": "合成後雙級同步器被最佳化為普通無抗亞穩態（Metastability-Hardened）正反器，或兩個同步正反器之間被插入組合邏輯與緩衝器。",
           "rootCause": "合成工具為追求面積或時序最佳化，將標準同步器視為一般暫存器進行重組、複製（Cloning）或跨層級合併。",
-          "prevention": "對所有 CDC Synchronizer Cell、Reset Synchronizer、ICG 與客製化模擬介面路徑明確施加 set_dont_touch 或 set_size_only 屬性，並於 LEC 與 CDC 工具中執行 Post-Synthesis 複檢。"
+          "prevention": "對所有 CDC Synchronizer Cell、Reset Synchronizer、ICG 與客製化類比介面路徑明確施加 set_dont_touch 或 set_size_only 屬性，並於 LEC 與 CDC 工具中執行 Post-Synthesis 複檢。"
         },
         {
           "title": "RTL 撰寫疏漏引發隱性 Latch 或組合迴路（Combinational Loop）",
@@ -5777,7 +5777,7 @@
           "title": "Charge Pump 上下拉電流不匹配產生高參考雜散（Reference Spur）",
           "symptom": "PLL 鎖定後頻譜儀在載波兩側 f_0 +/- f_ref 處出現高於規格的雜散峰，導致高速介面眼圖閉合。",
           "rootCause": "Charge Pump 的 Up/Down 電流在輸出電壓接近電源軌時失配，加上開關時脈饋通（Clock Feedthrough），在 VCO 控制電壓上產生週期性紋波。",
-          "prevention": "採用具回授緩衝器的 Charge Pump 拓撲維持充放電電流匹配，並在迴路濾波器加入三階極點電容 C2（約 C1 的 1/10）濾除高頻紋波。"
+          "prevention": "採用具回授緩衝器的 Charge Pump 拓撲維持充放電電流匹配，並在迴路濾波器加入電容 C2（約 C1 的 1/10）形成迴路的第三個極點，濾除高頻紋波。"
         },
         {
           "title": "LDO 在極輕載（No-Load）或軟啟動期間發生振盪",
@@ -5795,7 +5795,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Charge-Pump PLL 閉迴路架構與雜訊傳遞特性",
-        "caption": "展示 PFD、Charge Pump、三階迴路濾波器、VCO 與除頻器回授路徑，標示參考雜訊低通與 VCO 雜訊高通的頻譜互補關係。",
+        "caption": "展示 PFD、Charge Pump、二階迴路濾波器（R1、C1、C2，構成三階迴路）、VCO 與除頻器回授路徑，標示參考雜訊低通與 VCO 雜訊高通的頻譜互補關係。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -5925,7 +5925,7 @@
             "title": "Charge-Pump Up/Down Current Mismatch Causing High Reference Spurs",
             "symptom": "Once locked, spectrum measurements reveal excessive spurious tones at f_0 +/- f_ref that close high-speed interface eye diagrams.",
             "rootCause": "Up and down charge-pump currents mismatch near supply rails, and switch clock feedthrough injects periodic ripple onto the VCO control voltage.",
-            "prevention": "Use a unity-gain feedback-buffered charge pump to enforce up/down current matching, and add a third-order loop-filter pole capacitor C2 (~1/10 of C1) to attenuate high-frequency ripple."
+            "prevention": "Use a unity-gain feedback-buffered charge pump to enforce up/down current matching, and add loop-filter capacitor C2 (~1/10 of C1), which forms the loop's third pole, to attenuate high-frequency ripple."
           },
           {
             "title": "LDO Oscillation Under Ultra-Light Load (No-Load) or Soft-Start",
@@ -5943,7 +5943,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Charge-Pump PLL Closed-Loop Architecture and Noise Transfer Characteristics",
-          "caption": "Shows the PFD, Charge Pump, third-order loop filter, VCO, and feedback divider, highlighting low-pass reference noise transfer and high-pass VCO noise suppression.",
+          "caption": "Shows the PFD, Charge Pump, second-order loop filter (R1, C1, C2; third-order loop), VCO, and feedback divider, highlighting low-pass reference noise transfer and high-pass VCO noise suppression.",
           "nodes": [
             "Reference Clock (f_ref)",
             "PFD (Phase-Freq Detector)",
@@ -7134,11 +7134,11 @@
         },
         {
           "heading": "跨 Split Lots 特性量測（Silicon-to-SPICE Correlation）",
-          "explanation": "單一晶圓樣品僅代表特定製程點，無法保證大規模量產覆蓋所有工藝變異。特性量測團隊須向晶圓廠申請刻意調整製程參數的 Skew / Split Lots（如 Fast-Fast、Slow-Slow、Fast-Slow 等），搭配溫控機台（Thermal Stream）在極端低高溫下量測 Vmin、Fmax、漏電、PLL Jitter 與 ADC ENOB，並將實測值與簽核階段的 STA/SPICE 模型進行 Silicon-to-SPICE Correlation。此比對不僅用於定案最終 Datasheet，更決定下一代設計的 Margin 設定是否過於保守或不足。"
+          "explanation": "單一晶圓樣品僅代表特定製程點，無法保證大規模量產覆蓋所有製程變異。特性量測團隊須向晶圓廠申請刻意調整製程參數的 Skew / Split Lots（如 Fast-Fast、Slow-Slow、Fast-Slow 等），搭配溫控機台（Thermal Stream）在極端低高溫下量測 Vmin、Fmax、漏電、PLL Jitter 與 ADC ENOB，並將實測值與簽核階段的 STA/SPICE 模型進行 Silicon-to-SPICE Correlation。此比對不僅用於定案最終 Datasheet，更決定下一代設計的 Margin 設定是否過於保守或不足。"
         },
         {
           "heading": "加速壽命可靠度認證（HTOL）與靜電防護（ESD / Latch-up）",
-          "explanation": "晶片必須證明在實際服役 5–15 年內維持極低失效率（FIT，每十億元件小時的失效次數）。HTOL（高溫動態壽命測試）利用高溫（如 125 C）與高壓（如 1.1x–1.2x VDD）加速電遷移（EM）、熱載子注入（HCI）、偏壓溫度不穩定性（BTI）與時間相依介電擊穿（TDDB）等退化機制，依 Arrhenius 與電壓加速模型換算等效壽命。此外，所有腳位須通過 ESD（人體放電模式 HBM 與帶電元件模式 CDM）以及防寄生矽控整流器觸發的 Latch-up 認證，方能取得量產放行（Production Release）。"
+          "explanation": "晶片必須證明在實際服役 5–15 年內維持極低失效率（FIT，每十億元件小時的失效次數）。HTOL（高溫操作壽命測試）利用高溫（如 125 C）與高壓（如 1.1x–1.2x VDD）加速電遷移（EM）、熱載子注入（HCI）、偏壓溫度不穩定性（BTI）與時間相依介電擊穿（TDDB）等退化機制，依 Arrhenius 與電壓加速模型換算等效壽命。此外，所有腳位須通過 ESD（人體放電模式 HBM 與帶電元件模式 CDM）以及防寄生矽控整流器觸發的 Latch-up 認證，方能取得量產放行（Production Release）。"
         }
       ],
       "equations": [
@@ -7376,7 +7376,7 @@
       "titleZh": "EDA 工具生態、AI 輔助 IC 設計（AI-EDA）與工程師角色能力地圖",
       "titleEn": "EDA Tool Ecosystem, AI-Assisted IC Design (AI-EDA), and IC Engineer Competency Map",
       "tagline": "透視支撐百億電晶體設計的自動化工具鏈、AI 驅動最佳化新浪潮，以及跨領域 IC 工程師的職涯進階路徑。",
-      "summary": "現代晶片動輒整合數百億顆電晶體，唯有高度自動化的 EDA（Electronic Design Automation）工具鏈方能實現設計、驗證與物理簽核。本章總覽商業 EDA 三巨頭與開源矽（Open Silicon / OpenROAD）生態系如何覆蓋從架構到 Tape-out 的完整流派；深入解析 AI-EDA 在強化學習樓層規劃（Floorplanning）、數位 P&R 參數自動探索、類比尺寸最佳化與驗證覆蓋率加速的實際能力與簽核邊界；最後繪製完整的 IC 工程師角色能力地圖，連結全書六大支柱與職涯發展座標。",
+      "summary": "現代晶片動輒整合數百億顆電晶體，唯有高度自動化的 EDA（Electronic Design Automation）工具鏈方能實現設計、驗證與物理簽核。本章總覽商業 EDA 三巨頭與開源矽（Open Silicon / OpenROAD）生態系如何覆蓋從架構到 Tape-out 的完整流程；深入解析 AI-EDA 在強化學習樓層規劃（Floorplanning）、數位 P&R 參數自動探索、類比尺寸最佳化與驗證覆蓋率加速的實際能力與簽核邊界；最後繪製完整的 IC 工程師角色能力地圖，連結全書六大支柱與職涯發展座標。",
       "handoff": {
         "upstreamInputs": [
           "Foundry PDK、標準元件庫（Standard Cell Library）與製程簽核規則（Foundry Golden Signoff Deck）",

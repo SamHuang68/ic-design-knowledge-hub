@@ -247,7 +247,7 @@
           "title": "Charge Pump 上下拉電流不匹配產生高參考雜散（Reference Spur）",
           "symptom": "PLL 鎖定後頻譜儀在載波兩側 f_0 +/- f_ref 處出現高於規格的雜散峰，導致高速介面眼圖閉合。",
           "rootCause": "Charge Pump 的 Up/Down 電流在輸出電壓接近電源軌時失配，加上開關時脈饋通（Clock Feedthrough），在 VCO 控制電壓上產生週期性紋波。",
-          "prevention": "採用具回授緩衝器的 Charge Pump 拓撲維持充放電電流匹配，並在迴路濾波器加入三階極點電容 C2（約 C1 的 1/10）濾除高頻紋波。"
+          "prevention": "採用具回授緩衝器的 Charge Pump 拓撲維持充放電電流匹配，並在迴路濾波器加入電容 C2（約 C1 的 1/10）形成迴路的第三個極點，濾除高頻紋波。"
         },
         {
           "title": "LDO 在極輕載（No-Load）或軟啟動期間發生振盪",
@@ -265,7 +265,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Charge-Pump PLL 閉迴路架構與雜訊傳遞特性",
-        "caption": "展示 PFD、Charge Pump、三階迴路濾波器、VCO 與除頻器回授路徑，標示參考雜訊低通與 VCO 雜訊高通的頻譜互補關係。",
+        "caption": "展示 PFD、Charge Pump、二階迴路濾波器（R1、C1、C2，構成三階迴路）、VCO 與除頻器回授路徑，標示參考雜訊低通與 VCO 雜訊高通的頻譜互補關係。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -896,11 +896,11 @@
         },
         {
           "heading": "跨 Split Lots 特性量測（Silicon-to-SPICE Correlation）",
-          "explanation": "單一晶圓樣品僅代表特定製程點，無法保證大規模量產覆蓋所有工藝變異。特性量測團隊須向晶圓廠申請刻意調整製程參數的 Skew / Split Lots（如 Fast-Fast、Slow-Slow、Fast-Slow 等），搭配溫控機台（Thermal Stream）在極端低高溫下量測 Vmin、Fmax、漏電、PLL Jitter 與 ADC ENOB，並將實測值與簽核階段的 STA/SPICE 模型進行 Silicon-to-SPICE Correlation。此比對不僅用於定案最終 Datasheet，更決定下一代設計的 Margin 設定是否過於保守或不足。"
+          "explanation": "單一晶圓樣品僅代表特定製程點，無法保證大規模量產覆蓋所有製程變異。特性量測團隊須向晶圓廠申請刻意調整製程參數的 Skew / Split Lots（如 Fast-Fast、Slow-Slow、Fast-Slow 等），搭配溫控機台（Thermal Stream）在極端低高溫下量測 Vmin、Fmax、漏電、PLL Jitter 與 ADC ENOB，並將實測值與簽核階段的 STA/SPICE 模型進行 Silicon-to-SPICE Correlation。此比對不僅用於定案最終 Datasheet，更決定下一代設計的 Margin 設定是否過於保守或不足。"
         },
         {
           "heading": "加速壽命可靠度認證（HTOL）與靜電防護（ESD / Latch-up）",
-          "explanation": "晶片必須證明在實際服役 5–15 年內維持極低失效率（FIT，每十億元件小時的失效次數）。HTOL（高溫動態壽命測試）利用高溫（如 125 C）與高壓（如 1.1x–1.2x VDD）加速電遷移（EM）、熱載子注入（HCI）、偏壓溫度不穩定性（BTI）與時間相依介電擊穿（TDDB）等退化機制，依 Arrhenius 與電壓加速模型換算等效壽命。此外，所有腳位須通過 ESD（人體放電模式 HBM 與帶電元件模式 CDM）以及防寄生矽控整流器觸發的 Latch-up 認證，方能取得量產放行（Production Release）。"
+          "explanation": "晶片必須證明在實際服役 5–15 年內維持極低失效率（FIT，每十億元件小時的失效次數）。HTOL（高溫操作壽命測試）利用高溫（如 125 C）與高壓（如 1.1x–1.2x VDD）加速電遷移（EM）、熱載子注入（HCI）、偏壓溫度不穩定性（BTI）與時間相依介電擊穿（TDDB）等退化機制，依 Arrhenius 與電壓加速模型換算等效壽命。此外，所有腳位須通過 ESD（人體放電模式 HBM 與帶電元件模式 CDM）以及防寄生矽控整流器觸發的 Latch-up 認證，方能取得量產放行（Production Release）。"
         }
       ],
       "equations": [
@@ -1011,7 +1011,7 @@
       "titleZh": "EDA 工具生態、AI 輔助 IC 設計（AI-EDA）與工程師角色能力地圖",
       "titleEn": "EDA Tool Ecosystem, AI-Assisted IC Design (AI-EDA), and IC Engineer Competency Map",
       "tagline": "透視支撐百億電晶體設計的自動化工具鏈、AI 驅動最佳化新浪潮，以及跨領域 IC 工程師的職涯進階路徑。",
-      "summary": "現代晶片動輒整合數百億顆電晶體，唯有高度自動化的 EDA（Electronic Design Automation）工具鏈方能實現設計、驗證與物理簽核。本章總覽商業 EDA 三巨頭與開源矽（Open Silicon / OpenROAD）生態系如何覆蓋從架構到 Tape-out 的完整流派；深入解析 AI-EDA 在強化學習樓層規劃（Floorplanning）、數位 P&R 參數自動探索、類比尺寸最佳化與驗證覆蓋率加速的實際能力與簽核邊界；最後繪製完整的 IC 工程師角色能力地圖，連結全書六大支柱與職涯發展座標。",
+      "summary": "現代晶片動輒整合數百億顆電晶體，唯有高度自動化的 EDA（Electronic Design Automation）工具鏈方能實現設計、驗證與物理簽核。本章總覽商業 EDA 三巨頭與開源矽（Open Silicon / OpenROAD）生態系如何覆蓋從架構到 Tape-out 的完整流程；深入解析 AI-EDA 在強化學習樓層規劃（Floorplanning）、數位 P&R 參數自動探索、類比尺寸最佳化與驗證覆蓋率加速的實際能力與簽核邊界；最後繪製完整的 IC 工程師角色能力地圖，連結全書六大支柱與職涯發展座標。",
       "handoff": {
         "upstreamInputs": [
           "Foundry PDK、標準元件庫（Standard Cell Library）與製程簽核規則（Foundry Golden Signoff Deck）",

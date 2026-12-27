@@ -161,7 +161,7 @@
       "titleZh": "UVM 驗證方法學、約束隨機驗證（CRV）與覆蓋率收斂（Code / Functional Coverage）",
       "titleEn": "UVM Methodology, Constrained-Random Verification, and Coverage Closure",
       "tagline": "以標準化可重用 UVM 元件、約束求解器與覆蓋率導向閉環，系統性探索龐大狀態空間並量化驗證完備度。",
-      "summary": "面對數億電晶體與錯綜複雜的並發互動，人工編寫定向測試已無法覆蓋隱蔽的角案例（Corner Cases）。本章深入探討 IEEE 1800.2 統一驗證方法學（UVM）的元件階層、執行階段同步（Phasing）與交易級建模（TLM）介面，說明如何結合約束隨機驗證（CRV）與暫存器抽象層（RAL）高效生成合法且多樣的壓力激勵，並以程式碼覆蓋率與功能覆蓋率雙軌驅動閉環收斂，建立具備垂直重用能力的企業級驗證架構。",
+      "summary": "面對數億電晶體與錯綜複雜的並發互動，人工編寫定向測試已無法覆蓋隱蔽的角案例（Corner Cases）。本章深入探討 IEEE 1800.2 通用驗證方法學（UVM）的元件階層、執行階段同步（Phasing）與交易級建模（TLM）介面，說明如何結合約束隨機驗證（CRV）與暫存器抽象層（RAL）高效生成合法且多樣的壓力激勵，並以程式碼覆蓋率與功能覆蓋率雙軌驅動閉環收斂，建立具備垂直重用能力的企業級驗證架構。",
       "handoff": {
         "upstreamInputs": [
           "已審查之驗證計畫與覆蓋率目標（vPlan & Coverage Targets）",

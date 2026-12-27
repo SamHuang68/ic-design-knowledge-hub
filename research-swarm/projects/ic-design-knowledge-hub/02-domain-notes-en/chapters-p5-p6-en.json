@@ -224,7 +224,7 @@
           "title": "Charge-Pump Up/Down Current Mismatch Causing High Reference Spurs",
           "symptom": "Once locked, spectrum measurements reveal excessive spurious tones at f_0 +/- f_ref that close high-speed interface eye diagrams.",
           "rootCause": "Up and down charge-pump currents mismatch near supply rails, and switch clock feedthrough injects periodic ripple onto the VCO control voltage.",
-          "prevention": "Use a unity-gain feedback-buffered charge pump to enforce up/down current matching, and add a third-order loop-filter pole capacitor C2 (~1/10 of C1) to attenuate high-frequency ripple."
+          "prevention": "Use a unity-gain feedback-buffered charge pump to enforce up/down current matching, and add loop-filter capacitor C2 (~1/10 of C1), which forms the loop's third pole, to attenuate high-frequency ripple."
         },
         {
           "title": "LDO Oscillation Under Ultra-Light Load (No-Load) or Soft-Start",
@@ -242,7 +242,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Charge-Pump PLL Closed-Loop Architecture and Noise Transfer Characteristics",
-        "caption": "Shows the PFD, Charge Pump, third-order loop filter, VCO, and feedback divider, highlighting low-pass reference noise transfer and high-pass VCO noise suppression.",
+        "caption": "Shows the PFD, Charge Pump, second-order loop filter (R1, C1, C2; third-order loop), VCO, and feedback divider, highlighting low-pass reference noise transfer and high-pass VCO noise suppression.",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",

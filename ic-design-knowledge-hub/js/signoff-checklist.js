@@ -276,6 +276,9 @@
       return;
     }
     matches.forEach((row) => row.classList.add('is-highlighted'));
+    // Move keyboard focus too; the button that led here is gone with the previous page
+    const firstBox = matches[0].querySelector('input');
+    if (firstBox) firstBox.focus({ preventScroll: true });
     matches[0].scrollIntoView({ behavior: (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
     global.setTimeout(() => {
       matches.forEach((row) => row.classList.remove('is-highlighted'));

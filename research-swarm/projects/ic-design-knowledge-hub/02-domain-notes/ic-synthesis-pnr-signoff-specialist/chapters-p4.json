@@ -120,7 +120,7 @@
           "title": "未對 CDC 同步器與 Clock Gating 元件設定 Don't-Touch / Size-Only",
           "symptom": "合成後雙級同步器被最佳化為普通無抗亞穩態（Metastability-Hardened）正反器，或兩個同步正反器之間被插入組合邏輯與緩衝器。",
           "rootCause": "合成工具為追求面積或時序最佳化，將標準同步器視為一般暫存器進行重組、複製（Cloning）或跨層級合併。",
-          "prevention": "對所有 CDC Synchronizer Cell、Reset Synchronizer、ICG 與客製化模擬介面路徑明確施加 set_dont_touch 或 set_size_only 屬性，並於 LEC 與 CDC 工具中執行 Post-Synthesis 複檢。"
+          "prevention": "對所有 CDC Synchronizer Cell、Reset Synchronizer、ICG 與客製化類比介面路徑明確施加 set_dont_touch 或 set_size_only 屬性，並於 LEC 與 CDC 工具中執行 Post-Synthesis 複檢。"
         },
         {
           "title": "RTL 撰寫疏漏引發隱性 Latch 或組合迴路（Combinational Loop）",
