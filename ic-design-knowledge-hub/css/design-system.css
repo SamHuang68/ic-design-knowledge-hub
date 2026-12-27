@@ -71,6 +71,8 @@
 
   /* Shell Geometry */
   --header-height: 58px;
+  /* Rendered header height; app.js updates it when the header wraps to more rows */
+  --header-offset: var(--header-height);
   --sidebar-width: 264px;
   --toc-width: 210px;
   --view-max: 1240px;
@@ -143,6 +145,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-offset) + 18px);
   text-size-adjust: 100%;
 }
 
@@ -462,7 +465,7 @@ pre {
 .app-shell {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100vh - var(--header-offset));
   transition: grid-template-columns var(--dur-base) var(--ease-standard);
 }
 
@@ -472,8 +475,8 @@ pre {
 
 .app-sidebar {
   position: sticky;
-  top: var(--header-height);
-  height: calc(100vh - var(--header-height));
+  top: var(--header-offset);
+  height: calc(100vh - var(--header-offset));
   overflow-y: auto;
   overflow-x: hidden;
   background: var(--bg-surface);
@@ -610,7 +613,7 @@ pre {
 .sidebar-backdrop {
   display: none;
   position: fixed;
-  inset: var(--header-height) 0 0 0;
+  inset: var(--header-offset) 0 0 0;
   background: rgba(15, 23, 42, 0.34);
   z-index: 44;
 }
@@ -620,7 +623,7 @@ pre {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100vh - var(--header-offset));
   outline: none;
 }
 
@@ -1094,7 +1097,7 @@ dialog.search-modal::backdrop {
 
   .app-sidebar {
     position: fixed;
-    top: var(--header-height);
+    top: var(--header-offset);
     left: 0;
     bottom: 0;
     width: min(296px, 84vw);

@@ -554,7 +554,31 @@
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--border-subtle);
-  scroll-margin-top: calc(var(--header-height) + 18px);
+}
+
+/* Focused by script after a TOC jump; the scroll position already shows the target */
+.chapter-section:focus {
+  outline: none;
+}
+
+/* In-page TOC for widths where the sticky sidebar TOC is hidden */
+.chapter-toc-compact {
+  display: none;
+  margin-top: 16px;
+}
+
+.chapter-toc-compact .drawer-summary {
+  padding: 10px 14px;
+}
+
+.chapter-toc-compact .drawer-body {
+  padding: 8px 14px 12px;
+}
+
+.chapter-toc-compact .toc-link {
+  margin-left: 0;
+  padding: 8px 10px;
+  font-size: 14px;
 }
 
 .chapter-section:first-of-type {
@@ -842,7 +866,7 @@
 /* Right Sticky On-Page TOC (.chapter-toc) */
 .chapter-toc {
   position: sticky;
-  top: calc(var(--header-height) + 20px);
+  top: calc(var(--header-offset) + 20px);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -1431,6 +1455,10 @@
 
   .chapter-toc {
     display: none;
+  }
+
+  .chapter-toc-compact {
+    display: block;
   }
 
   .pillar-directory-grid {
@@ -2174,6 +2202,7 @@ summary:focus-visible {
   .app-header,
   .app-sidebar,
   .chapter-toc,
+  .chapter-toc-compact,
   .chapter-sibling-bar,
   .chapter-cross-bar,
   .chapter-pager,
@@ -2214,6 +2243,15 @@ summary:focus-visible {
   }
   .data-table {
     min-width: 0 !important;
+  }
+  /* Paper cannot scroll: wrap long code lines instead of cutting them off */
+  .snippet-card,
+  .snippet-code {
+    overflow: visible !important;
+  }
+  .snippet-code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .chapter-section h2,
   .chapter-section h3 {

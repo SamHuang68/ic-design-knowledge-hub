@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.15.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.16.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -108,7 +108,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.15.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.16.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -289,6 +289,21 @@
     /** Must match the `max-width: 1024px` drawer breakpoint in the stylesheets. */
     function isDrawerLayout() {
       return global.matchMedia('(max-width: 1024px)').matches;
+    }
+
+    const headerEl = document.querySelector('.app-header');
+    let headerOffsetPx = 58;
+    let refreshTocObserver = null;
+
+    /** Publishes the rendered header height; the header wraps to 2+ rows on narrow screens. */
+    function syncHeaderOffset() {
+      const h = headerEl ? headerEl.offsetHeight : 0;
+      if (h > 0 && h !== headerOffsetPx) {
+        headerOffsetPx = h;
+        document.documentElement.style.setProperty('--header-offset', `${h}px`);
+        // ScrollSpy rootMargin depends on the header height; rebuild it after a wrap/unwrap
+        if (refreshTocObserver) refreshTocObserver();
+      }
     }
 
     function persistRead() {
@@ -578,6 +593,19 @@
         return `<li><span class="badge ${tierCls}">${esc(r.tier)}</span><span>${esc(r.citation)}</span></li>`;
       }).join('');
 
+      const tocLinksHtml = [
+        ['ch-sec-diagram', dict.sec_diagram],
+        ['ch-sec-ipo', dict.sec_ipo],
+        ['ch-sec-math', dict.sec_math],
+        snippet && ['ch-sec-snippet', lang === 'en' ? 'Industry Syntax' : '實務語法範例'],
+        ['ch-sec-principles', dict.sec_principles],
+        ['ch-sec-ppa', dict.sec_ppa],
+        debugCase && ['ch-sec-case', lang === 'en' ? 'Debug Case Study' : '實務除錯案例'],
+        ['ch-sec-refs', dict.sec_refs],
+      ].filter(Boolean)
+        .map(([id, label]) => `<a href="#${id}" class="toc-link">${esc(label)}</a>`)
+        .join('');
+
       views.chapter.innerHTML = `
         <div class="view-container">
           <nav class="chapter-breadcrumb" aria-label="${esc(dict.aria_breadcrumb)}">
@@ -601,6 +629,10 @@
                 <p class="chapter-tagline">${esc(ch.tagline)}</p>
                 ${siblingBarHtml}
                 ${crossBarHtml}
+                <details class="collapsible-drawer chapter-toc-compact">
+                  <summary class="drawer-summary"><span class="drawer-title">${esc(dict.toc_title)}</span></summary>
+                  <nav class="drawer-body" aria-label="${esc(dict.toc_title)}">${tocLinksHtml}</nav>
+                </details>
               </header>
 
               <section id="ch-sec-diagram" class="chapter-section">
@@ -670,14 +702,7 @@
 
             <aside class="chapter-toc" aria-label="${esc(dict.toc_title)}">
               <div class="toc-title">${esc(dict.toc_title)}</div>
-              <a href="#ch-sec-diagram" class="toc-link">${esc(dict.sec_diagram)}</a>
-              <a href="#ch-sec-ipo" class="toc-link">${esc(dict.sec_ipo)}</a>
-              <a href="#ch-sec-math" class="toc-link">${esc(dict.sec_math)}</a>
-              ${snippet ? `<a href="#ch-sec-snippet" class="toc-link">${lang === 'en' ? 'Industry Syntax' : '實務語法範例'}</a>` : ''}
-              <a href="#ch-sec-principles" class="toc-link">${esc(dict.sec_principles)}</a>
-              <a href="#ch-sec-ppa" class="toc-link">${esc(dict.sec_ppa)}</a>
-              ${debugCase ? `<a href="#ch-sec-case" class="toc-link">${lang === 'en' ? 'Debug Case Study' : '實務除錯案例'}</a>` : ''}
-              <a href="#ch-sec-refs" class="toc-link">${esc(dict.sec_refs)}</a>
+              ${tocLinksHtml}
             </aside>
           </div>
         </div>
@@ -726,16 +751,25 @@
         link.addEventListener('click', (ev) => {
           ev.preventDefault();
           const target = document.getElementById(link.getAttribute('href').slice(1));
-          if (target) target.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
+          if (!target) return;
+          // Collapse the compact TOC first so its height does not shift the target
+          const compactToc = link.closest('details');
+          if (compactToc) compactToc.open = false;
+          // Move keyboard focus too, so the next Tab continues from the section
+          target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+          target.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
         });
       });
 
+      refreshTocObserver = null;
       if (tocObserver) {
         tocObserver.disconnect();
         tocObserver = null;
       }
       if (typeof global.IntersectionObserver === 'function' && tocLinks.length > 0) {
-        const secIds = tocLinks.map((a) => a.getAttribute('href').slice(1));
+        // The sidebar and compact TOCs list the same sections
+        const secIds = Array.from(new Set(tocLinks.map((a) => a.getAttribute('href').slice(1))));
         const setTocActive = (activeId) => {
           tocLinks.forEach((a) => {
             const isAct = a.getAttribute('href') === `#${activeId}`;
@@ -745,17 +779,27 @@
           });
         };
         setTocActive(secIds[0]);
-        tocObserver = new global.IntersectionObserver((entries) => {
+        const tocObserverCallback = (entries) => {
           const visible = entries.filter((e) => e.isIntersecting);
           if (visible.length > 0) {
             visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
             setTocActive(visible[0].target.id);
           }
-        }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+        };
+        tocObserver = new global.IntersectionObserver(tocObserverCallback, { rootMargin: `-${headerOffsetPx + 22}px 0px -65% 0px`, threshold: 0 });
         secIds.forEach((sid) => {
           const secEl = document.getElementById(sid);
           if (secEl) tocObserver.observe(secEl);
         });
+        refreshTocObserver = () => {
+          if (!tocObserver) return;
+          tocObserver.disconnect();
+          tocObserver = new global.IntersectionObserver(tocObserverCallback, { rootMargin: `-${headerOffsetPx + 22}px 0px -65% 0px`, threshold: 0 });
+          secIds.forEach((sid) => {
+            const secEl = document.getElementById(sid);
+            if (secEl) tocObserver.observe(secEl);
+          });
+        };
       }
     }
 
@@ -1350,6 +1394,13 @@
       sidebarBtn.setAttribute('aria-expanded', 'false');
     }
     applyTheme();
+    applyStaticI18n(); // Label lengths affect header wrapping, so localize before measuring
+    syncHeaderOffset();
+    if (headerEl && typeof global.ResizeObserver === 'function') {
+      new global.ResizeObserver(syncHeaderOffset).observe(headerEl);
+    } else {
+      global.addEventListener('resize', syncHeaderOffset);
+    }
     renderRoute();
   }
 

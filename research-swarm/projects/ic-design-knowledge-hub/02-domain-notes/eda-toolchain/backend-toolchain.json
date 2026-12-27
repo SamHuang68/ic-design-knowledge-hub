@@ -105,7 +105,7 @@
       "id": "be-pv",
       "order": 4,
       "stageZh": "實體驗證與可製造性簽核（DRC / LVS / PERC / DFM）",
-      "stageEn": "Physical Verification (DRC, LVS, Fill, and DFM)",
+      "stageEn": "Physical Verification (DRC, LVS, PERC, Fill, and DFM)",
       "chapters": ["ch16", "ch20", "ch24"],
       "goldenStandard": "Siemens EDA Calibre (nmDRC, nmLVS, PERC, YieldEnhancer)",
       "marketDominanceZh": "Siemens Calibre 幾近壟斷晶圓代工實體驗證簽核。核心壁壘在於全球 Foundry 均以專屬 SVRF/TVF 語法優先發布黃金 DRC、LVS 與 PERC 規則檔。",

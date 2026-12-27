@@ -824,7 +824,7 @@
       "flowSteps": [
         {
           "step": "1. Build Clock and Reset Matrices (Clock & Reset Matrix)",
-          "detail": "Catalog every clock source, derived divider relationship, and independent reset domain, classifying boundaries as synchronous, mesochronous/derived, or fully asynchronous."
+          "detail": "Catalog every clock source, derived divider relationship, and independent reset domain, classifying boundaries as synchronous, same-source integer-divided, or fully asynchronous."
         },
         {
           "step": "2. Instantiate Certified Synchronization Primitives (Synchronizer Selection)",
@@ -949,7 +949,7 @@
           "name": "DVFS Voltage-Frequency Scaling Cubic Power Reduction",
           "formula": "P_dyn,new / P_dyn,orig = (V_new / V_orig)² · (f_new / f_orig)",
           "variables": "V_orig, f_orig: nominal high-performance voltage and frequency; V_new, f_new: scaled low-power voltage and frequency (max frequency scales roughly with V_DD − V_th).",
-          "workedExample": "Continuing the example above, scaling the operating point from (0.80 V, 1.5 GHz) to (0.64 V, 1.0 GHz)—80% voltage and 66.7% frequency—reduces dynamic power by 0.80² × (1.0 / 1.5) ≈ 0.427, dropping P_dyn from 0.480 W to 0.205 W (a 57.3% reduction). Total energy to complete a fixed workload (Energy = Power × Time) also drops by 36%, scaling directly with V_DD²."
+          "workedExample": "Continuing the example above, scaling the operating point from (0.80 V, 1.5 GHz) to (0.64 V, 1.0 GHz)—80% voltage and 66.7% frequency—reduces dynamic power by 0.80² × (1.0 / 1.5) ≈ 0.427, dropping P_dyn from 0.480 W to 0.205 W (a 57.3% reduction). Dynamic energy to complete a fixed workload (Energy = Power × Time) also drops by 36%, scaling directly with V_DD²; leakage energy must be counted separately: the longer runtime at lower frequency increases leakage energy, while the lower V_DD reduces leakage power, so net leakage energy may rise or fall depending on process, temperature and voltage."
         }
       ],
       "flowSteps": [

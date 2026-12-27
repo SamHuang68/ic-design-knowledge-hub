@@ -11,8 +11,8 @@
       "titleEn": "Multi-Patterning Coloring, EUV Litho/OPC/LFD & CMP SmartFill",
       "matureNodePracticeZh": "28nm 以上成熟製程多採單次 DUV 曝光，僅需基本 DRC、規則式 OPC 與均勻密度假金屬填補即可滿足平坦化需求。",
       "matureNodePracticeEn": "Mature nodes (28nm+) typically rely on single-exposure DUV lithography, standard DRC, rule-based OPC, and uniform dummy metal fill for CMP planarization.",
-      "advancedRequirementZh": "16nm 以下至 7nm EUV 與 3nm/2nm GAA 特徵尺寸遠小於波長，須強制執行多重曝光著色分解（DPT/MPT）、EUV 隨機效應與光罩 3D 陰影（M3D）LFD 熱點模擬，以及寄生意識 CMP 智慧填金屬（SmartFill），以控制邊緣放置誤差（EPE）與耦合電容。",
-      "advancedRequirementEn": "At 16nm and below through 7nm EUV and 3nm/2nm GAA, feature pitches fall far below optical resolution limits, requiring mandatory multi-patterning decomposition and coloring checks, EUV stochastic and mask 3D (M3D) lithography-friendly design (LFD) hotspot simulation, and parasitic-aware CMP SmartFill to control edge placement error (EPE) and coupling capacitance.",
+      "advancedRequirementZh": "16nm 以下至 7nm EUV 與 3nm/2nm GAA 特徵間距逼近或低於單次曝光的解析極限，須強制執行多重曝光著色分解（DPT/MPT）、EUV 隨機效應與光罩 3D 陰影（M3D）LFD 熱點模擬，以及寄生意識 CMP 智慧填金屬（SmartFill），以控制邊緣放置誤差（EPE）與耦合電容。",
+      "advancedRequirementEn": "At 16nm and below through 7nm EUV and 3nm/2nm GAA, feature pitches approach or fall below single-exposure resolution limits, requiring mandatory multi-patterning decomposition and coloring checks, EUV stochastic and mask 3D (M3D) lithography-friendly design (LFD) hotspot simulation, and parasitic-aware CMP SmartFill to control edge placement error (EPE) and coupling capacitance.",
       "mandatoryTools": [
         "Siemens Calibre Multi-Patterning",
         "Siemens Calibre YieldEnhancer SmartFill",

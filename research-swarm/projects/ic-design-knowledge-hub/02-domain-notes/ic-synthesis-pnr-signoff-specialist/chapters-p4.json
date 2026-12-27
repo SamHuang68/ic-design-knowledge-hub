@@ -170,7 +170,7 @@
           "合成後或 P&R 繞線完成之閘級網表（Gate-Level Netlist, .v）",
           "寄生電阻電容萃取檔案（Parasitic Extraction, .spef / .spf）",
           "多模式多角點時序約束檔（MCMM .sdc）與各 PVT Corner 之 Liberty 庫（.lib，含 POCV/AOCV 表格）",
-          "跨音訊號干擾設定（Crosstalk / SI Noise Library 與 Aggressor Switching Window 設定）"
+          "串音與訊號完整性設定（Crosstalk / SI Noise Library 與 Aggressor Switching Window 設定）"
         ],
         "downstreamOutputs": [
           "全晶片 Signoff STA 報告（WNS、TNS、FEP、Max Transition、Max Capacitance 與 Clock Skew 簽核結果）",
@@ -198,7 +198,7 @@
         },
         {
           "heading": "變異建模演進（OCV → AOCV → POCV）與 CPPR 機制",
-          "explanation": "同一顆晶粒上不同位置的電晶體與導線仍存在隨機與系統性差異，使 Launch Path 與 Capture Path 無法以完全相同的延遲假設分析。早期 Flat OCV 對全晶片施加固定降額係數（如 ±8%），對深路徑過於悲觀；AOCV 進一步依據路徑級數（Depth）與實體距離調整降額；現代先進節點則採用統計式的 POCV（Parametric OCV），為每個 Cell 賦予平均值與標準差（Sigma），透過均方根（RSS）合成路徑總變異。同時必須開啟 CPPR（Clock Path Pessimism Removal），扣除 Launch 與 Capture 共用時脈樹區段被錯誤套用相反降額所產生的虛假悲觀量。"
+          "explanation": "同一顆晶粒上不同位置的電晶體與導線仍存在隨機與系統性差異，使 Launch Path 與 Capture Path 無法以完全相同的延遲假設分析。早期 Flat OCV 對全晶片施加固定降額係數（如 ±8%），對深路徑過於悲觀；AOCV 進一步依據路徑級數（Depth）與實體距離調整降額；現代先進節點則採用統計式的 POCV（Parametric OCV），為每個 Cell 賦予平均值與標準差（Sigma），透過平方和開根號（RSS）合成路徑總變異。同時必須開啟 CPPR（Clock Path Pessimism Removal），扣除 Launch 與 Capture 共用時脈樹區段被錯誤套用相反降額所產生的虛假悲觀量。"
         }
       ],
       "equations": [

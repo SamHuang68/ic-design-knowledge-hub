@@ -325,7 +325,7 @@
         },
         {
           "step": "2. CDC and RDC Structural Sign-Off",
-          "detail": "Import formal clock and reset definitions, execute structural CDC and RDC topology checks, verify compliant synchronizers and Gray-code/handshake protocols on all asynchronous crossings, and validate reset release sequencing."
+          "detail": "Import the official clock and reset definition files, execute structural CDC and RDC topology checks, verify compliant synchronizers and Gray-code/handshake protocols on all asynchronous crossings, and validate reset release sequencing."
         },
         {
           "step": "3. Formal Environment Modeling and Property Verification (FPV)",
@@ -467,7 +467,7 @@
         },
         {
           "step": "5. Timing-Annotated Gate-Level Test Simulation and ATE Pattern Handoff",
-          "detail": "Simulate STIL/WGL patterns (parallel and serial gate-level simulation) against the post-PnR netlist annotated with extreme-corner SDF delays to confirm zero timing violations and X-state leakage before handoff to test engineering."
+          "detail": "Simulate STIL/WGL patterns (parallel and serial gate-level simulation) against the post-PnR netlist annotated with extreme-corner SDF delays to confirm there are no timing violations and no X-state leakage before handoff to test engineering."
         }
       ],
       "tradeoffs": [

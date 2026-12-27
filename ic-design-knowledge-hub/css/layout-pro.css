@@ -686,7 +686,7 @@
 }
 
 .chapter-toc {
-  top: calc(var(--header-height) + 24px);
+  top: calc(var(--header-offset) + 24px);
   padding: 0 0 0 16px;
   border-left: 1px solid var(--border-subtle);
   background: none;

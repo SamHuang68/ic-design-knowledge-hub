@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.15.0",
+  "version": "2.16.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T09:20:16.467Z",
+  "generatedUtc": "2026-12-27T09:31:09.220Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -484,7 +484,7 @@
         "id": "be-pv",
         "order": 4,
         "stageZh": "實體驗證與可製造性簽核（DRC / LVS / PERC / DFM）",
-        "stageEn": "Physical Verification (DRC, LVS, Fill, and DFM)",
+        "stageEn": "Physical Verification (DRC, LVS, PERC, Fill, and DFM)",
         "chapters": [
           "ch16",
           "ch20",
@@ -687,8 +687,8 @@
         "titleEn": "Multi-Patterning Coloring, EUV Litho/OPC/LFD & CMP SmartFill",
         "matureNodePracticeZh": "28nm 以上成熟製程多採單次 DUV 曝光，僅需基本 DRC、規則式 OPC 與均勻密度假金屬填補即可滿足平坦化需求。",
         "matureNodePracticeEn": "Mature nodes (28nm+) typically rely on single-exposure DUV lithography, standard DRC, rule-based OPC, and uniform dummy metal fill for CMP planarization.",
-        "advancedRequirementZh": "16nm 以下至 7nm EUV 與 3nm/2nm GAA 特徵尺寸遠小於波長，須強制執行多重曝光著色分解（DPT/MPT）、EUV 隨機效應與光罩 3D 陰影（M3D）LFD 熱點模擬，以及寄生意識 CMP 智慧填金屬（SmartFill），以控制邊緣放置誤差（EPE）與耦合電容。",
-        "advancedRequirementEn": "At 16nm and below through 7nm EUV and 3nm/2nm GAA, feature pitches fall far below optical resolution limits, requiring mandatory multi-patterning decomposition and coloring checks, EUV stochastic and mask 3D (M3D) lithography-friendly design (LFD) hotspot simulation, and parasitic-aware CMP SmartFill to control edge placement error (EPE) and coupling capacitance.",
+        "advancedRequirementZh": "16nm 以下至 7nm EUV 與 3nm/2nm GAA 特徵間距逼近或低於單次曝光的解析極限，須強制執行多重曝光著色分解（DPT/MPT）、EUV 隨機效應與光罩 3D 陰影（M3D）LFD 熱點模擬，以及寄生意識 CMP 智慧填金屬（SmartFill），以控制邊緣放置誤差（EPE）與耦合電容。",
+        "advancedRequirementEn": "At 16nm and below through 7nm EUV and 3nm/2nm GAA, feature pitches approach or fall below single-exposure resolution limits, requiring mandatory multi-patterning decomposition and coloring checks, EUV stochastic and mask 3D (M3D) lithography-friendly design (LFD) hotspot simulation, and parasitic-aware CMP SmartFill to control edge placement error (EPE) and coupling capacitance.",
         "mandatoryTools": [
           "Siemens Calibre Multi-Patterning",
           "Siemens Calibre YieldEnhancer SmartFill",
@@ -2754,7 +2754,7 @@
         "flowSteps": [
           {
             "step": "1. Build Clock and Reset Matrices (Clock & Reset Matrix)",
-            "detail": "Catalog every clock source, derived divider relationship, and independent reset domain, classifying boundaries as synchronous, mesochronous/derived, or fully asynchronous."
+            "detail": "Catalog every clock source, derived divider relationship, and independent reset domain, classifying boundaries as synchronous, same-source integer-divided, or fully asynchronous."
           },
           {
             "step": "2. Instantiate Certified Synchronization Primitives (Synchronizer Selection)",
@@ -2884,7 +2884,7 @@
           "name": "DVFS 電壓與頻率協同縮放之立方律節能效益",
           "formula": "P_dyn,new / P_dyn,orig = (V_new / V_orig)² · (f_new / f_orig)",
           "variables": "V_orig、f_orig：原始高效能操作點之電壓與頻率；V_new、f_new：降頻降壓後之低功耗操作點（頻率上限近似正比於 V_DD − V_th）。",
-          "workedExample": "承上例，若將工作點自 (0.80 V, 1.5 GHz) 調整至低功耗檔位 (0.64 V, 1.0 GHz)，即電壓降至 80%、頻率降至 66.7%。則動態功耗比例為 0.80² × (1.0 / 1.5) ≈ 0.427，動態功耗由 0.480 W 驟降至 0.205 W（節省 57.3%），而執行同一固定運算量所需之總能量（Energy = Power × Time）亦隨電壓平方下降 36%。"
+          "workedExample": "承上例，若將工作點自 (0.80 V, 1.5 GHz) 調整至低功耗檔位 (0.64 V, 1.0 GHz)，即電壓降至 80%、頻率降至 66.7%。則動態功耗比例為 0.80² × (1.0 / 1.5) ≈ 0.427，動態功耗由 0.480 W 驟降至 0.205 W（節省 57.3%），而執行同一固定運算量所需之動態能量（Energy = Power × Time）亦隨電壓平方下降 36%；漏電能量須另計：降頻使執行時間拉長，會增加漏電能量；但降壓同時降低漏電功率，兩者相抵後漏電能量可能增加或減少，視製程、溫度與電壓而定。"
         }
       ],
       "flowSteps": [
@@ -3027,7 +3027,7 @@
             "name": "DVFS Voltage-Frequency Scaling Cubic Power Reduction",
             "formula": "P_dyn,new / P_dyn,orig = (V_new / V_orig)² · (f_new / f_orig)",
             "variables": "V_orig, f_orig: nominal high-performance voltage and frequency; V_new, f_new: scaled low-power voltage and frequency (max frequency scales roughly with V_DD − V_th).",
-            "workedExample": "Continuing the example above, scaling the operating point from (0.80 V, 1.5 GHz) to (0.64 V, 1.0 GHz)—80% voltage and 66.7% frequency—reduces dynamic power by 0.80² × (1.0 / 1.5) ≈ 0.427, dropping P_dyn from 0.480 W to 0.205 W (a 57.3% reduction). Total energy to complete a fixed workload (Energy = Power × Time) also drops by 36%, scaling directly with V_DD²."
+            "workedExample": "Continuing the example above, scaling the operating point from (0.80 V, 1.5 GHz) to (0.64 V, 1.0 GHz)—80% voltage and 66.7% frequency—reduces dynamic power by 0.80² × (1.0 / 1.5) ≈ 0.427, dropping P_dyn from 0.480 W to 0.205 W (a 57.3% reduction). Dynamic energy to complete a fixed workload (Energy = Power × Time) also drops by 36%, scaling directly with V_DD²; leakage energy must be counted separately: the longer runtime at lower frequency increases leakage energy, while the lower V_DD reduces leakage power, so net leakage energy may rise or fall depending on process, temperature and voltage."
           }
         ],
         "flowSteps": [
@@ -3881,7 +3881,7 @@
           },
           {
             "step": "2. CDC and RDC Structural Sign-Off",
-            "detail": "Import formal clock and reset definitions, execute structural CDC and RDC topology checks, verify compliant synchronizers and Gray-code/handshake protocols on all asynchronous crossings, and validate reset release sequencing."
+            "detail": "Import the official clock and reset definition files, execute structural CDC and RDC topology checks, verify compliant synchronizers and Gray-code/handshake protocols on all asynchronous crossings, and validate reset release sequencing."
           },
           {
             "step": "3. Formal Environment Modeling and Property Verification (FPV)",
@@ -4172,7 +4172,7 @@
           },
           {
             "step": "5. Timing-Annotated Gate-Level Test Simulation and ATE Pattern Handoff",
-            "detail": "Simulate STIL/WGL patterns (parallel and serial gate-level simulation) against the post-PnR netlist annotated with extreme-corner SDF delays to confirm zero timing violations and X-state leakage before handoff to test engineering."
+            "detail": "Simulate STIL/WGL patterns (parallel and serial gate-level simulation) against the post-PnR netlist annotated with extreme-corner SDF delays to confirm there are no timing violations and no X-state leakage before handoff to test engineering."
           }
         ],
         "tradeoffs": [
@@ -4534,7 +4534,7 @@
           "合成後或 P&R 繞線完成之閘級網表（Gate-Level Netlist, .v）",
           "寄生電阻電容萃取檔案（Parasitic Extraction, .spef / .spf）",
           "多模式多角點時序約束檔（MCMM .sdc）與各 PVT Corner 之 Liberty 庫（.lib，含 POCV/AOCV 表格）",
-          "跨音訊號干擾設定（Crosstalk / SI Noise Library 與 Aggressor Switching Window 設定）"
+          "串音與訊號完整性設定（Crosstalk / SI Noise Library 與 Aggressor Switching Window 設定）"
         ],
         "downstreamOutputs": [
           "全晶片 Signoff STA 報告（WNS、TNS、FEP、Max Transition、Max Capacitance 與 Clock Skew 簽核結果）",
@@ -4562,7 +4562,7 @@
         },
         {
           "heading": "變異建模演進（OCV → AOCV → POCV）與 CPPR 機制",
-          "explanation": "同一顆晶粒上不同位置的電晶體與導線仍存在隨機與系統性差異，使 Launch Path 與 Capture Path 無法以完全相同的延遲假設分析。早期 Flat OCV 對全晶片施加固定降額係數（如 ±8%），對深路徑過於悲觀；AOCV 進一步依據路徑級數（Depth）與實體距離調整降額；現代先進節點則採用統計式的 POCV（Parametric OCV），為每個 Cell 賦予平均值與標準差（Sigma），透過均方根（RSS）合成路徑總變異。同時必須開啟 CPPR（Clock Path Pessimism Removal），扣除 Launch 與 Capture 共用時脈樹區段被錯誤套用相反降額所產生的虛假悲觀量。"
+          "explanation": "同一顆晶粒上不同位置的電晶體與導線仍存在隨機與系統性差異，使 Launch Path 與 Capture Path 無法以完全相同的延遲假設分析。早期 Flat OCV 對全晶片施加固定降額係數（如 ±8%），對深路徑過於悲觀；AOCV 進一步依據路徑級數（Depth）與實體距離調整降額；現代先進節點則採用統計式的 POCV（Parametric OCV），為每個 Cell 賦予平均值與標準差（Sigma），透過平方和開根號（RSS）合成路徑總變異。同時必須開啟 CPPR（Clock Path Pessimism Removal），扣除 Launch 與 Capture 共用時脈樹區段被錯誤套用相反降額所產生的虛假悲觀量。"
         }
       ],
       "equations": [
@@ -5412,7 +5412,7 @@
       "corePrinciples": [
         {
           "heading": "MOSFET 短通道物理與 gm/ID 設計方法論",
-          "explanation": "傳統長通道平方律（Square-Law）在先進製程中因速度飽和（Velocity Saturation）、DIBL 與垂直電場遷移率退化而顯著失準。實務上採用 BSIM4 或 FinFET 的 BSIM-CMG 緊湊模型，並以 gm/ID（轉導效率）作為跨製程設計旋鈕：高 gm/ID 對應弱反轉區，具備最佳功率效率但單位面積寄生電容較大、fT 較低；低 gm/ID 對應強反轉區，提供高頻寬與較大過驅動電壓，但功耗較高。透過查表法（Lookup Table）可由目標規格直接反推元件尺寸 W/L 與偏壓電流。"
+          "explanation": "傳統長通道平方律（Square-Law）在先進製程中因速度飽和（Velocity Saturation）、DIBL 與垂直電場遷移率退化而顯著失準。實務上採用 BSIM4 或 FinFET 的 BSIM-CMG 緊湊模型，並以 gm/ID（轉導效率）作為跨製程設計旋鈕：高 gm/ID 對應弱反轉區，具備最佳功率效率但單位電流所需元件較寬、寄生電容較大，fT 較低；低 gm/ID 對應強反轉區，提供高頻寬與較大過驅動電壓，但功耗較高。透過查表法（Lookup Table）可由目標規格直接反推元件尺寸 W/L 與偏壓電流。"
         },
         {
           "heading": "電流鏡與差動對的共模抑制與輸出阻抗設計",
@@ -5479,7 +5479,7 @@
           "performance": "極高直流增益與 Rail-to-Rail 輸出擺幅，但頻寬受 Miller 極點分離限制",
           "power": "中等（第二級需提供足夠 gm2 驅動 CL）",
           "area": "較大（需額外 Cc 與 Rz 面積）",
-          "bestUseCase": "需驅動大電阻或大擺幅負載、對直流精度要求高的通用緩衝器與誤差放大器"
+          "bestUseCase": "需驅動電阻性或大擺幅負載、對直流精度要求高的通用緩衝器與誤差放大器"
         }
       ],
       "pitfalls": [
@@ -5995,7 +5995,7 @@
         },
         {
           "heading": "高速 SerDes 通道損耗補償、PAM4 與 CDR 迴路",
-          "explanation": "當單通道傳輸率邁向 56G/112G+ Gbps，PCB 與封裝的趨膚效應（Skin Effect）與介電損耗造成超過 30 dB 的奈奎斯特頻率插入損耗，使接收端訊號因符碼間干擾（ISI）而完全閉合。現代 SerDes 結合傳送端 FFE（前饋等化）、接收端 CTLE（連續時間線性等化）與 DFE（決策回授等化）或 ADC-DSP 架構還原眼圖，並以 PAM4（每符碼 2 bits）減半奈奎斯特頻寬，代價是眼高縮為 NRZ 的 1/3（SNR 損失約 9.5 dB），需搭配強大 FEC（前向錯誤更正）與精準 CDR 鎖定最佳取樣相位。"
+          "explanation": "當單通道傳輸率邁向 56／112 Gbps 以上，PCB 與封裝的趨膚效應（Skin Effect）與介電損耗造成超過 30 dB 的奈奎斯特頻率插入損耗，使接收端訊號因符碼間干擾（ISI）而完全閉合。現代 SerDes 結合傳送端 FFE（前饋等化）、接收端 CTLE（連續時間線性等化）與 DFE（決策回授等化）或 ADC-DSP 架構還原眼圖，並以 PAM4（每符碼 2 bits）減半奈奎斯特頻寬，代價是眼高縮為 NRZ 的 1/3（SNR 損失約 9.5 dB），需搭配強大 FEC（前向錯誤更正）與精準 CDR 鎖定最佳取樣相位。"
         }
       ],
       "equations": [
@@ -6142,7 +6142,7 @@
           },
           {
             "heading": "High-Speed SerDes Channel Loss Equalization, PAM4, and CDR Loops",
-            "explanation": "As per-lane data rates scale to 56G/112G+ Gbps, skin effect and dielectric loss in packages and PCBs create over 30 dB of Nyquist insertion loss, closing the received eye completely via inter-symbol interference (ISI). Modern SerDes combine TX FFE (Feed-Forward Equalization) with RX CTLE (Continuous-Time Linear Equalization) and DFE (Decision-Feedback Equalization) or ADC-DSP receivers to reopen the eye. PAM4 (2 bits per symbol) halves Nyquist bandwidth relative to NRZ, but cuts eye height to one-third (~9.5 dB SNR penalty), requiring strong FEC (Forward Error Correction) and precise CDR sampling-phase tracking."
+            "explanation": "As per-lane data rates scale to 56/112 Gbps and beyond, skin effect and dielectric loss in packages and PCBs create over 30 dB of Nyquist insertion loss, closing the received eye completely via inter-symbol interference (ISI). Modern SerDes combine TX FFE (Feed-Forward Equalization) with RX CTLE (Continuous-Time Linear Equalization) and DFE (Decision-Feedback Equalization) or ADC-DSP receivers to reopen the eye. PAM4 (2 bits per symbol) halves Nyquist bandwidth relative to NRZ, but cuts eye height to one-third (~9.5 dB SNR penalty), requiring strong FEC (Forward Error Correction) and precise CDR sampling-phase tracking."
           }
         ],
         "equations": [
@@ -6581,8 +6581,8 @@
         {
           "name": "Die-to-Die 海岸線頻寬密度與互連能效",
           "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
-          "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）；P_link 為鏈結總功耗（mW）；BW_total 為鏈結總頻寬（Gbps，即 N_lanes * DataRate）。",
-          "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 1.0 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。其單向海岸線頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s/mm。若該模組總功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit，遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
+          "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）；P_link 為鏈結功耗（mW）；BW_total 為鏈結頻寬（Gbps，即 N_lanes * DataRate）；兩者須採相同的方向範圍（同為單向或同為雙向）。",
+          "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 1.0 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。其單向海岸線頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s/mm。若單一方向（含發送與接收端）功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit（功耗與頻寬須採相同方向範圍；若 512 mW 為雙向總功耗，應除以雙向 2,048 Gbps，得 0.25 pJ/bit），遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
         }
       ],
       "flowSteps": [
@@ -6634,7 +6634,7 @@
         {
           "title": "忽略 KGD 覆蓋率不足引發複利式封裝報廢",
           "symptom": "單顆裸晶測試良率看似達 95%，但整合 1 顆運算晶片與 8 顆 HBM 後，最終組裝良率暴跌至 60% 以下。",
-          "rootCause": "系統最終良率為所有組件裸晶逃逸率與組裝良率的乘積（0.95^9 ≈ 63%），若微凸塊間距過密無法完整針測，將導致高比例不良裸晶流入昂貴封裝。",
+          "rootCause": "系統最終良率為各組件裸晶「篩檢後確為良品的機率」與組裝良率的連乘積（僅裸晶部分即 0.95^9 ≈ 63%，尚未計入組裝損失），若微凸塊間距過密無法完整針測，將導致高比例不良裸晶流入昂貴封裝。",
           "prevention": "在晶片內建高速 BIST、IO Loopback 與獨立測試墊，於晶圓階段達成極高 KGD 篩檢率，並為互連通道設計 Lane Repair 冗餘線。"
         },
         {
@@ -6727,8 +6727,8 @@
           {
             "name": "Die-to-Die Shoreline Bandwidth Density and Interconnect Energy Efficiency",
             "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
-            "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit); P_link is total link power (mW); BW_total is total link bandwidth (Gbps, equal to N_lanes * DataRate).",
-            "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 1.0 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional shoreline bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s/mm. At total link power P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
+            "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit); P_link is link power (mW); BW_total is link bandwidth (Gbps, equal to N_lanes * DataRate); both must cover the same directions (both unidirectional or both bidirectional).",
+            "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 1.0 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional shoreline bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s/mm. If one direction (transmitter plus receiver) consumes P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit (power and bandwidth must cover the same directions; if 512 mW were the bidirectional total, dividing by 2,048 Gbps would give 0.25 pJ/bit)—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
           }
         ],
         "flowSteps": [
@@ -6780,7 +6780,7 @@
           {
             "title": "Compound Assembly Yield Loss from Insufficient KGD Coverage",
             "symptom": "Individual die yield appears to be 95%, yet assembling 1 compute die with 8 HBM stacks causes final package yield to plunge below 60%.",
-            "rootCause": "Compound system yield equals the product of all component escape rates and assembly yield (0.95^9 ≈ 63%); ultra-fine micro-bump pitches prevent direct probing and allow defective dies into assembly.",
+            "rootCause": "Compound system yield equals the product of each component die's probability of being good after screening and the assembly yield (0.95^9 ≈ 63% for the dies alone, before assembly loss); ultra-fine micro-bump pitches prevent direct probing and allow defective dies into assembly.",
             "prevention": "Build high-speed BIST, IO loopback, and dedicated sacrificial test pads to maximize wafer-level KGD screening, and include lane-repair redundancy in die-to-die links."
           },
           {

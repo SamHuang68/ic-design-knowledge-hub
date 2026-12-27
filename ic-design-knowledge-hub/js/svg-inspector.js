@@ -127,14 +127,55 @@
   }
 
   /**
+   * Replaces var(--token, fallback) with the active theme's concrete value.
+   * @param {string} value Attribute value that may contain CSS variables.
+   * @param {!CSSStyleDeclaration} rootStyle Computed style of the root element.
+   * @return {string} Value without CSS variables.
+   */
+  function resolveCssVars(value, rootStyle) {
+    const varPattern = /var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g;
+    let out = value;
+    for (let depth = 0; depth < 4 && out.indexOf('var(') >= 0; depth += 1) {
+      out = out.replace(varPattern, (_, name, fallback) =>
+        rootStyle.getPropertyValue(name).trim() || (fallback || '').trim());
+    }
+    return out;
+  }
+
+  /**
+   * Builds standalone SVG markup. Page CSS variables and inherited fonts do not
+   * exist outside this site, so they are written into the file as plain values.
+   * @param {!SVGElement} svgEl Source inline SVG element.
+   * @return {string} Well-formed SVG XML.
+   */
+  function buildExportMarkup(svgEl) {
+    const rootStyle = global.getComputedStyle(document.documentElement);
+    const copy = svgEl.cloneNode(true);
+    copy.removeAttribute('style');
+    const box = (copy.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
+    if (box.length === 4) {
+      copy.setAttribute('width', box[2]);
+      copy.setAttribute('height', box[3]);
+    }
+    if (!copy.hasAttribute('font-family')) {
+      copy.setAttribute('font-family', global.getComputedStyle(svgEl).fontFamily);
+    }
+    [copy].concat(Array.from(copy.querySelectorAll('*'))).forEach((el) => {
+      Array.from(el.attributes).forEach((attr) => {
+        if (attr.value.indexOf('var(') >= 0) {
+          el.setAttribute(attr.name, resolveCssVars(attr.value, rootStyle));
+        }
+      });
+    });
+    return new XMLSerializer().serializeToString(copy);
+  }
+
+  /**
    * Downloads the currently inspected SVG as a standalone .svg file.
    */
   function exportCurrentSvg() {
     if (!currentSvgMarkup) return;
-    let markup = currentSvgMarkup;
-    if (!/xmlns=/.test(markup)) {
-      markup = markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-    }
+    const markup = currentSvgMarkup;
     const blob = new Blob([markup], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -300,7 +341,7 @@
     canvasEl.innerHTML = '';
     canvasEl.appendChild(clone);
 
-    currentSvgMarkup = clone.outerHTML;
+    currentSvgMarkup = buildExportMarkup(svgEl);
     currentFileSlug = rawTitle
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -316,16 +357,30 @@
   }
 
   /**
+   * Returns the diagram SVG inside a wrapper, skipping the icon inside the inspect trigger button.
+   * @param {!Element} wrap Diagram wrapper.
+   * @return {?SVGElement}
+   */
+  function findDiagramSvg(wrap) {
+    const svgs = wrap.querySelectorAll('svg[viewBox]');
+    for (const svg of svgs) {
+      if (!svg.closest('.svg-inspect-trigger')) return svg;
+    }
+    return null;
+  }
+
+  /**
    * Scans rendered view containers and attaches a non-intrusive "Inspect" pill
    * button to every diagram wrapper that contains a substantial SVG.
    * @param {(!Document|!HTMLElement)=} root Root node to scan (defaults to document).
    */
+
   function enhanceDiagrams(root) {
     const scope = root || document;
     const labels = t();
     const wrappers = scope.querySelectorAll(CONTAINER_SELECTORS);
     wrappers.forEach((wrap) => {
-      const svg = wrap.querySelector('svg[viewBox]');
+      const svg = findDiagramSvg(wrap);
       if (!svg) return;
       wrap.classList.add('svg-inspectable-wrap');
       let btn = wrap.querySelector(':scope > .svg-inspect-trigger');
@@ -336,7 +391,7 @@
         btn.addEventListener('click', (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
-          const latestSvg = wrap.querySelector('svg[viewBox]');
+          const latestSvg = findDiagramSvg(wrap);
           if (latestSvg) openForSvg(latestSvg);
         });
         wrap.insertBefore(btn, wrap.firstChild);
