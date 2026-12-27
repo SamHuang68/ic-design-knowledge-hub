@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.9.0.
+ * for IC Design Knowledge Hub v2.10.0.
  */
 
 import fs from 'node:fs';
@@ -139,6 +139,18 @@ function main() {
   const htmlVersion = htmlVerMatch ? htmlVerMatch[1] : '';
   const versionParityOk = Boolean(htmlVersion && hubData.version && htmlVersion === hubData.version);
 
+  // 3e. v2.10.0 Theme token fidelity & @media print clipping guard
+  const stageViewSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-view.js'), 'utf8');
+  const sidePalettesMatch = stageViewSrc.match(/const SIDE_PALETTES = \{[\s\S]*?\};/);
+  const sidePalettesBlock = sidePalettesMatch ? sidePalettesMatch[0] : '';
+  const stagePaletteUsesTokens = sidePalettesBlock.includes('var(--') && !/#0B4A7E/i.test(sidePalettesBlock);
+
+  const viewsCssSrc = fs.readFileSync(path.join(HUB_ROOT, 'css/views.css'), 'utf8');
+  const printBlockMatch = viewsCssSrc.match(/@media print\s*\{[\s\S]*$/);
+  const printBlock = printBlockMatch ? printBlockMatch[0] : '';
+  const printResetsSvgAndTable = /svg\s*\{[\s\S]*?min-width:\s*0/.test(printBlock)
+    && /\.data-table\s*\{[\s\S]*?min-width:\s*0/.test(printBlock);
+
   const summary = {
     okZh,
     okEn,
@@ -173,6 +185,8 @@ function main() {
     htmlVersion,
     dataVersion: hubData.version,
     versionParityOk,
+    stagePaletteUsesTokens,
+    printResetsSvgAndTable,
   };
   console.log(JSON.stringify(summary, null, 2));
 
@@ -206,7 +220,9 @@ function main() {
     cdnCount > 0 ||
     undefinedCssVars.size > 0 ||
     sub8SvgFontCount > 0 ||
-    !versionParityOk
+    !versionParityOk ||
+    !stagePaletteUsesTokens ||
+    !printResetsSvgAndTable
   ) {
     process.exit(2);
   }

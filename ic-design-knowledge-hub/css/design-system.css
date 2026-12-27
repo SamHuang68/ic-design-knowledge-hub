@@ -1177,11 +1177,13 @@ dialog.search-modal::backdrop {
 }
 
 @media print {
+  .skip-link,
   .reading-progress-track,
   .app-header,
   .app-sidebar,
   .sidebar-backdrop,
   dialog.search-modal,
+  dialog.svg-inspector-modal,
   .chapter-toc,
   .chapter-pager,
   .btn-zoom,

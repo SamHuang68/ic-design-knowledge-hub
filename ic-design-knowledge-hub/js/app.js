@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.9.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.10.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -75,7 +75,7 @@
       nav_chapters: '24 Chapters',
       nav_toolchain: 'EDA Tool Chain',
       nav_calculators: 'Calculators',
-      nav_glossary: 'Glossary',
+      nav_glossary: 'Glossary & Quiz',
       search_btn: 'Search',
       theme_light: 'Light',
       theme_amber: 'Amber',
@@ -98,7 +98,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.9.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.10.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -429,9 +429,50 @@
         ch21: 'st10', ch22: 'st10', ch23: 'st10', ch24: 'st10',
       };
       const chNumInt = Number(rawCh.number) || 1;
-      const tcTabKey = chNumInt <= 12 ? 'frontend' : (chNumInt <= 22 ? 'backend' : 'advanced');
+      const fallbackTcTab = chNumInt <= 12 ? 'frontend' : (chNumInt <= 22 ? 'backend' : 'advanced');
+      let tcTabKey = fallbackTcTab;
+      let tcCardId = '';
+      if (data && data.toolchain) {
+        const tcGroups = [
+          { tab: 'frontend', list: data.toolchain.frontend || [] },
+          { tab: 'backend', list: data.toolchain.backend || [] },
+          { tab: 'advanced', list: data.toolchain.advancedNode || [] },
+        ];
+        for (let g = 0; g < tcGroups.length; g += 1) {
+          const hit = tcGroups[g].list.find(
+            (item) => Array.isArray(item.chapters) && item.chapters.indexOf(rawCh.id) >= 0
+          );
+          if (hit) {
+            tcTabKey = tcGroups[g].tab;
+            tcCardId = hit.id || '';
+            break;
+          }
+        }
+      }
       const calcRef = CH_CALC_MAP[rawCh.id] || null;
       const figTargetId = CH_FIGURE_MAP[rawCh.id] ? `stage-fig-card-${CH_FIGURE_MAP[rawCh.id]}` : '';
+      const PILLAR_FLOW_STEPS = [
+        { id: 'P1', leadCh: 'ch01', zh: '規格與架構', en: 'Spec & Arch' },
+        { id: 'P2', leadCh: 'ch05', zh: 'RTL 與低功耗', en: 'RTL & UPF' },
+        { id: 'P3', leadCh: 'ch09', zh: '驗證與 DFT', en: 'Verif & DFT' },
+        { id: 'P4', leadCh: 'ch13', zh: '合成 STA P&R', en: 'Synth & P&R' },
+        { id: 'P5', leadCh: 'ch17', zh: '類比與記憶體', en: 'Analog & Mem' },
+        { id: 'P6', leadCh: 'ch21', zh: '封裝與矽驗證', en: 'Pkg & ATE' },
+      ];
+      const curPillarIdx = PILLAR_FLOW_STEPS.findIndex((p) => p.id === ch.pillar);
+      const flowRibbonHtml = `
+        <nav class="chapter-flow-ribbon" aria-label="${lang === 'en' ? 'Spec-to-Silicon 6-pillar flow position' : 'Spec-to-Silicon 六大支柱流程定位'}">
+          ${PILLAR_FLOW_STEPS.map((st, sIdx) => {
+            const isCur = st.id === ch.pillar;
+            const isUp = curPillarIdx > sIdx;
+            const cls = isCur ? 'is-current' : (isUp ? 'is-upstream' : 'is-downstream');
+            const arrow = sIdx < PILLAR_FLOW_STEPS.length - 1
+              ? '<span class="flow-ribbon-sep" aria-hidden="true">&rarr;</span>'
+              : '';
+            return `<a href="#${esc(st.leadCh)}" class="flow-ribbon-step ${cls}" ${isCur ? 'aria-current="step"' : ''}><span class="flow-ribbon-id">${esc(st.id)}</span><span>${esc(lang === 'en' ? st.en : st.zh)}</span></a>${arrow}`;
+          }).join('')}
+        </nav>
+      `;
       const siblingChapters = chapters.filter((c) => c.pillar === rawCh.pillar);
       const siblingBarHtml = siblingChapters.length > 1 ? `
         <nav class="chapter-sibling-bar" aria-label="${lang === 'en' ? 'Same-pillar chapters' : '同支柱章節切換'}">
@@ -447,7 +488,7 @@
         : [];
       const crossBarHtml = `
         <div class="chapter-cross-bar">
-          <button type="button" class="btn-outline" id="btn-ch-toolchain" data-tc-tab="${tcTabKey}">
+          <button type="button" class="btn-outline" id="btn-ch-toolchain" data-tc-tab="${esc(tcTabKey)}" ${tcCardId ? `data-tc-card="${esc(tcCardId)}"` : ''}>
             ${lang === 'en' ? 'Matching EDA Tool Chain' : '對應 EDA 工具鏈'} &rarr;
           </button>
           <button type="button" class="btn-outline" id="btn-ch-figures" data-fig-target="${esc(figTargetId)}">
@@ -505,10 +546,11 @@
           <nav class="chapter-breadcrumb" aria-label="Breadcrumb">
             <a href="#home">${esc(dict.bc_home)}</a>
             <span>/</span>
-            <span>${esc(pillarName)}</span>
+            <a href="#home?pillar=${esc(ch.pillar)}">${esc(pillarName)}</a>
             <span>/</span>
             <strong>Ch ${esc(ch.number)}</strong>
           </nav>
+          ${flowRibbonHtml}
 
           <div class="chapter-page-grid">
             <article class="chapter-article">
@@ -616,7 +658,11 @@
       }
       const tcJumpBtn = document.getElementById('btn-ch-toolchain');
       if (tcJumpBtn) {
-        tcJumpBtn.onclick = () => navigate('toolchain', { tab: tcJumpBtn.getAttribute('data-tc-tab') });
+        tcJumpBtn.onclick = () => {
+          const tab = tcJumpBtn.getAttribute('data-tc-tab');
+          const cardId = tcJumpBtn.getAttribute('data-tc-card');
+          navigate('toolchain', cardId ? { tab, cardId } : { tab });
+        };
       }
       const figJumpBtn = document.getElementById('btn-ch-figures');
       if (figJumpBtn) {
@@ -837,6 +883,9 @@
           if (meta.open === 'signoff' || meta.scrollToId === 'signoff-checklist-drawer') {
             params.set('open', 'signoff');
           }
+          if (meta.pillar) {
+            params.set('pillar', meta.pillar);
+          }
         }
       }
       const qs = params.toString();
@@ -890,6 +939,15 @@
       const qIdx = hashBody.indexOf('?');
       const rawHash = qIdx >= 0 ? hashBody.slice(0, qIdx) : hashBody;
       const hashParams = new URLSearchParams(qIdx >= 0 ? hashBody.slice(qIdx + 1) : '');
+
+      // Defense-in-depth: never let skip-link anchor #app-main hijack active route
+      if (rawHash === 'app-main' && hasRenderedOnce) {
+        if (appMain && typeof appMain.focus === 'function') {
+          appMain.focus();
+          appMain.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+        return;
+      }
 
       let viewKey = 'home';
       if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(rawHash)) {
@@ -949,6 +1007,16 @@
               drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
           }, 60);
+        } else {
+          const pillarParam = hashParams.get('pillar');
+          if (pillarParam && /^P[1-6]$/.test(pillarParam)) {
+            hasInPageTarget = true;
+            setTimeout(() => {
+              if (typeof global.IcHomeView.focusPillarCard === 'function') {
+                global.IcHomeView.focusPillarCard(views.home, pillarParam);
+              }
+            }, 60);
+          }
         }
       } else if (viewKey === 'figures' && global.IcStageFigures) {
         global.IcStageFigures.renderFullGallery(
@@ -960,8 +1028,12 @@
         if (stageParam) {
           hasInPageTarget = true;
           setTimeout(() => {
-            const el = document.getElementById(`stage-fig-card-${stageParam}`);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (typeof global.IcStageFigures.focusStage === 'function') {
+              global.IcStageFigures.focusStage(stageParam);
+            } else {
+              const el = document.getElementById(`stage-fig-card-${stageParam}`);
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
           }, 60);
         }
       } else if (viewKey === 'chapter') {
@@ -1022,6 +1094,15 @@
     }
 
     // Wire Global Controls
+    const skipLink = document.querySelector('.skip-link');
+    if (skipLink && appMain) {
+      skipLink.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        appMain.focus();
+        appMain.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    }
+
     sidebarBtn.addEventListener('click', () => {
       if (global.innerWidth < 1024) {
         const opened = appShell.classList.toggle('is-drawer-open');

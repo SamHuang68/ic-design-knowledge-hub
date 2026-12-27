@@ -625,6 +625,7 @@
           ${analogSvg}
 
           <path d="M 226 59 H 262 V 133 H 226" fill="none" stroke="#0F4C81" stroke-width="1.6" />
+          <circle cx="262" cy="96" r="3" fill="#0F4C81" />
           <line x1="262" y1="96" x2="293" y2="96" stroke="#0F4C81" stroke-width="1.8" marker-end="url(#tc-be-arrow-blue)" />
           <text x="260" y="51" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#526071">.def / .gds</text>
           <text x="260" y="147" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#9A4A1C">.oa / .cdl</text>
@@ -771,7 +772,7 @@
       }).join('');
 
       return `
-        <g class="tc-svg-node" role="button" tabindex="0" data-tc-scroll="${esc(ck.id)}" style="cursor:pointer;">
+        <g class="tc-svg-node tc-svg-row" role="button" tabindex="0" data-tc-scroll="${esc(ck.id)}" style="cursor:pointer;">
           <title>${esc(`${ck.order}. ${isEn ? ck.titleEn : ck.titleZh}`)}</title>
           <rect x="10" y="${y}" width="248" height="28" rx="4" fill="#FFFFFF" stroke="#D8E0EA" stroke-width="1" />
           <text x="18" y="${y + 17.5}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">${esc(rowLabel)}</text>

@@ -200,6 +200,18 @@
   filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.14));
 }
 
+.tc-svg-row:hover rect,
+.tc-svg-row:focus-visible rect {
+  filter: none;
+  stroke-width: 1.4;
+}
+
+.tc-svg-row:hover rect:first-of-type,
+.tc-svg-row:focus-visible rect:first-of-type {
+  stroke: var(--accent-primary);
+  fill: var(--accent-primary-soft);
+}
+
 .flow-node:focus-visible,
 .flow-tc-jump:focus-visible,
 .tc-svg-node:focus-visible {
@@ -1653,6 +1665,12 @@
   position: relative;
 }
 
+.svg-inspectable-wrap > .svg-inspect-trigger {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+}
+
 .svg-inspect-trigger {
   display: flex;
   align-items: center;
@@ -2098,14 +2116,21 @@ summary:focus-visible {
   }
 }
 
-/* v2.4.0 Clean Engineering Spec Sheet Print Mode (R11) */
+/* v2.4.0 / v2.10.0 Clean Engineering Spec Sheet Print Mode (R11) */
 @media print {
+  .skip-link,
   .app-header,
   .app-sidebar,
   .chapter-toc,
+  .chapter-sibling-bar,
   .chapter-cross-bar,
   .chapter-pager,
+  .atlas-inspector,
+  .stage-pill-strip,
+  .tc-vendor-filter-bar,
+  .tc-node-filter-bar,
   .svg-inspect-trigger,
+  dialog.svg-inspector-modal,
   .btn-zoom,
   #btn-copy-snippet,
   .app-footer,
@@ -2121,9 +2146,33 @@ summary:focus-visible {
     padding: 0 !important;
     margin: 0 !important;
   }
-  .chapter-section,
+  svg {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  .table-wrap,
+  .flow-map-card,
+  .diagram-box,
+  .ipo-strip-box,
+  .stage-fig-canvas,
+  .tc-visual-banner,
+  .calc-chart-box {
+    overflow: visible !important;
+  }
+  .data-table {
+    min-width: 0 !important;
+  }
+  .chapter-section h2,
+  .chapter-section h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
   .snippet-card,
-  .diagram-box {
+  .diagram-box,
+  .equation-card,
+  .pitfall-card,
+  .debug-case-card {
     break-inside: avoid;
     page-break-inside: avoid;
   }

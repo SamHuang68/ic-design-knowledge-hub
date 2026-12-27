@@ -712,13 +712,15 @@
       searchIndex.filter((item) => item.kind === kind).slice(0, count);
 
     return []
-      .concat(pick('chapter', 3))
+      .concat(pick('chapter', 2))
       .concat(pick('figure', 2))
       .concat(pick('snippet', 2))
-      .concat(pick('eda-fe', 2))
+      .concat(pick('case', 2))
+      .concat(pick('eda-fe', 1))
       .concat(pick('eda-be', 1))
+      .concat(pick('adv-gate', 1))
       .concat(pick('tool', 2))
-      .concat(pick('glossary', 2))
+      .concat(pick('glossary', 1))
       .slice(0, MAX_RESULTS);
   }
 

@@ -1,5 +1,32 @@
 # 修訂歷史（Revision History）
 
+## v2.10.0 · 2026-12-27 · 第三輪蜂群精修（深層連結與無障礙修復、章節流程定位與精準工具卡跳轉、黃光主題與列印修復、EDA 語法技術校正）
+
+- **修改原因與內容**：
+  1. **功能與無障礙缺陷修復（`js/app.js`、`js/stage-figures-view.js`、`js/home-view.js`、`js/diagrams.js`）**：
+     - 修復 `.skip-link`（`#app-main`）點擊時觸發 Hash Router 並將使用者強制跳回 `#home` 的缺陷；於 `app.js` 攔截 `.skip-link` 點擊並於 `renderRoute()` 加入防禦性判斷。
+     - 於 `IcStageFigures` 新增並匯出 `focusStage(stageId)`：跨頁跳轉 `#figures?stage=stXX` 時，若目標卡片遭 `activeGalleryFilter`（`fe`/`be`）隱藏會自動重設為 `all` 並重繪、平滑捲動與外框高亮；同步補齊首頁領域 I 階段圖入口 `scrollToId: 'stage-fig-card-st01'`。
+     - 擴展 Home Command Atlas SVG `viewBox`（`1052x406` → `1052x420`）並將 Lane 2/3 與回饋軌下移 `+14px`，將 `Metal / Cell ECO` 弧線與獨立白底膠囊置於跨通道空間，徹底消除與 `Verified RTL + SDC + DFT` 文字重疊。
+  2. **流程理解度與精準跨視圖導覽（`js/app.js`、`js/home-view.js`、`js/search-palette.js`、`css/layout-pro.css`）**：
+     - 章節頁「對應 EDA 工具鏈」按鈕改依 `data.toolchain.*.chapters` 查找精準工具卡片 ID，透過 `#toolchain?tab=...&card=...` 直達對應卡片並高亮。
+     - 章節頁麵包屑支柱改為可點擊 `#home?pillar=P1..P6`（匯出 `IcHomeView.focusPillarCard`），並於麵包屑下方新增單列 `P1 → P6` Spec-to-Silicon 流程定位帶（`.chapter-flow-ribbon`，標示 `aria-current="step"` 與上游／下游狀態）。
+     - 對齊雙語導覽口徑（`UI_I18N.en.nav_glossary = 'Glossary & Quiz'`），並調整 `Ctrl+K` 預設精選配額納入 `case`（除錯案例）與 `adv-gate`（先進製程門禁），使 7 大搜尋分類第一眼全數可見。
+  3. **500nm 黃光主題一致性、列印模式與視覺精修（`js/stage-figures-view.js`、`js/home-view.js`、`js/toolchain.js`、`css/layout-pro.css`、`css/views.css`、`css/design-system.css`）**：
+     - 將 `SIDE_PALETTES`、`PILLAR_META`、`ROLE_ENTRIES` 與先進門禁卡之硬編碼 Cleanroom Blue 色碼全數改為 CSS 自訂屬性（`var(--accent-*)`），消除切換至 500nm 黃光主題時的冷藍滲漏。
+     - `.stage-pill-strip` 新增捲動引導遮罩，並於切換階段時自動將目前選中膠囊捲入可視區。
+     - 修復 `@media print`：解除 SVG 與 `.data-table` 的 `min-width` 裁切、開放容器 `overflow: visible`、移除 `.chapter-section` 整塊 `break-inside: avoid` 消除大面積空白頁、並隱藏互動控制項與檢視器對話框。
+     - 優化先進製程演進矩陣 `.tc-svg-row` 懸停回饋（僅高亮首欄標題避免 6 格疊影）、補上 Back-End 匯流節點圓點 `(262, 96)`，並將 `.svg-inspect-trigger` 設為 `position: sticky; right: 0`。
+  4. **EDA 語法技術校正、死碼清理、QA 門禁與版本同步（`js/eda-snippets.js`、`js/home-view.js`、`index.html`、`scripts/build-hub-data.mjs`、`scripts/verify-visual-qa.mjs`、`README.md`）**：
+     - 修正 `ch19` Verilog-AMS VCO 範本：改以 `@(cross(phase, +1))` + `$rdist_normal` + `$bound_step` 正確建構暫態週期抖動（取代無法於暫態模擬生效之 `white_noise()` 實數賦值）。
+     - 對齊 `ch01`（晶片生命週期里程碑與 GDPW 清單）、`ch02`（產品定義與 PPA 目標預算）與 `ch05`（可合成兩段式 SystemVerilog Moore FSM）語法範本，維持 24/24 雙語完整覆蓋且 EN 零漢字。
+     - 移除 `home-view.js` 未使用的 88 行死碼 `buildHeroSiliconArtSvg()`；於 `verify-visual-qa.mjs` 新增 `stagePaletteUsesTokens` 與 `printResetsSvgAndTable` 靜態檢查；更新版本至 `v2.10.0` 並同步 `README.md`。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 重建通過（`v2.10.0`，24 章雙語、72 術語、7 FE / 7 BE / 6 Adv）。
+  - 全部 18 支 JS／MJS 模組通過 `node --check`。
+  - `node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 全項通過（`uniqueSvgCount: 24`, `snippetZh/En: 24/24`, `stageFigZh/En: 10/10`, `caseZh/En: 12/12`, `signoffGateCount: 18`, `enHan: 0`, `undefinedCssVarCount: 0`, `sub8SvgFontCount: 0`, `hasEmoji: false`, `cdnCount: 0`, `versionParityOk: true`, `stagePaletteUsesTokens: true`, `printResetsSvgAndTable: true`）。
+- **已知限制**：
+  - 本機變更尚未提交或推送至遠端（待 `@qa-auditor` 完成獨立驗證與使用者確認）。
+
 ## v2.9.0 · 2026-12-27 · 第二輪蜂群全站精修（狀態化 Hash 路由、無障礙導覽與 ScrollSpy、EDA 語法與計算器邊界修正、Command Atlas 與黃光視覺對齊）
 
 - **修改原因與內容**：

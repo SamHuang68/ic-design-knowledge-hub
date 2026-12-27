@@ -70,31 +70,32 @@
 
   /**
    * Semantic accent palettes for Front-End, Back-End, Analog, and Silicon.
+   * Uses CSS custom properties so Cleanroom Light & 500nm Litho Amber stay aligned.
    * @const {!Object<string, !Object<string, string>>}
    */
   const SIDE_PALETTES = {
     frontend: {
-      accent: '#0B4A7E',
-      soft: '#E6F0F8',
-      border: '#B3CEE5',
+      accent: 'var(--accent-primary)',
+      soft: 'var(--accent-primary-soft)',
+      border: 'var(--accent-primary-border)',
       group: 'fe',
     },
     backend: {
-      accent: '#145A3D',
-      soft: '#E5F3EC',
-      border: '#9ED0B6',
+      accent: 'var(--accent-pass)',
+      soft: 'var(--accent-pass-soft)',
+      border: 'var(--accent-pass-border)',
       group: 'be',
     },
     analog: {
-      accent: '#9A4A1C',
-      soft: '#FDF1E8',
-      border: '#E5BA96',
+      accent: 'var(--accent-secondary)',
+      soft: 'var(--accent-secondary-soft)',
+      border: 'var(--accent-secondary-border)',
       group: 'be',
     },
     silicon: {
-      accent: '#334155',
-      soft: '#EDF2F7',
-      border: '#CBD5E1',
+      accent: 'var(--text-secondary)',
+      soft: 'var(--bg-surface-subtle)',
+      border: 'var(--border-strong)',
       group: 'be',
     },
   };
@@ -104,6 +105,9 @@
 
   /** @type {string} */
   let activeGalleryFilter = 'all';
+
+  /** @type {?function(): void} */
+  let repaintGalleryFn = null;
 
   /**
    * Escapes HTML special characters to prevent markup injection.
@@ -382,7 +386,7 @@
       activeStageIndex = 0;
     }
 
-    function paint() {
+    function paint(shouldScrollPill) {
       const current = stages[activeStageIndex];
       const pillsHtml = stages.map((st, idx) => {
         const isSelected = idx === activeStageIndex;
@@ -441,7 +445,7 @@
           const nextIdx = parseInt(btn.getAttribute('data-stage-idx'), 10);
           if (Number.isFinite(nextIdx) && nextIdx >= 0 && nextIdx < stages.length) {
             activeStageIndex = nextIdx;
-            paint();
+            paint(true);
           }
         });
       });
@@ -452,7 +456,7 @@
         prevBtn.addEventListener('click', () => {
           if (activeStageIndex > 0) {
             activeStageIndex -= 1;
-            paint();
+            paint(true);
           }
         });
       }
@@ -461,9 +465,16 @@
         nextBtn.addEventListener('click', () => {
           if (activeStageIndex < stages.length - 1) {
             activeStageIndex += 1;
-            paint();
+            paint(true);
           }
         });
+      }
+
+      if (shouldScrollPill) {
+        const activePill = container.querySelector('.stage-pill-btn[aria-selected="true"]');
+        if (activePill && typeof activePill.scrollIntoView === 'function') {
+          activePill.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        }
       }
 
       // Bind View All 10 Figures button (switches to #figures route)
@@ -585,11 +596,41 @@
       });
     }
 
+    repaintGalleryFn = paintGallery;
     paintGallery();
+  }
+
+  /**
+   * Focuses a specific stage figure card in the full gallery.
+   * Automatically resets activeGalleryFilter to 'all' if the target card is
+   * currently hidden by a FE/BE filter, then scrolls and highlights the card.
+   * @param {string} stageId Stage identifier (e.g. 'st01'..'st10').
+   */
+  function focusStage(stageId) {
+    if (!stageId) return;
+    const targetId = stageId.startsWith('stage-fig-card-')
+      ? stageId
+      : `stage-fig-card-${stageId}`;
+    let el = document.getElementById(targetId);
+    if (!el && activeGalleryFilter !== 'all' && typeof repaintGalleryFn === 'function') {
+      activeGalleryFilter = 'all';
+      repaintGalleryFn();
+      el = document.getElementById(targetId);
+    }
+    if (!el) return;
+    document.querySelectorAll('.stage-fig-card.is-highlighted').forEach((card) => {
+      card.classList.remove('is-highlighted');
+    });
+    el.classList.add('is-highlighted');
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    global.setTimeout(() => {
+      el.classList.remove('is-highlighted');
+    }, 1800);
   }
 
   global.IcStageFigures = {
     renderInteractive,
     renderFullGallery,
+    focusStage,
   };
 }(window));

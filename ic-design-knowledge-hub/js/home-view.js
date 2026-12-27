@@ -12,7 +12,7 @@
   /** @const {!Object<string, !Object<string, string>>} */
   const COPY = {
     zh: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.9.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.10.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
@@ -41,7 +41,7 @@
       rolesTitle: '依工程師角色快速切入',
     },
     en: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.9.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.10.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
@@ -76,8 +76,8 @@
     {
       id: 'P1',
       range: 'Ch 01–04',
-      accent: '#0F4C81',
-      accentSoft: '#E8F1F8',
+      accent: 'var(--accent-primary)',
+      accentSoft: 'var(--accent-primary-soft)',
       titleZh: '產業生態與 SoC 架構',
       titleEn: 'Ecosystem & SoC Architecture',
       goldenEda: 'Platform Architect · AMBA AXI/CHI',
@@ -85,8 +85,8 @@
     {
       id: 'P2',
       range: 'Ch 05–08',
-      accent: '#1D5E96',
-      accentSoft: '#EAF2FA',
+      accent: 'var(--accent-primary)',
+      accentSoft: 'var(--accent-primary-soft)',
       titleZh: '數位 RTL、CDC 與低功耗',
       titleEn: 'Digital RTL, CDC & UPF Low Power',
       goldenEda: 'VC SpyGlass · VC LP · SystemVerilog',
@@ -94,8 +94,8 @@
     {
       id: 'P3',
       range: 'Ch 09–12',
-      accent: '#165B3E',
-      accentSoft: '#E6F4EC',
+      accent: 'var(--accent-pass)',
+      accentSoft: 'var(--accent-pass-soft)',
       titleZh: '功能驗證、形式與 DFT',
       titleEn: 'Functional Verification, Formal & DFT',
       goldenEda: 'VCS · Verdi · Jasper · Tessent',
@@ -103,8 +103,8 @@
     {
       id: 'P4',
       range: 'Ch 13–16',
-      accent: '#0F6B5C',
-      accentSoft: '#E5F4F1',
+      accent: 'var(--accent-pass)',
+      accentSoft: 'var(--accent-pass-soft)',
       titleZh: '合成、STA、P&R 與簽核',
       titleEn: 'Synthesis, STA, P&R & Signoff',
       goldenEda: 'Fusion · PrimeTime · StarRC · Calibre',
@@ -112,8 +112,8 @@
     {
       id: 'P5',
       range: 'Ch 17–20',
-      accent: '#9A4A1C',
-      accentSoft: '#FDF1E8',
+      accent: 'var(--accent-secondary)',
+      accentSoft: 'var(--accent-secondary-soft)',
       titleZh: '類比、混合訊號與記憶體',
       titleEn: 'Analog, Mixed-Signal & Memory',
       goldenEda: 'Virtuoso · Spectre X · Calibre xACT',
@@ -121,8 +121,8 @@
     {
       id: 'P6',
       range: 'Ch 21–24',
-      accent: '#992323',
-      accentSoft: '#FBEAEA',
+      accent: 'var(--accent-hold)',
+      accentSoft: 'var(--accent-hold-soft)',
       titleZh: '先進封裝、ATE 與矽驗證',
       titleEn: 'Packaging, ATE & Silicon Bring-Up',
       goldenEda: '3DIC Compiler · UCIe · ATE · Shmoo',
@@ -134,7 +134,7 @@
     {
       id: 'role-architect',
       tag: 'TRACK 01',
-      accent: '#0F4C81',
+      accent: 'var(--accent-primary)',
       titleZh: 'SoC 系統架構師',
       titleEn: 'SoC Architect',
       descZh: '聚焦 PPA 預算拆解、AMBA 互連、HW/SW 協同與 2.5D/Chiplet 異質整合。',
@@ -144,7 +144,7 @@
     {
       id: 'role-digital',
       tag: 'TRACK 02',
-      accent: '#165B3E',
+      accent: 'var(--accent-pass)',
       titleZh: '數位前端與簽核工程師',
       titleEn: 'Digital Front-End & Signoff',
       descZh: '涵蓋可合成 RTL、CDC/UPF、UVM 覆蓋率、邏輯合成、STA 與 Tape-Out 簽核。',
@@ -154,7 +154,7 @@
     {
       id: 'role-analog',
       tag: 'TRACK 03',
-      accent: '#9A4A1C',
+      accent: 'var(--accent-secondary)',
       titleZh: '類比設計與矽後驗證工程師',
       titleEn: 'Analog & Silicon Bring-Up',
       descZh: '貫穿 Op-Amp/PLL、ADC/SerDes、SRAM/eNVM 佈局匹配、ATE 測試與 Shmoo 除錯。',
@@ -186,118 +186,6 @@
    */
   function getChapterTitle(ch, lang) {
     return lang === 'en' ? (ch.titleEn || ch.id) : (ch.titleZh || ch.titleEn || ch.id);
-  }
-
-  /**
-   * Builds the subtle decorative cleanroom silicon wafer & reticle die inline SVG.
-   * Strictly zero text clutter, adhering to the Editorial Silicon-Light palette.
-   * @return {string} Inline SVG markup.
-   */
-  function buildHeroSiliconArtSvg() {
-    const dieGridRects = [];
-    const cols = 6;
-    const rows = 6;
-    const startX = 112;
-    const startY = 38;
-    const cellW = 24;
-    const cellH = 22;
-    const gap = 4;
-
-    for (let r = 0; r < rows; r += 1) {
-      for (let c = 0; c < cols; c += 1) {
-        const dx = c - 2.5;
-        const dy = r - 2.5;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist <= 3.05) {
-          const x = startX + c * (cellW + gap);
-          const y = startY + r * (cellH + gap);
-          const isFocus = (r === 2 || r === 3) && (c === 2 || c === 3);
-          const fill = isFocus ? '#E8F1F8' : '#FFFFFF';
-          const stroke = isFocus ? '#0F4C81' : '#C5D2E0';
-          const sw = isFocus ? '1.3' : '0.9';
-          dieGridRects.push(
-            `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
-          );
-          if (isFocus) {
-            dieGridRects.push(
-              `<rect x="${x + 4}" y="${y + 4}" width="${cellW - 8}" height="${cellH - 8}" rx="1.2" fill="#0F4C81" fill-opacity="0.16"/>`
-            );
-          }
-        }
-      }
-    }
-
-    const pinTicks = [];
-    for (let i = 0; i < 7; i += 1) {
-      const p = 18 + i * 14;
-      pinTicks.push(`<line x1="${244 + p}" y1="100" x2="${244 + p}" y2="108" stroke="#0F4C81" stroke-width="1.4" stroke-linecap="round"/>`);
-      pinTicks.push(`<line x1="${244 + p}" y1="216" x2="${244 + p}" y2="224" stroke="#0F4C81" stroke-width="1.4" stroke-linecap="round"/>`);
-      pinTicks.push(`<line x1="236" y1="${116 + i * 14}" x2="244" y2="${116 + i * 14}" stroke="#165B3E" stroke-width="1.4" stroke-linecap="round"/>`);
-      pinTicks.push(`<line x1="364" y1="${116 + i * 14}" x2="372" y2="${116 + i * 14}" stroke="#9A4A1C" stroke-width="1.4" stroke-linecap="round"/>`);
-    }
-
-    return `
-      <svg class="home-hero-svg" viewBox="0 0 400 248" width="100%" aria-hidden="true" focusable="false">
-        <defs>
-          <pattern id="hero-cleanroom-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#D8E0EA" stroke-width="0.6" stroke-opacity="0.65"/>
-          </pattern>
-        </defs>
-
-        <!-- Cleanroom Subtle Grid Backing -->
-        <rect x="6" y="6" width="388" height="236" rx="14" fill="#F6F8FA" stroke="#D8E0EA" stroke-width="1"/>
-        <rect x="14" y="14" width="372" height="220" rx="10" fill="url(#hero-cleanroom-grid)"/>
-
-        <!-- 300mm Wafer Silhouette -->
-        <circle cx="194" cy="118" r="102" fill="#FFFFFF" stroke="#B7C6D6" stroke-width="1.5"/>
-        <circle cx="194" cy="118" r="95" fill="#F8FBFE" stroke="#D8E0EA" stroke-width="1" stroke-dasharray="4 3"/>
-        <!-- Wafer Alignment Notch -->
-        <path d="M 188 220 Q 194 212 200 220" fill="#F6F8FA" stroke="#B7C6D6" stroke-width="1.4"/>
-
-        <!-- Wafer Reticle Die Matrix -->
-        <g>${dieGridRects.join('')}</g>
-
-        <!-- Callout Projection Lines from Reticle to Zoomed SoC Die -->
-        <line x1="220" y1="114" x2="244" y2="108" stroke="#0F4C81" stroke-width="1.1" stroke-dasharray="3 2" stroke-opacity="0.7"/>
-        <line x1="220" y1="142" x2="244" y2="216" stroke="#0F4C81" stroke-width="1.1" stroke-dasharray="3 2" stroke-opacity="0.7"/>
-
-        <!-- Zoomed SoC Die Floorplan Card -->
-        <rect x="244" y="108" width="120" height="108" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.6"/>
-        <!-- Core Compute / NPU Tile -->
-        <rect x="254" y="118" width="46" height="40" rx="4" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.1"/>
-        <rect x="260" y="124" width="14" height="12" rx="1.5" fill="#0F4C81" fill-opacity="0.25"/>
-        <rect x="280" y="124" width="14" height="12" rx="1.5" fill="#0F4C81" fill-opacity="0.25"/>
-        <rect x="260" y="140" width="34" height="12" rx="1.5" fill="#0F4C81" fill-opacity="0.18"/>
-
-        <!-- SRAM / Cache Macro Tile -->
-        <rect x="308" y="118" width="46" height="40" rx="4" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.1"/>
-        <line x1="314" y1="128" x2="348" y2="128" stroke="#165B3E" stroke-width="1.2" stroke-opacity="0.5"/>
-        <line x1="314" y1="138" x2="348" y2="138" stroke="#165B3E" stroke-width="1.2" stroke-opacity="0.5"/>
-        <line x1="314" y1="148" x2="348" y2="148" stroke="#165B3E" stroke-width="1.2" stroke-opacity="0.5"/>
-
-        <!-- NoC / AMBA Interconnect Spine -->
-        <line x1="254" y1="166" x2="354" y2="166" stroke="#0F4C81" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="277" cy="166" r="3" fill="#0F4C81"/>
-        <circle cx="331" cy="166" r="3" fill="#165B3E"/>
-
-        <!-- Analog / SerDes / PHY Macro Tile -->
-        <rect x="254" y="174" width="60" height="32" rx="4" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.1"/>
-        <path d="M 262 190 Q 270 180 278 190 T 294 190 T 306 190" fill="none" stroke="#9A4A1C" stroke-width="1.4"/>
-
-        <!-- PMIC / Clock / DFT Tile -->
-        <rect x="322" y="174" width="32" height="32" rx="4" fill="#FBEAEA" stroke="#992323" stroke-width="1.1"/>
-        <circle cx="338" cy="190" r="8" fill="none" stroke="#992323" stroke-width="1.2"/>
-        <circle cx="338" cy="190" r="2.5" fill="#992323"/>
-
-        <!-- Die I/O Bond Pads / Micro-Bumps -->
-        <g>${pinTicks.join('')}</g>
-
-        <!-- Minimal Corner Registration Marks -->
-        <path d="M 22 30 V 22 H 30" fill="none" stroke="#0F4C81" stroke-width="1.4" stroke-opacity="0.55"/>
-        <path d="M 378 30 V 22 H 370" fill="none" stroke="#0F4C81" stroke-width="1.4" stroke-opacity="0.55"/>
-        <path d="M 22 218 V 226 H 30" fill="none" stroke="#0F4C81" stroke-width="1.4" stroke-opacity="0.55"/>
-      </svg>
-    `;
   }
 
   /**
@@ -484,7 +372,7 @@
         cols: 3,
         links: [
           { label: isEn ? 'Front-End EDA Stack' : '前端 EDA 工具鏈', route: 'toolchain', subtab: 'frontend' },
-          { label: isEn ? 'Stage Figures 01–05' : '前端階段圖 01–05', route: 'figures' },
+          { label: isEn ? 'Stage Figures 01–05' : '前端階段圖 01–05', route: 'figures', scrollToId: 'stage-fig-card-st01' },
           { label: isEn ? 'CMOS Power Calc' : 'CMOS 功耗計算器', route: 'calculators', subtab: 'power' },
         ],
       },
@@ -501,10 +389,10 @@
         cols: 2,
         extraCard: `
           <article class="pillar-card adv-domain-card">
-            <div class="pillar-accent-bar" style="background:#992323;" aria-hidden="true"></div>
+            <div class="pillar-accent-bar" style="background:var(--accent-hold);" aria-hidden="true"></div>
             <div class="pillar-card-head">
               <div class="pillar-code-row">
-                <span class="pillar-code-badge" style="background:#FBEAEA;color:#992323;">${isEn ? 'ADV · <=7nm / 2nm / 3D-IC' : '先進門禁 · <=7nm / 2nm / 3D-IC'}</span>
+                <span class="pillar-code-badge" style="background:var(--accent-hold-soft);color:var(--accent-hold);">${isEn ? 'ADV · <=7nm / 2nm / 3D-IC' : '先進門禁 · <=7nm / 2nm / 3D-IC'}</span>
                 <span class="pillar-read-count tabular-nums">6 Gates</span>
               </div>
               <h3 class="pillar-card-title">${isEn ? 'Mandatory Advanced-Node Signoff Escalations' : '先進製程必跑六大追加簽核門禁'}</h3>
@@ -800,5 +688,6 @@
 
   global.IcHomeView = {
     render,
+    focusPillarCard,
   };
 }(window));
