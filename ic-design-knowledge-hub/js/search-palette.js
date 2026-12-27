@@ -558,8 +558,8 @@
         badge: 'CALC',
         titleZh: 'STA Setup / Hold Slack 計算器',
         titleEn: 'STA Setup / Hold Slack Calculator',
-        subZh: '即時試算 T_clk、T_cq、T_comb、Setup/Hold Slack 與 F_max 曲線',
-        subEn: 'Compute register-to-register Setup/Hold slack and F_max with live SVG plot',
+        subZh: '由 T_clk、T_cq、T_comb 等參數試算 Setup/Hold Slack 與 F_max，附時序預算圖',
+        subEn: 'Compute Setup/Hold slack and F_max from T_clk, T_cq, T_comb and more, with a timing budget chart',
         keys: ['sta', 'slack', 'setup', 'hold', 'fmax', 'calculator', 'timing'],
       },
       {
@@ -567,8 +567,8 @@
         badge: 'CALC',
         titleZh: 'CMOS 動靜態功耗計算器',
         titleEn: 'CMOS Dynamic & Static Power Calculator',
-        subZh: '依 P_dyn = αCV²f 與 I_leak·VDD 評估 DVFS 與 Clock Gating 節能',
-        subEn: 'Evaluate DVFS voltage scaling and leakage power via P_dyn = alpha*C*V^2*f',
+        subZh: '依 P_dyn = αCV²f 與 P_stat = I_leak·VDD 評估 DVFS 與 Clock Gating 節能',
+        subEn: 'Evaluate DVFS and clock-gating savings via P_dyn = αCV²f and P_stat = I_leak·VDD',
         keys: ['power', 'cmos', 'dvfs', 'leakage', 'vdd', 'calculator'],
       },
       {

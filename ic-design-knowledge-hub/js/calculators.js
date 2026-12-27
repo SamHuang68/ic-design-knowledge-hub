@@ -80,7 +80,7 @@
       relatedChapters: ['ch05', 'ch13', 'ch14'],
       name: { zh: 'STA Setup / Hold Slack', en: 'STA Setup / Hold Slack' },
       desc: {
-        zh: '計算同步正反器路徑的 Setup Slack 與 Hold Slack，判斷是否達成時序收斂（Timing Closure）。',
+        zh: '計算同步正反器路徑的 Setup Slack 與 Hold Slack，判斷是否達成時序收斂（Timing Closure），並推算理論最高頻率 F_max。',
         en: 'Compute synchronous register-to-register Setup and Hold slack to evaluate timing closure and F_max.',
       },
       fields: [
@@ -596,7 +596,7 @@
         const idealSnr = 6.02 * bits + 1.76;
         const enob = (sinad - 1.76) / 6.02;
         const lossBits = Math.max(0, bits - enob);
-        const pass = enob >= bits - 2;
+        const pass = Number(enob.toFixed(2)) >= bits - 2; // same rounding as the result table
 
         // Top bullet gauge: 0..max(16, N) bits with evenly spaced ticks
         const maxBits = Math.max(16, Math.ceil(bits));
@@ -694,8 +694,8 @@
       relatedChapters: ['ch01', 'ch21', 'ch22'],
       name: { zh: '晶圓良率與 GDPW 估算', en: 'Wafer Yield & GDPW' },
       desc: {
-        zh: '依指定晶圓直徑（常用 300mm / 200mm）估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，評估大型 SoC vs. Chiplet 成本效益。',
-        en: 'Estimate Gross Die Per Wafer (GDPW) and Poisson die yield Y = exp(-D0 · A) to compare monolithic SoCs against chiplets.',
+        zh: '依指定晶圓直徑（常用 300mm / 200mm）估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，比較大型單晶片 SoC 與 Chiplet 的晶粒良率。',
+        en: 'Estimate Gross Die Per Wafer (GDPW) for a given wafer diameter (typically 300 mm or 200 mm) and Poisson yield Y = exp(-D0 · A) to compare the die yield of large monolithic SoCs and chiplets.',
       },
       fields: [
         { key: 'waferMm', label: { zh: '晶圓直徑 (mm，常用 300)', en: 'Wafer Diameter (mm, typ. 300)' }, value: 300, step: 50, min: 50 },
@@ -743,7 +743,7 @@
 
         const yieldPct = (a) => clamp(Math.exp(-d0 * (Math.max(0, a) / 100)) * 100, 0, 100);
         const curY = yieldPct(area);
-        const pass = curY >= 70;
+        const pass = Number(curY.toFixed(1)) >= 70; // same rounding as the result table
 
         const xMax = Math.max(500, 1.6 * area);
         const px0 = 50;

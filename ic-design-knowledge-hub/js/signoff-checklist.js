@@ -41,7 +41,7 @@
   const SIGNOFF_GATES = [
     // Front-End Freeze
     { id: 'sg-01', phase: 'fe', ch: 'ch06', tool: 'VC SpyGlass / Jasper', zh: 'RTL Lint 零 Error（無非預期 Latch、多驅動與位寬不匹配）', en: 'RTL Lint Zero Errors (No unintended latch, multi-driver, or width mismatch)' },
-    { id: 'sg-02', phase: 'fe', ch: 'ch07', tool: 'VC SpyGlass CDC / Questa CDC', zh: 'CDC / RDC 跨時脈與重置域簽核完成（所有非同步路徑具同步器或 Waive）', en: 'CDC / RDC Signoff Clean (All async crossings synchronized or formally waived)' },
+    { id: 'sg-02', phase: 'fe', ch: 'ch07', tool: 'VC SpyGlass CDC / Questa CDC', zh: 'CDC / RDC 跨時脈與重置域簽核完成（所有非同步跨域路徑皆已同步，或經正式審查豁免）', en: 'CDC / RDC Signoff Clean (All async crossings synchronized or formally waived)' },
     { id: 'sg-03', phase: 'fe', ch: 'ch08', tool: 'VC LP / Conformal Low Power', zh: 'UPF 低功耗靜態檢查通過（ISO、Level Shifter、Retention 電源域無遺漏）', en: 'UPF Low-Power Static Check Clean (ISO, Level Shifter, Retention verified)' },
     { id: 'sg-04', phase: 'fe', ch: 'ch10', tool: 'VCS / Xcelium + UVM', zh: 'UVM 回歸測試 100% 通過且功能／程式碼覆蓋率達目標門檻', en: 'UVM Regression 100% Pass with Functional & Code Coverage Closure' },
     { id: 'sg-05', phase: 'fe', ch: 'ch11', tool: 'Conformal LEC / Formality', zh: 'RTL-to-Gate 邏輯等價驗證（LEC）零 Non-Equivalent / 零 Abort', en: 'RTL-to-Gate Logic Equivalence (LEC) Zero Non-Equivalent / Zero Abort' },
