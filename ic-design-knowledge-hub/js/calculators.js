@@ -46,6 +46,16 @@
   }
 
   /**
+   * Formats a power value in W, mW or µW so low-power designs keep their significant digits.
+   * @param {number} watts Power in watts.
+   * @return {string}
+   */
+  function fmtPower(watts) {
+    if (watts >= 0.1 || watts <= 0) return `${watts.toFixed(3)} W`;
+    return watts >= 1e-4 ? `${(watts * 1e3).toFixed(3)} mW` : `${(watts * 1e6).toFixed(3)} µW`;
+  }
+
+  /**
    * Formats an SVG coordinate safely with 1 decimal place.
    * @param {number} n Coordinate value.
    * @return {string}
@@ -269,9 +279,9 @@
         const pTotal = pDyn + pStat;
         const dynPct = pTotal > 0 ? (pDyn / pTotal) * 100 : 0;
         return [
-          { label: isEn ? 'Dynamic Power P_dyn' : '動態功耗 P_dyn', value: `${pDyn.toFixed(3)} W` },
-          { label: isEn ? 'Static Leakage Power P_stat' : '靜態漏電功耗 P_stat', value: `${pStat.toFixed(3)} W` },
-          { label: isEn ? 'Total Power P_total' : '總功耗 P_total', value: `${pTotal.toFixed(3)} W` },
+          { label: isEn ? 'Dynamic Power P_dyn' : '動態功耗 P_dyn', value: fmtPower(pDyn) },
+          { label: isEn ? 'Static Leakage Power P_stat' : '靜態漏電功耗 P_stat', value: fmtPower(pStat) },
+          { label: isEn ? 'Total Power P_total' : '總功耗 P_total', value: fmtPower(pTotal) },
           { label: isEn ? 'Dynamic Power Share' : '動態功耗佔比', value: `${dynPct.toFixed(1)} %` },
         ];
       },
@@ -350,7 +360,7 @@
         const inner = `
           <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
           <text x="14" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-          <text x="446" y="16" text-anchor="end" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--accent-primary, #0F4C81)">${cur.pT.toFixed(3)} W</text>
+          <text x="446" y="16" text-anchor="end" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--accent-primary, #0F4C81)">${fmtPower(cur.pT)}</text>
 
           <rect x="${f1(barX)}" y="24" width="${f1(barW)}" height="18" rx="4" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
           ${cur.pT > 0 && dynW > 0.5 ? `<rect x="${f1(barX)}" y="24" width="${f1(dynW)}" height="18" rx="3" fill="var(--accent-primary, #0F4C81)"></rect>` : ''}
@@ -359,9 +369,9 @@
           ${statW >= 54 ? `<text x="${f1(barX + dynW + statW / 2)}" y="36.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">${statPct.toFixed(1)}%</text>` : ''}
 
           <rect x="14" y="48" width="8" height="8" rx="2" fill="var(--accent-primary, #0F4C81)"></rect>
-          <text x="26" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_dyn ${dynPct.toFixed(1)}% (${cur.pD.toFixed(3)} W)</text>
+          <text x="26" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_dyn ${dynPct.toFixed(1)}% (${fmtPower(cur.pD)})</text>
           <rect x="242" y="48" width="8" height="8" rx="2" fill="var(--accent-secondary, #9A4A1C)"></rect>
-          <text x="254" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_stat ${statPct.toFixed(1)}% (${cur.pS.toFixed(3)} W)</text>
+          <text x="254" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_stat ${statPct.toFixed(1)}% (${fmtPower(cur.pS)})</text>
 
           <line x1="14" y1="65" x2="446" y2="65" stroke="var(--bg-surface-subtle, #EEF2F6)" stroke-width="1"></line>
           <text x="54" y="78" font-family="${FONT_SANS}" font-size="10.5" font-weight="600" fill="var(--text-secondary, #334155)">${curveSub}</text>
@@ -409,7 +419,7 @@
         { key: 'rPerMm', label: { zh: '單位長度電阻 r (Ω/mm)', en: 'Resistance per mm r (Ω/mm)' }, value: 800, step: 50, min: 0 },
         { key: 'cPerMm', label: { zh: '單位長度電容 c (fF/mm)', en: 'Capacitance per mm c (fF/mm)' }, value: 200, step: 10, min: 0 },
         { key: 'lengthMm', label: { zh: '互連線長度 L (mm)', en: 'Wire Length L (mm)' }, value: 2.0, step: 0.2, min: 0 },
-        { key: 'segments', label: { zh: '均分 Repeater 段數 N (1=無)', en: 'Repeater Segments N (1=None)' }, value: 1, step: 1, min: 1 },
+        { key: 'segments', label: { zh: '均分 Repeater 段數 N (1=無)', en: 'Repeater Segments N (1=None)' }, value: 1, step: 1, min: 1, integer: true },
       ],
       presets: [
         {
@@ -539,7 +549,7 @@
         en: 'Convert ideal quantization SNR = 6.02N + 1.76 dB and measured SINAD into Effective Number of Bits (ENOB) and 1 LSB voltage.',
       },
       fields: [
-        { key: 'bits', label: { zh: '標稱解析度 N (Bits)', en: 'Nominal Resolution N (Bits)' }, value: 12, step: 1, min: 1, max: 32 },
+        { key: 'bits', label: { zh: '標稱解析度 N (Bits)', en: 'Nominal Resolution N (Bits)' }, value: 12, step: 1, min: 1, max: 32, integer: true },
         { key: 'sinad', label: { zh: '實測 SINAD (dB)', en: 'Measured SINAD (dB)' }, value: 66.8, step: 0.5, min: 0 },
         { key: 'vref', label: { zh: '滿刻度參考電壓 V_FS (V)', en: 'Full-Scale Reference V_FS (V)' }, value: 1.2, step: 0.1, min: 0.01 },
       ],
@@ -1006,6 +1016,9 @@
           if (!Number.isFinite(num)) {
             num = fieldDef && typeof fieldDef.min === 'number' ? fieldDef.min : 0;
           }
+          if (fieldDef && fieldDef.integer) {
+            num = Math.round(num); // Bit and segment counts have no fractions
+          }
           if (fieldDef && typeof fieldDef.min === 'number' && num < fieldDef.min) {
             num = fieldDef.min;
           }
@@ -1018,7 +1031,7 @@
           updateResults();
           announceResults();
         });
-        // Once editing ends, show the value actually used if the entry was blank or out of range
+        // Once editing ends, show the value actually used if the entry was blank, out of range or rounded
         inp.addEventListener('change', () => {
           const used = values[inp.dataset.key];
           if (parseFloat(inp.value) !== used) inp.value = String(used);

@@ -137,7 +137,7 @@
 
     ch12: {
       zh: {
-        title: 'ATPG 移位模式 Hold 違規導致掃描鏈擷取中斷',
+        title: 'ATPG 移位模式 Hold 違規導致掃描鏈移位資料錯誤',
         node: '5nm FinFET',
         symptom: '佈局後掃描鏈驗證在 100 MHz 移位頻率下，64 條壓縮掃描鏈中有 4 條出現固定向量比對失敗，使 Stuck-at 故障覆蓋率由 99.1% 驟降至 84.3%。',
         clue: 'Tessent ATPG chain_test 於 chain_17 第 142 個移位週期發生不符；PrimeTime 掃描移位模式顯示 clk_a 至 clk_b 跨界 Hold WNS = -45 ps。',
@@ -145,7 +145,7 @@
         fix: '在每處跨時脈域與跨分支掃描鏈交界插入 Scan Lockup Latch，收緊快製程角（FFG/0.9V/-40C）的掃描移位 Hold 簽核，並於 ATPG 向量交付前完成帶時序反標的串列與並列掃描鏈模擬。',
       },
       en: {
-        title: 'ATPG Shift-Mode Hold Violations Breaking Scan-Chain Capture',
+        title: 'ATPG Shift-Mode Hold Violations Corrupting Scan-Chain Shift Data',
         node: '5nm FinFET',
         symptom: 'Post-layout scan-chain verification at 100 MHz shift frequency fails deterministically on 4 of 64 compressed scan chains, dropping stuck-at fault coverage from 99.1% to 84.3%.',
         clue: 'Tessent ATPG chain_test mismatch on chain_17 at shift cycle 142; PrimeTime scan-shift mode Hold WNS = -45 ps between clk_a and clk_b domain flops.',
@@ -196,16 +196,16 @@
       zh: {
         title: '動態 IR 壓降引發時序失敗與電源通孔電遷移超標',
         node: '3nm GAA',
-        symptom: '向量驅動動態 IR 簽核（RedHawk-SC）在 NPU MAC 峰值切換時檢出 14.1% 局部壓降，同時電遷移（EM）簽核回報 M2-M3 電源通孔電流密度超標 1.45 倍。',
-        clue: '動態 VDD 壓降達 106 mV（占 0.75 V 之 14.1%，規格上限 <= 8%）；時脈閘控叢集處 VIA23 之 I_rms/I_max = 1.45x。',
+        symptom: '向量驅動動態 IR 簽核（RedHawk-SC）在 NPU MAC 峰值切換時檢出 14.1% 局部壓降，同時電遷移（EM）簽核回報 M2-M3 電源通孔平均電流密度達上限的 1.45 倍。',
+        clue: '動態 VDD 壓降達 106 mV（占 0.75 V 之 14.1%，規格上限 <= 8%）；時脈閘控叢集處 VIA23 之 I_avg/I_max = 1.45x。',
         rootCause: '高切換率時脈閘控單元與 MAC 暫存器集中擺放於同一標準單元列，周圍局部去耦電容不足且電源連接僅採單孔通孔，導致同步時脈邊緣出現局部電流瓶頸。',
         fix: '以 Cell Padding 分散高切換暫存器叢集、於峰值切換熱區補入局部 MIM/MOS 去耦電容、將 M1-M4 電源連接升級為多孔冗餘通孔陣列，並在 GDSII 凍結前重驗 IR 壓降（< 6.5%）與 EM（< 0.85x）。',
       },
       en: {
         title: 'Dynamic IR-Drop Timing Failure and Power-Via Electromigration Overshoot',
         node: '3nm GAA',
-        symptom: 'Vector-based dynamic IR signoff (RedHawk-SC) flags a 14.1% local voltage droop during peak NPU MAC toggling, while electromigration (EM) signoff reports a 1.45x current-density violation on M2-to-M3 power vias.',
-        clue: 'Dynamic VDD droop = 106 mV (14.1% of 0.75 V, limit <= 8%); power EM VIA23 I_rms/I_max = 1.45x at clock-gating cluster.',
+        symptom: 'Vector-based dynamic IR signoff (RedHawk-SC) flags a 14.1% local voltage droop during peak NPU MAC toggling, while electromigration (EM) signoff reports average current density at 1.45x the limit on M2-to-M3 power vias.',
+        clue: 'Dynamic VDD droop = 106 mV (14.1% of 0.75 V, limit <= 8%); power EM VIA23 I_avg/I_max = 1.45x at clock-gating cluster.',
         rootCause: 'High-activity clock-gating cells and MAC registers clustered in a single placement row with sparse local decap and single-cut power vias, creating a localized current bottleneck on simultaneous clock edges.',
         fix: 'Spread high-switching register clusters with cell padding, insert localized MIM/MOS decap near peak-toggle hot spots, upgrade M1-M4 power staples to redundant multi-cut via arrays, and re-verify IR droop (< 6.5%) and EM (< 0.85x) prior to GDSII freeze.',
       },
@@ -242,7 +242,7 @@
       en: {
         title: 'UCIe Die-to-Die Eye Closure and Micro-Bump Thermal Warpage Fatigue',
         node: '2.5D CoWoS / UCIe',
-        symptom: 'Interposer SI simulation at 16 GT/s per lane shows vertical eye height collapsing below 32 mV on outer lanes, while thermo-mechanical FEA flags solder-fatigue risk on corner micro-bumps after 500 thermal cycles.',
+        symptom: 'Interposer SI simulation at 16 GT/s per lane shows vertical eye height collapsing below 32 mV on outer lanes, while thermo-mechanical FEA flags solder-fatigue crack risk on corner micro-bumps and C4 bumps after 500 thermal cycles.',
         clue: 'UCIe lane-23 insertion loss = -5.8 dB at 8 GHz, FEXT = -24 dB (spec <= -30 dB); corner micro-bump von Mises stress +38% across -40C to 125C cycling.',
         rootCause: 'Dense silicon-interposer routing omitted interleaved ground-return shielding on outer UCIe lanes, elevating far-end crosstalk (FEXT), while CTE mismatch between silicon interposer, large organic substrate, and asymmetric chiplet placement concentrated warpage strain at die corners.',
         fix: 'Enforce 1:1 signal-to-ground interleaved routing with length matching on the silicon interposer, adopt low-stress underfill, symmetric chiplet floorplanning, and dummy corner micro-bumps, and require joint SI eye-mask and warpage FEA signoff before substrate release.',
@@ -256,15 +256,15 @@
         symptom: '矽後 ATE Bring-Up 量測在 0.68 V / -20C 出現陡峭的 Vmin 頻率失敗牆（但在 85C 可通過），且 2 kV HBM ESD 認證時高速 GPIO 接腳漏電暴增 15 mA。',
         clue: 'Shmoo Vmin 於 -20C 為 0.74 V，高於 85C 之 0.66 V（反向溫度效應 RTD）；TLP I-V 曲線顯示 ESD 箝位觸發電壓 V_t1 = 4.2 V，超過閘極氧化層崩潰點 3.8 V。',
         rootCause: '低電壓與低溫（-20C）下臨界電壓上升壓過載子遷移率增益，暴露出餘裕不足的 SRAM 讀取輔助時序路徑；另方面 GPIO ESD 匯流排金屬阻抗過高，延遲 RC 觸發大型箝位電晶體動作而傷及氧化層。',
-        fix: '於 0.72 V 以下啟用自適應 SRAM 讀取輔助升壓，並於後續改版將低壓 SSG/-40C 納入簽核角；加寬 ESD 電源箝位金屬匯流排使觸發阻抗低於 1.2 ohm，並重測 TLP 箝位視窗（< 3.2 V）後再執行 HTOL/ESD 認證。',
+        fix: '於 0.72 V 以下啟用自適應 SRAM 讀取輔助升壓，並於後續改版將低壓 SSG/-40C 納入簽核角；加寬 ESD 電源箝位金屬匯流排使匯流排電阻低於 1.2 ohm，並重測 TLP 箝位視窗（< 3.2 V）後再執行 HTOL/ESD 認證。',
       },
       en: {
         title: 'Shmoo-Plot Reverse-Temperature Wall and HBM ESD Clamp Failure',
         node: '5nm FinFET SoC',
         symptom: 'Post-silicon ATE bring-up reveals a sharp Vmin-vs-frequency wall at 0.68 V / -20C (passing at 85C), and 2 kV HBM ESD qualification fails with a 15 mA leakage jump on a high-speed GPIO pad.',
-        clue: 'Shmoo Vmin = 0.74 V at -20C vs. 0.66 V at 85C (reverse temperature dependence); TLP I-V curve shows snapback trigger V_t1 = 4.2 V exceeding 3.8 V gate-oxide breakdown.',
+        clue: 'Shmoo Vmin = 0.74 V at -20C vs. 0.66 V at 85C (reverse temperature dependence); TLP I-V curve shows ESD clamp trigger voltage V_t1 = 4.2 V exceeding 3.8 V gate-oxide breakdown.',
         rootCause: 'At low VDD and cold temperature (-20C), threshold-voltage increase outweighed carrier-mobility gain (reverse temperature dependence), exposing an under-margined SRAM read-assist path; excessive metal resistance in the ESD bus delayed the RC-triggered bigFET clamp past oxide breakdown.',
-        fix: 'Enable adaptive SRAM read-assist boost below 0.72 V and add low-voltage SSG/-40C signoff corners for future spins; widen the ESD power-clamp metal bus to hold trigger resistance below 1.2 ohm and re-verify the TLP clamping window (< 3.2 V) prior to HTOL/ESD re-qualification.',
+        fix: 'Enable adaptive SRAM read-assist boost below 0.72 V and add low-voltage SSG/-40C signoff corners for future spins; widen the ESD power-clamp metal bus to hold bus resistance below 1.2 ohm and re-verify the TLP clamping window (< 3.2 V) prior to HTOL/ESD re-qualification.',
       },
     },
   };

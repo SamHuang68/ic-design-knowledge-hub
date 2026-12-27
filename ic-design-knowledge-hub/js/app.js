@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.33.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.34.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -113,7 +113,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.33.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.34.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -955,13 +955,16 @@
       // Same matching rules as the global search: ignore case, full-width forms and hyphens
       const foldText = (text) => text.normalize('NFKC').toLowerCase().replace(/[-\u2010-\u2015]/g, '');
       const q = foldText(glossQuery.trim());
-      const filtered = glossary.filter((t) => {
-        if (glossPillar !== 'all' && t.pillar !== glossPillar) return false;
-        if (glossTier !== 'all' && t.tier !== glossTier) return false;
-        if (!q) return true;
+      const inScope = glossary.filter((t) => (glossPillar === 'all' || t.pillar === glossPillar)
+        && (glossTier === 'all' || t.tier === glossTier));
+      const matchAll = (words) => inScope.filter((t) => {
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
-        return foldText([t.term, t.abbr, t.zh, defText].join(' ')).indexOf(q) >= 0;
+        const text = foldText([t.term, t.abbr, t.zh, defText].join(' '));
+        return words.every((w) => text.includes(w));
       });
+      // Prefer the exact phrase; otherwise accept the words in any order, as the global search does
+      let filtered = matchAll([q]);
+      if (!filtered.length && /\s/.test(q)) filtered = matchAll(q.split(/\s+/));
 
       const statusEl = document.getElementById('glossary-status-bar');
       const isFiltered = glossPillar !== 'all' || glossTier !== 'all' || q.length > 0;

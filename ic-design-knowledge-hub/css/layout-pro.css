@@ -1394,3 +1394,43 @@
     border-color: var(--border-subtle);
   }
 }
+
+/* v2.34.0 Windows High Contrast: the system replaces author backgrounds, which would hide
+   selected states and progress bars, and recolors SVG text but not the shapes behind it */
+@media (forced-colors: active) {
+  svg[role] {
+    forced-color-adjust: none;
+    background: var(--bg-surface);
+  }
+  svg[role] text {
+    forced-color-adjust: none;
+  }
+  button[aria-pressed="true"],
+  button[aria-pressed="true"] *,
+  [role="tab"][aria-selected="true"],
+  [role="tab"][aria-selected="true"] *,
+  .search-modal-item[aria-selected="true"],
+  .search-modal-item[aria-selected="true"] *,
+  a[aria-current],
+  a[aria-current] * {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  :focus-visible {
+    outline-color: CanvasText !important;
+  }
+  .reading-progress-bar,
+  .atlas-progress-fill,
+  .sg-progress-fill,
+  .pillar-ch-dot.is-read,
+  .ppa-fill {
+    forced-color-adjust: none;
+    background: Highlight !important;
+  }
+  .atlas-progress-track,
+  .sg-progress-track,
+  .ppa-track {
+    border: 1px solid CanvasText;
+  }
+}
