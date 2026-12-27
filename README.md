@@ -3,7 +3,7 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v2.38.0`（2026-12-27）
+- **版本**：`v2.39.0`（2026-12-27）
 
 ## 專案結構
 

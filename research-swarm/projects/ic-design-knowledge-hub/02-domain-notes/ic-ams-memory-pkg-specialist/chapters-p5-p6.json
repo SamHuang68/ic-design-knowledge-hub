@@ -383,7 +383,7 @@
           "performance": "PAM4 在相同通道頻寬下資料率翻倍（56G–224G），但 SNR 裕度大幅縮減且延遲增加（需 FEC）",
           "power": "PAM4 ADC-DSP 功耗顯著高於傳統類比 NRZ",
           "area": "PAM4 需大型數位 DSP 等化與 FEC 模組，面積較大",
-          "bestUseCase": "NRZ 適合 <= 28–32 Gbps 低延遲短距；PAM4 為 56G/112G/224G 資料中心與 AI 互連主流"
+          "bestUseCase": "NRZ 適合 <= 28–32 Gbps 的低延遲鏈路（如 PCIe 5.0 的 32 GT/s）；PAM4 為 56G/112G/224G 資料中心與 AI 互連主流"
         }
       ],
       "pitfalls": [
@@ -654,7 +654,7 @@
       "tradeoffs": [
         {
           "option": "有機基板 Flip-Chip / MCM（2D）",
-          "performance": "互連密度較低（約 10–25 GB/s/mm 等級），走線較長、延遲與能耗較高",
+          "performance": "互連密度較低（以 UCIe Standard Package 為例，4–32 GT/s 約 28–224 GB/s/mm），走線較長、延遲與能耗較高",
           "power": "中至高（需較強驅動器與等化）",
           "area": "封裝基板面積彈性大，無矽中介層面積限制",
           "bestUseCase": "消費性多晶片模組、成本敏感的伺服器 CPU Chiplet 互連"

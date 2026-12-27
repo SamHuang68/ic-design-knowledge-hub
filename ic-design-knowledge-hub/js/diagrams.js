@@ -341,6 +341,33 @@
     `;
   }
 
+  /**
+   * Renders the complete handoff lists below the strip, whose boxes only have room
+   * for the first two inputs and outputs in shortened form.
+   * @param {!Object} handoff Chapter handoff object.
+   * @param {string} lang Active language ('zh' | 'en').
+   * @return {string} HTML markup, or an empty string when there is nothing to list.
+   */
+  function renderHandoffLists(handoff, lang) {
+    const isEn = lang === 'en';
+    const cards = [
+      { key: 'upstreamInputs', cls: '', title: isEn ? 'Upstream inputs' : '上游輸入' },
+      { key: 'downstreamOutputs', cls: '', title: isEn ? 'Downstream deliverables' : '下游交付' },
+      { key: 'keyFormats', cls: ' handoff-formats', title: isEn ? 'Key formats' : '關鍵格式' },
+    ].filter((card) => handoff && Array.isArray(handoff[card.key]) && handoff[card.key].length > 0);
+    if (cards.length === 0) return '';
+    return `
+      <div class="handoff-grid">
+        ${cards.map((card) => `
+          <div class="handoff-card${card.cls}">
+            <h3 class="handoff-title">${card.title}</h3>
+            <ul>${handoff[card.key].map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
   /** Level words a trade-off cell may open with, ranked 1 (least) to 7 (most). */
   const PPA_LEVELS = {
     '最低': { rank: 1, en: 'Lowest' },
@@ -455,6 +482,7 @@
   global.IcDiagrams = {
     renderMasterFlowMap: renderMasterFlowMap,
     renderHandoffStrip: renderHandoffStrip,
+    renderHandoffLists: renderHandoffLists,
     renderPpaBars: renderPpaBars,
     renderChapterDiagram: renderChapterDiagram,
   };

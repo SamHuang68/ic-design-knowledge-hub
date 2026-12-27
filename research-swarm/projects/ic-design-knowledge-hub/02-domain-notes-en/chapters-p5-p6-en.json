@@ -342,7 +342,7 @@
           "performance": "PAM4 doubles data rate (56G-224G) within the same channel bandwidth, but sharply reduces SNR margin and adds FEC latency",
           "power": "PAM4 ADC-DSP consumes significantly more power than classical analog NRZ",
           "area": "PAM4 requires large digital DSP equalization and FEC blocks",
-          "bestUseCase": "NRZ for <= 28-32 Gbps low-latency short reach; PAM4 for 56G/112G/224G data center and AI interconnects"
+          "bestUseCase": "NRZ for low-latency links at <= 28-32 Gbps (e.g. PCIe 5.0 at 32 GT/s); PAM4 for 56G/112G/224G data center and AI interconnects"
         }
       ],
       "pitfalls": [
@@ -577,7 +577,7 @@
       "tradeoffs": [
         {
           "option": "Organic Substrate Flip-Chip / MCM (2D)",
-          "performance": "Lower interconnect density (~10-25 GB/s/mm class), longer traces with higher latency and energy",
+          "performance": "Lower interconnect density (e.g. UCIe Standard Package: ~28-224 GB/s/mm at 4-32 GT/s), longer traces with higher latency and energy",
           "power": "Moderate to high (requires stronger drivers and equalization)",
           "area": "Flexible substrate area without silicon interposer reticle constraints",
           "bestUseCase": "Consumer multi-chip modules and cost-sensitive server CPU chiplet interconnects"

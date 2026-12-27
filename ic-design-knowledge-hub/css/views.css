@@ -600,11 +600,12 @@
   padding-left: 11px;
 }
 
-/* Handoff 3-Col Grid */
+/* Complete handoff lists: inputs and outputs side by side, formats across the full row */
 .handoff-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  margin-bottom: 20px;
 }
 
 .handoff-card {
@@ -615,15 +616,13 @@
   min-width: 0;
 }
 
-.handoff-card h4,
-.handoff-card h5 {
+.handoff-card .handoff-title {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  padding-left: 0;
+  border-left: 0;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--text-primary);
 }
 
 .handoff-card ul {
@@ -631,6 +630,28 @@
   padding-left: 17px;
   font-size: 13.5px;
   color: var(--text-secondary);
+}
+
+.handoff-card li {
+  overflow-wrap: anywhere;
+}
+
+.handoff-card li + li {
+  margin-top: 5px;
+}
+
+.handoff-formats {
+  grid-column: 1 / -1;
+}
+
+.handoff-formats ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 26px;
+}
+
+.handoff-formats li + li {
+  margin-top: 0;
 }
 
 /* Equation Card */
@@ -2442,6 +2463,7 @@ summary:focus-visible {
   .ppa-vis-card,
   .data-table tr,
   .flow-ol li,
+  .handoff-card,
   .ref-list li,
   .debug-case-card {
     break-inside: avoid;
