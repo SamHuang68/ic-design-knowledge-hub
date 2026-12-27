@@ -36,8 +36,10 @@
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
       statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 12 除錯案例 · 20 工具鏈 · 5 計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
-      statusCategory: '目前篩選分類：{cat}（共 {total} 筆）— 顯示 {shown} 筆',
-      statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆）',
+      statusCategory: '目前篩選分類：{cat}（共 {total} 筆）',
+      statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆，選擇分類可看該類全部）',
+      statusFoundAll: '找到 {matched} 筆相符項目',
+      statusEmptyCategory: '「{cat}」沒有與「{query}」相符的項目，其他分類有 {others} 筆',
       statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、案例、工具、計算器或術語',
       emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、ENOB、Signoff、ch14',
       resetCategoryBtn: '顯示全部分類',
@@ -60,8 +62,10 @@
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
       statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 12 debug cases, 20 toolchain, 5 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
-      statusCategory: 'Filtered category: {cat} ({total} items) - showing {shown}',
-      statusFound: 'Found {matched} matching items (showing top {shown})',
+      statusCategory: 'Filtered category: {cat} ({total} items)',
+      statusFound: 'Found {matched} matching items (showing top {shown}; pick a category to see all of its matches)',
+      statusFoundAll: 'Matching items: {matched}',
+      statusEmptyCategory: 'No match for "{query}" in {cat}; matches in other categories: {others}',
       statusEmpty: 'No chapters, figures, snippets, debug cases, tools, calculators, or glossary terms matched "{query}"',
       emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, ENOB, Signoff, or ch14',
       resetCategoryBtn: 'Show all categories',
@@ -676,9 +680,10 @@
    * @param {!Object} entry Search index entry.
    * @param {string} fullQuery Normalized full query string.
    * @param {!Array<string>} tokens Whitespace-separated normalized query tokens.
+   * @param {boolean} allowFuzzy Whether scattered-letter matches in the title count.
    * @return {number} Relevance score (0 means non-match).
    */
-  function scoreEntry(entry, fullQuery, tokens) {
+  function scoreEntry(entry, fullQuery, tokens, allowFuzzy) {
     let totalScore = 0;
 
     if (entry.exactKeys.indexOf(fullQuery) >= 0) {
@@ -701,7 +706,7 @@
         if (tokenScore <= 0) {
           tokenScore = matchFieldScore(entry.detailText, token, 32, 22, 14);
         }
-        if (tokenScore <= 0) {
+        if (tokenScore <= 0 && allowFuzzy) {
           tokenScore = fuzzySubsequenceScore(entry.primaryText, token);
         }
       }
@@ -737,33 +742,49 @@
   }
 
   /**
-   * Filters and ranks indexed entries for the given query string.
+   * Counts entries per category, plus the overall total under 'all'.
+   * @param {!Array<!Object>} entries Index entries.
+   * @return {!Object<string, number>} Entry count by group key.
+   */
+  function countByGroup(entries) {
+    const counts = { all: entries.length };
+    GROUP_ORDER.forEach((gKey) => { counts[gKey] = 0; });
+    entries.forEach((item) => { counts[item.group] += 1; });
+    return counts;
+  }
+
+  /**
+   * Filters and ranks indexed entries for the given query string. The mixed view is capped
+   * at MAX_RESULTS; a selected category lists all of its matches.
    * @param {string} rawQuery Raw input value.
-   * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean}} Search result payload.
+   * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean, counts: !Object<string, number>}} Search result payload.
    */
   function queryIndex(rawQuery) {
     const trimmed = String(rawQuery || '').trim().toLowerCase();
-    const pool = activeCategoryFilter === 'all'
-      ? searchIndex
-      : searchIndex.filter((item) => item.group === activeCategoryFilter);
+    const isAll = activeCategoryFilter === 'all';
+    const inCategory = (item) => isAll || item.group === activeCategoryFilter;
 
     if (!trimmed) {
-      const defaults = activeCategoryFilter === 'all'
-        ? getDefaultQuickJumps()
-        : pool.slice(0, MAX_RESULTS);
-      return { items: defaults, totalMatched: pool.length, isDefault: true };
+      const pool = searchIndex.filter(inCategory);
+      return {
+        items: isAll ? getDefaultQuickJumps() : pool,
+        totalMatched: pool.length,
+        isDefault: true,
+        counts: countByGroup(searchIndex),
+      };
     }
 
     const tokens = trimmed.split(/\s+/).filter(Boolean);
-    const scored = [];
+    const rank = (allowFuzzy) => searchIndex
+      .map((entry) => ({ entry: entry, score: scoreEntry(entry, trimmed, tokens, allowFuzzy) }))
+      .filter((s) => s.score > 0);
 
-    for (let i = 0; i < pool.length; i++) {
-      const entry = pool[i];
-      const score = scoreEntry(entry, trimmed, tokens);
-      if (score > 0) {
-        scored.push({ entry: entry, score: score });
-      }
+    // Scattered-letter matches only help with typos; next to real hits they are noise
+    let allScored = rank(false);
+    if (!allScored.length) {
+      allScored = rank(true);
     }
+    const scored = allScored.filter((s) => inCategory(s.entry));
 
     scored.sort((a, b) => {
       if (b.score !== a.score) {
@@ -778,11 +799,12 @@
       return a.entry.order - b.entry.order;
     });
 
-    const topItems = scored.slice(0, MAX_RESULTS).map((s) => s.entry);
+    const ranked = scored.map((s) => s.entry);
     return {
-      items: topItems,
-      totalMatched: scored.length,
+      items: isAll ? ranked.slice(0, MAX_RESULTS) : ranked,
+      totalMatched: ranked.length,
       isDefault: false,
+      counts: countByGroup(allScored.map((s) => s.entry)),
     };
   }
 
@@ -893,7 +915,7 @@
             { key: 'glossary', label: '術語' },
           ];
       filterBarEl.innerHTML = cats.map((c) => (
-        `<button type="button" class="search-cat-pill" data-search-cat="${c.key}" aria-pressed="${c.key === activeCategoryFilter ? 'true' : 'false'}">${escapeHtml(c.label)}</button>`
+        `<button type="button" class="search-cat-pill" data-search-cat="${c.key}" aria-pressed="${c.key === activeCategoryFilter ? 'true' : 'false'}">${escapeHtml(c.label)} <span class="search-cat-count"></span></button>`
       )).join('');
     }
   }
@@ -943,6 +965,14 @@
     const dict = UI_TEXT[lang];
     const rawQuery = inputEl.value || '';
     const result = queryIndex(rawQuery);
+    const othersCount = result.counts.all - result.totalMatched; // Matches the filter hides
+
+    if (filterBarEl) {
+      filterBarEl.querySelectorAll('[data-search-cat]').forEach((pill) => {
+        const countEl = pill.querySelector('.search-cat-count');
+        if (countEl) countEl.textContent = String(result.counts[pill.getAttribute('data-search-cat')]);
+      });
+    }
 
     // Group the top results; items stay in score order within each group.
     const grouped = { chapters: [], figures: [], snippets: [], cases: [], toolchain: [], tools: [], glossary: [] };
@@ -974,13 +1004,19 @@
         statusEl.textContent = formatText(dict.statusCategory, {
           cat: getGroupLabel(activeCategoryFilter, dict),
           total: result.totalMatched,
-          shown: orderedFlat.length,
         });
       }
     } else if (orderedFlat.length > 0) {
-      statusEl.textContent = formatText(dict.statusFound, {
+      const isCapped = orderedFlat.length < result.totalMatched;
+      statusEl.textContent = formatText(isCapped ? dict.statusFound : dict.statusFoundAll, {
         matched: result.totalMatched,
         shown: orderedFlat.length,
+      });
+    } else if (othersCount > 0) {
+      statusEl.textContent = formatText(dict.statusEmptyCategory, {
+        cat: getGroupLabel(activeCategoryFilter, dict),
+        query: rawQuery.trim(),
+        others: othersCount,
       });
     } else {
       statusEl.textContent = formatText(dict.statusEmpty, {
@@ -991,10 +1027,11 @@
     inputEl.setAttribute('aria-expanded', orderedFlat.length ? 'true' : 'false');
 
     if (!orderedFlat.length) {
-      const resetHtml = activeCategoryFilter !== 'all'
-        ? `<div><button type="button" class="search-empty-reset" data-search-reset-cat="true">${escapeHtml(dict.resetCategoryBtn)}</button></div>`
-        : '';
-      resultsEl.innerHTML = `<div class="search-modal-empty">${escapeHtml(dict.emptyHint)}${resetHtml}</div>`;
+      // Clearing the filter only helps when another category has matches
+      const emptyHtml = othersCount > 0
+        ? `<button type="button" class="search-empty-reset" data-search-reset-cat="true">${escapeHtml(dict.resetCategoryBtn)}</button>`
+        : escapeHtml(dict.emptyHint);
+      resultsEl.innerHTML = `<div class="search-modal-empty">${emptyHtml}</div>`;
       activeIndex = -1;
       inputEl.removeAttribute('aria-activedescendant');
       return;

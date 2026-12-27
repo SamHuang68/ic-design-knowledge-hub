@@ -1911,7 +1911,7 @@
         ),
         outputLabel: pick(
           isEn,
-          'Clean RTL (.sv) & CDC Sign-Off',
+          'Clean RTL (.sv) & CDC Signoff',
           '乾淨 RTL (.sv) 與 CDC 簽核'
         ),
         svg: buildSt02Svg(isEn),

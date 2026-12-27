@@ -783,7 +783,7 @@
         "downstreamOutputs": [
           "RTL integrating certified CDC synchronizers (2-FF, Handshake, Gray Async FIFO) and reset synchronizers",
           "Clean static CDC and RDC structural signoff reports with architect-approved waiver logs",
-          "CDC-specific SDC constraints (such as `set_max_delay -datapath_only` and Gray-code bus skew bounds)",
+          "CDC-specific SDC constraints (such as `set_max_delay -ignore_clock_latency` and Gray-code bus skew bounds)",
           "Dynamic metastability random-jitter injection simulation signoff reports"
         ],
         "keyFormats": [
@@ -832,7 +832,7 @@
         },
         {
           "step": "3. Apply Dedicated CDC/RDC Timing Constraints (SDC Constraints)",
-          "detail": "Constrain Gray-code pointers and MCP data paths with `set_max_delay -datapath_only` (bounded below one clock period) instead of unbounded `set_false_path` to prevent multi-bit skew from exceeding one cycle."
+          "detail": "Constrain Gray-code pointers and MCP data paths with `set_max_delay -ignore_clock_latency` (bounded below one clock period; the FPGA counterpart in Vivado XDC is `-datapath_only`) instead of unbounded `set_false_path` to prevent multi-bit skew from exceeding one cycle."
         },
         {
           "step": "4. Static CDC/RDC Structural Signoff and Waiver Audit (Static CDC/RDC Signoff)",
@@ -871,7 +871,7 @@
           "title": "Per-Bit 2-FF Synchronizers on Multi-Bit Buses or Unbounded False Paths",
           "symptom": "Under specific PVT corners, silicon occasionally reads corrupted intermediate values (e.g., a counter transitioning 0111 to 1000 samples as 1111 or 0000).",
           "rootCause": "Per-bit synchronizers suffer skew and random metastability resolution across bits; or a Gray-coded bus is mistakenly given `set_false_path`, allowing PnR skew to exceed one clock period and break single-bit Gray guarantees.",
-          "prevention": "Use only MCP Handshake or Gray Async FIFO for multi-bit crossings; constrain Gray buses with `set_max_delay -datapath_only` below the faster clock period plus `set_bus_skew`."
+          "prevention": "Use only MCP Handshake or Gray Async FIFO for multi-bit crossings; constrain Gray buses with `set_max_delay -ignore_clock_latency` below the faster clock period, and check bit-to-bit skew in the STA reports (`set_bus_skew` is a Vivado XDC command for FPGAs, not standard SDC)."
         },
         {
           "title": "Combinational Logic Driving a Synchronizer Input Amplifying Glitch Failures",

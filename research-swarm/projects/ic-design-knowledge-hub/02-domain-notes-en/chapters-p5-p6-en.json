@@ -644,11 +644,11 @@
         ],
         "downstreamOutputs": [
           "Production test program, probe card, and ATE load board / Device Interface Board (DIB)",
-          "Standard Test Data Format (STDF) logs and wafer-map files (e.g., KLARF / SECS-II)",
+          "Standard Test Data Format (STDF) logs and wafer-map files (e.g., SEMI G85 / E142)",
           "Hard-bin / soft-bin yield summaries and failure Pareto charts",
           "Yield-learning reports and actionable feedback to fabrication and design teams"
         ],
-        "keyFormats": ["STDF", ".stil", ".wgl", "KLARF", "Wafer Map", "SECS/GEM"]
+        "keyFormats": ["STDF", ".stil", ".wgl", "SEMI E142", "Wafer Map", "SECS/GEM"]
       },
       "corePrinciples": [
         {

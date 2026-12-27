@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.28.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.29.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -111,7 +111,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.28.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.29.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -657,7 +657,7 @@
         </nav>
       ` : '';
       const signoffGatesForCh = (global.IcSignoffChecklist && typeof global.IcSignoffChecklist.listGates === 'function')
-        ? global.IcSignoffChecklist.listGates().filter((g) => g.ch === rawCh.id)
+        ? global.IcSignoffChecklist.listGates().filter((g) => g.chapters.includes(rawCh.id))
         : [];
       const crossBarHtml = `
         <div class="chapter-cross-bar">
@@ -1488,6 +1488,13 @@
       if (isDrawerLayout()) {
         const opened = appShell.classList.toggle('is-drawer-open');
         sidebarBtn.setAttribute('aria-expanded', String(opened));
+        if (opened) {
+          // The drawer follows the whole header in Tab order, so take keyboard focus there
+          const startLink = sidebarTree.querySelector('.side-ch-link.is-active')
+            || sidebarTree.querySelector('.side-ch-link');
+          if (startLink) startLink.focus({ preventScroll: true });
+          revealActiveSidebarLink();
+        }
       } else {
         const collapsed = appShell.classList.toggle('is-sidebar-collapsed');
         sidebarBtn.setAttribute('aria-expanded', String(!collapsed));
@@ -1498,8 +1505,19 @@
       sidebarBackdrop.addEventListener('click', () => {
         appShell.classList.remove('is-drawer-open');
         sidebarBtn.setAttribute('aria-expanded', 'false');
+        sidebarBtn.focus({ preventScroll: true });
       });
     }
+
+    // Tabbing out of the open drawer closes it, so focus never lands on content it covers.
+    // The toggle closes it by itself, and dialogs hand focus back when they close.
+    document.getElementById('app-sidebar').addEventListener('focusout', (ev) => {
+      const next = ev.relatedTarget;
+      if (!next || !appShell.classList.contains('is-drawer-open')) return;
+      if (ev.currentTarget.contains(next) || next === sidebarBtn || next.closest('dialog')) return;
+      appShell.classList.remove('is-drawer-open');
+      sidebarBtn.setAttribute('aria-expanded', 'false');
+    });
 
     // Choosing the chapter already on screen fires no hashchange, so close the drawer here
     sidebarTree.addEventListener('click', (ev) => {

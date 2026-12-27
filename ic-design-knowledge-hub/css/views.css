@@ -2074,6 +2074,9 @@ dialog.svg-inspector-modal::backdrop {
   font-weight: 700;
   cursor: pointer;
 }
+.sg-ch-link + .sg-ch-link {
+  margin-left: 0;
+}
 .sg-ch-link:hover {
   background: var(--accent-primary-soft, #e8f1f8);
 }
@@ -2124,6 +2127,13 @@ dialog.svg-inspector-modal::backdrop {
   background: var(--accent-primary, #0f4c81);
   border-color: var(--accent-primary, #0f4c81);
   color: var(--text-on-accent, #ffffff);
+}
+
+.search-cat-count {
+  margin-left: 5px;
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* v2.4.0 Glossary Tier Filter & Copy Button (R14) */
@@ -2366,7 +2376,9 @@ summary:focus-visible {
   .svg-inspect-trigger,
   dialog.svg-inspector-modal,
   .btn-zoom,
-  #btn-copy-snippet,
+  .btn-primary,
+  .btn-outline,
+  .calc-preset-bar,
   .gloss-copy-btn,
   .app-footer,
   .reading-progress-track {

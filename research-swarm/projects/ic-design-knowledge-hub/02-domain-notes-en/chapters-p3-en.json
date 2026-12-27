@@ -29,7 +29,7 @@
       "corePrinciples": [
         {
           "heading": "Requirements-Driven Verification Plan and Bidirectional Traceability (Requirements-Driven vPlan)",
-          "explanation": "A verification plan is not a mere checklist of tests; it decomposes the architectural specification into uniquely indexed verification features and maps each item to directed tests, constrained-random sequences, functional coverpoints, and assertion checkers. Through bidirectional traceability, teams can immediately identify unverified specification gaps ('spec without test') as well as redundant effort ('test without spec'), grounding verification sign-off in objective evidence rather than subjective judgment."
+          "explanation": "A verification plan is not a mere checklist of tests; it decomposes the architectural specification into uniquely indexed verification features and maps each item to directed tests, constrained-random sequences, functional coverpoints, and assertion checkers. Through bidirectional traceability, teams can immediately identify unverified specification gaps ('spec without test') as well as redundant effort ('test without spec'), grounding verification signoff in objective evidence rather than subjective judgment."
         },
         {
           "heading": "Layered Self-Checking Testbench and Reference Model Isolation",
@@ -45,7 +45,7 @@
           "name": "Verification Defect Discovery Convergence Model (Goel-Okumoto Reliability Growth Model)",
           "formula": "N(t) = a * (1 - exp(-b * t)) ;  lambda(t) = dN/dt = a * b * exp(-b * t)",
           "variables": "N(t): cumulative defects discovered by time t; a: estimated initial total latent defects in the design; b: defect discovery rate constant per unit time (1/week); lambda(t): instantaneous defect discovery rate at time t (bugs/week).",
-          "workedExample": "Suppose a subsystem fitted from historical projects and early testing yields a = 200 latent RTL defects and b = 0.25 /week. At week 12, cumulative discovered defects reach N(12) = 200 * (1 - e^-3) = 190.0, leaving an estimated ~10 residual defects, with an instantaneous discovery rate of lambda(12) = 200 * 0.25 * e^-3 = 2.49 bugs/week. If sign-off requires a residual defect rate below 1% and a discovery rate below 0.5 bugs/week, the team must continue strengthening random stimulus and coverage closure until roughly week 19 (N(19) ≈ 198.3)."
+          "workedExample": "Suppose a subsystem fitted from historical projects and early testing yields a = 200 latent RTL defects and b = 0.25 /week. At week 12, cumulative discovered defects reach N(12) = 200 * (1 - e^-3) = 190.0, leaving an estimated ~10 residual defects, with an instantaneous discovery rate of lambda(12) = 200 * 0.25 * e^-3 = 2.49 bugs/week. If signoff requires a residual defect rate below 1% and a discovery rate below 0.5 bugs/week, the team must continue strengthening random stimulus and coverage closure until roughly week 19 (N(19) ≈ 198.3)."
         },
         {
           "name": "Concurrent Assertion Monitoring Overhead and Simulation Throughput Model (SVA Simulation Overhead)",
@@ -104,7 +104,7 @@
           "title": "Vacuous Pass Masking Untriggered Protocol Bugs",
           "symptom": "Regression reports show 100% pass across all SVA assertions, yet handshake deadlocks emerge during system integration or silicon bring-up.",
           "rootCause": "Under IEEE 1800 semantics, an implication property (A |-> B) evaluates to vacuous success whenever its antecedent A never occurs, creating a false impression that untested properties have been verified.",
-          "prevention": "Pair every critical assert property with a matching cover property to verify antecedent activation, enable non-vacuous pass reporting in the simulator, and treat zero-hit assertions as sign-off blockers."
+          "prevention": "Pair every critical assert property with a matching cover property to verify antecedent activation, enable non-vacuous pass reporting in the simulator, and treat zero-hit assertions as signoff blockers."
         },
         {
           "title": "Mirrored Specification Bug Shared Between Testbench and RTL",
@@ -148,7 +148,7 @@
           "Merged cross-regression Unified Coverage Database (UCDB / .vdb) and coverage closure report",
           "Vertically reusable UVM verification environment and Virtual Sequence library (.sv)",
           "Peer-reviewed coverage waiver and exclusion list (Coverage Exclusion / Waiver File)",
-          "Block-level and chip-level dynamic verification sign-off package (Dynamic Verification Sign-Off)"
+          "Block-level and chip-level dynamic verification signoff package (Dynamic Verification Signoff)"
         ],
         "keyFormats": [
           ".sv",
@@ -169,7 +169,7 @@
         },
         {
           "heading": "Dual-Track Coverage Model and Coverage-Driven Verification Closure (CDV Closure)",
-          "explanation": "Verification completeness requires both Code Coverage (Line, Branch, Condition, FSM, Toggle—automatically extracted by the simulator to measure how thoroughly RTL code was exercised) and Functional Coverage (Covergroups and Crosses—manually modeled from the specification to measure whether design intent was verified). Coverage-Driven Verification (CDV) analyzes merged regression results to identify coverage holes, feeding back into constraint tuning, targeted sequences, or formal unreachable exclusions (UNR) until both metrics meet sign-off criteria."
+          "explanation": "Verification completeness requires both Code Coverage (Line, Branch, Condition, FSM, Toggle—automatically extracted by the simulator to measure how thoroughly RTL code was exercised) and Functional Coverage (Covergroups and Crosses—manually modeled from the specification to measure whether design intent was verified). Coverage-Driven Verification (CDV) analyzes merged regression results to identify coverage holes, feeding back into constraint tuning, targeted sequences, or formal unreachable exclusions (UNR) until both metrics meet signoff criteria."
         }
       ],
       "equations": [
@@ -182,8 +182,8 @@
         {
           "name": "Multi-Dimensional Weighted Verification Coverage Metric (Weighted Verification Coverage)",
           "formula": "C_total = Sum(w_i * C_i) / Sum(w_i)",
-          "variables": "C_i: achieved percentage for the i-th coverage metric (e.g., Line, Branch, FSM, Functional, Toggle); w_i: weighting factor defined by verification sign-off policy; C_total: composite weighted coverage score.",
-          "workedExample": "Suppose a subsystem pre-sign-off run reports Line = 98.5% (w=2), Branch = 95.0% (w=2), FSM = 100.0% (w=2), Functional = 92.0% (w=3), and Toggle = 88.0% (w=1). Then C_total = (2*98.5 + 2*95.0 + 2*100.0 + 3*92.0 + 1*88.0) / 10 = 95.1%. In production sign-off, teams never rely on the composite score alone; strict per-metric floors (especially for Functional and FSM coverage) are enforced so high Line Coverage cannot mask untested features."
+          "variables": "C_i: achieved percentage for the i-th coverage metric (e.g., Line, Branch, FSM, Functional, Toggle); w_i: weighting factor defined by verification signoff policy; C_total: composite weighted coverage score.",
+          "workedExample": "Suppose a subsystem pre-signoff run reports Line = 98.5% (w=2), Branch = 95.0% (w=2), FSM = 100.0% (w=2), Functional = 92.0% (w=3), and Toggle = 88.0% (w=1). Then C_total = (2*98.5 + 2*95.0 + 2*100.0 + 3*92.0 + 1*88.0) / 10 = 95.1%. In production signoff, teams never rely on the composite score alone; strict per-metric floors (especially for Functional and FSM coverage) are enforced so high Line Coverage cannot mask untested features."
         }
       ],
       "flowSteps": [
@@ -204,8 +204,8 @@
           "detail": "Merge all regression UCDB/.vdb databases, apply Test Ranking to prune redundant tests and shrink regression runtime, and root-cause missed bins and unexecuted branches (over-constraining, insufficient stimulus, or genuine dead RTL)."
         },
         {
-          "step": "5. Coverage Closure, Waiver Review, and Sign-Off",
-          "detail": "Eliminate remaining holes via constraint refinement, directed sequences, or formal unreachable proofs (UNR); document technical justification for every coverage waiver and obtain cross-team review prior to sign-off."
+          "step": "5. Coverage Closure, Waiver Review, and Signoff",
+          "detail": "Eliminate remaining holes via constraint refinement, directed sequences, or formal unreachable proofs (UNR); document technical justification for every coverage waiver and obtain cross-team review prior to signoff."
         }
       ],
       "tradeoffs": [
@@ -221,7 +221,7 @@
           "performance": "Combines random exploration with coverage-guided feedback to converge predictably toward 98%–100% targets in mid-to-late stages",
           "power": "Uses Test Ranking to trim regression suites, substantially cutting redundant simulation compute",
           "area": "Requires additional engineering effort to craft accurate Functional Covergroups and maintain vPlan mappings",
-          "bestUseCase": "Mainstream sign-off verification for commercial IP and high-reliability SoCs"
+          "bestUseCase": "Mainstream signoff verification for commercial IP and high-reliability SoCs"
         },
         {
           "option": "Block-to-SoC Vertical Reuse",
@@ -242,7 +242,7 @@
           "title": "False Closure Where High Code Coverage Masks Low Functional Coverage",
           "symptom": "Both Line and Branch Coverage exceed 98%, yet customers encounter functional failures in specific combined operating modes after tape-out.",
           "rootCause": "Code Coverage only measures whether existing RTL statements executed; it cannot detect specification requirements missing from RTL or cross-module state interactions.",
-          "prevention": "Have independent verification engineers design specification-driven Functional Covergroups and Cross Coverage, and enforce both code and functional coverage as hard tape-out sign-off gates."
+          "prevention": "Have independent verification engineers design specification-driven Functional Covergroups and Cross Coverage, and enforce both code and functional coverage as hard tape-out signoff gates."
         },
         {
           "title": "UVM Objection Misuse Causing Performance Degradation or Premature Termination",
@@ -268,7 +268,7 @@
     {
       "id": "ch11",
       "tagline": "Exhaustively prove state-space invariants and Boolean equivalence mathematically without test vectors, eliminating deep defects unreachable by dynamic simulation.",
-      "summary": "Constrained by simulation throughput and vector coverage, dynamic simulation can fundamentally prove the presence of bugs but rarely their absence. This chapter systematically presents three static and formal sign-off pillars: first, RTL Lint and static Clock/Reset Domain Crossing (CDC/RDC) analysis to intercept semantic and metastability hazards at the earliest design stage; second, model checking powered by SAT/SMT solvers to exhaustively prove control logic, arbiters, and security properties; and third, Logic Equivalence Checking (LEC) to mathematically guarantee that post-synthesis, post-DFT, post-PnR, and post-ECO netlists remain strictly functionally equivalent to the golden reference.",
+      "summary": "Constrained by simulation throughput and vector coverage, dynamic simulation can fundamentally prove the presence of bugs but rarely their absence. This chapter systematically presents three static and formal signoff pillars: first, RTL Lint and static Clock/Reset Domain Crossing (CDC/RDC) analysis to intercept semantic and metastability hazards at the earliest design stage; second, model checking powered by SAT/SMT solvers to exhaustively prove control logic, arbiters, and security properties; and third, Logic Equivalence Checking (LEC) to mathematically guarantee that post-synthesis, post-DFT, post-PnR, and post-ECO netlists remain strictly functionally equivalent to the golden reference.",
       "handoff": {
         "upstreamInputs": [
           "RTL source code (.sv / .v) with clock, reset, and timing exception definitions (.sdc / Clock-Reset Spec)",
@@ -277,9 +277,9 @@
           "Synthesis guidance files (.svf) and Unified Power Format intent files (UPF, IEEE 1801)"
         ],
         "downstreamOutputs": [
-          "Clean RTL Lint and CDC/RDC sign-off reports with zero unwaived violations",
+          "Clean RTL Lint and CDC/RDC signoff reports with zero unwaived violations",
           "Formal verification proof matrix (Full Proof / Bounded Proof / CEX Trace)",
-          "RTL-to-Gate and Gate-to-Gate Logic Equivalence Checking sign-off reports (LEC Passing Report)",
+          "RTL-to-Gate and Gate-to-Gate Logic Equivalence Checking signoff reports (LEC Passing Report)",
           "Counterexample waveforms (CEX VCD/FSDB) for RTL root-cause analysis and dynamic regression replay"
         ],
         "keyFormats": [
@@ -324,7 +324,7 @@
           "detail": "Run static Lint rule decks continuously before RTL freeze (latches, bit widths, race conditions, reset completeness); fix real defects and record time-bounded, peer-reviewed waivers for intentional exceptions."
         },
         {
-          "step": "2. CDC and RDC Structural Sign-Off",
+          "step": "2. CDC and RDC Structural Signoff",
           "detail": "Import the official clock and reset definition files, execute structural CDC and RDC topology checks, verify compliant synchronizers and Gray-code/handshake protocols on all asynchronous crossings, and validate reset release sequencing."
         },
         {
@@ -336,7 +336,7 @@
           "detail": "Resolve inconclusive/undetermined properties using parameterized scaling, helper assertions, and cut-point abstractions to achieve Full Proof or a formally reviewed Bounded Depth."
         },
         {
-          "step": "5. Multi-Stage Logic Equivalence Sign-Off (Multi-Stage LEC)",
+          "step": "5. Multi-Stage Logic Equivalence Signoff (Multi-Stage LEC)",
           "detail": "Run logic equivalence checks stage by stage: RTL-vs-Post-Synthesis, Post-Synthesis-vs-Post-DFT (with test-mode constraints such as scan_en=0), Post-DFT-vs-Post-PnR, and Pre-ECO-vs-Post-ECO, incorporating UPF power-domain isolation and level-shifter verification."
         }
       ],
@@ -346,7 +346,7 @@
           "performance": "Extremely fast runtime (minutes); integrates seamlessly into daily CI gates to block low-level bugs and metastability hazards early",
           "power": "Minimal compute requirements; multi-core workstations handle large subsystems easily",
           "area": "Cannot verify functional algorithmic correctness; poorly tuned rulesets generate excessive noise warnings",
-          "bestUseCase": "Mandatory early gate and sign-off check across all RTL modules in the chip"
+          "bestUseCase": "Mandatory early gate and signoff check across all RTL modules in the chip"
         },
         {
           "option": "Formal Property Verification (FPV)",
@@ -360,7 +360,7 @@
           "performance": "Replaces most time-consuming zero-delay functional gate-level simulation with mathematical proof of netlist correctness",
           "power": "Combinational LEC runs rapidly; SLEC demands significantly higher compute when verifying retiming and low-power optimizations",
           "area": "Proves only equivalence to the golden reference; cannot detect specification bugs already present in golden RTL",
-          "bestUseCase": "Mandatory sign-off after every synthesis, DFT insertion, physical PnR, and pre-/post-tape-out ECO step"
+          "bestUseCase": "Mandatory signoff after every synthesis, DFT insertion, physical PnR, and pre-/post-tape-out ECO step"
         }
       ],
       "pitfalls": [
@@ -374,7 +374,7 @@
           "title": "Unvetted CDC/Lint Waivers Introducing Silicon Metastability",
           "symptom": "Silicon passes nominal room-temperature lab bring-up, but exhibits intermittent hangs or data corruption at high-temperature or voltage corners in volume production.",
           "rootCause": "Under schedule pressure, unresolved CDC reconvergence or unsynchronized multi-bit warnings are hastily waived without verifying mutual-exclusion controls or static configuration guarantees in hardware.",
-          "prevention": "Enforce dual-sign-off CDC waiver reviews (design and verification leads), require timing or protocol mutual-exclusion evidence for every static waiver, and enable randomized CDC jitter injection in dynamic simulations."
+          "prevention": "Enforce dual-signoff CDC waiver reviews (design and verification leads), require timing or protocol mutual-exclusion evidence for every static waiver, and enable randomized CDC jitter injection in dynamic simulations."
         },
         {
           "title": "Missing Test-Mode Constraints or Don't-Care Mismatches in LEC",
@@ -385,14 +385,14 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Static Checking, Formal Proof, and Equivalence Sign-Off Flow",
-        "caption": "RTL undergoes static Lint and CDC/RDC cleanup in parallel with SVA formal model checking, while every subsequent synthesis, DFT, and PnR netlist transformation must pass mathematical LEC equivalence sign-off.",
+        "title": "Static Checking, Formal Proof, and Equivalence Signoff Flow",
+        "caption": "RTL undergoes static Lint and CDC/RDC cleanup in parallel with SVA formal model checking, while every subsequent synthesis, DFT, and PnR netlist transformation must pass mathematical LEC equivalence signoff.",
         "nodes": [
           "RTL (.sv) & Constraints (.sdc / UPF)",
-          "Static Lint & CDC / RDC Sign-Off",
+          "Static Lint & CDC / RDC Signoff",
           "Formal Model Checking (FPV & CEX)",
           "Post-Synth / Post-DFT / Post-PnR Netlists",
-          "LEC / SLEC Equivalence Sign-Off"
+          "LEC / SLEC Equivalence Signoff"
         ]
       }
     },
@@ -498,7 +498,7 @@
           "title": "Excessive Scan Shift and Capture Power Causing IR-Drop False Failures (Overkill)",
           "symptom": "Known-good silicon fails scan tests massively on the ATE tester, yet passes when test frequency is lowered, causing avoidable yield loss.",
           "rootCause": "Simultaneous toggling of chip-wide flip-flops during scan shift reaches 3–5x functional switching activity, inducing severe dynamic IR drop across the power delivery network (PDN) and slowing combinational path delays.",
-          "prevention": "Enable Low-Power X-Fill and staggered shift clocks across scan partitions, enforce switching-activity caps during ATPG, and include worst-case test patterns in sign-off dynamic IR-drop analysis."
+          "prevention": "Enable Low-Power X-Fill and staggered shift clocks across scan partitions, enforce switching-activity caps during ATPG, and include worst-case test patterns in signoff dynamic IR-drop analysis."
         },
         {
           "title": "At-Speed Test Failures from Unmasked CDC Paths or Missing False-Path Exceptions",

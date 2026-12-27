@@ -60,7 +60,8 @@
     { id: 'sg-15', phase: 'pkg', ch: 'ch17', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT Corners + Monte Carlo Variation (±3σ/6σ)' },
     { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Tessent MemoryBIST / SRAM Compiler', zh: 'SRAM 陣列 MBIST 冗餘分析與修復（BIRA／BISR）及 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST Redundancy Analysis & Repair (BIRA/BISR) and Read/Write Corner Margins Verified' },
     { id: 'sg-17', phase: 'pkg', ch: 'ch21', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號與電源完整性（SI/PI）、Die-to-Die Skew、電熱與翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew, Electro-Thermal & Warpage Signoff Clean' },
-    { id: 'sg-18', phase: 'pkg', ch: 'ch22', tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors (STIL/WGL) Delivered' },
+    // Test vectors are covered in Ch 22, the mask checksum in Ch 16
+    { id: 'sg-18', phase: 'pkg', ch: 'ch22', alsoCh: ['ch16'], tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors (STIL/WGL) Delivered' },
   ];
 
   const I18N = {
@@ -89,6 +90,15 @@
       openChapter: 'open chapter guide',
     },
   };
+
+  /**
+   * Lists every chapter that covers a gate, main chapter first.
+   * @param {!Object} gate Signoff gate definition.
+   * @return {!Array<string>} Chapter IDs.
+   */
+  function gateChapters(gate) {
+    return [gate.ch].concat(gate.alsoCh || []);
+  }
 
   /**
    * Loads checked gate IDs from localStorage.
@@ -151,14 +161,14 @@
       const isChecked = checked.has(g.id);
       const pm = phaseMeta[g.phase] || phaseMeta.fe;
       return `
-        <label class="sg-item ${isChecked ? 'is-checked' : ''}" data-sg-row="${esc(g.id)}" data-gate-ch="${esc(g.ch)}">
+        <label class="sg-item ${isChecked ? 'is-checked' : ''}" data-sg-row="${esc(g.id)}" data-gate-ch="${esc(gateChapters(g).join(' '))}">
           <input type="checkbox" class="sg-checkbox" data-sg-id="${esc(g.id)}" aria-labelledby="sg-text-${esc(g.id)}" ${isChecked ? 'checked' : ''}>
           <span class="sg-body">
             <span class="sg-text" id="sg-text-${esc(g.id)}">${esc(isEn ? g.en : g.zh)}</span>
             <span class="sg-meta">
               <span class="badge ${pm.cls}">${esc(pm.label)}</span>
               <span class="sg-tool">${esc(g.tool)}</span>
-              <button type="button" class="sg-ch-link" data-sg-ch="${esc(g.ch)}" aria-label="${esc(`${g.ch.toUpperCase()} ${t.openChapter}`)}">${esc(g.ch.toUpperCase())}</button>
+              ${gateChapters(g).map((ch) => `<button type="button" class="sg-ch-link" data-sg-ch="${esc(ch)}" aria-label="${esc(`${ch.toUpperCase()} ${t.openChapter}`)}">${esc(ch.toUpperCase())}</button>`).join('')}
             </span>
           </span>
         </label>
@@ -245,7 +255,7 @@
    * @return {!Array<!Object>} Signoff gates array.
    */
   function listGates() {
-    return SIGNOFF_GATES.map((g) => ({ id: g.id, phase: g.phase, ch: g.ch, tool: g.tool, zh: g.zh, en: g.en }));
+    return SIGNOFF_GATES.map((g) => ({ id: g.id, phase: g.phase, ch: g.ch, chapters: gateChapters(g), tool: g.tool, zh: g.zh, en: g.en }));
   }
 
   /**
@@ -260,7 +270,7 @@
     document.querySelectorAll('.sg-item.is-highlighted').forEach((row) => {
       row.classList.remove('is-highlighted');
     });
-    const matches = Array.from(document.querySelectorAll(`.sg-item[data-gate-ch="${chId}"]`));
+    const matches = Array.from(document.querySelectorAll(`.sg-item[data-gate-ch~="${chId}"]`));
     if (!matches.length) {
       if (drawer) drawer.scrollIntoView({ behavior: (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
       return;

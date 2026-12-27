@@ -739,11 +739,11 @@
         ],
         "downstreamOutputs": [
           "量產測試程式（Test Program）、探針卡（Probe Card）與測試載板（Load Board / DIB）",
-          "標準測試資料格式檔（STDF）與晶圓點陣圖（Wafer Map，如 KLARF / SECS-II）",
+          "標準測試資料格式檔（STDF）與晶圓點陣圖（Wafer Map，如 SEMI G85 / E142）",
           "Hard Bin / Soft Bin 分級統計表與良率帕累托圖（Yield Pareto）",
           "良率提升分析報告（Yield Learning）與製程/設計回饋修正建議"
         ],
-        "keyFormats": ["STDF", ".stil", ".wgl", "KLARF", "Wafer Map", "SECS/GEM"]
+        "keyFormats": ["STDF", ".stil", ".wgl", "SEMI E142", "Wafer Map", "SECS/GEM"]
       },
       "corePrinciples": [
         {

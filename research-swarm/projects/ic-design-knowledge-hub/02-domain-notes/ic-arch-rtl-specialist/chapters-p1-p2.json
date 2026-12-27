@@ -896,7 +896,7 @@
         "downstreamOutputs": [
           "整合標準化 CDC 同步器（2-FF / Handshake / Gray Async FIFO）與 Reset Synchronizer 之 RTL",
           "靜態 CDC 與 RDC 結構驗證零違規報告（含經架構師簽核之 Waiver 紀錄）",
-          "專屬於 CDC 路徑之 SDC 時序約束（如 `set_max_delay -datapath_only` 與格雷碼偏斜上限）",
+          "專屬於 CDC 路徑之 SDC 時序約束（如 `set_max_delay -ignore_clock_latency` 與格雷碼偏斜上限）",
           "動態亞穩態隨機注入模擬（Metastability Injection）通過報告"
         ],
         "keyFormats": [
@@ -945,7 +945,7 @@
         },
         {
           "step": "3. 撰寫 CDC/RDC 專責時序約束（SDC Constraints）",
-          "detail": "針對格雷碼匯流排與 MCP 資料路徑施加 `set_max_delay -datapath_only`（上限小於發射或接收端單一週期），取代危險的無上限 `set_false_path`，防止多位元偏斜超過一拍。"
+          "detail": "針對格雷碼匯流排與 MCP 資料路徑施加 `set_max_delay -ignore_clock_latency`（上限小於發射或接收端單一週期；FPGA 的 Vivado XDC 對應選項為 `-datapath_only`），取代危險的無上限 `set_false_path`，防止多位元偏斜超過一拍。"
         },
         {
           "step": "4. 靜態 CDC/RDC 結構驗證與豁免審查（Static CDC/RDC Signoff）",
@@ -984,7 +984,7 @@
           "title": "對多位元匯流排直接套用獨立 2-FF 同步器或誤設 False Path",
           "symptom": "晶片在特定溫度與電壓組合下偶爾讀出既非舊值也非新值的無效數值（如計數器從 0111 跳至 1000 時讀到 1111 或 0000）。",
           "rootCause": "多位元訊號經個別同步器後因走線偏斜與亞穩態解析差異造成部分位元早一拍、部分晚一拍；或雖採格雷碼卻對該路徑下達 `set_false_path`，導致後端繞線偏斜超過一個時脈週期，使格雷碼一次變化超過一位元而失效。",
-          "prevention": "多位元跨時脈嚴格使用 MCP Handshake 或 Gray Async FIFO；對格雷碼路徑一律以 `set_max_delay -datapath_only` 限制最大延遲小於較短時脈週期，並設定 `set_bus_skew` 確保偏斜受控。"
+          "prevention": "多位元跨時脈嚴格使用 MCP Handshake 或 Gray Async FIFO；對格雷碼路徑一律以 `set_max_delay -ignore_clock_latency` 限制最大延遲小於較短時脈週期，並於 STA 報告檢查位元間偏斜（`set_bus_skew` 是 FPGA 的 Vivado XDC 指令，不屬於標準 SDC）。"
         },
         {
           "title": "組合邏輯直接驅動同步器入口導致毛刺放大失效率",
