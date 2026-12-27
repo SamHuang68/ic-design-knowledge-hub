@@ -183,7 +183,7 @@
       "marketDominanceZh": "Cadence Virtuoso 憑藉 OpenAccess、SKILL 與 Foundry 優先 PDK 壟斷類比佈局；模擬則由 Spectre X、PrimeSim HSPICE 與 Siemens AFS 三強分庭抗禮。",
       "marketDominanceEn": "Cadence Virtuoso dominates custom and analog IC authoring through its OpenAccess database, SKILL scripting ecosystem, and foundry-first PDK/PCell delivery. Circuit simulation is shared across Cadence Spectre X (tight Virtuoso integration), Synopsys PrimeSim HSPICE (golden accuracy reference), and Siemens AFS (high-speed nanometer SPICE).",
       "vendors": {
-        "synopsys": "Custom Compiler (iPDK/Python/Tcl), PrimeSim HSPICE, PrimeSim SPICE / CustomSim",
+        "synopsys": "Custom Compiler (iPDK/Python/Tcl), PrimeSim HSPICE, PrimeSim SPICE, PrimeSim XA (formerly CustomSim)",
         "cadence": "Virtuoso Studio (Schematic, Layout, ADE), Spectre X / Spectre RF / Spectre AMS Designer",
         "siemens": "Analog FastSPICE (AFS), Symphony Mixed-Signal Platform, Tanner EDA",
         "otherOpen": "Keysight ADS / RFPro (RFIC and microwave); Open-Source: Xschem, ngspice, Magic, KLayout"

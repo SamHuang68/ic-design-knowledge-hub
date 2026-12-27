@@ -495,7 +495,10 @@
     }
     const labels = t();
     const svg = findDiagramSvg(el);
-    const name = (svg && svg.getAttribute('aria-label')) || labels.scrollTable;
+    const table = el.querySelector('table[aria-label]');
+    const name = (svg && svg.getAttribute('aria-label'))
+      || (table && table.getAttribute('aria-label'))
+      || labels.scrollTable;
     el.setAttribute('data-scroll-region', '');
     el.setAttribute('tabindex', '0');
     el.setAttribute('role', 'region');

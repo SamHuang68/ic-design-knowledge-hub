@@ -660,7 +660,7 @@
         tool: 'Calibre MP / LFD',
         tiers: [
           { lv: 'basic', en: 'Basic DRC', zh: '基礎 DRC' },
-          { lv: 'triggered', en: 'DPT Coloring', zh: '雙重曝光著色' },
+          { lv: 'mandatory', en: 'DPT Coloring', zh: '雙重曝光著色' },
           { lv: 'mandatory', en: 'EUV / OPC / LFD', zh: 'EUV / OPC 門禁' },
           { lv: 'mandatory', en: 'LFD + SmartFill', zh: '強制 LFD / 填金屬' },
         ],
@@ -1062,6 +1062,10 @@
         btn.setAttribute('aria-selected', btn.dataset.tcTab === activeTab ? 'true' : 'false');
       });
       panelEl.setAttribute('aria-labelledby', `tc-tab-${activeTab}`);
+      // Filtering rebuilds every card, so remember which notes the reader had expanded
+      const openCardIds = Array.from(panelEl.querySelectorAll('.tc-card'))
+        .filter((card) => card.querySelector('.tc-details[open]'))
+        .map((card) => card.id);
 
       if (activeTab === 'frontend') {
         panelEl.innerHTML = renderFrontendBanner(fe, isEn)
@@ -1078,6 +1082,14 @@
           + renderNodeFilterBar(adv, visibleAdv, isEn)
           + renderAdvancedChecks(visibleAdv, isEn);
       }
+
+      openCardIds.forEach((cardId) => {
+        const card = document.getElementById(cardId);
+        const details = card && card.querySelector('.tc-details');
+        if (details) {
+          details.open = true;
+        }
+      });
 
       panelEl.querySelectorAll('[data-tc-vendor]').forEach((chip) => {
         chip.addEventListener('click', () => {

@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.35.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.36.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -78,6 +78,7 @@
       aria_gloss_search: '搜尋術語表',
       aria_gloss_filter: '依支柱與證據等級篩選術語',
       aria_gloss_table: 'IC 設計雙語術語表',
+      aria_tradeoff_table: 'PPA 方案取捨比較表',
       aria_breadcrumb: '頁面路徑',
       aria_tc_tabs: 'EDA 工具鏈分頁',
       aria_calc_tabs: '計算器分頁',
@@ -113,7 +114,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.35.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.36.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -149,6 +150,7 @@
       aria_gloss_search: 'Search glossary',
       aria_gloss_filter: 'Filter terms by pillar and evidence tier',
       aria_gloss_table: 'IC Design bilingual glossary',
+      aria_tradeoff_table: 'PPA trade-off comparison table',
       aria_breadcrumb: 'Breadcrumb',
       aria_tc_tabs: 'EDA tool chain tabs',
       aria_calc_tabs: 'Calculator tabs',
@@ -807,7 +809,7 @@
                 <h2>${esc(dict.sec_ppa)}</h2>
                 ${global.IcDiagrams.renderPpaBars(ch.tradeoffs, lang, rawCh.tradeoffs)}
                 <div class="table-wrap tradeoff-wrap" style="margin-bottom:16px;">
-                  <table class="data-table tradeoff-table" role="table">
+                  <table class="data-table tradeoff-table" role="table" aria-label="${esc(dict.aria_tradeoff_table)}">
                     <thead role="rowgroup">
                       <tr role="row">
                         <th role="columnheader">${esc(dict.tr_opt)}</th>
