@@ -1030,6 +1030,11 @@
   .app-shell.is-drawer-open .app-sidebar {
     transform: translateX(0);
     visibility: visible;
+    /* Undo the desktop collapsed state, which survives a rotate/resize into the drawer layout */
+    width: min(296px, 84vw);
+    overflow-x: hidden;
+    overflow-y: auto;
+    pointer-events: auto;
   }
 
   .app-header {

@@ -236,7 +236,7 @@
         "siemens": "Oasys-RTL",
         "otherOpen": "Yosys Open Synthesis Suite (with OpenROAD / ABC)"
       },
-      "keyArtifacts": [".v (Gate-Level Netlist)", ".sdc", ".ddc / .db", ".svf", ".def", "PPA Synthesis Report"],
+      "keyArtifacts": [".v (Gate-Level Netlist)", ".sdc", ".ddc / .db", ".svf", ".def", "Scan DEF (.scandef)", "PPA Synthesis Report"],
       "confidence": "高",
       "sources": [
         {

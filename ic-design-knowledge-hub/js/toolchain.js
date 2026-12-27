@@ -17,8 +17,8 @@
   const NODE_OPTIONS = [
     { id: 'all', labelEn: 'All Advanced Nodes', labelZh: '全部先進節點', includeTotal: true },
     { id: '7nm', labelEn: '≤ 7nm EUV / FinFET', labelZh: '≤ 7nm EUV / FinFET' },
-    { id: '3nm', labelEn: '≤ 3nm GAA', labelZh: '≤ 3nm GAA' },
-    { id: '2nm', labelEn: '2nm BSPDN', labelZh: '2nm BSPDN' },
+    { id: '3nm', labelEn: '≤ 3nm FinFET / GAA', labelZh: '≤ 3nm FinFET / GAA' },
+    { id: '2nm', labelEn: '2nm GAA / BSPDN', labelZh: '2nm GAA / BSPDN' },
     { id: '3dic', labelEn: '2.5D / 3D-IC', labelZh: '2.5D / 3D-IC' },
   ];
 
@@ -53,10 +53,9 @@
       '.tc-vendor-cell{transition:opacity 160ms ease,border-color 160ms ease,background-color 160ms ease,box-shadow 160ms ease;}',
       '.tc-vendor-cell.is-vendor-focus{background:var(--accent-primary-soft,#E6F0F8);border-color:var(--accent-primary,#0B4A7E);box-shadow:inset 3px 0 0 var(--accent-primary,#0B4A7E),var(--shadow-sm,none);}',
       '.tc-vendor-cell.is-vendor-focus .tc-v-name{color:var(--accent-primary,#0B4A7E);}',
-      '.tc-vendor-cell.is-vendor-dim{opacity:0.45;}',
-      '.tc-tools-pills .badge{transition:opacity 160ms ease,background-color 160ms ease,border-color 160ms ease,color 160ms ease;}',
+      '.tc-tools-pills .badge{transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease;}',
       '.tc-tools-pills .badge.is-vendor-focus{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:var(--text-on-accent,#FFFFFF);}',
-      '.tc-tools-pills .badge.is-vendor-dim{opacity:0.42;}',
+      '.tc-tools-pills .badge.is-vendor-dim{background:transparent;border:1px dashed var(--border-strong,#AEBBCB);color:var(--text-muted,#4B5B6E);}',
       '.tc-node-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 14px;margin:0 0 14px;background:var(--bg-surface,#FFFFFF);border:1px solid var(--border-subtle,#D8E1EB);border-radius:var(--radius-md,10px);box-shadow:var(--shadow-sm,none);}',
       '.tc-node-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
       '.tc-node-filter-label{font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-muted,#4B5B6E);margin-right:4px;}',
@@ -369,7 +368,7 @@
       'fe-formal-lec': {
         en: ['Formal Verif.', '& LEC Signoff'],
         zh: ['形式驗證與', '邏輯等價 LEC'],
-        handoff: '.sva / .svf',
+        handoff: '.sva / CEX',
       },
       'fe-emulation-fpga': {
         en: ['Emulation &', 'FPGA Proto'],
@@ -379,7 +378,7 @@
       'fe-dft': {
         en: ['DFT / ATPG', 'MBIST / IJTAG'],
         zh: ['可測性設計', 'DFT / ATPG'],
-        handoff: 'Scan DEF',
+        handoff: 'DFT RTL',
       },
       'fe-synthesis': {
         en: ['Logic Synth.', 'RTL-to-Gate'],
@@ -663,7 +662,7 @@
           { lv: 'basic', en: 'Basic DRC', zh: '基礎 DRC' },
           { lv: 'triggered', en: 'DPT Coloring', zh: '雙重曝光著色' },
           { lv: 'mandatory', en: 'EUV / OPC / LFD', zh: 'EUV / OPC 門禁' },
-          { lv: 'mandatory', en: 'High-NA / SmartFill', zh: '強制 LFD / 填金屬' },
+          { lv: 'mandatory', en: 'LFD + SmartFill', zh: '強制 LFD / 填金屬' },
         ],
       },
       'adv-pocv-aging-she': {
@@ -705,7 +704,7 @@
         tool: 'VC LP / Conformal LP',
         tiers: [
           { lv: 'triggered', en: 'UPF Sim / Lint', zh: 'UPF 模擬檢查' },
-          { lv: 'triggered', en: 'CLP / VC LP', zh: '低功耗等價檢查' },
+          { lv: 'triggered', en: 'CLP / VC LP', zh: '低功耗靜態檢查' },
           { lv: 'mandatory', en: 'Formal LP Gate', zh: '低功耗形式門禁' },
           { lv: 'mandatory', en: 'Multi-Rail Signoff', zh: '多電壓域強制簽核' },
         ],
@@ -964,6 +963,9 @@
     if (!target) {
       return;
     }
+    // Move keyboard focus too, so the next Tab continues from the card
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
     target.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
     target.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
     target.style.boxShadow = '0 0 0 3px var(--accent-primary-soft)';
