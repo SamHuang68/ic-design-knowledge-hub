@@ -177,7 +177,7 @@
           "name": "Cross-Coverage State Space and Random Sample Estimation (Cross-Coverage Coupon Collector Bound)",
           "formula": "N_cross = Product(B_i) ;  E[N_samples] ≈ N_cross * (ln(N_cross) + gamma)",
           "variables": "B_i: number of valid bins in the i-th coverpoint; N_cross: total number of cross-coverage combinations; E[N_samples]: expected number of valid transactions required to hit all combinations under uniform random sampling; gamma ≈ 0.5772 (Euler-Mascheroni constant).",
-          "workedExample": "Assume a DMA channel cross-coverage combines burst length (8 bins), data width (4 bins), and arbitration priority (4 bins), giving N_cross = 8 * 4 * 4 = 128 combinations. Under uniform random sampling, filling every bin requires an expected E[N_samples] ≈ 128 * (ln(128) + 0.5772) = 128 * 5.429 ≈ 695 valid transactions. If a rare error combination occurs with only 0.05% probability, pure random sampling needs roughly 2,000 independent events for a high hit probability—highlighting why dist weighting or directed constraints are essential for closing long-tail holes."
+          "workedExample": "Assume a DMA channel cross-coverage combines burst length (8 bins), data width (4 bins), and arbitration priority (4 bins), giving N_cross = 8 * 4 * 4 = 128 combinations. Under uniform random sampling, filling every bin requires an expected E[N_samples] ≈ 128 * (ln(128) + 0.5772) = 128 * 5.429 ≈ 695 valid transactions. If a rare error combination occurs with only 0.05% probability, pure random sampling needs 2,000 independent transactions on average per hit; running exactly 2,000 gives only about a 63% chance of a hit, and reaching 95% takes roughly 6,000—highlighting why dist weighting or directed constraints are essential for closing long-tail holes."
         },
         {
           "name": "Multi-Dimensional Weighted Verification Coverage Metric (Weighted Verification Coverage)",
@@ -315,7 +315,7 @@
           "name": "Boolean Satisfiability Condition for Combinational LEC (LEC Miter SAT Condition)",
           "formula": "M_i(X) = F_gold_i(X) XOR F_rev_i(X) ;  Equivalent iff M_i(X) is UNSAT for all X",
           "variables": "X: input vector to the logic cone of compare point i (primary inputs and upstream flip-flop outputs); F_gold_i / F_rev_i: Boolean functions of the golden and revised designs at compare point i; M_i(X): miter circuit output; UNSAT: no input assignment can make the output equal to 1.",
-          "workedExample": "A synthesized block netlist contains 48,000 register and primary-output compare points. The LEC engine decomposes the design into 48,000 independent combinational cones and constructs a miter circuit for each. If 47,999 cones solve to UNSAT while cone #18,420 returns SAT, the tool immediately outputs a concrete counterexample vector X* (where F_gold(X*)=1 and F_rev(X*)=0), allowing engineers to diagnose an improper multi-cycle constraint or inverted phase remapping in seconds—avoiding days of gate-level simulation."
+          "workedExample": "A synthesized block netlist contains 48,000 register and primary-output compare points. The LEC engine decomposes the design into 48,000 independent combinational cones and constructs a miter circuit for each. If 47,999 cones solve to UNSAT while cone #18,420 returns SAT, the tool immediately outputs a concrete counterexample vector X* (where F_gold(X*)=1 and F_rev(X*)=0), allowing engineers to diagnose an improper don't-care optimization or inverted phase remapping in seconds—avoiding days of gate-level simulation."
         }
       ],
       "flowSteps": [
@@ -337,7 +337,7 @@
         },
         {
           "step": "5. Multi-Stage Logic Equivalence Sign-Off (Multi-Stage LEC)",
-          "detail": "Run sequential equivalence checks across RTL-vs-Post-Synthesis, Post-Synthesis-vs-Post-DFT (with test-mode constraints such as scan_en=0), Post-DFT-vs-Post-PnR, and Pre-ECO-vs-Post-ECO, incorporating UPF power-domain isolation and level-shifter verification."
+          "detail": "Run logic equivalence checks stage by stage: RTL-vs-Post-Synthesis, Post-Synthesis-vs-Post-DFT (with test-mode constraints such as scan_en=0), Post-DFT-vs-Post-PnR, and Pre-ECO-vs-Post-ECO, incorporating UPF power-domain isolation and level-shifter verification."
         }
       ],
       "tradeoffs": [

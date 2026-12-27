@@ -1,5 +1,34 @@
 # 修訂歷史（Revision History）
 
+## v2.14.0 · 2026-12-27 · 第七輪蜂群精修（24 章數值範例驗算、EDA 範本與除錯案例校正、語言切換保留閱讀位置、自檢題庫章節連結與計算器入口補齊）
+
+- **修改原因與內容**：
+  1. **章節數值與敘述校正（`chapters-p3.json`、`chapters-p5-p6.json` 與對應英文檔）**：
+     - Ch23 HTOL 範例：`AF_T` 由 78.1 改為 77.7，等效元件小時由 1.804e7 改為 1.795e7，FIT 由 50.8 改為 51.1（以原式與原參數重算）。
+     - Ch10 隨機取樣範例：0.05% 事件跑 2,000 筆的命中機率僅約 63%（`1 - 0.9995^2000`），原文誤稱「高機率命中」；補上 95% 命中約需 6,000 筆。
+     - Ch11 LEC 範例：非等價根因由「多週期約束」改為「don't-care 最佳化」，因 SDC 時序例外不改變布林函數；英文流程步驟 5 的「sequential equivalence checks」為「依序執行」之誤譯，易與 SLEC 混淆，已改寫。
+  2. **EDA 範本校正（`js/eda-snippets.js`）**：
+     - Ch10 `bus_tx` 補上建構子（`uvm_object_utils` 的 `create()` 會呼叫 `new(name)`，缺少時無法編譯）。
+     - Ch03 IP-XACT 位址改用 `'h` 格式（`ipxact:` 命名空間自 IEEE 1685-2014 起採 SystemVerilog 運算式，`0x` 不合法）。
+     - Ch09 `cover property` 改為直接覆蓋 `req ##[1:4] gnt` 序列，避免蘊含式空泛成立被誤認為已覆蓋。
+     - Ch15、Ch21 中文說明對齊程式碼與英文版（電源網格、熱簽核目標；移除範本中不存在的電源環與翹曲條件）。
+  3. **除錯案例校正（`js/chapter-scenarios.js`）**：
+     - Ch14 干擾線由「同向切換」改為與受擾線反向切換（反向才會增加 Setup 延遲），中英同步。
+     - Ch17 面積由 4 倍改為 16 倍、3-sigma 失調由 2.4 mV 改為 2.9 mV：依 Pelgrom 定律，4 倍面積僅能將 11.4 mV 降至 5.7 mV，無法達到 3 mV 規格。
+  4. **讀者使用流程與無障礙（`js/app.js`、`js/calculators.js`、`css/views.css`）**：
+     - 切換繁中／英文時保留章節段落位置、閱讀進度與鍵盤焦點，不再跳回頁首。
+     - 自檢題庫解析中的「Ch NN」改為可點選連結，第 1 題良率出處由 Ch 02 更正為 Ch 01；答錯時以文字明示，不再只靠顏色，並補上 `aria-pressed` 與 `aria-describedby`。
+     - Ch01 補上晶圓良率計算器入口、Ch05 補上 STA 計算器入口，計算器端同步列出對應章節。
+  5. **版本同步**：版本號同步至 `v2.14.0`，並更新 `README.md` 停留在 `v2.10.0` 的版本標示。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 重建通過（`v2.14.0`，24 章雙語、72 術語、7 FE / 7 BE / 6 Adv）。
+  - 全站 JS／MJS `node --check` 18/18 通過。
+  - `node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 通過（exit 0）；research-swarm Validate PASSED。
+- **已知限制**：
+  - Headless Chrome 瀏覽器複驗：章節中段切換語言後仍停留在同一段落（`#ch14?sec=snippet` 由 1400 回到 1573／1401，前版會跳到 2805／2494）；`#glossary?pillar=P4` 與 `#calculators` 切換語言後位置不變；題庫答錯顯示「答錯，解析：」且 Ch 01 連結可跳至 `#ch01`；Ch01 出現「開啟晶圓良率計算器」入口。
+  - EDA 範本未以商用工具編譯驗證。
+  - 本機變更尚未提交或推送至遠端（待使用者確認）。
+
 ## v2.13.0 · 2026-12-27 · 第六輪蜂群精修（手機版工具鏈徽章換行、計算器輸入保留與短線座標軸、EDA 範本語法校正、缺漏樣式與鍵盤焦點修復）
 
 - **修改原因與內容**：

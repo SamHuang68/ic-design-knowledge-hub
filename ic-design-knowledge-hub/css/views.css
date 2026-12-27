@@ -1413,6 +1413,12 @@
   color: var(--text-secondary);
 }
 
+.quiz-feedback a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ==========================================================================
  * View-Level Responsive Breakpoints (1120px / 960px / 720px / 390px)
  * ========================================================================== */

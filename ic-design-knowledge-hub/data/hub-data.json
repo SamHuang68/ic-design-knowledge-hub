@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.13.0",
+  "version": "2.14.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T09:01:57.546Z",
+  "generatedUtc": "2026-12-27T09:12:18.215Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -3439,7 +3439,7 @@
           "name": "交叉覆蓋率狀態空間與隨機取樣次數估算（Cross-Coverage Coupon Collector Bound）",
           "formula": "N_cross = Product(B_i) ;  E[N_samples] ≈ N_cross * (ln(N_cross) + gamma)",
           "variables": "B_i：第 i 個 Coverpoint 的有效倉數（Bins）；N_cross：交叉覆蓋點總組合數；E[N_samples]：在均勻隨機假設下填滿全部組合所需之期望有效交易次數；gamma ≈ 0.5772（Euler-Mascheroni 常數）。",
-          "workedExample": "假設某 DMA 通道的 Cross Coverage 結合突發長度（8 bins）、資料寬度（4 bins）與仲裁優先權（4 bins），則 N_cross = 8 * 4 * 4 = 128 種組合。在均勻隨機條件下，填滿全數組合期望需 E[N_samples] ≈ 128 * (ln(128) + 0.5772) = 128 * 5.429 ≈ 695 筆有效交易。若某罕見錯誤組合的觸發機率僅為 0.05%，單靠純隨機則需約 2,000 次獨立事件方有高機率命中，凸顯針對長尾缺口調整 dist 權重或補充定向約束的必要性。"
+          "workedExample": "假設某 DMA 通道的 Cross Coverage 結合突發長度（8 bins）、資料寬度（4 bins）與仲裁優先權（4 bins），則 N_cross = 8 * 4 * 4 = 128 種組合。在均勻隨機條件下，填滿全數組合期望需 E[N_samples] ≈ 128 * (ln(128) + 0.5772) = 128 * 5.429 ≈ 695 筆有效交易。若某罕見錯誤組合的觸發機率僅為 0.05%，純隨機平均需 2,000 筆獨立交易才命中一次，且跑滿 2,000 筆的命中機率僅約 63%，要達 95% 命中機率約需 6,000 筆，凸顯針對長尾缺口調整 dist 權重或補充定向約束的必要性。"
         },
         {
           "name": "多維度加權驗證覆蓋率指標（Weighted Verification Coverage）",
@@ -3584,7 +3584,7 @@
             "name": "Cross-Coverage State Space and Random Sample Estimation (Cross-Coverage Coupon Collector Bound)",
             "formula": "N_cross = Product(B_i) ;  E[N_samples] ≈ N_cross * (ln(N_cross) + gamma)",
             "variables": "B_i: number of valid bins in the i-th coverpoint; N_cross: total number of cross-coverage combinations; E[N_samples]: expected number of valid transactions required to hit all combinations under uniform random sampling; gamma ≈ 0.5772 (Euler-Mascheroni constant).",
-            "workedExample": "Assume a DMA channel cross-coverage combines burst length (8 bins), data width (4 bins), and arbitration priority (4 bins), giving N_cross = 8 * 4 * 4 = 128 combinations. Under uniform random sampling, filling every bin requires an expected E[N_samples] ≈ 128 * (ln(128) + 0.5772) = 128 * 5.429 ≈ 695 valid transactions. If a rare error combination occurs with only 0.05% probability, pure random sampling needs roughly 2,000 independent events for a high hit probability—highlighting why dist weighting or directed constraints are essential for closing long-tail holes."
+            "workedExample": "Assume a DMA channel cross-coverage combines burst length (8 bins), data width (4 bins), and arbitration priority (4 bins), giving N_cross = 8 * 4 * 4 = 128 combinations. Under uniform random sampling, filling every bin requires an expected E[N_samples] ≈ 128 * (ln(128) + 0.5772) = 128 * 5.429 ≈ 695 valid transactions. If a rare error combination occurs with only 0.05% probability, pure random sampling needs 2,000 independent transactions on average per hit; running exactly 2,000 gives only about a 63% chance of a hit, and reaching 95% takes roughly 6,000—highlighting why dist weighting or directed constraints are essential for closing long-tail holes."
           },
           {
             "name": "Multi-Dimensional Weighted Verification Coverage Metric (Weighted Verification Coverage)",
@@ -3727,7 +3727,7 @@
           "name": "組合邏輯等價性驗證之布林可滿足性條件（LEC Miter SAT Condition）",
           "formula": "M_i(X) = F_gold_i(X) XOR F_rev_i(X) ;  Equivalent iff M_i(X) is UNSAT for all X",
           "variables": "X：比對點 i 之邏輯錐體輸入向量（主要輸入與上游正反器輸出）；F_gold_i / F_rev_i：黃金設計與待測網表在比對點 i 的布林函數；M_i(X)：Miter 電路輸出；UNSAT：無任何輸入組合可使輸出為 1。",
-          "workedExample": "某區塊合成後網表含 48,000 個暫存器與主要輸出比對點。LEC 工具將全電路拆解為 48,000 個獨立組合錐體並建構 Miter 電路。若其中 47,999 個錐體求解皆為 UNSAT，僅第 18,420 號錐體回傳 SAT，工具將立即給出具體反例向量 X*（使 F_gold(X*)=1 且 F_rev(X*)=0），工程師數秒內即可定位為合成階段不當套用多週期約束或反相重映射錯誤，完全無需耗時數天跑完閘級模擬。"
+          "workedExample": "某區塊合成後網表含 48,000 個暫存器與主要輸出比對點。LEC 工具將全電路拆解為 48,000 個獨立組合錐體並建構 Miter 電路。若其中 47,999 個錐體求解皆為 UNSAT，僅第 18,420 號錐體回傳 SAT，工具將立即給出具體反例向量 X*（使 F_gold(X*)=1 且 F_rev(X*)=0），工程師數秒內即可定位為合成階段不當的 don't-care 最佳化或反相重映射錯誤，完全無需耗時數天跑完閘級模擬。"
         }
       ],
       "flowSteps": [
@@ -3871,7 +3871,7 @@
             "name": "Boolean Satisfiability Condition for Combinational LEC (LEC Miter SAT Condition)",
             "formula": "M_i(X) = F_gold_i(X) XOR F_rev_i(X) ;  Equivalent iff M_i(X) is UNSAT for all X",
             "variables": "X: input vector to the logic cone of compare point i (primary inputs and upstream flip-flop outputs); F_gold_i / F_rev_i: Boolean functions of the golden and revised designs at compare point i; M_i(X): miter circuit output; UNSAT: no input assignment can make the output equal to 1.",
-            "workedExample": "A synthesized block netlist contains 48,000 register and primary-output compare points. The LEC engine decomposes the design into 48,000 independent combinational cones and constructs a miter circuit for each. If 47,999 cones solve to UNSAT while cone #18,420 returns SAT, the tool immediately outputs a concrete counterexample vector X* (where F_gold(X*)=1 and F_rev(X*)=0), allowing engineers to diagnose an improper multi-cycle constraint or inverted phase remapping in seconds—avoiding days of gate-level simulation."
+            "workedExample": "A synthesized block netlist contains 48,000 register and primary-output compare points. The LEC engine decomposes the design into 48,000 independent combinational cones and constructs a miter circuit for each. If 47,999 cones solve to UNSAT while cone #18,420 returns SAT, the tool immediately outputs a concrete counterexample vector X* (where F_gold(X*)=1 and F_rev(X*)=0), allowing engineers to diagnose an improper don't-care optimization or inverted phase remapping in seconds—avoiding days of gate-level simulation."
           }
         ],
         "flowSteps": [
@@ -3893,7 +3893,7 @@
           },
           {
             "step": "5. Multi-Stage Logic Equivalence Sign-Off (Multi-Stage LEC)",
-            "detail": "Run sequential equivalence checks across RTL-vs-Post-Synthesis, Post-Synthesis-vs-Post-DFT (with test-mode constraints such as scan_en=0), Post-DFT-vs-Post-PnR, and Pre-ECO-vs-Post-ECO, incorporating UPF power-domain isolation and level-shifter verification."
+            "detail": "Run logic equivalence checks stage by stage: RTL-vs-Post-Synthesis, Post-Synthesis-vs-Post-DFT (with test-mode constraints such as scan_en=0), Post-DFT-vs-Post-PnR, and Pre-ECO-vs-Post-ECO, incorporating UPF power-domain isolation and level-shifter verification."
           }
         ],
         "tradeoffs": [
@@ -7144,7 +7144,7 @@
           "name": "Arrhenius 溫度加速因子與失效率（FIT）估算",
           "formula": "AF_T = exp((E_a / k) * (1 / T_use - 1 / T_stress)),   FIT = (chi^2_(alpha, 2r+2) / (2 * N * t_test * AF_total)) * 10^9",
           "variables": "AF_T 為溫度加速因子；E_a 為失效活化能（eV，JEDEC 通用預設常採 0.7 eV）；k = 8.617e-5 eV/K；T_use 與 T_stress 分別為使用與測試絕對溫度（K）；N 為樣品數；t_test 為測試小時數；r 為失效數；chi^2 為卡方分佈值（60% 信心水準且 0 失效時約 1.833）。",
-          "workedExample": "設 HTOL 在 T_stress = 125 C（398.15 K）測試 N = 231 顆樣品（3 批各 77 顆）達 t_test = 1,000 小時且 0 失效（r = 0），目標使用溫度 T_use = 55 C（328.15 K），E_a = 0.7 eV。計算得 AF_T = exp((0.7 / 8.617e-5) * (1/328.15 - 1/398.15)) ≈ 78.1。忽略電壓加速下，等效總元件小時為 231 * 1000 * 78.1 ≈ 1.804e7 小時，對應 60% 信心上限 FIT = (1.833 / (2 * 1.804e7)) * 10^9 ≈ 50.8 FIT。"
+          "workedExample": "設 HTOL 在 T_stress = 125 C（398.15 K）測試 N = 231 顆樣品（3 批各 77 顆）達 t_test = 1,000 小時且 0 失效（r = 0），目標使用溫度 T_use = 55 C（328.15 K），E_a = 0.7 eV。計算得 AF_T = exp((0.7 / 8.617e-5) * (1/328.15 - 1/398.15)) ≈ 77.7。忽略電壓加速下，等效總元件小時為 231 * 1000 * 77.7 ≈ 1.795e7 小時，對應 60% 信心上限 FIT = (1.833 / (2 * 1.795e7)) * 10^9 ≈ 51.1 FIT。"
         }
       ],
       "flowSteps": [
@@ -7284,7 +7284,7 @@
             "name": "Arrhenius Thermal Acceleration Factor and Failure-in-Time (FIT) Estimation",
             "formula": "AF_T = exp((E_a / k) * (1 / T_use - 1 / T_stress)),   FIT = (chi^2_(alpha, 2r+2) / (2 * N * t_test * AF_total)) * 10^9",
             "variables": "AF_T is the thermal acceleration factor; E_a is activation energy (eV, JEDEC generic default typically 0.7 eV); k = 8.617e-5 eV/K; T_use and T_stress are absolute use and stress temperatures (K); N is sample size; t_test is stress duration (hours); r is failure count; chi^2 is the chi-squared value (~1.833 at 60% confidence with 0 failures).",
-            "workedExample": "Suppose HTOL tests N = 231 units (3 lots of 77) at T_stress = 125 C (398.15 K) for t_test = 1,000 hours with 0 failures (r = 0), targeting T_use = 55 C (328.15 K) and E_a = 0.7 eV. Then AF_T = exp((0.7 / 8.617e-5) * (1/328.15 - 1/398.15)) ≈ 78.1. Neglecting voltage acceleration, equivalent device-hours are 231 * 1000 * 78.1 ≈ 1.804e7 hours, yielding a 60%-confidence upper bound of FIT = (1.833 / (2 * 1.804e7)) * 10^9 ≈ 50.8 FIT."
+            "workedExample": "Suppose HTOL tests N = 231 units (3 lots of 77) at T_stress = 125 C (398.15 K) for t_test = 1,000 hours with 0 failures (r = 0), targeting T_use = 55 C (328.15 K) and E_a = 0.7 eV. Then AF_T = exp((0.7 / 8.617e-5) * (1/328.15 - 1/398.15)) ≈ 77.7. Neglecting voltage acceleration, equivalent device-hours are 231 * 1000 * 77.7 ≈ 1.795e7 hours, yielding a 60%-confidence upper bound of FIT = (1.833 / (2 * 1.795e7)) * 10^9 ≈ 51.1 FIT."
           }
         ],
         "flowSteps": [

@@ -160,7 +160,7 @@
         node: '3nm GAA',
         symptom: '佈線後於 SSG/0.675V/125C 執行 PrimeTime SI 簽核時，一條在 P&R 估算為 +12 ps 餘裕的 2.2 GHz CPU 執行路徑出現嚴重 Setup 違規。',
         clue: 'exe_alu_u0/res_reg[31]/D 發生 WNS = -38 ps，其中 M4 受擾線受 3 條平行干擾線耦合增加 +22 ps SI delta-delay，並疊加 18 ps POCV 3-sigma 路徑變異。',
-        rootCause: '高電阻 M4 長距離最小間距平行走線同時耦合三條同向切換干擾線，且 P&R 階段採用的階梯式 OCV 低估了 7 級短邏輯路徑的實際 POCV 統計變異。',
+        rootCause: '高電阻 M4 長距離最小間距平行走線同時耦合三條與其反向切換的干擾線（Miller 效應使 Setup 路徑延遲增加），且 P&R 階段採用的階梯式 OCV 低估了 7 級短邏輯路徑的實際 POCV 統計變異。',
         fix: '將受擾線改走具備雙倍間距與遮蔽的 M5/M6 層並放大驅動單元以降低輸出阻抗，於 Innovus/ICC2 開啟 POCV 與 SI 感知佈線後最佳化，並在 PrimeTime SI 驗證全簽核角零違規。',
       },
       en: {
@@ -168,7 +168,7 @@
         node: '3nm GAA',
         symptom: 'Post-route PrimeTime SI signoff at SSG/0.675V/125C fails setup on a 2.2 GHz CPU execution path that appeared +12 ps clean during P&R timing estimation.',
         clue: 'WNS = -38 ps on exe_alu_u0/res_reg[31]/D due to +22 ps SI delta-delay on an M4 victim net (3 parallel aggressors) plus 18 ps POCV 3-sigma path derate.',
-        rootCause: 'Long minimum-spacing parallel routing on high-resistance M4 coupled three simultaneously switching aggressors onto the victim net, while stage-based OCV during P&R under-predicted actual POCV sigma variation on the shallow 7-stage path.',
+        rootCause: 'Long minimum-spacing parallel routing on high-resistance M4 coupled three aggressors switching opposite to the victim net (the Miller effect adds setup-path delay), while stage-based OCV during P&R under-predicted actual POCV sigma variation on the shallow 7-stage path.',
         fix: 'Promote the victim net to double-spacing shielded M5/M6 routing, upsize the victim driver to lower effective output resistance, enable POCV and SI-aware post-route optimization in Innovus/ICC2, and verify clean PrimeTime SI signoff across all corners.',
       },
     },
@@ -218,7 +218,7 @@
         symptom: '兩級米勒補償運算放大器於佈局後 Spectre AC 與蒙地卡羅模擬顯示：階躍響應出現振鈴，FF/-40C 下相位餘裕自 62 度跌至 31 度，且 3-sigma 輸入失調達 11.4 mV（規格 <= 3 mV）。',
         clue: 'FF/-40C 相位餘裕 PM = 31 deg（受右半平面零點 f_z = gm2 / (2*pi*C_c) = 18 MHz 拖累）；MC 3-sigma V_os = 11.4 mV 伴隨 18% 電流鏡失配。',
         rootCause: '米勒補償電容 C_c 的前饋路徑引入右半平面（RHP）零點，在高轉導與重載角嚴重侵蝕相位餘裕；同時輸入差動對與電流鏡採用最小通道長度，承受顯著 Pelgrom 臨界電壓失配與梯度效應。',
-        fix: '於 C_c 串聯調零電阻 R_z（或改採 Cascode 補償）將 RHP 零點推向無窮遠或左半平面，放大輸入對與電流鏡 W*L 面積 4 倍並採用共質心交叉佈局與虛擬指（dummy fingers），使 PM >= 60 度且 3-sigma 失調 <= 2.4 mV。',
+        fix: '於 C_c 串聯調零電阻 R_z（或改採 Cascode 補償）將 RHP 零點推向無窮遠或左半平面，將輸入對與電流鏡 W*L 面積放大為 16 倍（依 Pelgrom 定律隨機失配降為 1/4），並採用共質心交叉佈局與虛擬指（dummy fingers）抑制梯度，使 PM >= 60 度且 3-sigma 失調 <= 2.9 mV。',
       },
       en: {
         title: 'Two-Stage Op-Amp Phase-Margin Collapse and Input Offset Drift',
@@ -226,7 +226,7 @@
         symptom: 'Post-layout Spectre AC and Monte Carlo simulations of a two-stage Miller-compensated op-amp show step-response ringing with phase margin collapsing from 62 deg to 31 deg at FF/-40C and 3-sigma input offset reaching 11.4 mV (spec <= 3 mV).',
         clue: 'PM = 31 deg at FF/-40C due to an RHP zero at f_z = gm2 / (2*pi*C_c) = 18 MHz; MC 3-sigma V_os = 11.4 mV with 18% current-mirror mismatch.',
         rootCause: 'The feedforward path through Miller capacitor C_c introduced a right-half-plane (RHP) zero that degraded phase margin at high-gm corners, while minimum-length input pair and mirror devices suffered severe Pelgrom threshold mismatch and layout gradients.',
-        fix: 'Add a series nulling resistor R_z with C_c (or use cascode compensation) to push the RHP zero to infinity/LHP, scale input-pair and mirror W*L area by 4x with common-centroid interdigitated layout and dummy fingers, achieving PM >= 60 deg and 3-sigma offset <= 2.4 mV.',
+        fix: 'Add a series nulling resistor R_z with C_c (or use cascode compensation) to push the RHP zero to infinity/LHP, scale input-pair and mirror W*L area by 16x (Pelgrom: random mismatch drops to 1/4), and use common-centroid interdigitated layout with dummy fingers to suppress gradients, achieving PM >= 60 deg and 3-sigma offset <= 2.9 mV.',
       },
     },
 

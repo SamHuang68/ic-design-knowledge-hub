@@ -795,7 +795,7 @@
           "name": "Arrhenius Thermal Acceleration Factor and Failure-in-Time (FIT) Estimation",
           "formula": "AF_T = exp((E_a / k) * (1 / T_use - 1 / T_stress)),   FIT = (chi^2_(alpha, 2r+2) / (2 * N * t_test * AF_total)) * 10^9",
           "variables": "AF_T is the thermal acceleration factor; E_a is activation energy (eV, JEDEC generic default typically 0.7 eV); k = 8.617e-5 eV/K; T_use and T_stress are absolute use and stress temperatures (K); N is sample size; t_test is stress duration (hours); r is failure count; chi^2 is the chi-squared value (~1.833 at 60% confidence with 0 failures).",
-          "workedExample": "Suppose HTOL tests N = 231 units (3 lots of 77) at T_stress = 125 C (398.15 K) for t_test = 1,000 hours with 0 failures (r = 0), targeting T_use = 55 C (328.15 K) and E_a = 0.7 eV. Then AF_T = exp((0.7 / 8.617e-5) * (1/328.15 - 1/398.15)) ≈ 78.1. Neglecting voltage acceleration, equivalent device-hours are 231 * 1000 * 78.1 ≈ 1.804e7 hours, yielding a 60%-confidence upper bound of FIT = (1.833 / (2 * 1.804e7)) * 10^9 ≈ 50.8 FIT."
+          "workedExample": "Suppose HTOL tests N = 231 units (3 lots of 77) at T_stress = 125 C (398.15 K) for t_test = 1,000 hours with 0 failures (r = 0), targeting T_use = 55 C (328.15 K) and E_a = 0.7 eV. Then AF_T = exp((0.7 / 8.617e-5) * (1/328.15 - 1/398.15)) ≈ 77.7. Neglecting voltage acceleration, equivalent device-hours are 231 * 1000 * 77.7 ≈ 1.795e7 hours, yielding a 60%-confidence upper bound of FIT = (1.833 / (2 * 1.795e7)) * 10^9 ≈ 51.1 FIT."
         }
       ],
       "flowSteps": [

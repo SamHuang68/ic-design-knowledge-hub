@@ -58,7 +58,7 @@
   const CALCULATORS = [
     {
       id: 'sta',
-      relatedChapters: ['ch13', 'ch14'],
+      relatedChapters: ['ch05', 'ch13', 'ch14'],
       name: { zh: 'STA Setup / Hold Slack', en: 'STA Setup / Hold Slack' },
       desc: {
         zh: '計算同步正反器路徑的 Setup Slack 與 Hold Slack，判斷是否達成時序收斂（Timing Closure）。',
@@ -659,7 +659,7 @@
     },
     {
       id: 'yield',
-      relatedChapters: ['ch21', 'ch22'],
+      relatedChapters: ['ch01', 'ch21', 'ch22'],
       name: { zh: '晶圓良率與 GDPW 估算', en: 'Wafer Yield & GDPW' },
       desc: {
         zh: '依指定晶圓直徑（常用 300mm / 200mm）估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，評估大型 SoC vs. Chiplet 成本效益。',

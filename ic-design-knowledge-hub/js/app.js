@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.13.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.14.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -65,7 +65,7 @@
       prev_ch: '上一章',
       next_ch: '下一章',
       correct_prefix: '正確：',
-      explain_prefix: '解析：',
+      explain_prefix: '答錯，解析：',
     },
     en: {
       page_title: 'IC Design Knowledge Hub | Silicon Engineering Knowledge Platform',
@@ -98,7 +98,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.13.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.14.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -121,7 +121,7 @@
       prev_ch: 'Previous Chapter',
       next_ch: 'Next Chapter',
       correct_prefix: 'Correct: ',
-      explain_prefix: 'Explanation: ',
+      explain_prefix: 'Incorrect. Explanation: ',
     },
   };
 
@@ -145,7 +145,7 @@
   };
 
   const QUIZ_ITEMS = [
-    { pillar: 'P1', q: { zh: '為何高效能運算晶片從超大單晶片轉向 Chiplet？', en: 'Why are high-performance chips shifting from monolithic SoCs to Chiplets?' }, options: { zh: ['單晶片面積愈大良率呈指數下降且逼近光罩上限', 'Chiplet 不需任何時序驗證', '單晶片無法使用 AXI'], en: ['Monolithic yield drops exponentially with area and hits reticle limits', 'Chiplets eliminate timing signoff', 'Monolithic SoCs cannot use AXI'] }, answer: 0, explain: { zh: '詳見 Ch 02 與 Ch 21：依 Poisson 模型 Y = exp(-D0·A)，拆分小晶粒透過 CoWoS/UCIe 互連可顯著提升良率。', en: 'See Ch 02 & Ch 21: Partitioning dies over CoWoS/UCIe avoids exponential yield loss and reticle limits.' } },
+    { pillar: 'P1', q: { zh: '為何高效能運算晶片從超大單晶片轉向 Chiplet？', en: 'Why are high-performance chips shifting from monolithic SoCs to Chiplets?' }, options: { zh: ['單晶片面積愈大良率呈指數下降且逼近光罩上限', 'Chiplet 不需任何時序驗證', '單晶片無法使用 AXI'], en: ['Monolithic yield drops exponentially with area and hits reticle limits', 'Chiplets eliminate timing signoff', 'Monolithic SoCs cannot use AXI'] }, answer: 0, explain: { zh: '詳見 Ch 01 與 Ch 21：依 Poisson 模型 Y = exp(-D0·A)，拆分小晶粒透過 CoWoS/UCIe 互連可顯著提升良率。', en: 'See Ch 01 & Ch 21: Partitioning dies over CoWoS/UCIe avoids exponential yield loss and reticle limits.' } },
     { pillar: 'P1', q: { zh: 'Roofline 模型中，運算強度低於 Ridge Point 時的瓶頸為何？', en: 'In the Roofline model, what limits performance below the Ridge Point?' }, options: { zh: ['受限於記憶體頻寬（Memory-Bound）', '受限於峰值算力（Compute-Bound）', '受限於 ATE 測試時間'], en: ['Memory-Bound bandwidth bottleneck', 'Compute-Bound ALU limit', 'ATE test-time limit'] }, answer: 0, explain: { zh: '詳見 Ch 02：應優先優化資料重用（Tiling / SRAM）或提升 HBM 頻寬。', en: 'See Ch 02: Optimize data reuse (tiling/SRAM) or boost memory bandwidth.' } },
     { pillar: 'P2', q: { zh: '跨非同步時脈域（CDC）傳輸多位元指標的標準防護為何？', en: 'What is the standard protection for multi-bit pointers across async CDC boundaries?' }, options: { zh: ['每 bit 直接加獨立兩級 DFF', 'Gray Code 編碼後同步或採非同步 FIFO', '單純拉高時脈頻率'], en: ['Independent 2-FF per binary bit', 'Gray-coded pointers + 2-FF sync or async FIFO', 'Raise clock frequency'] }, answer: 1, explain: { zh: '詳見 Ch 07：Gray Code 每次僅變動 1 bit，可避免多 bit 偏斜造成錯誤中間碼。', en: 'See Ch 07: Gray code changes 1 bit per step, preventing incoherent multi-bit sampling.' } },
     { pillar: 'P2', q: { zh: 'UPF 電源域斷電輸出送往常開域前須插入何種元件？', en: 'What UPF cell must sit between a power-gated domain output and an always-on receiver?' }, options: { zh: ['Isolation Cell（隔離單元）', '一般高驅動 Buffer', 'Clock Divider'], en: ['Isolation Cell', 'High-drive buffer', 'Clock divider'] }, answer: 0, explain: { zh: '詳見 Ch 08：Isolation Cell 鉗位浮接輸出，防止短路電流與 X 態傳播。', en: 'See Ch 08: Isolation cells clamp floating nets to prevent crowbar current and X-propagation.' } },
@@ -231,6 +231,7 @@
     let currentRoute = 'home';
     let tocObserver = null;
     let hasRenderedOnce = false;
+    let pendingReadingAnchor = null; // Set only while a language switch re-renders the view
 
     try {
       if (global.localStorage.getItem('ic_hub_lang') === 'en') lang = 'en';
@@ -406,7 +407,9 @@
 
       // R06 & R07: Chapter Cross-References (Calculator / EDA Toolchain / Stage Figure) + R11 Print Spec
       const CH_CALC_MAP = {
+        ch01: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
         ch02: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
+        ch05: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
         ch08: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
         ch13: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
         ch14: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
@@ -816,6 +819,11 @@
       });
     }
 
+    /** Turns "Ch NN" mentions in already-escaped text into chapter links. */
+    function linkChapterRefs(safeHtml) {
+      return safeHtml.replace(/\bCh (0[1-9]|1\d|2[0-4])\b/g, '<a href="#ch$1">Ch $1</a>');
+    }
+
     function renderQuiz() {
       const quizEl = document.getElementById('quiz-container');
       const scoreEl = document.getElementById('quiz-score');
@@ -840,11 +848,12 @@
                   if (oIdx === item.answer) cls = 'is-correct';
                   else if (oIdx === chosen) cls = 'is-wrong';
                 }
-                return `<button type="button" class="quiz-opt-btn ${cls}" data-q="${qIdx}" data-o="${oIdx}">${esc(opt)}</button>`;
+                const isChosen = hasAns && oIdx === chosen;
+                return `<button type="button" class="quiz-opt-btn ${cls}" data-q="${qIdx}" data-o="${oIdx}" aria-pressed="${isChosen}" ${isChosen ? `aria-describedby="quiz-feedback-${qIdx}"` : ''}>${esc(opt)}</button>`;
               }).join('')}
             </div>
-            <div class="quiz-feedback" ${hasAns ? '' : 'hidden'}>
-              ${hasAns ? esc((chosen === item.answer ? dict.correct_prefix : dict.explain_prefix) + item.explain[lang]) : ''}
+            <div class="quiz-feedback" id="quiz-feedback-${qIdx}" ${hasAns ? '' : 'hidden'}>
+              ${hasAns ? linkChapterRefs(esc((chosen === item.answer ? dict.correct_prefix : dict.explain_prefix) + item.explain[lang])) : ''}
             </div>
           </div>
         `;
@@ -954,6 +963,39 @@
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 70);
       }
+    }
+
+    const READING_LINE_PX = 120; // Just below the sticky header
+
+    /** Records which chapter section (and how far into it) is being read. */
+    function captureReadingAnchor() {
+      const anchor = { y: global.scrollY, id: '', ratio: 0 };
+      if (views.chapter.hidden) return anchor;
+      views.chapter.querySelectorAll('.chapter-section[id]').forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.height > 0 && rect.top <= READING_LINE_PX) {
+          anchor.id = sec.id;
+          anchor.ratio = Math.min(1, (READING_LINE_PX - rect.top) / rect.height);
+        }
+      });
+      return anchor;
+    }
+
+    /** Scrolls back to a captured anchor; text length differs between languages. */
+    function restoreReadingAnchor(anchor) {
+      const sec = anchor.id ? document.getElementById(anchor.id) : null;
+      let top = anchor.y;
+      if (sec) {
+        const rect = sec.getBoundingClientRect();
+        top = global.scrollY + rect.top + anchor.ratio * rect.height - READING_LINE_PX;
+      }
+      global.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    }
+
+    function updateReadingProgress() {
+      const docH = document.documentElement.scrollHeight - global.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (global.scrollY / docH) * 100)) : 0;
+      progressBar.style.width = `${pct.toFixed(1)}%`;
     }
 
     function renderRoute() {
@@ -1068,7 +1110,7 @@
       } else if (viewKey === 'chapter') {
         renderChapterPage(currentRoute);
         const secParam = hashParams.get('sec');
-        if (secParam === 'snippet' || secParam === 'case') {
+        if (!pendingReadingAnchor && (secParam === 'snippet' || secParam === 'case')) {
           hasInPageTarget = true;
           const targetId = secParam === 'snippet' ? 'ch-sec-snippet' : 'ch-sec-case';
           setTimeout(() => {
@@ -1125,14 +1167,19 @@
         appShell.classList.remove('is-drawer-open');
         sidebarBtn.setAttribute('aria-expanded', 'false');
       }
+      progressBar.style.width = '0%';
       if (!hasInPageTarget) {
-        global.scrollTo({ top: 0, behavior: 'auto' });
-        if (hasRenderedOnce && appMain && typeof appMain.focus === 'function') {
-          appMain.focus({ preventScroll: true });
+        if (pendingReadingAnchor) {
+          restoreReadingAnchor(pendingReadingAnchor);
+          updateReadingProgress();
+        } else {
+          global.scrollTo({ top: 0, behavior: 'auto' });
+          if (hasRenderedOnce && appMain && typeof appMain.focus === 'function') {
+            appMain.focus({ preventScroll: true });
+          }
         }
       }
       hasRenderedOnce = true;
-      progressBar.style.width = '0%';
     }
 
     // Wire Global Controls
@@ -1176,7 +1223,13 @@
         if (nextLang !== lang) {
           lang = nextLang;
           try { global.localStorage.setItem('ic_hub_lang', lang); } catch (e) {}
-          renderRoute();
+          // Keep the reader's place and keyboard focus instead of jumping to the top
+          pendingReadingAnchor = captureReadingAnchor();
+          try {
+            renderRoute();
+          } finally {
+            pendingReadingAnchor = null;
+          }
         }
       });
     });
@@ -1252,11 +1305,7 @@
       }
     });
 
-    global.addEventListener('scroll', () => {
-      const docH = document.documentElement.scrollHeight - global.innerHeight;
-      const pct = docH > 0 ? Math.min(100, Math.max(0, (global.scrollY / docH) * 100)) : 0;
-      progressBar.style.width = `${pct.toFixed(1)}%`;
-    }, { passive: true });
+    global.addEventListener('scroll', updateReadingProgress, { passive: true });
 
     global.addEventListener('hashchange', renderRoute);
 
