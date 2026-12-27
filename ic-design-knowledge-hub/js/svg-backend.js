@@ -645,8 +645,8 @@
       <text x="178" y="80" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">~ 1.20 V (1st-Order TC Cancelled)</text>
 
       <!-- V_REF Arrow into Error Amp -->
-      <path d="M84 84 V112" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
-      <text x="108" y="102" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">V_REF</text>
+      <path d="M42 84 V134 H54" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
+      <text x="50" y="98" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">V_REF</text>
 
       <!-- LDO Sub-Container -->
       <rect x="26" y="104" width="304" height="78" rx="6" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.2"/>
@@ -908,8 +908,8 @@
 
       <!-- Connections BL -> PG1 -> Q and QB -> PG2 -> BLB -->
       <line x1="48" y1="116" x2="74" y2="116" stroke="var(--text-primary, #0F172A)" stroke-width="1.5"/>
-      <line x1="114" y1="116" x2="146" y2="116" stroke="var(--text-primary, #0F172A)" stroke-width="1.5"/>
-      <line x1="286" y1="116" x2="318" y2="116" stroke="var(--text-primary, #0F172A)" stroke-width="1.5"/>
+      <line x1="114" y1="116" x2="168" y2="116" stroke="var(--text-primary, #0F172A)" stroke-width="1.5"/>
+      <line x1="264" y1="116" x2="318" y2="116" stroke="var(--text-primary, #0F172A)" stroke-width="1.5"/>
       <line x1="358" y1="116" x2="384" y2="116" stroke="var(--text-primary, #0F172A)" stroke-width="1.5"/>
 
       <!-- VDD / VSS for cross-coupled inverters -->
@@ -941,8 +941,13 @@
       <text x="134" y="108" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">Q</text>
       <circle cx="298" cy="116" r="3" fill="var(--accent-primary, #0F4C81)"/>
       <text x="298" y="108" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">QB</text>
-      <line x1="190" y1="106" x2="242" y2="126" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.4" stroke-dasharray="3 2"/>
-      <line x1="190" y1="126" x2="242" y2="106" stroke="var(--accent-pass, #165B3E)" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <!-- Q drives the gates of PU2/PD2, QB drives the gates of PU1/PD1; dots mark real junctions -->
+      <path d="M168 110 H230 M242 92 H230 V140 H242" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.4"/>
+      <circle cx="168" cy="110" r="2.2" fill="var(--accent-primary, #0F4C81)"/>
+      <circle cx="230" cy="110" r="2.2" fill="var(--accent-primary, #0F4C81)"/>
+      <path d="M264 122 H202 M190 92 H202 V140 H190" fill="none" stroke="var(--accent-pass, #165B3E)" stroke-width="1.4"/>
+      <circle cx="264" cy="122" r="2.2" fill="var(--accent-pass, #165B3E)"/>
+      <circle cx="202" cy="122" r="2.2" fill="var(--accent-pass, #165B3E)"/>
 
       <text x="216" y="204" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-muted, #526071)">
         Beta Ratio (PD/PG) -&gt; Read SNM | Alpha (PU/PG) -&gt; Write Margin
@@ -1171,7 +1176,7 @@
       <circle cx="520" cy="74" r="44" fill="var(--bg-surface, #FFFFFF)" stroke="var(--text-muted, #526071)" stroke-width="1.5"/>
       ${waferDies}
       <text x="586" y="58" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">Yield: 85.7% (Good)</text>
-      <text x="586" y="74" font-family="${FONT_SANS}" font-size="9" fill="var(--text-muted, #526071)">${isEn ? 'Bin 1: Pass · Bin 4: Leak' : 'Bin 1: 通過 · Bin 4: 漏電'}</text>
+      <text x="586" y="74" font-family="${FONT_SANS}" font-size="9" fill="var(--text-muted, #526071)">${isEn ? 'Bin 1: Pass · Bin 5: Leak' : 'Bin 1: 通過 · Bin 5: 漏電'}</text>
       <text x="586" y="90" font-family="${FONT_SANS}" font-size="9" fill="var(--text-muted, #526071)">${isEn ? 'ATPG / Scan Diagnosis' : 'ATPG 掃描鏈失效定位'}</text>
       <text x="586" y="106" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">HTOL · ESD · DPM &lt; 50</text>
 
@@ -1272,11 +1277,11 @@
       `;
     }).join('');
 
-    // Compact Wafer Map centered at (434, 174), radius 31
+    // Compact Wafer Map centered at (434, 174), radius 31; 18 of 21 dies pass, matching HB1 86%
     const dieCoords = [
       [-14, -22, 0], [-4, -22, 1], [6, -22, 1],
       [-24, -12, 0], [-14, -12, 1], [-4, -12, 1], [6, -12, 1], [16, -12, 1],
-      [-24, -2, 1], [-14, -2, 1], [-4, -2, 1], [6, -2, 1], [16, -2, 0],
+      [-24, -2, 1], [-14, -2, 1], [-4, -2, 1], [6, -2, 1], [16, -2, 1],
       [-24, 8, 1], [-14, 8, 1], [-4, 8, 0], [6, 8, 1], [16, 8, 1],
       [-14, 18, 1], [-4, 18, 1], [6, 18, 1],
     ];
@@ -1298,13 +1303,13 @@
       <rect x="18" y="130" width="356" height="86" rx="7" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)"/>
       <text x="30" y="147" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'HARD BIN / SOFT BIN PARETO DISTRIBUTION' : '硬分級 (Hard Bin) 與軟分級 (Soft Bin) 良率分佈'}</text>
 
-      <!-- Stacked Bar (x=30..362, w=332) -->
-      <rect x="30" y="156" width="248" height="22" rx="3" fill="var(--accent-pass, #165B3E)"/>
-      <text x="154" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HB1: Pass (86%)</text>
-      <rect x="280" y="156" width="44" height="22" rx="2" fill="var(--accent-secondary, #9A4A1C)"/>
-      <text x="302" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HB4</text>
-      <rect x="326" y="156" width="36" height="22" rx="2" fill="var(--text-muted, #526071)"/>
-      <text x="344" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HB5</text>
+      <!-- Stacked Bar (x=30..362): 328px of bar plus two 2px gaps, split 86% / 8% / 6% -->
+      <rect x="30" y="156" width="282" height="22" rx="3" fill="var(--accent-pass, #165B3E)"/>
+      <text x="171" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HB1: Pass (86%)</text>
+      <rect x="314" y="156" width="26" height="22" rx="2" fill="var(--accent-secondary, #9A4A1C)"/>
+      <text x="327" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HB4</text>
+      <rect x="342" y="156" width="20" height="22" rx="2" fill="var(--text-muted, #526071)"/>
+      <text x="352" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HB5</text>
 
       <text x="30" y="194" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-pass, #165B3E)">${isEn ? 'SB101 Prime | SB102 Low-Freq' : 'SB101 頂級頻率 | SB102 降頻檔'}</text>
       <text x="30" y="208" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'HB4: Scan/Logic (8%) · HB5: IDDQ/Leak (6%)' : 'HB4: 掃描/邏輯失效 (8%) · HB5: IDDQ/漏電 (6%)'}</text>

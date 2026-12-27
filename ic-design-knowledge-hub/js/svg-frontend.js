@@ -810,21 +810,22 @@
       <line x1="24" y1="125" x2="756" y2="125" stroke="${PALETTE.border}" stroke-width="1"/>
       <text x="24" y="142" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.muted}">${t(isEn, '2) Multi-Bit Data Bus: Gray-Code Async FIFO', '2) 多位元資料匯流排：格雷碼非同步 FIFO')}</text>
 
-      <!-- Write Domain Controls -->
+      <!-- Write side: the controller addresses the RAM and owns the write pointer -->
       <rect x="30" y="152" width="108" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
-      <text x="84" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.blue}">Wr Ctrl / FULL</text>
-      <text x="84" y="188" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Bin -> Gray Ptr', '二進位轉格雷碼')}</text>
+      <text x="84" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">Dual-Port RAM</text>
+      <text x="84" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">WData[N:0] / WAddr</text>
 
-      ${arrowRight(138, 176, 177, PALETTE.blue)}
+      ${arrowLeft(176, 138, 177, PALETTE.blue)}
 
       <rect x="176" y="152" width="124" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
-      <text x="238" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">Dual-Port RAM</text>
-      <text x="238" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">WData[N:0] / WAddr</text>
+      <text x="238" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.blue}">Wr Ctrl / FULL</text>
+      <text x="238" y="188" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Bin -> Gray Ptr', '二進位轉格雷碼')}</text>
 
-      <!-- Gray Pointer Crossing -->
-      ${arrowRight(300, 444, 168, PALETTE.blue)}
-      <text x="377" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">Gray WrPtr</text>
-      ${arrowLeft(444, 300, 190, PALETTE.green)}
+      <!-- Gray Pointer Crossing: only pointers are synchronized, never the RAM data -->
+      ${arrowRight(300, 444, 177, PALETTE.blue)}
+      <text x="377" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">Gray WrPtr</text>
+      <path d="M685 202 V210 H238" fill="none" stroke="${PALETTE.green}" stroke-width="1.6"/>
+      ${arrowUp(238, 210, 202, PALETTE.green)}
       <text x="377" y="203" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">Gray RdPtr -&gt; 2-FF (CLK_A)</text>
 
       <!-- Read Domain Controls -->
@@ -885,19 +886,19 @@
       <text x="30" y="206" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">${t(isEn, 'Sleep: Switch OFF -> Only Switch + RFF Leakage Remains', '休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電')}</text>
 
       <!-- Boundary Cells (Isolation + Level Shifter) -->
+      <!-- In series: a crossing out of a gated 0.75V domain into 0.90V needs both cells -->
       ${arrowRight(372, 412, 134, PALETTE.green)}
-      ${arrowRight(372, 412, 176, PALETTE.blue)}
+      ${arrowDown(466, 152, 166, PALETTE.green)}
 
       <rect x="412" y="112" width="108" height="40" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.6"/>
       <text x="466" y="129" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Isolation Cell', '隔離單元 ISO')}</text>
       <text x="466" y="143" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Clamp 0 / 1</text>
 
-      <rect x="412" y="160" width="108" height="40" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.6"/>
-      <text x="466" y="177" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Level Shifter', '電位轉換器 LS')}</text>
-      <text x="466" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">0.75V -&gt; 0.90V</text>
+      <rect x="412" y="166" width="108" height="40" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.6"/>
+      <text x="466" y="183" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Level Shifter', '電位轉換器 LS')}</text>
+      <text x="466" y="197" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">0.75V -&gt; 0.90V</text>
 
-      ${arrowRight(520, 560, 132, PALETTE.green)}
-      ${arrowRight(520, 560, 180, PALETTE.blue)}
+      ${arrowRight(520, 560, 186, PALETTE.blue)}
 
       <!-- Right Domain: Always-On Domain (VDD_AO) -->
       <rect x="546" y="36" width="216" height="180" rx="8" fill="${PALETTE.blueSoft}" fill-opacity="0.45" stroke="${PALETTE.blue}" stroke-width="1.6"/>

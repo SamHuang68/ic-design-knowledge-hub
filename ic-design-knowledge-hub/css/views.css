@@ -1771,7 +1771,8 @@
 }
 
 /* The card clips its overflow, so draw the focus ring inside the code area */
-.snippet-code:focus-visible {
+.snippet-code:focus-visible,
+[data-scroll-region]:focus-visible {
   outline-offset: -2px;
 }
 

@@ -22,8 +22,19 @@
     '.calc-chart-box',
   ].join(', ');
 
+  /** Boxes that scroll sideways on narrow or zoomed screens and hold no focusable diagram nodes. */
+  const SCROLL_REGION_SELECTORS = [
+    '.diagram-box',
+    '.ipo-strip-box',
+    '.stage-fig-canvas',
+    '.calc-chart-box',
+    '.table-wrap',
+  ].join(', ');
+
   const I18N = {
     zh: {
+      scrollTable: '表格',
+      scrollHint: '（可用左右方向鍵捲動）',
       inspectBtn: '放大檢視',
       inspectTitle: '全螢幕檢視並縮放此工程圖解',
       defaultTitle: '工程圖解檢視器',
@@ -35,6 +46,8 @@
       hint: '滾輪、雙指或 +/- 縮放 · 拖曳或方向鍵平移 · 0 重設 · Esc 關閉',
     },
     en: {
+      scrollTable: 'Table',
+      scrollHint: ' (scroll with the Left and Right arrow keys)',
       inspectBtn: 'Inspect',
       inspectTitle: 'Open full-screen zoomable diagram inspector',
       defaultTitle: 'Engineering Diagram Inspector',
@@ -451,6 +464,8 @@
         });
         wrap.insertBefore(btn, wrap.firstChild);
       }
+      // Rewriting an unchanged button would trigger the page observer again on every frame
+      if (btn.title === labels.inspectTitle) return;
       btn.title = labels.inspectTitle;
       btn.setAttribute('aria-label', labels.inspectTitle);
       btn.innerHTML =
@@ -458,7 +473,39 @@
         '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>' +
         '<span>' + labels.inspectBtn + '</span>';
     });
+    scope.querySelectorAll(SCROLL_REGION_SELECTORS).forEach((el) => {
+      syncScrollRegion(el);
+      if (scrollRegionObserver) scrollRegionObserver.observe(el);
+    });
   }
+
+  /**
+   * Lets keyboard users scroll a diagram or table that is wider than the screen: it becomes
+   * a named Tab stop while it overflows, and stays out of the Tab order when it fits.
+   * @param {!Element} el Horizontally scrollable container.
+   */
+  function syncScrollRegion(el) {
+    const overflows = el.scrollWidth > el.clientWidth + 1
+      && /^(auto|scroll)$/.test(global.getComputedStyle(el).overflowX);
+    if (!overflows) {
+      if (el.hasAttribute('data-scroll-region')) {
+        ['data-scroll-region', 'tabindex', 'role', 'aria-label'].forEach((name) => el.removeAttribute(name));
+      }
+      return;
+    }
+    const labels = t();
+    const svg = findDiagramSvg(el);
+    const name = (svg && svg.getAttribute('aria-label')) || labels.scrollTable;
+    el.setAttribute('data-scroll-region', '');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', `${name}${labels.scrollHint}`);
+  }
+
+  // Fires when a view becomes visible, the window is resized or the page is zoomed
+  const scrollRegionObserver = typeof global.ResizeObserver === 'function'
+    ? new global.ResizeObserver((entries) => entries.forEach((entry) => syncScrollRegion(entry.target)))
+    : null;
 
   /**
    * Initializes the SVG inspector module and attaches a MutationObserver so
