@@ -553,8 +553,8 @@
         badge: 'CALC',
         titleZh: '晶圓良率與 GDPW 計算器',
         titleEn: 'Wafer Yield & GDPW Calculator',
-        subZh: '以 300mm De Vries 與 Poisson 模型比較單晶片與 Chiplet 良率',
-        subEn: 'Estimate 300mm Gross Die Per Wafer and Poisson die yield for SoC vs. Chiplet',
+        subZh: '依晶圓直徑估算 GDPW，並以 Poisson 模型比較單晶片與 Chiplet 良率',
+        subEn: 'Estimate Gross Die Per Wafer for any wafer diameter and Poisson die yield for SoC vs. Chiplet',
         keys: ['yield', 'gdpw', 'wafer', 'poisson', 'chiplet', 'reticle', 'calculator'],
       },
     ];

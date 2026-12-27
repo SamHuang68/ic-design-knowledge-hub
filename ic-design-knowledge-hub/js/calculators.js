@@ -579,9 +579,13 @@
           ? `${lsbMv.toFixed(3)} mV`
           : (lsbMv >= 1e-3 ? `${(lsbV * 1e6).toFixed(3)} µV` : `${(lsbV * 1e9).toFixed(3)} nV`);
         const lossBits = Math.max(0, v.bits - enob);
+        const enobOk = Number(enob.toFixed(2)) >= v.bits - 2; // judge the displayed (2-decimal) value
+        const enobVerdict = isEn
+          ? (enobOk ? 'Meets N − 2 guideline' : 'Below N − 2 guideline')
+          : (enobOk ? '達到 N − 2 參考門檻' : '低於 N − 2 參考門檻');
         return [
           { label: isEn ? 'Ideal Quantization SNR' : '理想量化 SNR', value: `${idealSnr.toFixed(2)} dB` },
-          { label: isEn ? 'Effective Bits (ENOB)' : '有效位元數 ENOB', value: `${enob.toFixed(2)} bits`, status: enob >= v.bits - 2 ? 'pass' : 'fail' },
+          { label: isEn ? 'Effective Bits (ENOB)' : '有效位元數 ENOB', value: `${enob.toFixed(2)} bits`, status: enobOk ? 'pass' : 'fail', verdict: enobVerdict },
           { label: isEn ? 'Non-Ideal Bit Loss' : '非理想損失位元', value: `${lossBits.toFixed(2)} bits` },
           { label: isEn ? '1 LSB Step Voltage' : '1 LSB 電壓解析度', value: lsbStr },
         ];
@@ -723,9 +727,13 @@
         const gdpw = Math.max(0, Math.floor((Math.PI * r * r) / safeAreaMm2 - (Math.PI * safeWaferMm) / Math.sqrt(2 * safeAreaMm2)));
         const yieldPoisson = Math.exp(-Math.max(0, v.d0) * areaCm2);
         const goodDies = Math.floor(gdpw * yieldPoisson);
+        const yieldOk = Number((yieldPoisson * 100).toFixed(1)) >= 70; // judge the displayed (1-decimal) percentage
+        const yieldVerdict = isEn
+          ? (yieldOk ? 'Meets 70% reference target' : 'Below 70% reference target')
+          : (yieldOk ? '達到 70% 參考目標' : '低於 70% 參考目標');
         return [
           { label: isEn ? 'Gross Dies Per Wafer (GDPW)' : '毛晶粒數 GDPW（估算）', value: `${gdpw} dies / wafer` },
-          { label: isEn ? 'Poisson Yield Estimate Y' : 'Poisson 良率估算 Y', value: `${(yieldPoisson * 100).toFixed(1)} %`, status: yieldPoisson >= 0.7 ? 'pass' : 'fail' },
+          { label: isEn ? 'Poisson Yield Estimate Y' : 'Poisson 良率估算 Y', value: `${(yieldPoisson * 100).toFixed(1)} %`, status: yieldOk ? 'pass' : 'fail', verdict: yieldVerdict },
           { label: isEn ? 'Estimated Good Dies (model, untested)' : '預估良品晶粒數（模型估算，未經測試）', value: `${goodDies} dies / wafer` },
         ];
       },
@@ -758,6 +766,10 @@
         const y70 = toY(70);
         const xChiplet = toX(80);
         const xSoc = toX(400);
+        // On very wide axes the two reference labels would collide; keep only the SoC marker
+        const showChiplet = xSoc - xChiplet >= 76;
+        // Small dies need decimals: 0.4 mm² must not read as 0 mm²
+        const areaText = String(Math.round(area * 100) / 100);
         const curX = toX(area);
         const curPy = toY(curY);
 
@@ -790,8 +802,8 @@
           <text x="44" y="${f1(toY(50) + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">50%</text>
           <text x="44" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0%</text>
 
-          <line x1="${f1(xChiplet)}" y1="${f1(py0)}" x2="${f1(xChiplet)}" y2="${f1(py1)}" stroke="var(--text-muted, #64748B)" stroke-width="1" stroke-dasharray="3 3"></line>
-          <text x="${f1(xChiplet)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-secondary, #334155)">${chipletLabel}</text>
+          ${showChiplet ? `<line x1="${f1(xChiplet)}" y1="${f1(py0)}" x2="${f1(xChiplet)}" y2="${f1(py1)}" stroke="var(--text-muted, #64748B)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <text x="${f1(xChiplet)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-secondary, #334155)">${chipletLabel}</text>` : ''}
 
           <line x1="${f1(xSoc)}" y1="${f1(py0)}" x2="${f1(xSoc)}" y2="${f1(py1)}" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1" stroke-dasharray="3 3"></line>
           <text x="${f1(Math.min(xSoc, px1 - 44))}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">${socLabel}</text>
@@ -801,7 +813,7 @@
           <line x1="${f1(curX)}" y1="${f1(curPy)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.2" stroke-dasharray="2 2"></line>
           <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="7" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" fill-opacity="0.18"></circle>
           <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="4.2" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
-          <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${area.toFixed(0)} mm², ${curY.toFixed(1)}%</text>
+          <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${areaText} mm², ${curY.toFixed(1)}%</text>
 
           <text x="${f1(px0)}" y="179" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 mm²</text>
           <text x="${f1(px1)}" y="179" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax)} mm²</text>
@@ -941,6 +953,18 @@
         sessionInputs[calc.id] = { values: Object.assign({}, values), presetId: presetId };
       }
 
+      /**
+       * Returns the wording of a judged result, so the outcome never relies on color alone.
+       * @param {!Object} row Result row from compute().
+       * @return {string} Verdict text, or an empty string for unjudged rows.
+       */
+      function verdictText(row) {
+        if (row.verdict) return row.verdict;
+        if (row.status === 'pass') return isEn ? 'Pass' : '通過';
+        if (row.status === 'fail') return isEn ? 'Violation' : '違規';
+        return '';
+      }
+
       function updateResults() {
         if (chartBox && typeof calc.renderChart === 'function') {
           chartBox.innerHTML = calc.renderChart(values, isEn);
@@ -950,10 +974,11 @@
           const cls = r.status === 'pass'
             ? 'calc-status-pass'
             : (r.status === 'fail' ? 'calc-status-fail' : '');
+          const verdict = verdictText(r);
           return `
             <div class="calc-result-row">
               <span>${r.label}</span>
-              <span class="calc-result-val tabular-nums ${cls}">${r.value}</span>
+              <span class="calc-result-val tabular-nums ${cls}">${r.value}${verdict ? `<span class="calc-result-verdict">${verdict}</span>` : ''}</span>
             </div>
           `;
         }).join('');
@@ -965,9 +990,12 @@
         announceTimer = global.setTimeout(() => {
           const statusEl = document.getElementById('copy-status');
           if (!statusEl || !resultsBox.isConnected) return;
-          const verdicts = isEn ? { pass: ' (pass)', fail: ' (violation)' } : { pass: '（通過）', fail: '（違規）' };
           const message = calc.compute(values, isEn)
-            .map((r) => `${r.label} ${r.value}${verdicts[r.status] || ''}`)
+            .map((r) => {
+              const verdict = verdictText(r);
+              const suffix = verdict ? (isEn ? ` (${verdict})` : `（${verdict}）`) : '';
+              return `${r.label} ${r.value}${suffix}`;
+            })
             .join(isEn ? '; ' : '；');
           statusEl.textContent = message;
           announcedMessage = message;
