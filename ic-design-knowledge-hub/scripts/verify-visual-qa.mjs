@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.16.0.
+ * for IC Design Knowledge Hub v2.17.0.
  */
 
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ function main() {
   const sandbox = { console };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -156,6 +156,27 @@ function main() {
   const versionParityOk = Boolean(htmlVersion && hubData.version && htmlVersion === hubData.version
     && pillVersion === htmlVersion.split('.').slice(0, 2).join('.'));
 
+  // 3d-2. Rendered home eyebrow + every other published version string must match the dataset
+  const renderHomeEyebrowVersion = (lang) => {
+    const stub = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+    sandbox.IcHomeView.render(stub, hubData, lang, new Set(), {});
+    const m = stub.innerHTML.match(/<span class="eyebrow">[^<]* v(\d+\.\d+\.\d+)<\/span>/);
+    return m ? m[1] : '';
+  };
+  const homeEyebrowVersions = ['zh', 'en'].map(renderHomeEyebrowVersion);
+  const appSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/app.js'), 'utf8');
+  const readmeSrc = fs.readFileSync(path.resolve(HUB_ROOT, '../README.md'), 'utf8');
+  const collectVersions = (src, re) => Array.from(src.matchAll(re), (m) => m[1]);
+  const versionGroups = [
+    homeEyebrowVersions,
+    collectVersions(html, /Knowledge Hub v(\d+\.\d+\.\d+)/g),
+    collectVersions(appSrc, /footer_left: '[^']*v(\d+\.\d+\.\d+)/g),
+    collectVersions(readmeSrc, /\*\*版本\*\*：`v(\d+\.\d+\.\d+)`/g),
+  ];
+  const versionStringsOk = versionGroups.every((group) =>
+    group.length > 0 && group.every((v) => v === hubData.version)
+  );
+
   // 3e. v2.10.0 Theme token fidelity & @media print clipping guard
   const stageViewSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-view.js'), 'utf8');
   const sidePalettesMatch = stageViewSrc.match(/const SIDE_PALETTES = \{[\s\S]*?\};/);
@@ -205,6 +226,8 @@ function main() {
     dataVersion: hubData.version,
     pillVersion,
     versionParityOk,
+    homeEyebrowVersions,
+    versionStringsOk,
     stagePaletteUsesTokens,
     printResetsSvgAndTable,
   };
@@ -243,6 +266,7 @@ function main() {
     sub9SvgFontCount > 0 ||
     !beSvgUsesTokens ||
     !versionParityOk ||
+    !versionStringsOk ||
     !stagePaletteUsesTokens ||
     !printResetsSvgAndTable
   ) {

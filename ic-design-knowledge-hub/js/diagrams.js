@@ -68,7 +68,7 @@
 
     const P = SVG_PAL;
     container.innerHTML = `
-      <svg viewBox="0 0 1052 420" width="100%" style="min-width:860px;display:block;" role="img" aria-label="Whole-Picture Silicon Realization Command Atlas">
+      <svg viewBox="0 0 1052 420" width="100%" style="min-width:860px;display:block;" role="group" aria-label="${isEn ? 'Whole-Picture Silicon Realization Command Atlas' : '晶片實現全景指令圖譜'}">
         <!-- Top Legend Bar -->
         <rect x="8" y="6" width="1024" height="24" rx="6" fill="${P.subtle}"/>
         <text x="20" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="${P.primary}">■ FRONT-END (RTL/Verif)</text>
@@ -136,7 +136,7 @@
         <g class="flow-tc-jump" data-tc-tab="backend" role="button" tabindex="0">
           <rect x="18" y="189" width="112" height="70" rx="8" fill="${P.pass}"/>
           <text x="74" y="218" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="${P.onAccent}">BACK-END</text>
-          <text x="74" y="238" text-anchor="middle" font-size="10.5" fill="${P.passSoft}">${isEn ? '7 Signoff Stages' : '7 階段簽核鏈'}</text>
+          <text x="74" y="238" text-anchor="middle" font-size="10.5" fill="${P.passSoft}">${isEn ? '7 EDA Stages' : '7 階段工具鏈'}</text>
         </g>
 
         <g class="flow-node" data-pillar="P4" role="button" tabindex="0">
@@ -203,7 +203,7 @@
         <g class="flow-tc-jump" data-tc-tab="advanced" role="button" tabindex="0">
           <rect x="494" y="292" width="538" height="84" rx="10" fill="${P.holdSoft}" stroke="${P.hold}" stroke-width="1.6"/>
           <text x="510" y="315" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="${P.hold}">${isEn ? 'ADVANCED-NODE MANDATORY GATES (≤7nm / GAA / 2nm BSPDN / 3D-IC)' : '先進製程強制追加門禁（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）'}</text>
-          <text x="510" y="337" font-size="11.5" font-weight="700" fill="${P.text}">${isEn ? 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D Thermal' : 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D 熱力'}</text>
+          <text x="510" y="337" font-size="11.5" font-weight="700" fill="${P.text}">${isEn ? 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D Thermal' : 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D 熱分析'}</text>
           <text x="510" y="358" font-family="Consolas, monospace" font-size="10" fill="${P.hold}">${isEn ? 'Click to open 6-Gate Escalation Matrix ->' : '點選檢視 28nm+ vs. 2nm/3D-IC 演進階梯矩陣 ->'}</text>
         </g>
 

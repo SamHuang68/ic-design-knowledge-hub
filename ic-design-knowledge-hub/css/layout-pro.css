@@ -424,6 +424,28 @@
   white-space: nowrap;
 }
 
+/* Figures page jump list: show all 10 stages at once (01-05 / 06-10) when there is room */
+@media (min-width: 1200px) {
+  .stage-pill-strip.is-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow-x: visible;
+    padding: 2px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .stage-pill-strip.is-jump-grid .stage-pill-btn {
+    border-radius: 10px;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .stage-pill-strip.is-jump-grid .stage-pill-btn > :first-child {
+    flex-shrink: 0;
+  }
+}
+
 /* Pillar directory: vertical chapter rows */
 .pillar-directory-section {
   padding-top: 0;

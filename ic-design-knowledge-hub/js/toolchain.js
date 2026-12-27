@@ -450,7 +450,7 @@
 
     return `
       <div class="tc-visual-banner">
-        <svg viewBox="0 0 1012 148" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
+        <svg viewBox="0 0 1012 148" width="100%" style="min-width:740px;display:block;" role="group" aria-label="${esc(headerTitle)}">
           <defs>
             <marker id="tc-fe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary, #0F4C81)" />
@@ -608,7 +608,7 @@
 
     return `
       <div class="tc-visual-banner">
-        <svg viewBox="0 0 980 176" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
+        <svg viewBox="0 0 980 176" width="100%" style="min-width:740px;display:block;" role="group" aria-label="${esc(headerTitle)}">
           <defs>
             <marker id="tc-be-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary, #0F4C81)" />
@@ -785,7 +785,7 @@
 
     return `
       <div class="tc-visual-banner">
-        <svg viewBox="0 0 980 264" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
+        <svg viewBox="0 0 980 264" width="100%" style="min-width:740px;display:block;" role="group" aria-label="${esc(headerTitle)}">
           <rect x="0" y="0" width="980" height="264" rx="8" fill="transparent" />
           <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
 

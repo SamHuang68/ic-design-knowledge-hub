@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.16.0",
+  "version": "2.17.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T09:31:09.220Z",
+  "generatedUtc": "2026-12-27T09:42:11.442Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -8265,11 +8265,11 @@
     {
       "term": "Electrostatic Discharge",
       "abbr": "ESD",
-      "zh": "靜電放電防護",
+      "zh": "靜電放電",
       "pillar": "P6",
-      "definition": "針對人體放電（HBM）與元件充電（CDM）瞬間高壓大電流脈衝所設計的晶片 I/O 與電源箝位保護網路，用以在奈秒等級安全洩放靜電能量，避免閘極氧化層擊穿或金屬熔毀。",
+      "definition": "累積的靜電荷在極短時間內經晶片接腳釋放的高壓大電流現象，常以人體放電模型（HBM）與元件充電模型（CDM）評估；晶片須以 I/O 與電源箝位保護網路安全洩放電流，避免閘極氧化層擊穿或金屬熔毀。",
       "tier": "E1",
-      "definitionEn": "On-chip I/O and power-clamp protection networks engineered to safely shunt nanosecond-scale high-voltage, high-current pulses from Human Body Model (HBM) and Charged Device Model (CDM) events, preventing gate oxide breakdown and metal melt."
+      "definitionEn": "The very rapid, high-voltage, high-current release of accumulated static charge through chip pins, commonly evaluated with the Human Body Model (HBM) and Charged Device Model (CDM); on-chip I/O and power-clamp protection networks must shunt the current safely to prevent gate oxide breakdown and metal melt."
     },
     {
       "term": "Latch-Up",

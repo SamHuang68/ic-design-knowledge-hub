@@ -386,8 +386,15 @@
       activeStageIndex = 0;
     }
 
-    function paint(shouldScrollPill) {
+    /**
+     * Repaints the selector and active card. Because the markup is replaced, the
+     * strip's scroll position and the user's keyboard focus are handed back.
+     * @param {string=} focusKey Control that triggered the repaint ('pill'|'prev'|'next').
+     */
+    function paint(focusKey) {
       const current = stages[activeStageIndex];
+      const oldStrip = container.querySelector('.stage-pill-strip');
+      const stripScrollLeft = oldStrip ? oldStrip.scrollLeft : 0;
       const pillsHtml = stages.map((st, idx) => {
         const isSelected = idx === activeStageIndex;
         const p = st.palette;
@@ -401,6 +408,9 @@
           <button type="button"
             class="stage-pill-btn"
             role="tab"
+            id="home-stage-tab-${idx}"
+            aria-controls="home-stage-panel"
+            tabindex="${isSelected ? '0' : '-1'}"
             data-stage-idx="${idx}"
             aria-selected="${isSelected ? 'true' : 'false'}"
             style="${pillStyle}">
@@ -430,14 +440,33 @@
             ${pillsHtml}
           </div>
 
-          ${renderStageCardHtml(current, copy, {
-            showNav: true,
-            index: activeStageIndex,
-            total: stages.length,
-            midLabel: copy.transformLabel,
-          })}
+          <div id="home-stage-panel" role="tabpanel" aria-labelledby="home-stage-tab-${activeStageIndex}">
+            ${renderStageCardHtml(current, copy, {
+              showNav: true,
+              index: activeStageIndex,
+              total: stages.length,
+              midLabel: copy.transformLabel,
+            })}
+          </div>
         </section>
       `;
+
+      const strip = container.querySelector('.stage-pill-strip');
+      strip.scrollLeft = stripScrollLeft;
+
+      // Arrow / Home / End keys move between stage tabs
+      strip.addEventListener('keydown', (ev) => {
+        const last = stages.length - 1;
+        let nextIdx = -1;
+        if (ev.key === 'ArrowRight') nextIdx = activeStageIndex === last ? 0 : activeStageIndex + 1;
+        else if (ev.key === 'ArrowLeft') nextIdx = activeStageIndex === 0 ? last : activeStageIndex - 1;
+        else if (ev.key === 'Home') nextIdx = 0;
+        else if (ev.key === 'End') nextIdx = last;
+        if (nextIdx < 0 || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+        ev.preventDefault();
+        activeStageIndex = nextIdx;
+        paint('pill');
+      });
 
       // Bind pill selection
       container.querySelectorAll('[data-stage-idx]').forEach((btn) => {
@@ -445,7 +474,7 @@
           const nextIdx = parseInt(btn.getAttribute('data-stage-idx'), 10);
           if (Number.isFinite(nextIdx) && nextIdx >= 0 && nextIdx < stages.length) {
             activeStageIndex = nextIdx;
-            paint(true);
+            paint('pill');
           }
         });
       });
@@ -456,7 +485,7 @@
         prevBtn.addEventListener('click', () => {
           if (activeStageIndex > 0) {
             activeStageIndex -= 1;
-            paint(true);
+            paint('prev');
           }
         });
       }
@@ -465,13 +494,19 @@
         nextBtn.addEventListener('click', () => {
           if (activeStageIndex < stages.length - 1) {
             activeStageIndex += 1;
-            paint(true);
+            paint('next');
           }
         });
       }
 
-      if (shouldScrollPill) {
+      if (focusKey) {
         const activePill = container.querySelector('.stage-pill-btn[aria-selected="true"]');
+        let focusEl = activePill;
+        if (focusKey === 'prev') focusEl = prevBtn;
+        else if (focusKey === 'next') focusEl = nextBtn;
+        // At either end the pressed button becomes disabled; use its counterpart
+        if (focusEl && focusEl.disabled) focusEl = focusKey === 'prev' ? nextBtn : prevBtn;
+        if (focusEl) focusEl.focus({ preventScroll: true });
         if (activePill && typeof activePill.scrollIntoView === 'function') {
           activePill.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), inline: 'nearest', block: 'nearest' });
         }
@@ -583,7 +618,7 @@
             </span>
           </div>
         </div>
-        <div class="stage-pill-strip" role="navigation" aria-label="${escapeHtml(copy.pillStripAria)}" style="margin-bottom:16px;">
+        <div class="stage-pill-strip is-jump-grid" role="navigation" aria-label="${escapeHtml(copy.pillStripAria)}" style="margin-bottom:16px;">
           ${quickJumpPillsHtml}
         </div>
         <div class="stage-gallery-list ${compactMode ? 'is-compact-grid' : ''}">
@@ -608,6 +643,9 @@
           if (nextFilter && nextFilter !== activeGalleryFilter) {
             activeGalleryFilter = nextFilter;
             paintGallery();
+            // The repaint replaced the pressed button; return focus to its successor
+            const sameBtn = container.querySelector(`[data-gallery-filter="${nextFilter}"]`);
+            if (sameBtn) sameBtn.focus({ preventScroll: true });
           }
         });
       });
@@ -617,6 +655,8 @@
         layoutBtn.addEventListener('click', () => {
           compactMode = !compactMode;
           paintGallery();
+          const sameBtn = container.querySelector('#stage-gallery-layout-btn');
+          if (sameBtn) sameBtn.focus({ preventScroll: true });
         });
       }
 

@@ -384,8 +384,8 @@
       relatedChapters: ['ch15', 'ch16'],
       name: { zh: 'RC 互連 Elmore 延遲', en: 'RC Interconnect Elmore Delay' },
       desc: {
-        zh: '以分散式 RC 傳輸線模型估算金屬繞線延遲（t_50% ≈ 0.38 · r · c · L²），展現長度平方效應與 Repeater 分段效益。',
-        en: 'Estimate distributed RC wire delay (t_50% ≈ 0.38 · r · c · L²) to visualize quadratic length scaling and repeater insertion.',
+        zh: '以分散式 RC 模型估算金屬繞線的 50% 延遲（t_50% ≈ 0.38 · r · c · L²；Elmore 一階時間常數為 0.5 · r · c · L²），展現長度平方效應與 Repeater 分段效益。結果只含導線，不含 Repeater 本身延遲。',
+        en: 'Estimate distributed RC 50% wire delay (t_50% ≈ 0.38 · r · c · L²; the first-order Elmore time constant is 0.5 · r · c · L²) to visualize quadratic length scaling and repeater segmentation. Results cover the wire only and exclude repeater delay.',
       },
       fields: [
         { key: 'rPerMm', label: { zh: '單位長度電阻 r (Ω/mm)', en: 'Resistance per mm r (Ω/mm)' }, value: 800, step: 50, min: 0 },
@@ -421,7 +421,7 @@
           { label: isEn ? 'Total Wire Resistance R_wire' : '總金屬電阻 R_wire', value: `${rTotal.toFixed(0)} Ω` },
           { label: isEn ? 'Total Wire Capacitance C_wire' : '總金屬電容 C_wire', value: `${cTotalFf.toFixed(0)} fF` },
           { label: isEn ? 'Unbuffered Wire Delay (50%)' : '無 Repeater 繞線延遲 (50%)', value: `${delayNoRepPs.toFixed(1)} ps` },
-          { label: isEn ? `Wire-Only Delay (${n} seg., excl. buffer)` : `分 ${n} 段後純繞線延遲`, value: `${delayWithRepPs.toFixed(1)} ps` },
+          { label: isEn ? `Wire-Only Delay (${n} seg., excl. buffer)` : `分 ${n} 段後純繞線延遲（不含緩衝器）`, value: `${delayWithRepPs.toFixed(1)} ps` },
         ];
       },
       renderChart: (v, isEn) => {
@@ -698,7 +698,7 @@
         return [
           { label: isEn ? 'Gross Dies Per Wafer (GDPW)' : '毛晶粒數 GDPW（估算）', value: `${gdpw} dies / wafer` },
           { label: isEn ? 'Poisson Yield Estimate Y' : 'Poisson 良率估算 Y', value: `${(yieldPoisson * 100).toFixed(1)} %`, status: yieldPoisson >= 0.7 ? 'pass' : 'fail' },
-          { label: isEn ? 'Estimated Known Good Dies (KGD)' : '預估良品晶粒數 (KGD)', value: `${goodDies} dies / wafer` },
+          { label: isEn ? 'Estimated Good Dies (model, untested)' : '預估良品晶粒數（模型估算，未經測試）', value: `${goodDies} dies / wafer` },
         ];
       },
       renderChart: (v, isEn) => {
