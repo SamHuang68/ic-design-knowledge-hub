@@ -74,7 +74,7 @@
         },
         {
           "step": "4. 設計定案與晶圓製造（Tape-Out & Wafer Fab）",
-          "detail": "交付加密檢核之 GDSII/OASIS 至 Foundry，進行光學鄰近修正（OPC）與光罩製作，隨後歷經數百道微影、蝕刻與沉積工序產出晶圓（約 2 至 4 個月週期）。"
+          "detail": "將經校驗碼（Checksum）核對並加密之 GDSII/OASIS 交付 Foundry，進行光學鄰近修正（OPC）與光罩製作，隨後歷經數百道微影、蝕刻與沉積工序產出晶圓（約 2 至 4 個月週期）。"
         },
         {
           "step": "5. 封裝測試與矽片點亮（OSAT, Bring-Up & Mass Production）",
@@ -330,7 +330,7 @@
       "corePrinciples": [
         {
           "heading": "異質運算引擎的資料流互補分工",
-          "explanation": "SoC 內部各運算單元依工作負載特性各司其職：CPU 具備深層快取與分支預測，專責作業系統、任務排程與不規則控制流；GPU 以大量輕量執行緒與 SIMT 架構隱藏記憶體延遲，適合規則影像與平行運算；NPU 則透過脈動陣列（Systolic Array）或張量核心結合軟體可控之本地暫存器（Scratchpad SRAM），將權重與啟動值重用率最大化。系統架構的精髓在於以零拷貝（Zero-Copy）共享記憶體機制減少引擎間的重複資料搬移。"
+          "explanation": "SoC 內部各運算單元依工作負載特性各司其職：CPU 具備深層快取與分支預測，專責作業系統、任務排程與不規則控制流；GPU 以大量輕量執行緒與 SIMT 架構隱藏記憶體延遲，適合規則影像與平行運算；NPU 則透過脈動陣列（Systolic Array）或張量核心結合軟體可控之本地暫存記憶體（Scratchpad SRAM），將權重與啟動值重用率最大化。系統架構的精髓在於以零拷貝（Zero-Copy）共享記憶體機制減少引擎間的重複資料搬移。"
         },
         {
           "heading": "AMBA AXI 分離通道與 CHI 封包化快取一致性",

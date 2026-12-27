@@ -481,11 +481,11 @@
     ch17: {
       format: 'SPICE Netlist (.sp)',
       title: {
-        zh: '差動對放大器與 PVT 角落 SPICE 模擬網表',
+        zh: '差動對放大器與 PVT 角點 SPICE 模擬網表',
         en: 'Differential Pair and PVT Corner SPICE Simulation Deck',
       },
       caption: {
-        zh: '使用標準 SPICE 語法載入製程角落模型，建立差動對與尾電流源網表，並執行交流小訊號掃頻與直流增益／單位增益頻寬量測。',
+        zh: '使用標準 SPICE 語法載入製程角模型，建立差動對與尾電流源網表，並執行交流小訊號掃頻與直流增益／單位增益頻寬量測。',
         en: 'Loads process corner models in standard SPICE syntax, builds a differential pair with tail current source, and runs AC sweep with DC gain and UGBW measurements.',
       },
       code: [

@@ -528,7 +528,7 @@
         },
         {
           "step": "5. 含時序閘級測試模擬與 ATE 向量交付",
-          "detail": "以 Post-PnR 網表搭配極端製程角落之 SDF 反標延遲執行 STIL/WGL 測試向量模擬（Parallel & Serial Gate-Level Simulation），驗證無時序違規與 X 態洩漏後交付測試工程團隊轉檔上機。"
+          "detail": "以 Post-PnR 網表搭配極端製程角之 SDF 反標延遲執行 STIL/WGL 測試向量模擬（Parallel & Serial Gate-Level Simulation），驗證無時序違規與 X 態洩漏後交付測試工程團隊轉檔上機。"
         }
       ],
       "tradeoffs": [
@@ -565,7 +565,7 @@
           "title": "實速測試跨時脈域干擾或未約束假路徑導致 At-Speed 失敗",
           "symptom": "Stuck-At 低速測試全數通過，但 At-Speed Transition 向量在 SDF 閘級模擬或矽片上頻繁出現時序違規。",
           "rootCause": "OCC 雙脈衝擷取期間未遮蔽非同步跨時脈域路徑，或功能模式下的多週期路徑（Multi-Cycle Path）與假路徑（False Path）未於 Test SDC 與 ATPG 規則中同步宣告，導致 ATPG 沿不可達假路徑產生實速測試。",
-          "prevention": "在 ATPG 中套用 Named Capture Procedures 與跨時脈域遮蔽（Clock-Domain Masking），將功能端已驗證之 False/Multi-Cycle Path 轉譯至 ATPG 例外清單，並以極端製程角落之 Post-PnR SDF 進行完整閘級驗證。"
+          "prevention": "在 ATPG 中套用 Named Capture Procedures 與跨時脈域遮蔽（Clock-Domain Masking），將功能端已驗證之 False/Multi-Cycle Path 轉譯至 ATPG 例外清單，並以極端製程角之 Post-PnR SDF 進行完整閘級驗證。"
         },
         {
           "title": "FPGA 原型與 ASIC 記憶體/重置語意差異掩蓋真實矽片缺陷",

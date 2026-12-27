@@ -41,7 +41,7 @@
       "chapters": ["ch14", "ch16"],
       "titleZh": "統計變異意識時序分析（POCV/SOCV + LVF）與老化／自熱效應",
       "titleEn": "Statistical Variation-Aware Timing (POCV/SOCV + LVF) & Aging / Self-Heating",
-      "matureNodePracticeZh": "28nm 以上製程以固定全局 OCV 降額係數（Flat Derate）搭配常規 PVT 角落即可收斂時序，老化與自熱多以靜態餘裕估算。",
+      "matureNodePracticeZh": "28nm 以上製程以固定全局 OCV 降額係數（Flat Derate）搭配常規 PVT 角點即可收斂時序，老化與自熱多以靜態餘裕估算。",
       "matureNodePracticeEn": "Mature nodes (28nm+) close timing using flat global OCV derates across standard PVT corners, while aging and thermal effects are absorbed into coarse guardbands.",
       "advancedRequirementZh": "7nm/3nm FinFET 與 2nm GAA 奈米片隨機變異劇增且通道受閘極包覆致散熱受阻，固定降額過於悲觀。須導入含平均值與標準差的 LVF 元件庫，以 POCV/SOCV 執行統計時序簽核，並耦合動態熱圖驗證自熱效應（SHE）與 BTI/HCI 壽命終期老化。",
       "advancedRequirementEn": "In 7nm/3nm FinFET and 2nm GAA nanosheet devices, random local variations surge and all-around gate confinement traps heat, making flat derates overly pessimistic. Mandatory signoff requires LVF-characterized libraries with POCV/SOCV statistical timing, coupled with power-driven thermal maps for self-heating effects (SHE) and BTI/HCI end-of-life (EOL) aging degradation.",

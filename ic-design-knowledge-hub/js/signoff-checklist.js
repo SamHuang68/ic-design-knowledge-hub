@@ -58,7 +58,7 @@
     { id: 'sg-14', phase: 'phys', ch: 'ch15', tool: 'Conformal LEC (Post-ECO)', zh: 'Post-Route / Metal-Only ECO 變更完成 Gate-to-Gate LEC 與 STA 重簽', en: 'Post-Route / Metal-Only ECO Verified by Gate-to-Gate LEC & STA Re-Signoff' },
     // Analog, Memory, Packaging & Test
     { id: 'sg-15', phase: 'pkg', ch: 'ch17', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT Corners + Monte Carlo Variation (±3σ/6σ)' },
-    { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Tessent MemoryBIST / SRAM Compiler', zh: 'SRAM 陣列 MBIST 冗餘分析與修復（BIRA／BISR）及 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST Redundancy Analysis & Repair (BIRA/BISR) and Read/Write Corner Margins Verified' },
+    { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Tessent MemoryBIST / SRAM Compiler', zh: 'SRAM 陣列 MBIST 冗餘分析與修復（BIRA／BISR）及各製程角的讀寫邊限檢查通過', en: 'SRAM Arrays MBIST Redundancy Analysis & Repair (BIRA/BISR) and Read/Write Corner Margins Verified' },
     { id: 'sg-17', phase: 'pkg', ch: 'ch21', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號與電源完整性（SI/PI）、Die-to-Die Skew、電熱與翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew, Electro-Thermal & Warpage Signoff Clean' },
     // Test vectors are covered in Ch 22, the mask checksum in Ch 16
     { id: 'sg-18', phase: 'pkg', ch: 'ch22', alsoCh: ['ch16'], tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors (STIL/WGL) Delivered' },

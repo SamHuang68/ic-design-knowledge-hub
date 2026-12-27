@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.56.0",
+  "version": "2.57.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T14:05:30.673Z",
+  "generatedUtc": "2026-12-27T14:12:12.952Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -770,7 +770,7 @@
         ],
         "titleZh": "統計變異意識時序分析（POCV/SOCV + LVF）與老化／自熱效應",
         "titleEn": "Statistical Variation-Aware Timing (POCV/SOCV + LVF) & Aging / Self-Heating",
-        "matureNodePracticeZh": "28nm 以上製程以固定全局 OCV 降額係數（Flat Derate）搭配常規 PVT 角落即可收斂時序，老化與自熱多以靜態餘裕估算。",
+        "matureNodePracticeZh": "28nm 以上製程以固定全局 OCV 降額係數（Flat Derate）搭配常規 PVT 角點即可收斂時序，老化與自熱多以靜態餘裕估算。",
         "matureNodePracticeEn": "Mature nodes (28nm+) close timing using flat global OCV derates across standard PVT corners, while aging and thermal effects are absorbed into coarse guardbands.",
         "advancedRequirementZh": "7nm/3nm FinFET 與 2nm GAA 奈米片隨機變異劇增且通道受閘極包覆致散熱受阻，固定降額過於悲觀。須導入含平均值與標準差的 LVF 元件庫，以 POCV/SOCV 執行統計時序簽核，並耦合動態熱圖驗證自熱效應（SHE）與 BTI/HCI 壽命終期老化。",
         "advancedRequirementEn": "In 7nm/3nm FinFET and 2nm GAA nanosheet devices, random local variations surge and all-around gate confinement traps heat, making flat derates overly pessimistic. Mandatory signoff requires LVF-characterized libraries with POCV/SOCV statistical timing, coupled with power-driven thermal maps for self-heating effects (SHE) and BTI/HCI end-of-life (EOL) aging degradation.",
@@ -1030,7 +1030,7 @@
         },
         {
           "step": "4. 設計定案與晶圓製造（Tape-Out & Wafer Fab）",
-          "detail": "交付加密檢核之 GDSII/OASIS 至 Foundry，進行光學鄰近修正（OPC）與光罩製作，隨後歷經數百道微影、蝕刻與沉積工序產出晶圓（約 2 至 4 個月週期）。"
+          "detail": "將經校驗碼（Checksum）核對並加密之 GDSII/OASIS 交付 Foundry，進行光學鄰近修正（OPC）與光罩製作，隨後歷經數百道微影、蝕刻與沉積工序產出晶圓（約 2 至 4 個月週期）。"
         },
         {
           "step": "5. 封裝測試與矽片點亮（OSAT, Bring-Up & Mass Production）",
@@ -1547,7 +1547,7 @@
       "corePrinciples": [
         {
           "heading": "異質運算引擎的資料流互補分工",
-          "explanation": "SoC 內部各運算單元依工作負載特性各司其職：CPU 具備深層快取與分支預測，專責作業系統、任務排程與不規則控制流；GPU 以大量輕量執行緒與 SIMT 架構隱藏記憶體延遲，適合規則影像與平行運算；NPU 則透過脈動陣列（Systolic Array）或張量核心結合軟體可控之本地暫存器（Scratchpad SRAM），將權重與啟動值重用率最大化。系統架構的精髓在於以零拷貝（Zero-Copy）共享記憶體機制減少引擎間的重複資料搬移。"
+          "explanation": "SoC 內部各運算單元依工作負載特性各司其職：CPU 具備深層快取與分支預測，專責作業系統、任務排程與不規則控制流；GPU 以大量輕量執行緒與 SIMT 架構隱藏記憶體延遲，適合規則影像與平行運算；NPU 則透過脈動陣列（Systolic Array）或張量核心結合軟體可控之本地暫存記憶體（Scratchpad SRAM），將權重與啟動值重用率最大化。系統架構的精髓在於以零拷貝（Zero-Copy）共享記憶體機制減少引擎間的重複資料搬移。"
         },
         {
           "heading": "AMBA AXI 分離通道與 CHI 封包化快取一致性",
@@ -4079,7 +4079,7 @@
         },
         {
           "step": "5. 含時序閘級測試模擬與 ATE 向量交付",
-          "detail": "以 Post-PnR 網表搭配極端製程角落之 SDF 反標延遲執行 STIL/WGL 測試向量模擬（Parallel & Serial Gate-Level Simulation），驗證無時序違規與 X 態洩漏後交付測試工程團隊轉檔上機。"
+          "detail": "以 Post-PnR 網表搭配極端製程角之 SDF 反標延遲執行 STIL/WGL 測試向量模擬（Parallel & Serial Gate-Level Simulation），驗證無時序違規與 X 態洩漏後交付測試工程團隊轉檔上機。"
         }
       ],
       "tradeoffs": [
@@ -4116,7 +4116,7 @@
           "title": "實速測試跨時脈域干擾或未約束假路徑導致 At-Speed 失敗",
           "symptom": "Stuck-At 低速測試全數通過，但 At-Speed Transition 向量在 SDF 閘級模擬或矽片上頻繁出現時序違規。",
           "rootCause": "OCC 雙脈衝擷取期間未遮蔽非同步跨時脈域路徑，或功能模式下的多週期路徑（Multi-Cycle Path）與假路徑（False Path）未於 Test SDC 與 ATPG 規則中同步宣告，導致 ATPG 沿不可達假路徑產生實速測試。",
-          "prevention": "在 ATPG 中套用 Named Capture Procedures 與跨時脈域遮蔽（Clock-Domain Masking），將功能端已驗證之 False/Multi-Cycle Path 轉譯至 ATPG 例外清單，並以極端製程角落之 Post-PnR SDF 進行完整閘級驗證。"
+          "prevention": "在 ATPG 中套用 Named Capture Procedures 與跨時脈域遮蔽（Clock-Domain Masking），將功能端已驗證之 False/Multi-Cycle Path 轉譯至 ATPG 例外清單，並以極端製程角之 Post-PnR SDF 進行完整閘級驗證。"
         },
         {
           "title": "FPGA 原型與 ASIC 記憶體/重置語意差異掩蓋真實矽片缺陷",
@@ -4932,7 +4932,7 @@
         },
         {
           "step": "5. Global/Detailed Routing、DFM 插入與 Post-Route 收斂",
-          "detail": "完成全晶片實體金屬繞線、DRC 違規修復、Antenna Diode 插入與 Crosstalk 修補；隨後填滿空隙之 Decap 與 Filler Cell，執行最終 Post-Route 增量時序收斂並輸出 GDSII/DEF 交付 Signoff。"
+          "detail": "完成全晶片實體金屬繞線、DRC 違規修復、Antenna Diode 插入與 Crosstalk 修補；隨後以 Decap 與 Filler Cell 填滿剩餘空隙，執行最終 Post-Route 增量時序收斂並輸出 GDSII/DEF 交付 Signoff。"
         }
       ],
       "tradeoffs": [
@@ -5759,7 +5759,7 @@
         },
         {
           "heading": "Charge-Pump PLL 的迴路動態與雜訊濾波特性",
-          "explanation": "整數/分數型 PLL 由 PFD（相位頻率偵測器）、Charge Pump、迴路濾波器（Loop Filter）、VCO 與除頻器組成。其核心物理特性在於「雜訊轉移函數的分頻濾波」：參考時脈與 Charge Pump 雜訊經由低通特性傳遞至輸出，而 VCO 本身的相位雜訊則經由高通特性被迴路抑制。因此迴路頻寬（Loop Bandwidth）的選擇成為關鍵折衷——頻寬過寬會引入參考雜訊與 Spur，頻寬過窄則無法有效壓制 VCO 低頻 1/f^3 相位雜訊並拉長鎖定時間（Lock Time）。"
+          "explanation": "整數/分數型 PLL 由 PFD（相位頻率偵測器）、Charge Pump、迴路濾波器（Loop Filter）、VCO 與除頻器組成。其核心物理特性在於迴路對不同來源的雜訊有不同的頻率濾波效果：參考時脈與 Charge Pump 雜訊經由低通特性傳遞至輸出，而 VCO 本身的相位雜訊則經由高通特性被迴路抑制。因此迴路頻寬（Loop Bandwidth）的選擇成為關鍵折衷——頻寬過寬會引入參考雜訊與 Spur，頻寬過窄則無法有效壓制 VCO 低頻 1/f^3 相位雜訊並拉長鎖定時間（Lock Time）。"
         }
       ],
       "equations": [
@@ -5773,7 +5773,7 @@
           "name": "二階 Charge-Pump PLL 自然頻率、阻尼比與積分抖動換算",
           "formula": "omega_n = sqrt(I_cp * K_vco / (2 * pi * N * C_1)),   zeta = (R_1 / 2) * sqrt(I_cp * K_vco * C_1 / (2 * pi * N)),   sigma_t = sqrt(2 * Integral(L(f) df)) / (2 * pi * f_0)",
           "variables": "I_cp 為 Charge Pump 電流（A）；K_vco 為 VCO 增益（rad/s/V；若規格以 Hz/V 標示，須先乘以 2 * pi 再代入）；N 為除頻比；R_1、C_1 為迴路濾波器串聯電阻與電容；omega_n 為自然角頻率；zeta 為阻尼比（常設計 0.7–1.0）；L(f) 為單邊帶相位雜訊功率比；f_0 為載波頻率（Hz）；sigma_t 為 RMS 積分抖動（s）。",
-          "workedExample": "設 f_ref = 50 MHz、N = 40（f_0 = 2 GHz）、I_cp = 100 uA、K_vco = 2 * pi * 200 MHz/V、C_1 = 20 pF、R_1 = 10 kOhm。代入得 omega_n = sqrt(100e-6 * 2*pi*200e6 / (2*pi * 40 * 20e-12)) ≈ 5.0e6 rad/s（約 796 kHz），zeta = (10e3 / 2) * sqrt(100e-6 * 200e6 * 20e-12 / 40) = 5e3 * 1e-4 = 0.50（偏低，實務上調高 R_1 至約 16 kOhm 使 zeta ≈ 0.8 以抑制峰值抖動）。"
+          "workedExample": "設 f_ref = 50 MHz、N = 40（f_0 = 2 GHz）、I_cp = 100 uA、K_vco = 2 * pi * 200 MHz/V、C_1 = 20 pF、R_1 = 10 kOhm。代入得 omega_n = sqrt(100e-6 * 2*pi*200e6 / (2*pi * 40 * 20e-12)) ≈ 5.0e6 rad/s（約 796 kHz），zeta = (10e3 / 2) * sqrt(100e-6 * 200e6 * 20e-12 / 40) = 5e3 * 1e-4 = 0.50（偏低，實務上調高 R_1 至約 16 kOhm 使 zeta ≈ 0.8 以抑制抖動峰化 Jitter Peaking）。"
         }
       ],
       "flowSteps": [
@@ -6046,7 +6046,7 @@
         },
         {
           "heading": "高速 SerDes 通道損耗補償、PAM4 與 CDR 迴路",
-          "explanation": "當單通道傳輸率邁向 56／112 Gbps 以上，PCB 與封裝的趨膚效應（Skin Effect）與介電損耗造成超過 30 dB 的奈奎斯特頻率插入損耗，使接收端訊號因符碼間干擾（ISI）而完全閉合。現代 SerDes 結合傳送端 FFE（前饋等化）、接收端 CTLE（連續時間線性等化）與 DFE（決策回授等化）或 ADC-DSP 架構還原眼圖，並以 PAM4（每符碼 2 bits）減半奈奎斯特頻寬，代價是眼高縮為 NRZ 的 1/3（SNR 損失約 9.5 dB），需搭配強大 FEC（前向錯誤更正）與精準 CDR 鎖定最佳取樣相位。"
+          "explanation": "當單通道傳輸率邁向 56／112 Gbps 以上，PCB 與封裝的趨膚效應（Skin Effect）與介電損耗造成超過 30 dB 的奈奎斯特頻率插入損耗，使接收端眼圖因符碼間干擾（ISI）而完全閉合。現代 SerDes 結合傳送端 FFE（前饋等化）、接收端 CTLE（連續時間線性等化）與 DFE（決策回授等化）或 ADC-DSP 架構還原眼圖，並以 PAM4（每符碼 2 bits）減半奈奎斯特頻寬，代價是眼高縮為 NRZ 的 1/3（SNR 損失約 9.5 dB），需搭配強大 FEC（前向錯誤更正）與精準 CDR 鎖定最佳取樣相位。"
         }
       ],
       "equations": [

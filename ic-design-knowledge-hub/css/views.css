@@ -2463,7 +2463,10 @@ summary:focus-visible {
   .data-table {
     min-width: 0 !important;
   }
-  /* Browsers drop backgrounds on paper by default, which would leave these bars blank */
+  /* Browsers drop backgrounds on paper by default, which would leave these bars blank and
+     remove the fill that marks the current pillar and the highlighted vendor tools */
+  .flow-ribbon-step.is-current,
+  .tc-tools-pills .badge.is-vendor-focus,
   .ppa-track,
   .ppa-fill,
   .atlas-progress-track,

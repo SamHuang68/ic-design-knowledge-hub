@@ -385,7 +385,7 @@
         },
         {
           "step": "5. Global/Detailed Routing、DFM 插入與 Post-Route 收斂",
-          "detail": "完成全晶片實體金屬繞線、DRC 違規修復、Antenna Diode 插入與 Crosstalk 修補；隨後填滿空隙之 Decap 與 Filler Cell，執行最終 Post-Route 增量時序收斂並輸出 GDSII/DEF 交付 Signoff。"
+          "detail": "完成全晶片實體金屬繞線、DRC 違規修復、Antenna Diode 插入與 Crosstalk 修補；隨後以 Decap 與 Filler Cell 填滿剩餘空隙，執行最終 Post-Route 增量時序收斂並輸出 GDSII/DEF 交付 Signoff。"
         }
       ],
       "tradeoffs": [
