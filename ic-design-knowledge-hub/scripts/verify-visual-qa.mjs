@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.18.0.
+ * for IC Design Knowledge Hub v2.19.0.
  */
 
 import fs from 'node:fs';
@@ -58,7 +58,8 @@ function main() {
   const stageFigEnList = feEn.concat(beEn);
   const stageFigEn = stageFigEnList.filter((s) => s.svg && s.svg.includes('<svg')).length;
   const stageFigEnHan = stageFigEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
-  const stageFigDoubleEscaped = stageFigEnList.filter((s) => /&amp;amp;/.test(s.svg || '')).length;
+  const stageFigDoubleEscaped = feZh.concat(beZh, stageFigEnList)
+    .filter((s) => /&amp;(?:amp|lt|gt|quot);/.test(s.svg || '')).length;
 
   // 2c. Verify 24/24 Industry EDA Snippets in ZH & EN + Syntax Highlighter + 18-Gate Signoff Checklist
   const snippetIds = Array.from({ length: 24 }, (_, idx) => 'ch' + String(idx + 1).padStart(2, '0'));

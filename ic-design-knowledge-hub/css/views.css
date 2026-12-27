@@ -1431,6 +1431,16 @@
   color: var(--accent-hold);
 }
 
+.quiz-opt-mark {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .quiz-feedback {
   margin-top: 8px;
   font-size: 13px;
@@ -2246,8 +2256,55 @@ summary:focus-visible {
   }
   /* iOS Safari zooms the page when a focused input is smaller than 16px */
   .search-modal-input,
-  .search-inline-input {
+  .search-inline-input,
+  .calc-field input,
+  .calc-field select {
     font-size: 16px;
+  }
+}
+
+/* v2.19.0 Phone trade-off table: stack each option with labelled rows instead of sideways scrolling */
+@media screen and (max-width: 640px) {
+  .tradeoff-wrap {
+    position: relative;
+  }
+  .tradeoff-table,
+  .tradeoff-table tbody,
+  .tradeoff-table tbody tr {
+    display: block;
+    min-width: 0;
+  }
+  .tradeoff-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tradeoff-table tbody tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .tradeoff-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  .tradeoff-table tbody td {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+    overflow-wrap: anywhere;
+  }
+  .tradeoff-table tbody td[data-label] {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .tradeoff-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
   }
 }
 

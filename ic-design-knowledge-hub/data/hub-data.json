@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.18.0",
+  "version": "2.19.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T09:49:15.258Z",
+  "generatedUtc": "2026-12-27T09:55:54.279Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -8177,7 +8177,7 @@
       "abbr": "SNDR / ENOB",
       "zh": "訊號雜訊失真比與有效位元數",
       "pillar": "P5",
-      "definition": "評估 ADC/DAC 動態效能的關鍵綜合指標：SNDR 為基頻訊號功率與所有雜訊及諧波失真總功率之比值，並可透過 ENOB = (SNDR - 1.76) / 6.02 換算為等效理想位元數。",
+      "definition": "評估 ADC/DAC 動態效能的關鍵綜合指標：SNDR 為基波訊號功率與所有雜訊及諧波失真總功率之比值，並可透過 ENOB = (SNDR - 1.76) / 6.02 換算為等效理想位元數。",
       "tier": "E2",
       "definitionEn": "A comprehensive dynamic performance metric for ADCs and DACs defined as the ratio of fundamental signal power to the combined power of all noise and harmonic distortion components, convertible to Effective Number of Bits via ENOB = (SNDR - 1.76) / 6.02."
     },

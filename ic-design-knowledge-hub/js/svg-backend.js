@@ -642,7 +642,7 @@
       <rect x="26" y="40" width="304" height="44" rx="6" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.4"/>
       <text x="178" y="56" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${tBgr}</text>
       <text x="178" y="70" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-primary, #0F172A)">V_REF = V_BE (CTAT) + K*V_T (PTAT)</text>
-      <text x="178" y="80" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">0-TC ~ 1.20 V (Process &amp; Temp Invariant)</text>
+      <text x="178" y="80" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">~ 1.20 V (1st-Order TC Cancelled)</text>
 
       <!-- V_REF Arrow into Error Amp -->
       <path d="M84 84 V112" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
@@ -654,8 +654,9 @@
 
       <!-- Error Amp Triangle -->
       <polygon points="56,122 56,162 114,142" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.4"/>
-      <text x="64" y="137" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">+</text>
-      <text x="64" y="155" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">-</text>
+      <!-- A PMOS pass device inverts, so V_REF drives (-) and the divider drives (+) for negative feedback -->
+      <text x="64" y="137" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">-</text>
+      <text x="64" y="155" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">+</text>
       <text x="82" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">EA</text>
 
       <!-- EA output driving Pass FET Gate -->
@@ -831,7 +832,7 @@
       <path d="M642 184 Q668 154 692 174 Q716 194 742 164" fill="none" stroke="var(--accent-pass, #165B3E)" stroke-width="1.4"/>
       <path d="M642 164 Q668 194 692 174 Q716 154 742 184" fill="none" stroke="var(--accent-pass, #165B3E)" stroke-width="1.4"/>
       <ellipse cx="692" cy="174" rx="18" ry="10" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="0.9" stroke-dasharray="2 2"/>
-      <text x="692" y="198" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-pass, #165B3E)">Open Eye · BER&lt;1e-12</text>
+      <text x="692" y="198" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-pass, #165B3E)">NRZ Eye · BER&lt;1e-12</text>
       `
     );
   }
@@ -969,7 +970,7 @@
   /**
    * ch21: 2.5D CoWoS / 3D SoIC Cross-Section
    * SoC Die + HBM Stack + Micro-bumps + Silicon Interposer with TSVs
-   * + Organic Substrate + C4 Bumps + UCIe Link.
+   * + Organic Substrate + C4 Bumps + HBM PHY Link.
    * @param {boolean} isEn Whether English labels should be rendered.
    * @return {string} Inline SVG string.
    */
@@ -1024,10 +1025,10 @@
       <text x="467" y="62" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="var(--accent-pass, #165B3E)">HBM3E 3D Stack</text>
       <text x="467" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HBM Base Die</text>
 
-      <!-- UCIe / D2D High-Density Link Bridge -->
+      <!-- SoC-to-HBM link: JEDEC HBM interface through the HBM PHY, not UCIe -->
       <path d="M332 88 H390" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2.2" stroke-dasharray="3 2"/>
       <rect x="336" y="64" width="50" height="18" rx="4" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1"/>
-      <text x="361" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">UCIe</text>
+      <text x="361" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">HBM PHY</text>
 
       <!-- Micro-bumps -->
       ${uBumps}
@@ -1228,7 +1229,7 @@
         w: 146,
         tag: '02 · PACKAGING',
         title: isEn ? 'Assembly / Pkg' : '切割與先進封裝',
-        sub1: isEn ? 'KGD Pick &amp; Bond' : '良裸晶挑選與打線',
+        sub1: isEn ? 'KGD Pick &amp; Bond' : '良裸晶挑選與接合',
         sub2: 'Flip-Chip / CoWoS',
         fill: 'var(--bg-surface-subtle, #F6F8FA)',
         stroke: 'var(--text-muted, #526071)',
@@ -1360,7 +1361,7 @@
 
       <!-- Node 3 (Bottom-Right): EDA Engine -->
       <rect x="242" y="124" width="172" height="52" rx="6" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.4"/>
-      <text x="328" y="143" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'EDA Signoff Engines' : '商業 / 開源 EDA 引擎'}</text>
+      <text x="328" y="143" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'Commercial / Open EDA' : '商業 / 開源 EDA 引擎'}</text>
       <text x="328" y="158" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-primary, #0F172A)">Synth · P&amp;R · STA · IR</text>
       <text x="328" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">DSO.ai · Cerebrus · OpenROAD</text>
 

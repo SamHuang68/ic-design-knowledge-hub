@@ -168,7 +168,7 @@
       FONT_MONO +
       '" font-size="10.5" font-weight="700" fill="' +
       PALETTE.green +
-      '">Power &lt; 2.0 W</text>' +
+      '">Power &lt;= 2.0 W</text>' +
       '<text x="206" y="118" text-anchor="end" font-family="' +
       FONT_SANS +
       '" font-size="9.5" fill="' +
@@ -206,16 +206,17 @@
       '" stroke="' +
       PALETTE.border +
       '"/>' +
-      '<rect x="28" y="194" width="84" height="14" rx="3" fill="' +
+      // Shares follow the block labels: NPU 0.88, CPU+PMU 0.35+0.08, SRAM 0.34, DDR+IO 0.25+0.10 W
+      '<rect x="28" y="194" width="83" height="14" rx="3" fill="' +
       PALETTE.green +
       '"/>' +
-      '<rect x="112" y="194" width="42" height="14" fill="' +
+      '<rect x="111" y="194" width="40" height="14" fill="' +
       PALETTE.blue +
       '"/>' +
-      '<rect x="154" y="194" width="34" height="14" fill="' +
+      '<rect x="151" y="194" width="32" height="14" fill="' +
       PALETTE.copper +
       '"/>' +
-      '<rect x="188" y="194" width="28" height="14" rx="2" fill="' +
+      '<rect x="183" y="194" width="33" height="14" rx="2" fill="' +
       PALETTE.muted +
       '"/>' +
       // Legend rows
@@ -226,7 +227,7 @@
       FONT_MONO +
       '" font-size="9" fill="' +
       PALETTE.text +
-      '">NPU 45%</text>' +
+      '">NPU 44%</text>' +
       '<rect x="122" y="218" width="8" height="8" rx="1.5" fill="' +
       PALETTE.blue +
       '"/>' +
@@ -234,7 +235,7 @@
       FONT_MONO +
       '" font-size="9" fill="' +
       PALETTE.text +
-      '">CPU+Bus 22%</text>' +
+      '">CPU+PMU 21.5%</text>' +
       '<rect x="28" y="236" width="8" height="8" rx="1.5" fill="' +
       PALETTE.copper +
       '"/>' +
@@ -242,7 +243,7 @@
       FONT_MONO +
       '" font-size="9" fill="' +
       PALETTE.text +
-      '">SRAM 18%</text>' +
+      '">SRAM 17%</text>' +
       '<rect x="122" y="236" width="8" height="8" rx="1.5" fill="' +
       PALETTE.muted +
       '"/>' +
@@ -250,7 +251,7 @@
       FONT_MONO +
       '" font-size="9" fill="' +
       PALETTE.text +
-      '">DDR+IO 15%</text>' +
+      '">DDR+IO 17.5%</text>' +
       // Center transition arrow
       '<line x1="234" y1="140" x2="262" y2="140" stroke="' +
       PALETTE.blue +
@@ -925,8 +926,9 @@
       '</text>' +
       // Cycle grid
       gridLines +
-      // Highlighted SVA violation window across C1..C5 (x=164 to x=436, 4 cycles)
-      '<rect x="164" y="44" width="272" height="158" fill="' +
+      // REQ rises just after the C1 edge, so SVA first samples it high at the C2 edge (x=232);
+      // ##[1:4] then expires at the C6 edge (x=504), where GNT is still sampled low
+      '<rect x="232" y="44" width="272" height="158" fill="' +
       PALETTE.redSoft +
       '" fill-opacity="0.65" stroke="' +
       PALETTE.red +
@@ -962,12 +964,12 @@
       '<polyline points="96,112 164,112 164,90 572,90" fill="none" stroke="' +
       PALETTE.blue +
       '" stroke-width="2"/>' +
-      '<text x="300" y="105" text-anchor="middle" font-family="' +
+      '<text x="368" y="105" text-anchor="middle" font-family="' +
       FONT_MONO +
       '" font-size="9.5" font-weight="700" fill="' +
       PALETTE.red +
       '">' +
-      t(isEn, 'REQ held HIGH &gt; 4 cycles (No GNT)', 'REQ 持續拉高超過 4 週期 (無 GNT)') +
+      t(isEn, 'REQ held HIGH > 4 cycles (No GNT)', 'REQ 持續拉高超過 4 週期 (無 GNT)') +
       '</text>' +
       // GNT waveform: Low C0..C5, late pulse at C6
       '<polyline points="96,152 504,152 504,130 572,130" fill="none" stroke="' +
@@ -1002,10 +1004,10 @@
       PALETTE.copper +
       '">0xA4</text>' +
       // Red SVA Assertion Failure banner
-      '<circle cx="436" cy="90" r="5" fill="' +
+      '<circle cx="504" cy="90" r="5" fill="' +
       PALETTE.red +
       '"/>' +
-      '<line x1="436" y1="202" x2="436" y2="216" stroke="' +
+      '<line x1="504" y1="202" x2="504" y2="216" stroke="' +
       PALETTE.red +
       '" stroke-width="1.8" marker-end="url(#fe-st03-red)"/>' +
       '<rect x="28" y="218" width="558" height="36" rx="6" fill="' +
@@ -1017,7 +1019,7 @@
       FONT_MONO +
       '" font-size="10" font-weight="700" fill="' +
       PALETTE.red +
-      '">SVA ASSERTION FAIL @ C5: assert property (req |-&gt; ##[1:4] gnt);</text>' +
+      '">SVA ASSERTION FAIL @ C6: assert property (req |-&gt; ##[1:4] gnt);</text>' +
       '<text x="40" y="248" font-family="' +
       FONT_SANS +
       '" font-size="9.5" fill="' +

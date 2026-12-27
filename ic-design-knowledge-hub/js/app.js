@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.18.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.19.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -108,7 +108,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.18.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.19.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -407,12 +407,12 @@
       `).join('');
 
       const tradeoffRows = (ch.tradeoffs || []).map((t) => `
-        <tr>
-          <td><strong>${esc(t.option)}</strong></td>
-          <td>${esc(t.performance)}</td>
-          <td>${esc(t.power)}</td>
-          <td>${esc(t.area)}</td>
-          <td>${esc(t.bestUseCase)}</td>
+        <tr role="row">
+          <td role="cell"><strong>${esc(t.option)}</strong></td>
+          <td role="cell" data-label="${esc(dict.tr_perf)}">${esc(t.performance)}</td>
+          <td role="cell" data-label="${esc(dict.tr_pwr)}">${esc(t.power)}</td>
+          <td role="cell" data-label="${esc(dict.tr_area)}">${esc(t.area)}</td>
+          <td role="cell" data-label="${esc(dict.tr_use)}">${esc(t.bestUseCase)}</td>
         </tr>
       `).join('');
 
@@ -670,18 +670,18 @@
               <section id="ch-sec-ppa" class="chapter-section">
                 <h2>${esc(dict.sec_ppa)}</h2>
                 ${global.IcDiagrams.renderPpaBars(ch.tradeoffs, lang)}
-                <div class="table-wrap" style="margin-bottom:16px;">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>${esc(dict.tr_opt)}</th>
-                        <th>${esc(dict.tr_perf)}</th>
-                        <th>${esc(dict.tr_pwr)}</th>
-                        <th>${esc(dict.tr_area)}</th>
-                        <th>${esc(dict.tr_use)}</th>
+                <div class="table-wrap tradeoff-wrap" style="margin-bottom:16px;">
+                  <table class="data-table tradeoff-table" role="table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader">${esc(dict.tr_opt)}</th>
+                        <th role="columnheader">${esc(dict.tr_perf)}</th>
+                        <th role="columnheader">${esc(dict.tr_pwr)}</th>
+                        <th role="columnheader">${esc(dict.tr_area)}</th>
+                        <th role="columnheader">${esc(dict.tr_use)}</th>
                       </tr>
                     </thead>
-                    <tbody>${tradeoffRows}</tbody>
+                    <tbody role="rowgroup">${tradeoffRows}</tbody>
                   </table>
                 </div>
                 ${pitfallHtml}
@@ -922,12 +922,18 @@
             <div class="quiz-opts">
               ${item.options[lang].map((opt, oIdx) => {
                 let cls = '';
+                let mark = ''; // Text label, so the result does not rely on color alone
                 if (hasAns) {
-                  if (oIdx === item.answer) cls = 'is-correct';
-                  else if (oIdx === chosen) cls = 'is-wrong';
+                  if (oIdx === item.answer) {
+                    cls = 'is-correct';
+                    mark = lang === 'en' ? 'Correct answer' : '正確答案';
+                  } else if (oIdx === chosen) {
+                    cls = 'is-wrong';
+                    mark = lang === 'en' ? 'Your answer' : '你的答案';
+                  }
                 }
                 const isChosen = hasAns && oIdx === chosen;
-                return `<button type="button" class="quiz-opt-btn ${cls}" data-q="${qIdx}" data-o="${oIdx}" aria-pressed="${isChosen}" ${isChosen ? `aria-describedby="quiz-feedback-${qIdx}"` : ''}>${esc(opt)}</button>`;
+                return `<button type="button" class="quiz-opt-btn ${cls}" data-q="${qIdx}" data-o="${oIdx}" aria-pressed="${isChosen}" ${isChosen ? `aria-describedby="quiz-feedback-${qIdx}"` : ''}>${esc(opt)}${mark ? ` <span class="quiz-opt-mark">${esc(mark)}</span>` : ''}</button>`;
               }).join('')}
             </div>
             <div class="quiz-feedback" id="quiz-feedback-${qIdx}" ${hasAns ? '' : 'hidden'}>

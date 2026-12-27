@@ -620,7 +620,8 @@
     const tInterposer = isEn ? 'Silicon Interposer (RDL + TSV)' : '矽中介層 (RDL + TSV 矽穿孔)';
     const tSub = isEn ? 'ABF Organic Substrate' : 'ABF 載板 (Substrate)';
     const tPcb = isEn ? 'System PCB + BGA Balls' : '系統主板 PCB + BGA 錫球';
-    const tYield = isEn ? 'Yield 91.4% | KGD / Fail' : '良率 91.4% | 良裸晶 / 失效';
+    // The grid below draws 69 dies with 6 fails: 63 / 69 = 91.3% (slow-bin dies still pass)
+    const tYield = isEn ? 'Yield 91.3% | KGD / Fail' : '良率 91.3% | 良裸晶 / 失效';
     const tShmooLeg = isEn ? 'Green: Pass | Red: Setup Wall' : '綠：通過 | 紅：時序極限牆';
     const tLabel = isEn
       ? '2.5D CoWoS Packaging, ATE Wafer Map, and Shmoo Plot Example'
@@ -728,9 +729,9 @@
       '<text x="329" y="57" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">' + tHbm + '</text>' +
       '<text x="329" y="125" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--accent-pass, #165B3E)">Base Logic Die</text>' +
 
-      // UCIe / HBM link callout
+      // SoC-to-HBM link callout (JEDEC HBM interface, not UCIe)
       '<line x1="226" y1="106" x2="270" y2="106" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.5" marker-start="url(#st10-arr-blue)" marker-end="url(#st10-arr-blue)"/>' +
-      '<text x="248" y="98" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">UCIe</text>' +
+      '<text x="248" y="98" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">HBM PHY</text>' +
 
       // u-Bumps
       uBumps +
@@ -892,8 +893,8 @@
           ? '2.5D CoWoS Packaging, ATE Wafer Sort & Shmoo'
           : '2.5D CoWoS 先進封裝、ATE 晶圓測試與 Shmoo',
         subtitle: isEn
-          ? 'SoC + HBM3E on Silicon Interposer (UCIe/TSV), 300 mm Wafer Map & V_DD vs. Freq Shmoo'
-          : '矽中介層整合 SoC 與 HBM3E (UCIe/TSV)、300 mm 晶圓良率圖與電壓頻率 Shmoo 圖',
+          ? 'SoC + HBM3E on Silicon Interposer (HBM PHY/TSV), 300 mm Wafer Map & V_DD vs. Freq Shmoo'
+          : '矽中介層整合 SoC 與 HBM3E (HBM PHY/TSV)、300 mm 晶圓良率圖與電壓頻率 Shmoo 圖',
         goldenTool: 'Ansys SIwave / Advantest V93000 ATE',
         inputLabel: isEn
           ? 'Known-Good Dies (SoC + HBM3E) + Interposer'

@@ -302,7 +302,7 @@
 
       <!-- Axis Labels -->
       <text x="558" y="204" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="600" fill="${PALETTE.text}">${t(isEn, 'Arithmetic Intensity (Ops / Byte)', '運算密度 Arithmetic Intensity (Ops / Byte)')}</text>
-      <text x="336" y="116" text-anchor="middle" transform="rotate(-90 336 116)" font-family="${FONT_SANS}" font-size="10" font-weight="600" fill="${PALETTE.text}">${t(isEn, 'Perf (GOPS/s)', '效能 (GOPS/s)')}</text>
+      <text x="336" y="116" text-anchor="middle" transform="rotate(-90 336 116)" font-family="${FONT_SANS}" font-size="10" font-weight="600" fill="${PALETTE.text}">${t(isEn, 'Perf (GOPS)', '效能 (GOPS)')}</text>
 
       <!-- Roofline Curve: Memory-Bound Slope + Compute-Bound Roof -->
       <line x1="376" y1="182" x2="538" y2="74" stroke="${PALETTE.copper}" stroke-width="2.6"/>
@@ -316,10 +316,10 @@
 
       <!-- Region Annotations -->
       <text x="454" y="152" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Memory-Bound', '記憶體頻寬受限')}</text>
-      <text x="454" y="166" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Slope = Peak BW', '斜率 = 峰值頻寬')}</text>
+      <text x="454" y="166" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'P = I * BW', '效能 = I * 頻寬')}</text>
 
       <text x="646" y="64" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Compute-Bound Roof', '算力天花板受限')}</text>
-      <text x="646" y="148" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">${t(isEn, 'Peak Compute (TOPS)', '峰值算力 (TOPS)')}</text>
+      <text x="646" y="148" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">${t(isEn, 'Peak Compute (GOPS)', '峰值算力 (GOPS)')}</text>
 
       <!-- Kernel Points -->
       <circle cx="468" cy="122" r="4" fill="${PALETTE.copper}"/>
@@ -415,7 +415,7 @@
       <text x="381" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Coherency', '快取一致性')}</text>
 
       <rect x="430" y="176" width="80" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1"/>
-      <text x="470" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'NIU / Bridge', '時脈橋接')}</text>
+      <text x="470" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'NIU / Bridge', 'NIU / 橋接')}</text>
 
       ${slaveSvg}
     `;
@@ -485,7 +485,7 @@
 
       <!-- AXI / TileLink Bus Bar -->
       <rect x="382" y="111" width="234" height="19" rx="4" fill="${PALETTE.green}"/>
-      <text x="499" y="123.8" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.canvas}">AXI4 / TileLink Coherent Interconnect</text>
+      <text x="499" y="123.8" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.canvas}">AXI4 / TileLink Interconnect</text>
 
       <!-- Reusable Verified IP Blocks -->
       <rect x="382" y="135" width="74" height="22" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
@@ -812,7 +812,7 @@
 
       <!-- Write Domain Controls -->
       <rect x="30" y="152" width="108" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
-      <text x="84" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.blue}">Wr Ctrl</text>
+      <text x="84" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.blue}">Wr Ctrl / FULL</text>
       <text x="84" y="188" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Bin -> Gray Ptr', '二進位轉格雷碼')}</text>
 
       ${arrowRight(138, 176, 177, PALETTE.blue)}
@@ -825,7 +825,7 @@
       ${arrowRight(300, 444, 168, PALETTE.blue)}
       <text x="377" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">Gray WrPtr</text>
       ${arrowLeft(444, 300, 190, PALETTE.green)}
-      <text x="377" y="203" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">Gray RdPtr</text>
+      <text x="377" y="203" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">Gray RdPtr -&gt; 2-FF (CLK_A)</text>
 
       <!-- Read Domain Controls -->
       <rect x="444" y="152" width="136" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.4"/>
@@ -835,8 +835,8 @@
       ${arrowRight(580, 616, 177, PALETTE.green)}
 
       <rect x="616" y="152" width="138" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.4"/>
-      <text x="685" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">Rd Ctrl / Flag</text>
-      <text x="685" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">EMPTY / FULL</text>
+      <text x="685" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">Rd Ctrl / EMPTY</text>
+      <text x="685" y="188" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Synced WrPtr vs. RdPtr', '同步後寫指標比對讀指標')}</text>
     `;
 
     return wrapSvg(
