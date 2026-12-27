@@ -136,6 +136,7 @@
       "id": "adv-upf-formal-lp",
       "order": 5,
       "nodeThreshold": "≤ 28nm SoC / Mandatory ≤ 7nm–2nm",
+      "nodeThresholdZh": "≤ 28nm SoC / 強制 ≤ 7nm–2nm",
       "domainSide": "Front-End",
       "chapters": ["ch08", "ch11"],
       "titleZh": "多電壓 UPF 形式驗證與低功耗意識等價性檢查（前端進階檢查）",

@@ -22,6 +22,13 @@
     { id: '3dic', labelEn: '2.5D / 3D-IC', labelZh: '2.5D / 3D-IC' },
   ];
 
+  /** Chinese badge text for the advanced-node gates' domainSide values. */
+  const DOMAIN_SIDE_ZH = {
+    'Front-End': 'Front-End 前端',
+    'Back-End': 'Back-End 後端',
+    'System / Cross-Domain': '系統 / 跨領域',
+  };
+
   const VENDOR_OPTIONS = [
     { id: 'all', labelEn: 'All Vendors', labelZh: '全部供應商' },
     { id: 'synopsys', labelEn: 'Synopsys', labelZh: 'Synopsys' },
@@ -833,6 +840,8 @@
           const title = isEn ? st.stageEn : st.stageZh;
           const dom = isEn ? st.marketDominanceEn : st.marketDominanceZh;
           const v = st.vendors || {};
+          // Display text only; vendor matching keeps reading the English source entries
+          const vZh = (!isEn && st.vendorsZh) || {};
           const chChips = (st.chapters || []).map((cid) =>
             `<button type="button" class="track-chip" data-tc-jump="${esc(cid)}">${esc(cid.toUpperCase())}</button>`
           ).join('');
@@ -856,7 +865,7 @@
             return `
                 <div class="tc-vendor-cell${stateCls}" data-tc-vendor-lane="${esc(cell.key)}">
                   <span class="tc-v-name">${esc(cell.name)}</span>
-                  <span class="tc-v-tools">${esc(cell.tools)}</span>
+                  <span class="tc-v-tools">${esc(vZh[cell.key] || cell.tools)}</span>
                 </div>`;
           }).join('');
 
@@ -927,8 +936,8 @@
               <div class="tc-card-head">
                 <div>
                   <div class="tc-meta-row">
-                    <span class="badge badge-specialist">${esc(ck.nodeThreshold)}</span>
-                    <span class="badge badge-core">${esc(ck.domainSide)}</span>
+                    <span class="badge badge-specialist">${esc((!isEn && ck.nodeThresholdZh) || ck.nodeThreshold)}</span>
+                    <span class="badge badge-core">${esc((!isEn && DOMAIN_SIDE_ZH[ck.domainSide]) || ck.domainSide)}</span>
                   </div>
                   <h2>${esc(ck.order)}. ${esc(title)}</h2>
                 </div>

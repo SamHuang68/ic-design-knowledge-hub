@@ -16,6 +16,11 @@
         "siemens": "Aprisa (hierarchical and block-level digital P&R)",
         "otherOpen": "OpenROAD (OpenLane / OpenROAD-flow-scripts)"
       },
+      "vendorsZh": {
+        "synopsys": "Fusion Compiler（RTL-to-GDSII 整合流程）、IC Compiler II (ICC2)",
+        "cadence": "Innovus Implementation System（搭配 Cerebrus AI 最佳化）",
+        "siemens": "Aprisa（階層式與區塊級數位 P&R）"
+      },
       "keyArtifacts": [".v", ".sdc", ".upf", ".scandef", ".lef", ".def", ".lib", ".gds", ".oasis"],
       "confidence": "高",
       "sources": [
@@ -52,6 +57,12 @@
         "siemens": "No standalone full-chip STA signoff competitor (integrates with Synopsys/Cadence signoff flows)",
         "otherOpen": "OpenSTA (integrated in OpenROAD)"
       },
+      "vendorsZh": {
+        "synopsys": "PrimeTime、PrimeTime SI、PrimeTime ADV（POCV、ECO、參數化簽核）",
+        "cadence": "Tempus Timing Signoff Solution（分散式 STA、SI 與 ECO）",
+        "siemens": "無獨立的全晶片 STA 簽核產品（與 Synopsys／Cadence 簽核流程整合）",
+        "otherOpen": "OpenSTA（已整合於 OpenROAD）"
+      },
       "keyArtifacts": [".lib", ".db", ".sdc", ".spef", ".sdf", ".rpt"],
       "confidence": "高",
       "sources": [
@@ -84,6 +95,12 @@
         "siemens": "Calibre xACT / Calibre xRC (3D field-solver and rule-based transistor-level PEX)",
         "otherOpen": "OpenRCX (OpenROAD), Magic (SPICE RC extraction)"
       },
+      "vendorsZh": {
+        "synopsys": "StarRC（數位與客製簽核級 RC 萃取，以 3D 場求解器校準）",
+        "cadence": "Quantus Extraction Solution（QRC，數位與客製整合萃取）",
+        "siemens": "Calibre xACT / Calibre xRC（3D 場求解器與規則式電晶體級 PEX）",
+        "otherOpen": "OpenRCX (OpenROAD)、Magic（SPICE RC 萃取）"
+      },
       "keyArtifacts": [".spef", ".dspf", ".spf", ".itf", ".nxtgrd", ".qrcTechFile"],
       "confidence": "高",
       "sources": [
@@ -115,6 +132,11 @@
         "cadence": "Pegasus Verification System / PVS (cloud-scalable DRC/LVS/Fill)",
         "siemens": "Calibre nmDRC, Calibre nmLVS, Calibre PERC, Calibre RealTime Custom, Calibre SmartFill",
         "otherOpen": "KLayout (DRC/LVS scripting), Magic (DRC), Netgen (LVS)"
+      },
+      "vendorsZh": {
+        "synopsys": "IC Validator（ICV，設計中與簽核級 DRC/LVS/Fill）",
+        "cadence": "Pegasus Verification System / PVS（可雲端擴展的 DRC/LVS/Fill）",
+        "otherOpen": "KLayout（DRC/LVS 腳本）、Magic (DRC)、Netgen (LVS)"
       },
       "keyArtifacts": [".gds", ".oasis", ".svrf", ".tvf", ".cdl", "DRC Results DB / SVDB (Calibre RVE)"],
       "confidence": "高",
@@ -152,6 +174,12 @@
         "siemens": "mPower (scalable digital and analog EM/IR signoff)",
         "otherOpen": "PDNSim (OpenROAD static IR drop analysis)"
       },
+      "vendorsZh": {
+        "synopsys": "RedHawk-SC、Totem / Totem-SC（2025 年 7 月併購 Ansys 後納入）、PrimePower",
+        "cadence": "Voltus IC Power Integrity Solution（數位）、Voltus-XFi / Voltus-Fi（客製／類比）",
+        "siemens": "mPower（可擴展的數位與類比 EM/IR 簽核）",
+        "otherOpen": "PDNSim（OpenROAD 靜態 IR 壓降分析）"
+      },
       "keyArtifacts": [".fsdb", ".vcd", ".saif", ".def", ".spef", ".cpm", ".ctm"],
       "confidence": "高",
       "sources": [
@@ -188,6 +216,11 @@
         "siemens": "Analog FastSPICE (AFS), Symphony Mixed-Signal Platform, Tanner EDA",
         "otherOpen": "Keysight ADS / RFPro (RFIC and microwave); Open-Source: Xschem, ngspice, Magic, KLayout"
       },
+      "vendorsZh": {
+        "synopsys": "Custom Compiler (iPDK/Python/Tcl)、PrimeSim HSPICE、PrimeSim SPICE、PrimeSim XA（原 CustomSim）",
+        "cadence": "Virtuoso Studio（電路圖、佈局、ADE）、Spectre X / Spectre RF / Spectre AMS Designer",
+        "otherOpen": "Keysight ADS / RFPro（RFIC 與微波）；開源：Xschem、ngspice、Magic、KLayout"
+      },
       "keyArtifacts": [".oa", ".sp", ".scs", ".cdl", ".gds", ".oasis", ".il"],
       "confidence": "高",
       "sources": [
@@ -223,6 +256,12 @@
         "cadence": "Integrity 3D-IC, Allegro X (IC package and PCB), Sigrity X (SI/PI), Clarity 3D, Celsius Thermal",
         "siemens": "Xpedition Package Designer / Enterprise, Calibre 3DSTACK (cross-die DRC/LVS), HyperLynx",
         "otherOpen": "Keysight ADS / PathWave SIPro & PIPro (high-speed interconnects); Open-Source: KiCad (PCB)"
+      },
+      "vendorsZh": {
+        "synopsys": "3DIC Compiler（多晶粒探索與實作）+ Ansys RedHawk-SC Electrothermal / HFSS",
+        "cadence": "Integrity 3D-IC、Allegro X（IC 封裝與 PCB）、Sigrity X (SI/PI)、Clarity 3D、Celsius Thermal",
+        "siemens": "Xpedition Package Designer / Enterprise、Calibre 3DSTACK（跨晶粒 DRC/LVS）、HyperLynx",
+        "otherOpen": "Keysight ADS / PathWave SIPro & PIPro（高速互連）；開源：KiCad (PCB)"
       },
       "keyArtifacts": [".3dblox", ".gds", ".oasis", ".mcm", ".sip", ".snp", ".ctm", ".cpm"],
       "confidence": "高",

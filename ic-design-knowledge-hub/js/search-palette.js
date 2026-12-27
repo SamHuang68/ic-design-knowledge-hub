@@ -406,7 +406,7 @@
         badge: 'ADV GATE',
         titleZh: item.titleZh || item.titleEn || item.id,
         titleEn: item.titleEn || item.id,
-        subZh: `${threshold}${mandatory.join(', ')}`.trim(),
+        subZh: `${item.nodeThresholdZh ? `[${item.nodeThresholdZh}] ` : threshold}${mandatory.join(', ')}`.trim(),
         subEn: `${threshold}${mandatory.join(', ')}`.trim(),
         exactKeys: [String(item.id || '').toLowerCase()],
         primaryText: normalizeText([

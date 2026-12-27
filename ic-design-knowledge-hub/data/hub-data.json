@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.55.0",
+  "version": "2.56.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T13:58:47.123Z",
+  "generatedUtc": "2026-12-27T14:05:30.673Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -123,7 +123,7 @@
           "ch10"
         ],
         "goldenStandard": "Synopsys VCS + Verdi; Cadence Xcelium + Verisium Debug",
-        "marketDominanceZh": "商業模擬呈現 VCS、Xcelium、Questa Sim 三強格局，而 Synopsys Verdi 與其 FSDB 波形格式已成跨模擬器的全業界事實除錯標準；開源領域則以多執行緒編譯的 Verilator 為主流。",
+        "marketDominanceZh": "商業模擬呈現 VCS、Xcelium、Questa Sim 三強格局，而 Synopsys Verdi 與其 FSDB 波形格式已成跨模擬器的全業界事實除錯標準；開源 RTL 模擬則以 Verilator 為主流。",
         "marketDominanceEn": "Commercial simulation is shared across Synopsys VCS, Cadence Xcelium, and Siemens Questa Sim, while Synopsys Verdi and its FSDB format act as the cross-simulator de-facto debug standard; Verilator leads open-source RTL simulation.",
         "vendors": {
           "synopsys": "VCS, Verdi Automated Debug System",
@@ -230,6 +230,9 @@
           "siemens": "Veloce Strato / Veloce CS, Veloce Primo / proFPGA",
           "otherOpen": "Commercial FPGA dev boards (AMD/Intel) with custom partitioning (no hyperscale open-source equivalent)"
         },
+        "vendorsZh": {
+          "otherOpen": "商用 FPGA 開發板（AMD/Intel）搭配自訂切割（無同等超大規模的開源方案）"
+        },
         "keyArtifacts": [
           "Multi-FPGA Bitstreams",
           "SCE-MI Transactors",
@@ -258,13 +261,16 @@
           "ch22"
         ],
         "goldenStandard": "Siemens EDA Tessent (EDT / ATPG / MBIST / IJTAG)",
-        "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 線上測試方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
+        "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 系統內測試（In-System Test）方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
         "marketDominanceEn": "Siemens EDA Tessent holds a commanding market lead in complex SoC DFT through EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, frequently deployed across third-party implementation flows.",
         "vendors": {
           "synopsys": "TestMAX (DFT / ATPG / MBIST / Manager)",
           "cadence": "Modus DFT Software Solution (2D Elastic Compression)",
           "siemens": "Tessent (EDT / TestKompress / ATPG / MBIST / IJTAG / RTL Pro)",
           "otherOpen": "Fault (research/academic only; no production-grade open-source ATPG/MBIST suite)"
+        },
+        "vendorsZh": {
+          "otherOpen": "Fault（僅供研究與學術用途；無量產等級的開源 ATPG/MBIST 套件）"
         },
         "keyArtifacts": [
           ".stil / .wgl",
@@ -304,13 +310,16 @@
           "ch13"
         ],
         "goldenStandard": "Synopsys Design Compiler NXT / Fusion Compiler; Cadence Genus Synthesis Solution",
-        "marketDominanceZh": "Synopsys Design Compiler 奠定 SDC 與合成標準並以 Fusion Compiler 融合繞線；Cadence Genus 憑平行架構緊追，開源則以 Yosys 為核心。",
+        "marketDominanceZh": "Synopsys Design Compiler 奠定 SDC 與合成標準，並以 Fusion Compiler 延伸為 RTL-to-GDSII 整合流程；Cadence Genus 憑大規模平行的實體合成緊追，開源則以 Yosys 為核心。",
         "marketDominanceEn": "Synopsys Design Compiler NXT established the industry SDC and synthesis standard and extends into unified RTL-to-GDSII with Fusion Compiler, while Cadence Genus competes strongly via massively parallel physical synthesis; Yosys anchors open-source synthesis.",
         "vendors": {
           "synopsys": "Design Compiler NXT, Fusion Compiler",
           "cadence": "Genus Synthesis Solution",
           "siemens": "Oasys-RTL",
           "otherOpen": "Yosys Open Synthesis Suite (with OpenROAD / ABC)"
+        },
+        "vendorsZh": {
+          "otherOpen": "Yosys Open Synthesis Suite（搭配 OpenROAD / ABC）"
         },
         "keyArtifacts": [
           ".v (Gate-Level Netlist)",
@@ -365,6 +374,11 @@
           "siemens": "Aprisa (hierarchical and block-level digital P&R)",
           "otherOpen": "OpenROAD (OpenLane / OpenROAD-flow-scripts)"
         },
+        "vendorsZh": {
+          "synopsys": "Fusion Compiler（RTL-to-GDSII 整合流程）、IC Compiler II (ICC2)",
+          "cadence": "Innovus Implementation System（搭配 Cerebrus AI 最佳化）",
+          "siemens": "Aprisa（階層式與區塊級數位 P&R）"
+        },
         "keyArtifacts": [
           ".v",
           ".sdc",
@@ -415,6 +429,12 @@
           "siemens": "No standalone full-chip STA signoff competitor (integrates with Synopsys/Cadence signoff flows)",
           "otherOpen": "OpenSTA (integrated in OpenROAD)"
         },
+        "vendorsZh": {
+          "synopsys": "PrimeTime、PrimeTime SI、PrimeTime ADV（POCV、ECO、參數化簽核）",
+          "cadence": "Tempus Timing Signoff Solution（分散式 STA、SI 與 ECO）",
+          "siemens": "無獨立的全晶片 STA 簽核產品（與 Synopsys／Cadence 簽核流程整合）",
+          "otherOpen": "OpenSTA（已整合於 OpenROAD）"
+        },
         "keyArtifacts": [
           ".lib",
           ".db",
@@ -458,6 +478,12 @@
           "siemens": "Calibre xACT / Calibre xRC (3D field-solver and rule-based transistor-level PEX)",
           "otherOpen": "OpenRCX (OpenROAD), Magic (SPICE RC extraction)"
         },
+        "vendorsZh": {
+          "synopsys": "StarRC（數位與客製簽核級 RC 萃取，以 3D 場求解器校準）",
+          "cadence": "Quantus Extraction Solution（QRC，數位與客製整合萃取）",
+          "siemens": "Calibre xACT / Calibre xRC（3D 場求解器與規則式電晶體級 PEX）",
+          "otherOpen": "OpenRCX (OpenROAD)、Magic（SPICE RC 萃取）"
+        },
         "keyArtifacts": [
           ".spef",
           ".dspf",
@@ -500,6 +526,11 @@
           "cadence": "Pegasus Verification System / PVS (cloud-scalable DRC/LVS/Fill)",
           "siemens": "Calibre nmDRC, Calibre nmLVS, Calibre PERC, Calibre RealTime Custom, Calibre SmartFill",
           "otherOpen": "KLayout (DRC/LVS scripting), Magic (DRC), Netgen (LVS)"
+        },
+        "vendorsZh": {
+          "synopsys": "IC Validator（ICV，設計中與簽核級 DRC/LVS/Fill）",
+          "cadence": "Pegasus Verification System / PVS（可雲端擴展的 DRC/LVS/Fill）",
+          "otherOpen": "KLayout（DRC/LVS 腳本）、Magic (DRC)、Netgen (LVS)"
         },
         "keyArtifacts": [
           ".gds",
@@ -547,6 +578,12 @@
           "cadence": "Voltus IC Power Integrity Solution (digital), Voltus-XFi / Voltus-Fi (custom/analog)",
           "siemens": "mPower (scalable digital and analog EM/IR signoff)",
           "otherOpen": "PDNSim (OpenROAD static IR drop analysis)"
+        },
+        "vendorsZh": {
+          "synopsys": "RedHawk-SC、Totem / Totem-SC（2025 年 7 月併購 Ansys 後納入）、PrimePower",
+          "cadence": "Voltus IC Power Integrity Solution（數位）、Voltus-XFi / Voltus-Fi（客製／類比）",
+          "siemens": "mPower（可擴展的數位與類比 EM/IR 簽核）",
+          "otherOpen": "PDNSim（OpenROAD 靜態 IR 壓降分析）"
         },
         "keyArtifacts": [
           ".fsdb",
@@ -597,6 +634,11 @@
           "siemens": "Analog FastSPICE (AFS), Symphony Mixed-Signal Platform, Tanner EDA",
           "otherOpen": "Keysight ADS / RFPro (RFIC and microwave); Open-Source: Xschem, ngspice, Magic, KLayout"
         },
+        "vendorsZh": {
+          "synopsys": "Custom Compiler (iPDK/Python/Tcl)、PrimeSim HSPICE、PrimeSim SPICE、PrimeSim XA（原 CustomSim）",
+          "cadence": "Virtuoso Studio（電路圖、佈局、ADE）、Spectre X / Spectre RF / Spectre AMS Designer",
+          "otherOpen": "Keysight ADS / RFPro（RFIC 與微波）；開源：Xschem、ngspice、Magic、KLayout"
+        },
         "keyArtifacts": [
           ".oa",
           ".sp",
@@ -643,6 +685,12 @@
           "cadence": "Integrity 3D-IC, Allegro X (IC package and PCB), Sigrity X (SI/PI), Clarity 3D, Celsius Thermal",
           "siemens": "Xpedition Package Designer / Enterprise, Calibre 3DSTACK (cross-die DRC/LVS), HyperLynx",
           "otherOpen": "Keysight ADS / PathWave SIPro & PIPro (high-speed interconnects); Open-Source: KiCad (PCB)"
+        },
+        "vendorsZh": {
+          "synopsys": "3DIC Compiler（多晶粒探索與實作）+ Ansys RedHawk-SC Electrothermal / HFSS",
+          "cadence": "Integrity 3D-IC、Allegro X（IC 封裝與 PCB）、Sigrity X (SI/PI)、Clarity 3D、Celsius Thermal",
+          "siemens": "Xpedition Package Designer / Enterprise、Calibre 3DSTACK（跨晶粒 DRC/LVS）、HyperLynx",
+          "otherOpen": "Keysight ADS / PathWave SIPro & PIPro（高速互連）；開源：KiCad (PCB)"
         },
         "keyArtifacts": [
           ".3dblox",
@@ -824,6 +872,7 @@
         "id": "adv-upf-formal-lp",
         "order": 5,
         "nodeThreshold": "≤ 28nm SoC / Mandatory ≤ 7nm–2nm",
+        "nodeThresholdZh": "≤ 28nm SoC / 強制 ≤ 7nm–2nm",
         "domainSide": "Front-End",
         "chapters": [
           "ch08",

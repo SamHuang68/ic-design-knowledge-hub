@@ -84,7 +84,7 @@
       "stageEn": "Functional Simulation and Waveform Debug",
       "chapters": ["ch09", "ch10"],
       "goldenStandard": "Synopsys VCS + Verdi; Cadence Xcelium + Verisium Debug",
-      "marketDominanceZh": "商業模擬呈現 VCS、Xcelium、Questa Sim 三強格局，而 Synopsys Verdi 與其 FSDB 波形格式已成跨模擬器的全業界事實除錯標準；開源領域則以多執行緒編譯的 Verilator 為主流。",
+      "marketDominanceZh": "商業模擬呈現 VCS、Xcelium、Questa Sim 三強格局，而 Synopsys Verdi 與其 FSDB 波形格式已成跨模擬器的全業界事實除錯標準；開源 RTL 模擬則以 Verilator 為主流。",
       "marketDominanceEn": "Commercial simulation is shared across Synopsys VCS, Cadence Xcelium, and Siemens Questa Sim, while Synopsys Verdi and its FSDB format act as the cross-simulator de-facto debug standard; Verilator leads open-source RTL simulation.",
       "vendors": {
         "synopsys": "VCS, Verdi Automated Debug System",
@@ -172,6 +172,9 @@
         "siemens": "Veloce Strato / Veloce CS, Veloce Primo / proFPGA",
         "otherOpen": "Commercial FPGA dev boards (AMD/Intel) with custom partitioning (no hyperscale open-source equivalent)"
       },
+      "vendorsZh": {
+        "otherOpen": "商用 FPGA 開發板（AMD/Intel）搭配自訂切割（無同等超大規模的開源方案）"
+      },
       "keyArtifacts": ["Multi-FPGA Bitstreams", "SCE-MI Transactors", "Dynamic Power Trace (SAIF/FSDB)", "OS Boot Bring-Up Logs"],
       "confidence": "高",
       "sources": [
@@ -192,13 +195,16 @@
       "stageEn": "Design for Testability (DFT / ATPG / MBIST / IJTAG)",
       "chapters": ["ch12", "ch22"],
       "goldenStandard": "Siemens EDA Tessent (EDT / ATPG / MBIST / IJTAG)",
-      "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 線上測試方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
+      "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 系統內測試（In-System Test）方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
       "marketDominanceEn": "Siemens EDA Tessent holds a commanding market lead in complex SoC DFT through EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, frequently deployed across third-party implementation flows.",
       "vendors": {
         "synopsys": "TestMAX (DFT / ATPG / MBIST / Manager)",
         "cadence": "Modus DFT Software Solution (2D Elastic Compression)",
         "siemens": "Tessent (EDT / TestKompress / ATPG / MBIST / IJTAG / RTL Pro)",
         "otherOpen": "Fault (research/academic only; no production-grade open-source ATPG/MBIST suite)"
+      },
+      "vendorsZh": {
+        "otherOpen": "Fault（僅供研究與學術用途；無量產等級的開源 ATPG/MBIST 套件）"
       },
       "keyArtifacts": [".stil / .wgl", ".icl / .pdl (IEEE 1687)", ".bsdl (IEEE 1149.1)", "Scan DEF", "Fault Coverage Report"],
       "confidence": "高",
@@ -228,13 +234,16 @@
       "stageEn": "Logic Synthesis (RTL-to-Gate)",
       "chapters": ["ch06", "ch08", "ch13"],
       "goldenStandard": "Synopsys Design Compiler NXT / Fusion Compiler; Cadence Genus Synthesis Solution",
-      "marketDominanceZh": "Synopsys Design Compiler 奠定 SDC 與合成標準並以 Fusion Compiler 融合繞線；Cadence Genus 憑平行架構緊追，開源則以 Yosys 為核心。",
+      "marketDominanceZh": "Synopsys Design Compiler 奠定 SDC 與合成標準，並以 Fusion Compiler 延伸為 RTL-to-GDSII 整合流程；Cadence Genus 憑大規模平行的實體合成緊追，開源則以 Yosys 為核心。",
       "marketDominanceEn": "Synopsys Design Compiler NXT established the industry SDC and synthesis standard and extends into unified RTL-to-GDSII with Fusion Compiler, while Cadence Genus competes strongly via massively parallel physical synthesis; Yosys anchors open-source synthesis.",
       "vendors": {
         "synopsys": "Design Compiler NXT, Fusion Compiler",
         "cadence": "Genus Synthesis Solution",
         "siemens": "Oasys-RTL",
         "otherOpen": "Yosys Open Synthesis Suite (with OpenROAD / ABC)"
+      },
+      "vendorsZh": {
+        "otherOpen": "Yosys Open Synthesis Suite（搭配 OpenROAD / ABC）"
       },
       "keyArtifacts": [".v (Gate-Level Netlist)", ".sdc", ".ddc / .db", ".svf", ".def", "Scan DEF (.scandef)", "PPA Synthesis Report"],
       "confidence": "高",
