@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.49.0",
+  "version": "2.50.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T13:20:05.533Z",
+  "generatedUtc": "2026-12-27T13:25:29.754Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -5097,7 +5097,7 @@
       "pillar": "P4",
       "titleZh": "實體驗證與 Tape-out Signoff：DRC / LVS / PEX、IR Drop、EM、SI 與 DFM",
       "titleEn": "Physical Verification and Tape-Out Signoff: DRC/LVS/PEX, IR Drop, EM, SI, and DFM",
-      "tagline": "以晶圓廠黃金規則與多物理場簽核全面把關，確保光罩製造良率與長期實片可靠度",
+      "tagline": "以晶圓廠黃金規則與多物理場簽核全面把關，確保晶圓製造良率與長期晶片可靠度",
       "summary": "在晶片版圖送交晶圓廠製作光罩（Tape-out）之前，必須通過最嚴格的黃金簽核（Golden Signoff）關卡。這不僅涵蓋幾何製造規則（DRC）、電路與版圖拓樸等價性（LVS）及天線效應（Antenna）檢查，更包含精確三維寄生萃取（PEX）、電源完整性（Static/Dynamic IR Drop）、金屬電遷移壽命（EM）、訊號完整性（SI Crosstalk）與可製造性設計（DFM）。本章完整梳理各項 Signoff 的物理成因、量化模型、多場交互影響與 Tape-out 前最後一道防線的實務紀律。",
       "handoff": {
         "upstreamInputs": [
@@ -5245,7 +5245,7 @@
       ],
       "en": {
         "id": "ch16",
-        "tagline": "Enforcing foundry golden rules and multi-physics signoff gates to guarantee mask manufacturing yield and long-term silicon reliability",
+        "tagline": "Enforcing foundry golden rules and multi-physics signoff gates to safeguard wafer manufacturing yield and long-term silicon reliability",
         "summary": "Before a chip layout is released to the foundry for mask fabrication (tape-out), it must pass the most stringent golden signoff gates. Beyond geometric Design Rule Checking (DRC), Layout Versus Schematic (LVS) equivalence, and process antenna checks, signoff encompasses accurate 3D parasitic extraction (PEX), power integrity (Static/Dynamic IR Drop), metal electromigration (EM) lifetime, signal integrity (SI crosstalk), and Design for Manufacturability (DFM). This chapter maps the physical mechanisms, quantitative models, multi-physics interactions, and final pre-tape-out verification discipline across every signoff domain.",
         "handoff": {
           "upstreamInputs": [
@@ -5673,7 +5673,7 @@
       "pillar": "P5",
       "titleZh": "核心類比與時脈模組：Bandgap Reference、LDO、PLL 與時脈產生器",
       "titleEn": "Core Analog and Clock Subsystems: Bandgap Reference, LDO, PLL, and Clock Generators",
-      "tagline": "為整顆 SoC 提供不受製程、電壓與溫度漂移影響的基準電壓、潔淨供電軌與低抖動高速時脈心臟。",
+      "tagline": "為整顆 SoC 提供對製程、電壓與溫度變化不敏感的基準電壓、潔淨供電軌與低抖動高速時脈心臟。",
       "summary": "任何數位或混合訊號晶片都離不開穩定的基準電壓、局部穩壓電源與精準時脈。本章涵蓋四大核心類比子系統：利用 PTAT 與 CTAT 互補抵銷溫度係數的 Bandgap Reference、在有限壓降下維持高 PSRR 與快速負載暫態響應的 LDO、以負回授鎖定相位與頻率的鎖相迴路（PLL），以及振盪器（XTAL / Ring / LC-VCO）與時脈樹抖動預算。讀者將建立從電源雜訊耦合到時脈抖動惡化的完整系統因果視角。",
       "handoff": {
         "upstreamInputs": [
@@ -5821,7 +5821,7 @@
       ],
       "en": {
         "id": "ch18",
-        "tagline": "Deliver PVT-invariant voltage references, clean regulated supply rails, and low-jitter high-speed clock generation as the heartbeat of the entire SoC.",
+        "tagline": "Deliver PVT-insensitive voltage references, clean regulated supply rails, and low-jitter high-speed clock generation as the heartbeat of the entire SoC.",
         "summary": "Every digital and mixed-signal chip depends on stable voltage references, local supply regulation, and precise clocking. This chapter covers four foundational analog subsystems: Bandgap References combining PTAT and CTAT terms to cancel temperature drift; Low-Dropout Regulators (LDOs) balancing high PSRR and fast load-transient response under tight headroom; Phase-Locked Loops (PLLs) locking phase and frequency via negative feedback; and oscillators (XTAL / Ring / LC-VCO) with clock-tree jitter budgeting. Readers gain an end-to-end system view of how supply noise couples into clock jitter degradation.",
         "handoff": {
           "upstreamInputs": [
@@ -6108,7 +6108,7 @@
       ],
       "en": {
         "id": "ch19",
-        "tagline": "Bridge the continuous analog world and discrete digital computation through precision sampling, quantization, and adaptive channel equalization.",
+        "tagline": "Bridge the continuous analog world and discrete digital computation using precision sampling, quantization, and channel equalization to overcome bandwidth and SNR bottlenecks.",
         "summary": "Mixed-signal interfaces govern how a chip senses external signals and communicates over high-speed links. This chapter analyzes static (DNL/INL) and dynamic (SNR, SFDR, SNDR, ENOB) metrics for ADCs and DACs, comparing the operating boundaries of SAR, Pipeline, Flash, and Sigma-Delta architectures. It then details high-speed SerDes physical layers, covering NRZ versus PAM4 modulation, TX FFE, RX CTLE/DFE equalization, Clock and Data Recovery (CDR), and channel insertion-loss compensation.",
         "handoff": {
           "upstreamInputs": [
@@ -6395,7 +6395,7 @@
       ],
       "en": {
         "id": "ch20",
-        "tagline": "Master the transistor physics and custom layout craft behind silicon's largest area consumer, balancing density, read/write margins, and production yield.",
+        "tagline": "Master the transistor physics and custom layout craft behind silicon's largest area consumer, balancing density, read/write stability, and reliability.",
         "summary": "On-chip memory frequently accounts for more than half of modern SoC die area and static leakage. Grounded in textbook and industry-standard engineering principles, this chapter analyzes 6T SRAM read/write contention and Static Noise Margin (SNM), Mask ROM encoding, and the physical classification and system roles of embedded non-volatile memory (eNVM: One-Time Programmable OTP and Multi-Time Programmable MTP). It then covers PDK technology files, SPICE statistical signoff, and custom layout matching techniques (common-centroid, interdigitation, dummies, and guard rings), linking transistor geometry directly to manufacturing yield.",
         "handoff": {
           "upstreamInputs": [
@@ -6535,7 +6535,7 @@
       "pillar": "P6",
       "titleZh": "先進封裝與異質整合：Flip-Chip、2.5D/3D IC、CoWoS、Chiplet 與 UCIe 標準",
       "titleEn": "Advanced Packaging and Heterogeneous Integration: Flip-Chip, 2.5D/3D IC, CoWoS, Chiplets, and UCIe",
-      "tagline": "當單晶片微縮逼近光罩極限與成本高原，透過先進封裝與標準化小晶片互連開啟系統級微縮新維度。",
+      "tagline": "當單晶片尺寸逼近光罩極限、大晶粒良率下降推高成本，透過先進封裝與標準化小晶片互連開啟系統級微縮新維度。",
       "summary": "先進製程逼近光罩曝光面積上限（Reticle Limit，約 858 mm²）且大晶片良率急遽下滑，推動半導體邁向異質整合與 Chiplet（小晶片）架構。本章從傳統 Wire-Bond 演進至 Flip-Chip（覆晶封裝）、Fan-Out（扇出型封裝）、2.5D 矽中介層（如 CoWoS 整合運算晶片與 HBM）到 3D Hybrid Bonding（混合鍵合）垂直堆疊，並剖析 UCIe（Universal Chiplet Interconnect Express）開放標準如何統一 Die-to-Die 實體層與協議層，同時點出熱管理、翹曲（Warpage）與多晶片協同設計挑戰。",
       "handoff": {
         "upstreamInputs": [
@@ -6681,7 +6681,7 @@
       ],
       "en": {
         "id": "ch21",
-        "tagline": "As monolithic scaling hits the reticle limit and yield plateau, advanced packaging and standardized chiplet interconnects unlock system-level scaling.",
+        "tagline": "As monolithic dies approach the reticle limit and falling large-die yield drives up cost, advanced packaging and standardized chiplet interconnects unlock system-level scaling.",
         "summary": "Leading-edge monolithic dies are constrained by the EUV reticle exposure limit (~858 mm^2) and steep yield loss on large die areas, driving the shift toward heterogeneous integration and chiplet architectures. This chapter traces packaging evolution from wire-bond to Flip-Chip, Fan-Out, 2.5D silicon interposers (such as CoWoS integrating compute dies with HBM), and 3D Hybrid Bonding vertical stacking. It explains how the open UCIe (Universal Chiplet Interconnect Express) standard unifies die-to-die physical and protocol layers, while addressing thermal management, warpage, and multi-die co-design challenges.",
         "handoff": {
           "upstreamInputs": [

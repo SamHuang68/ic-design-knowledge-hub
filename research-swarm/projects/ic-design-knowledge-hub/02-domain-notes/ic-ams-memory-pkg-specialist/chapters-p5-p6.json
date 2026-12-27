@@ -152,7 +152,7 @@
       "pillar": "P5",
       "titleZh": "核心類比與時脈模組：Bandgap Reference、LDO、PLL 與時脈產生器",
       "titleEn": "Core Analog and Clock Subsystems: Bandgap Reference, LDO, PLL, and Clock Generators",
-      "tagline": "為整顆 SoC 提供不受製程、電壓與溫度漂移影響的基準電壓、潔淨供電軌與低抖動高速時脈心臟。",
+      "tagline": "為整顆 SoC 提供對製程、電壓與溫度變化不敏感的基準電壓、潔淨供電軌與低抖動高速時脈心臟。",
       "summary": "任何數位或混合訊號晶片都離不開穩定的基準電壓、局部穩壓電源與精準時脈。本章涵蓋四大核心類比子系統：利用 PTAT 與 CTAT 互補抵銷溫度係數的 Bandgap Reference、在有限壓降下維持高 PSRR 與快速負載暫態響應的 LDO、以負回授鎖定相位與頻率的鎖相迴路（PLL），以及振盪器（XTAL / Ring / LC-VCO）與時脈樹抖動預算。讀者將建立從電源雜訊耦合到時脈抖動惡化的完整系統因果視角。",
       "handoff": {
         "upstreamInputs": [
@@ -584,7 +584,7 @@
       "pillar": "P6",
       "titleZh": "先進封裝與異質整合：Flip-Chip、2.5D/3D IC、CoWoS、Chiplet 與 UCIe 標準",
       "titleEn": "Advanced Packaging and Heterogeneous Integration: Flip-Chip, 2.5D/3D IC, CoWoS, Chiplets, and UCIe",
-      "tagline": "當單晶片微縮逼近光罩極限與成本高原，透過先進封裝與標準化小晶片互連開啟系統級微縮新維度。",
+      "tagline": "當單晶片尺寸逼近光罩極限、大晶粒良率下降推高成本，透過先進封裝與標準化小晶片互連開啟系統級微縮新維度。",
       "summary": "先進製程逼近光罩曝光面積上限（Reticle Limit，約 858 mm²）且大晶片良率急遽下滑，推動半導體邁向異質整合與 Chiplet（小晶片）架構。本章從傳統 Wire-Bond 演進至 Flip-Chip（覆晶封裝）、Fan-Out（扇出型封裝）、2.5D 矽中介層（如 CoWoS 整合運算晶片與 HBM）到 3D Hybrid Bonding（混合鍵合）垂直堆疊，並剖析 UCIe（Universal Chiplet Interconnect Express）開放標準如何統一 Die-to-Die 實體層與協議層，同時點出熱管理、翹曲（Warpage）與多晶片協同設計挑戰。",
       "handoff": {
         "upstreamInputs": [

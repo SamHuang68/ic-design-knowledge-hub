@@ -404,7 +404,7 @@
     },
     {
       "id": "ch16",
-      "tagline": "Enforcing foundry golden rules and multi-physics signoff gates to guarantee mask manufacturing yield and long-term silicon reliability",
+      "tagline": "Enforcing foundry golden rules and multi-physics signoff gates to safeguard wafer manufacturing yield and long-term silicon reliability",
       "summary": "Before a chip layout is released to the foundry for mask fabrication (tape-out), it must pass the most stringent golden signoff gates. Beyond geometric Design Rule Checking (DRC), Layout Versus Schematic (LVS) equivalence, and process antenna checks, signoff encompasses accurate 3D parasitic extraction (PEX), power integrity (Static/Dynamic IR Drop), metal electromigration (EM) lifetime, signal integrity (SI crosstalk), and Design for Manufacturability (DFM). This chapter maps the physical mechanisms, quantitative models, multi-physics interactions, and final pre-tape-out verification discipline across every signoff domain.",
       "handoff": {
         "upstreamInputs": [

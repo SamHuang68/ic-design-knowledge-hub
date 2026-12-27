@@ -129,7 +129,7 @@
     },
     {
       "id": "ch18",
-      "tagline": "Deliver PVT-invariant voltage references, clean regulated supply rails, and low-jitter high-speed clock generation as the heartbeat of the entire SoC.",
+      "tagline": "Deliver PVT-insensitive voltage references, clean regulated supply rails, and low-jitter high-speed clock generation as the heartbeat of the entire SoC.",
       "summary": "Every digital and mixed-signal chip depends on stable voltage references, local supply regulation, and precise clocking. This chapter covers four foundational analog subsystems: Bandgap References combining PTAT and CTAT terms to cancel temperature drift; Low-Dropout Regulators (LDOs) balancing high PSRR and fast load-transient response under tight headroom; Phase-Locked Loops (PLLs) locking phase and frequency via negative feedback; and oscillators (XTAL / Ring / LC-VCO) with clock-tree jitter budgeting. Readers gain an end-to-end system view of how supply noise couples into clock jitter degradation.",
       "handoff": {
         "upstreamInputs": [
@@ -255,7 +255,7 @@
     },
     {
       "id": "ch19",
-      "tagline": "Bridge the continuous analog world and discrete digital computation through precision sampling, quantization, and adaptive channel equalization.",
+      "tagline": "Bridge the continuous analog world and discrete digital computation using precision sampling, quantization, and channel equalization to overcome bandwidth and SNR bottlenecks.",
       "summary": "Mixed-signal interfaces govern how a chip senses external signals and communicates over high-speed links. This chapter analyzes static (DNL/INL) and dynamic (SNR, SFDR, SNDR, ENOB) metrics for ADCs and DACs, comparing the operating boundaries of SAR, Pipeline, Flash, and Sigma-Delta architectures. It then details high-speed SerDes physical layers, covering NRZ versus PAM4 modulation, TX FFE, RX CTLE/DFE equalization, Clock and Data Recovery (CDR), and channel insertion-loss compensation.",
       "handoff": {
         "upstreamInputs": [
@@ -381,7 +381,7 @@
     },
     {
       "id": "ch20",
-      "tagline": "Master the transistor physics and custom layout craft behind silicon's largest area consumer, balancing density, read/write margins, and production yield.",
+      "tagline": "Master the transistor physics and custom layout craft behind silicon's largest area consumer, balancing density, read/write stability, and reliability.",
       "summary": "On-chip memory frequently accounts for more than half of modern SoC die area and static leakage. Grounded in textbook and industry-standard engineering principles, this chapter analyzes 6T SRAM read/write contention and Static Noise Margin (SNM), Mask ROM encoding, and the physical classification and system roles of embedded non-volatile memory (eNVM: One-Time Programmable OTP and Multi-Time Programmable MTP). It then covers PDK technology files, SPICE statistical signoff, and custom layout matching techniques (common-centroid, interdigitation, dummies, and guard rings), linking transistor geometry directly to manufacturing yield.",
       "handoff": {
         "upstreamInputs": [
@@ -507,7 +507,7 @@
     },
     {
       "id": "ch21",
-      "tagline": "As monolithic scaling hits the reticle limit and yield plateau, advanced packaging and standardized chiplet interconnects unlock system-level scaling.",
+      "tagline": "As monolithic dies approach the reticle limit and falling large-die yield drives up cost, advanced packaging and standardized chiplet interconnects unlock system-level scaling.",
       "summary": "Leading-edge monolithic dies are constrained by the EUV reticle exposure limit (~858 mm^2) and steep yield loss on large die areas, driving the shift toward heterogeneous integration and chiplet architectures. This chapter traces packaging evolution from wire-bond to Flip-Chip, Fan-Out, 2.5D silicon interposers (such as CoWoS integrating compute dies with HBM), and 3D Hybrid Bonding vertical stacking. It explains how the open UCIe (Universal Chiplet Interconnect Express) standard unifies die-to-die physical and protocol layers, while addressing thermal management, warpage, and multi-die co-design challenges.",
       "handoff": {
         "upstreamInputs": [

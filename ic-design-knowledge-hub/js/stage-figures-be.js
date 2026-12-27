@@ -462,13 +462,13 @@
       : '差動輸入對 (M1/M2) 與電流鏡負載';
     const tRight = isEn
       ? 'ABBA Common-Centroid Matrix + Dummy Ring'
-      : 'ABBA 共質心陣列 + 虛擬元件環 (Dummy Ring)';
+      : 'ABBA 共質心陣列 + 虛設元件環 (Dummy Ring)';
     const tMap = isEn ? 'Layout' : '佈局';
     const tMap2 = isEn ? 'Match' : '匹配';
     const tGrad = isEn ? 'Wafer Gradient (+d -> -d)' : '晶圓製程梯度 (+d -> -d)';
     const tCentroid = isEn ? 'Shared Centroid' : '共用質心點';
     const tCancel = isEn ? '1st-Order Gradient = 0' : '一階製程梯度完全抵銷';
-    const tDummyNote = isEn ? 'D = Dummy (Uniform Etch)' : 'D = 虛擬電晶體 (消除邊界蝕刻效應)';
+    const tDummyNote = isEn ? 'D = Dummy (Uniform Etch)' : 'D = 虛設元件 (使邊緣蝕刻環境一致)';
     const tLabel = isEn
       ? 'Analog Differential Pair Schematic to ABBA Common-Centroid Layout'
       : '類比差動對電路轉 ABBA 共質心佈局範例';
@@ -860,7 +860,7 @@
           : 'DRC / LVS / 動態壓降簽核驗證',
         outputLabel: isEn
           ? 'Tape-Out Ready Clean GDSII / OASIS'
-          : '通過簽核之量產 GDSII / OASIS',
+          : '通過簽核、可投片之 GDSII / OASIS',
         svg: buildSt08Svg(isEn)
       },
       {
@@ -873,7 +873,7 @@
           : '類比全客製電路與共質心對稱佈局',
         subtitle: isEn
           ? 'Differential Pair (M1/M2) Mapped to ABBA Common-Centroid Matrix + Dummy Ring'
-          : '差動輸入對 (M1/M2) 轉為 ABBA 共質心陣列與虛擬元件環以抵銷晶圓梯度',
+          : '差動輸入對 (M1/M2) 轉為 ABBA 共質心陣列（抵銷線性梯度），外圍加虛設元件環',
         goldenTool: 'Cadence Virtuoso / Spectre / Calibre PEX',
         inputLabel: isEn
           ? 'Analog Spec (Gain, Offset, Noise) + PDK'

@@ -2421,6 +2421,8 @@ summary:focus-visible {
   .chapter-cross-bar,
   .chapter-pager,
   .atlas-inspector,
+  .domain-filter-bar,
+  .domain-links-row,
   .stage-pill-strip,
   .tc-vendor-filter-bar,
   .tc-node-filter-bar,
@@ -2497,6 +2499,8 @@ summary:focus-visible {
   .ref-list li,
   .debug-case-card,
   .stage-fig-card,
+  .pillar-card,
+  .role-entry-card,
   .sg-item,
   .quiz-card {
     break-inside: avoid;

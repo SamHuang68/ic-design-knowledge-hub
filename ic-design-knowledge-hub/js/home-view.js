@@ -24,7 +24,8 @@
       metricGlossary: '72 條權威術語',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: '晶片實現全景指令圖譜',
-      atlasHint: '點選流程節點定位支柱，或點選側欄進入 EDA 工具鏈矩陣',
+      atlasHint: '點選 P1–P6 節點定位支柱，或點選 FRONT-END、BACK-END、先進製程色塊進入 EDA 工具鏈',
+      inspectorAria: '圖譜快速導覽',
       inspectorPillars: '六大支柱快跳',
       inspectorToolchain: 'EDA 工具鏈視圖',
       tcFrontend: 'Front-End 前端',
@@ -56,7 +57,8 @@
       metricGlossary: '72 Glossary Terms',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: 'Whole-Picture Silicon Realization Command Atlas',
-      atlasHint: 'Click any flow block to locate its pillar, or jump straight into the EDA Tool Chain matrix',
+      atlasHint: 'Click a P1–P6 node to locate its pillar, or the FRONT-END, BACK-END, or Advanced-Node block to open the EDA Tool Chain',
+      inspectorAria: 'Atlas quick navigation',
       inspectorPillars: 'Six-Pillar Quick Jump',
       inspectorToolchain: 'EDA Tool Chain Views',
       tcFrontend: 'Front-End',
@@ -279,13 +281,13 @@
           <div id="home-flow-map-box"></div>
         </div>
 
-        <div class="atlas-inspector" role="region" aria-label="${esc(copy.inspectorPillars)}">
-          <div class="atlas-inspector-group">
+        <div class="atlas-inspector" role="region" aria-label="${esc(copy.inspectorAria)}">
+          <div class="atlas-inspector-group" role="group" aria-label="${esc(copy.inspectorPillars)}">
             <span class="atlas-inspector-label">${esc(copy.inspectorPillars)}</span>
             <div class="atlas-pill-row">${pillarPills}</div>
           </div>
 
-          <div class="atlas-inspector-group">
+          <div class="atlas-inspector-group" role="group" aria-label="${esc(copy.inspectorToolchain)}">
             <span class="atlas-inspector-label">${esc(copy.inspectorToolchain)}</span>
             <div class="atlas-pill-row">
               <button type="button" class="atlas-pill atlas-pill-tc" data-home-open-route="toolchain" data-home-subtab="frontend">${esc(copy.tcFrontend)}</button>
@@ -353,7 +355,7 @@
         <div class="pillar-card-head">
           <div class="pillar-code-row">
             <span class="pillar-code-badge" style="background:${esc(meta.accentSoft)};color:${esc(meta.accent)};">${esc(meta.id)} · ${esc(meta.range)}</span>
-            <span class="pillar-read-count tabular-nums">${readInPillar} / ${list.length}</span>
+            <span class="pillar-read-count tabular-nums">${esc(copy.progressPrefix)} ${readInPillar} / ${list.length}</span>
           </div>
           <h3 class="pillar-card-title">${esc(primaryTitle)}</h3>
           <div class="pillar-card-sub" lang="en">${esc(secondaryTitle)}</div>
@@ -547,7 +549,7 @@
           <div class="role-entry-head">
             <div class="pillar-code-row">
               <span class="badge badge-core">${esc(role.tag)}</span>
-              <span class="pillar-read-count tabular-nums">${readInRole} / ${list.length}</span>
+              <span class="pillar-read-count tabular-nums">${esc(copy.progressPrefix)} ${readInRole} / ${list.length}</span>
             </div>
             <h3 class="role-entry-title">${esc(title)}</h3>
           </div>

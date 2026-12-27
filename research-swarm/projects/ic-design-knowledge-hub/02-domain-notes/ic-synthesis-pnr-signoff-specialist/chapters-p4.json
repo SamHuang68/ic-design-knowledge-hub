@@ -465,7 +465,7 @@
       "pillar": "P4",
       "titleZh": "實體驗證與 Tape-out Signoff：DRC / LVS / PEX、IR Drop、EM、SI 與 DFM",
       "titleEn": "Physical Verification and Tape-Out Signoff: DRC/LVS/PEX, IR Drop, EM, SI, and DFM",
-      "tagline": "以晶圓廠黃金規則與多物理場簽核全面把關，確保光罩製造良率與長期實片可靠度",
+      "tagline": "以晶圓廠黃金規則與多物理場簽核全面把關，確保晶圓製造良率與長期晶片可靠度",
       "summary": "在晶片版圖送交晶圓廠製作光罩（Tape-out）之前，必須通過最嚴格的黃金簽核（Golden Signoff）關卡。這不僅涵蓋幾何製造規則（DRC）、電路與版圖拓樸等價性（LVS）及天線效應（Antenna）檢查，更包含精確三維寄生萃取（PEX）、電源完整性（Static/Dynamic IR Drop）、金屬電遷移壽命（EM）、訊號完整性（SI Crosstalk）與可製造性設計（DFM）。本章完整梳理各項 Signoff 的物理成因、量化模型、多場交互影響與 Tape-out 前最後一道防線的實務紀律。",
       "handoff": {
         "upstreamInputs": [
