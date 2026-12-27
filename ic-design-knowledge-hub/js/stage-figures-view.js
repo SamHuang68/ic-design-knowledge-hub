@@ -106,6 +106,9 @@
   /** @type {string} */
   let activeGalleryFilter = 'all';
 
+  /** Two-column gallery layout; kept across language switches and Back navigation. */
+  let compactMode = false;
+
   /** @type {?function(): void} */
   let repaintGalleryFn = null;
 
@@ -206,9 +209,9 @@
 
     const title = resolveText(raw.title || raw.name, lang);
     const shortTitle = resolveText(raw.shortTitle || raw.shortLabel || raw.pillTitle, lang) ||
-      title.split(/[：:（(—-]/)[0].trim();
+      title.split(/[：:（(—]/)[0].trim(); // Keep hyphens: "Full-Custom" is one word
     const subtitle = resolveText(raw.subtitle || raw.sub || raw.summary || raw.caption, lang);
-    const goldenEda = resolveText(raw.goldenEda || raw.eda || raw.tools || raw.tool, lang);
+    const goldenEda = resolveText(raw.goldenTool || raw.goldenEda || raw.eda || raw.tools || raw.tool, lang);
 
     const rawChapter = String(raw.chapterId || raw.chapter || 'ch01');
     const chapterId = /^ch\d+$/i.test(rawChapter)
@@ -216,12 +219,12 @@
       : `ch${formatChapterNum(rawChapter)}`;
 
     const ioObj = (raw.io && typeof raw.io === 'object') ? raw.io : {};
-    const inputText = resolveText(raw.input || ioObj.input, lang);
+    const inputText = resolveText(raw.inputLabel || raw.input || ioObj.input, lang);
     const transformText = resolveText(
-      raw.transformation || raw.transform || raw.action || ioObj.transformation || ioObj.transform || ioObj.action,
+      raw.actionLabel || raw.transformation || raw.transform || raw.action || ioObj.transformation || ioObj.transform || ioObj.action,
       lang
     );
-    const outputText = resolveText(raw.output || ioObj.output, lang);
+    const outputText = resolveText(raw.outputLabel || raw.output || ioObj.output, lang);
 
     let svgMarkup = '';
     if (typeof raw.renderSvg === 'function') {
@@ -561,7 +564,6 @@
       { key: 'fe', label: copy.filterFe },
       { key: 'be', label: copy.filterBe },
     ];
-    let compactMode = false;
 
     function paintGallery() {
       const visible = stages.filter((st) => {
@@ -612,7 +614,7 @@
             ${filterButtonsHtml}
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-outline" id="stage-gallery-layout-btn" aria-pressed="${compactMode ? 'true' : 'false'}">${escapeHtml(layoutLabel)}</button>
+            <button type="button" class="btn-outline" id="stage-gallery-layout-btn">${escapeHtml(layoutLabel)}</button>
             <span class="badge badge-core tabular-nums">
               ${escapeHtml(copy.showingPrefix)} ${visible.length} ${escapeHtml(copy.showingSuffix)}
             </span>

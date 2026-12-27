@@ -317,7 +317,7 @@
       const statusAria = isRead ? copy.readDoneAria : copy.readUnreadAria;
       return `
         <a href="#${esc(ch.id)}" class="pillar-ch-link ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(ch.id)}">
-          <span class="pillar-ch-dot ${isRead ? 'is-read' : ''}" title="${esc(statusAria)}" aria-label="${esc(statusAria)}"></span>
+          <span class="pillar-ch-dot ${isRead ? 'is-read' : ''}" role="img" title="${esc(statusAria)}" aria-label="${esc(statusAria)}"></span>
           <span class="pillar-ch-num tabular-nums">Ch ${esc(ch.number)}</span>
           <span class="pillar-ch-title">${esc(title)}</span>
         </a>
@@ -540,6 +540,24 @@
     `;
   }
 
+  /** Selected domain filter; kept across language switches and Back navigation. */
+  let activeDomainFilter = 'all';
+
+  /**
+   * Shows the chosen engineering domain and syncs the filter buttons.
+   * @param {!HTMLElement} root Home view container element.
+   * @param {string} key Domain key ('all'|'frontend'|'backend'|'silicon').
+   */
+  function applyDomainFilter(root, key) {
+    activeDomainFilter = key;
+    root.querySelectorAll('[data-domain-filter]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-domain-filter') === key ? 'true' : 'false');
+    });
+    root.querySelectorAll('[data-domain-group]').forEach((grp) => {
+      grp.hidden = key !== 'all' && grp.getAttribute('data-domain-group') !== key;
+    });
+  }
+
   /**
    * Smoothly scrolls to a pillar card and briefly applies a highlight state.
    * Ensures all domain groups are visible if a domain filter was active.
@@ -548,10 +566,7 @@
    */
   function focusPillarCard(root, pillarId) {
     if (!pillarId) return;
-    root.querySelectorAll('[data-domain-group]').forEach((el) => { el.hidden = false; });
-    root.querySelectorAll('[data-domain-filter]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.getAttribute('data-domain-filter') === 'all' ? 'true' : 'false');
-    });
+    applyDomainFilter(root, 'all');
     const card = root.querySelector(`[data-pillar-card="${pillarId}"]`);
     if (!card) return;
     root.querySelectorAll('.pillar-card.is-highlighted').forEach((el) => {
@@ -628,15 +643,10 @@
     // Bind 3-Domain filter bar
     container.querySelectorAll('[data-domain-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-domain-filter') || 'all';
-        container.querySelectorAll('[data-domain-filter]').forEach((b) => {
-          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-        });
-        container.querySelectorAll('[data-domain-group]').forEach((grp) => {
-          grp.hidden = key !== 'all' && grp.getAttribute('data-domain-group') !== key;
-        });
+        applyDomainFilter(container, btn.getAttribute('data-domain-filter') || 'all');
       });
     });
+    applyDomainFilter(container, activeDomainFilter);
 
     const signoffBox = container.querySelector('#home-signoff-checklist-box');
     if (signoffBox && global.IcSignoffChecklist && typeof global.IcSignoffChecklist.mount === 'function') {

@@ -1707,7 +1707,17 @@
   align-items: center;
 }
 
+/* EDA tool lists can exceed a phone-width card; let the badge wrap instead of overflowing */
+.stage-fig-head .badge {
+  max-width: 100%;
+  white-space: normal;
+}
+
 @media (max-width: 760px) {
+  /* Give the title its own row; !important overrides the inline flex shorthand */
+  .stage-fig-head > :first-child {
+    flex-basis: 100% !important;
+  }
   .stage-fig-io {
     grid-template-columns: 1fr;
   }

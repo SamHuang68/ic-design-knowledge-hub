@@ -898,10 +898,10 @@
         goldenTool: 'Ansys SIwave / Advantest V93000 ATE',
         inputLabel: isEn
           ? 'Known-Good Dies (SoC + HBM3E) + Interposer'
-          : '良裸晶 (SoC + HBM3E) + 矽中介層',
+          : '已知良裸晶 (SoC + HBM3E) + 矽中介層',
         actionLabel: isEn
-          ? '2.5D CoWoS Assembly -> ATE Sort & Shmoo'
-          : '2.5D CoWoS 封裝 -> ATE 晶圓與 Shmoo 測試',
+          ? '2.5D CoWoS Assembly -> ATE Final Test & Shmoo'
+          : '2.5D CoWoS 封裝 -> ATE 成品測試與 Shmoo',
         outputLabel: isEn
           ? 'Qualified Production Silicon & Yield Binning'
           : '量產認證晶片與良率分級 (Binning)',

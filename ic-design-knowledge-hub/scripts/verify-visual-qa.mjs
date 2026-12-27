@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.22.0.
+ * for IC Design Knowledge Hub v2.23.0.
  */
 
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ function main() {
   const sandbox = { console };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -60,6 +60,17 @@ function main() {
   const stageFigEnHan = stageFigEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
   const stageFigDoubleEscaped = feZh.concat(beZh, stageFigEnList)
     .filter((s) => /&amp;(?:amp|lt|gt|quot);/.test(s.svg || '')).length;
+
+  // 2b-2. Rendered stage cards must show non-empty input / action / output text and an EDA badge
+  const countCompleteStageCards = (lang) => {
+    const stub = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+    sandbox.IcStageFigures.renderFullGallery(stub, lang);
+    return stub.innerHTML.split('<article class="stage-fig-card"').slice(1).filter((card) => {
+      const cells = Array.from(card.matchAll(/<div class="stage-io-cell">[\s\S]*?<span>([^<]*)<\/span>/g), (m) => m[1].trim());
+      return cells.length === 3 && cells.every(Boolean) && /Golden EDA: \S/.test(card);
+    }).length;
+  };
+  const stageCardsComplete = ['zh', 'en'].map(countCompleteStageCards);
 
   // 2c. Verify 24/24 Industry EDA Snippets in ZH & EN + Syntax Highlighter + 18-Gate Signoff Checklist
   const snippetIds = Array.from({ length: 24 }, (_, idx) => 'ch' + String(idx + 1).padStart(2, '0'));
@@ -203,6 +214,7 @@ function main() {
     stageFigEn,
     stageFigEnHan,
     stageFigDoubleEscaped,
+    stageCardsComplete,
     snippetZhCount,
     snippetEnCount: snippetEnList.length,
     snippetListCount,
@@ -247,6 +259,7 @@ function main() {
     stageFigEn !== 10 ||
     stageFigEnHan !== 0 ||
     stageFigDoubleEscaped !== 0 ||
+    stageCardsComplete.some((n) => n !== 10) ||
     snippetZhCount !== 24 ||
     snippetEnList.length !== 24 ||
     snippetListCount !== 24 ||

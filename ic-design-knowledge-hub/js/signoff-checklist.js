@@ -10,18 +10,44 @@
   'use strict';
 
   const STORAGE_KEY = 'ic_hub_signoff_checklist_v24';
+  const OPEN_KEY = 'ic_hub_signoff_open';
+
+  /**
+   * Whether the reader left the drawer open in this tab. Each home render rebuilds the
+   * drawer, and a collapsed one shortens the page so the saved scroll offset is lost.
+   * @type {?boolean}
+   */
+  let drawerOpen = null;
+
+  /** @return {boolean} Last known open state of the drawer in this tab. */
+  function isDrawerOpen() {
+    if (drawerOpen === null) {
+      try {
+        drawerOpen = global.sessionStorage.getItem(OPEN_KEY) === '1';
+      } catch (e) {
+        drawerOpen = false;
+      }
+    }
+    return drawerOpen;
+  }
+
+  /** @param {boolean} open Open state to remember for this tab. */
+  function rememberDrawerOpen(open) {
+    drawerOpen = open;
+    try { global.sessionStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (e) {}
+  }
 
   /** @const {!Array<!Object>} */
   const SIGNOFF_GATES = [
     // Front-End Freeze
-    { id: 'sg-01', phase: 'fe', ch: 'ch06', tool: 'VC SpyGlass / Jasper', zh: 'RTL Lint 零 Error（無非預期 Latch、多驅動與位寬截斷）', en: 'RTL Lint Zero Errors (No unintended latch, multi-driver, or width mismatch)' },
+    { id: 'sg-01', phase: 'fe', ch: 'ch06', tool: 'VC SpyGlass / Jasper', zh: 'RTL Lint 零 Error（無非預期 Latch、多驅動與位寬不匹配）', en: 'RTL Lint Zero Errors (No unintended latch, multi-driver, or width mismatch)' },
     { id: 'sg-02', phase: 'fe', ch: 'ch07', tool: 'VC SpyGlass CDC / Questa CDC', zh: 'CDC / RDC 跨時脈與重置域簽核完成（所有非同步路徑具同步器或 Waive）', en: 'CDC / RDC Signoff Clean (All async crossings synchronized or formally waived)' },
     { id: 'sg-03', phase: 'fe', ch: 'ch08', tool: 'VC LP / Conformal Low Power', zh: 'UPF 低功耗靜態檢查通過（ISO、Level Shifter、Retention 電源域無遺漏）', en: 'UPF Low-Power Static Check Clean (ISO, Level Shifter, Retention verified)' },
     { id: 'sg-04', phase: 'fe', ch: 'ch10', tool: 'VCS / Xcelium + UVM', zh: 'UVM 回歸測試 100% 通過且功能／程式碼覆蓋率達目標門檻', en: 'UVM Regression 100% Pass with Functional & Code Coverage Closure' },
     { id: 'sg-05', phase: 'fe', ch: 'ch11', tool: 'Conformal LEC / Formality', zh: 'RTL-to-Gate 邏輯等價驗證（LEC）零 Non-Equivalent / 零 Abort', en: 'RTL-to-Gate Logic Equivalence (LEC) Zero Non-Equivalent / Zero Abort' },
     { id: 'sg-06', phase: 'fe', ch: 'ch12', tool: 'Siemens Tessent', zh: 'DFT Stuck-At (>99%) 與 At-Speed Transition (>90%) 故障覆蓋率達標', en: 'DFT Stuck-At (>99%) & At-Speed Transition (>90%) Fault Coverage Met' },
     // Timing & Synthesis
-    { id: 'sg-07', phase: 'timing', ch: 'ch13', tool: 'DC NXT / Genus + SDC', zh: 'SDC 時序約束完整稽核（無未約束路徑、錯誤 False Path 或遺漏時脈）', en: 'SDC Constraint Audit Clean (No unconstrained paths or unsafe false paths)' },
+    { id: 'sg-07', phase: 'timing', ch: 'ch13', tool: 'DC NXT / Genus + SDC', zh: 'SDC 時序約束完整稽核（無未約束路徑、錯誤 False Path 或遺漏時脈）', en: 'SDC Constraint Audit Clean (No unconstrained paths, unsafe false paths, or missing clocks)' },
     { id: 'sg-08', phase: 'timing', ch: 'ch14', tool: 'PrimeTime / Tempus', zh: 'Multi-Corner Multi-Mode (MCMM) Setup/Hold Slack >= 0（含 POCV/SI）', en: 'MCMM Setup & Hold Timing Clean (Slack >= 0 with POCV / SI Crosstalk)' },
     { id: 'sg-09', phase: 'timing', ch: 'ch14', tool: 'PrimeTime / Tempus', zh: 'Max Transition、Max Capacitance 與 Noise Glitch 違規全數清零', en: 'Max Transition, Max Capacitance, and Crosstalk Glitch Violations = 0' },
     // Physical & Power Signoff
@@ -32,9 +58,9 @@
     { id: 'sg-14', phase: 'phys', ch: 'ch15', tool: 'Conformal LEC (Post-ECO)', zh: 'Post-Route / Metal-Only ECO 變更完成 Gate-to-Gate LEC 與 STA 重簽', en: 'Post-Route / Metal-Only ECO Verified by Gate-to-Gate LEC & STA Re-Signoff' },
     // Analog, Memory, Packaging & Test
     { id: 'sg-15', phase: 'pkg', ch: 'ch17', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT Corners + Monte Carlo Variation (±3σ/6σ)' },
-    { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Calibre / SRAM Compiler', zh: 'SRAM 陣列 MBIST 冗餘分析與修復（BIRA／BISR）及 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST Redundancy Analysis & Repair (BIRA/BISR) and Read/Write Corner Margins Verified' },
-    { id: 'sg-17', phase: 'pkg', ch: 'ch21', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號完整性、Die-to-Die Skew 與電熱翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew & Electro-Thermal Signoff Clean' },
-    { id: 'sg-18', phase: 'pkg', ch: 'ch22', tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors Delivered' },
+    { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Tessent MemoryBIST / SRAM Compiler', zh: 'SRAM 陣列 MBIST 冗餘分析與修復（BIRA／BISR）及 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST Redundancy Analysis & Repair (BIRA/BISR) and Read/Write Corner Margins Verified' },
+    { id: 'sg-17', phase: 'pkg', ch: 'ch21', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號與電源完整性（SI/PI）、Die-to-Die Skew、電熱與翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew, Electro-Thermal & Warpage Signoff Clean' },
+    { id: 'sg-18', phase: 'pkg', ch: 'ch22', tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors (STIL/WGL) Delivered' },
   ];
 
   const I18N = {
@@ -51,7 +77,7 @@
     },
     en: {
       summaryTitle: 'Tape-Out Signoff Readiness Checklist (18 Mandatory Industry Gates — Click to Expand)',
-      lead: 'Track signoff closure from Front-End Freeze through Timing, Physical/EM, and Packaging. Progress persists locally; click any chapter badge to jump directly to its guide.',
+      lead: 'Track signoff closure from Front-End Freeze through Timing, Physical/EM, and Analog/Packaging. Progress persists locally; click any chapter badge to jump directly to its guide.',
       reset: 'Reset Checks',
       phaseFe: 'Front-End Freeze',
       phaseTiming: 'Timing Signoff',
@@ -117,7 +143,7 @@
     };
 
     const pct = Math.round((checked.size / SIGNOFF_GATES.length) * 100);
-    const wasOpen = Boolean(container.querySelector('#signoff-checklist-drawer[open]'));
+    const wasOpen = isDrawerOpen();
 
     const rowsHtml = SIGNOFF_GATES.map((g) => {
       const isChecked = checked.has(g.id);
@@ -155,6 +181,11 @@
         </div>
       </details>
     `;
+
+    const drawerEl = container.querySelector('#signoff-checklist-drawer');
+    if (drawerEl) {
+      drawerEl.addEventListener('toggle', () => rememberDrawerOpen(drawerEl.open));
+    }
 
     container.querySelectorAll('.sg-checkbox').forEach((cb) => {
       cb.addEventListener('change', () => {

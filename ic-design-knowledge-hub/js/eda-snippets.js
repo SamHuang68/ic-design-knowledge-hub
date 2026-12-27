@@ -123,7 +123,7 @@
         en: 'SystemC TLM-2.0 Blocking Transport (b_transport) HW/SW Co-Sim Transaction',
       },
       caption: {
-        zh: '展示 IEEE 1666 SystemC TLM-2.0 目標端以 b_transport 處理通用交易封包、檢查位址邊界並回傳近似時序延遲。',
+        zh: '展示 IEEE 1666 SystemC TLM-2.0 目標端以 b_transport 處理通用交易封包、檢查位址邊界並回傳標註的時序延遲。',
         en: 'Demonstrates an IEEE 1666 SystemC TLM-2.0 target handling a generic payload in b_transport with bounds checking and annotated timing delay.',
       },
       code: [
@@ -543,7 +543,7 @@
       },
       caption: {
         zh: '以 Accellera Verilog-AMS 透過 @(cross(...)) 逐週期取樣 $rdist_normal 週期抖動並搭配 $bound_step 控制暫態步長，精確模擬鎖相迴路與高速串列收發器之時域隨機抖動。',
-        en: 'Models cycle-to-cycle transient period jitter in Accellera Verilog-AMS using @(cross(...)), $rdist_normal, and $bound_step for mixed-signal PLL and high-speed SerDes time-domain simulation.',
+        en: 'Models random period jitter, sampled once per cycle, in Accellera Verilog-AMS using @(cross(...)), $rdist_normal, and $bound_step for mixed-signal PLL and high-speed SerDes time-domain simulation.',
       },
       code: [
         '// Accellera Verilog-AMS Behavioral VCO with Transient Period Jitter',
@@ -578,8 +578,8 @@
     ch20: {
       format: 'SPICE Netlist (.sp)',
       title: {
-        zh: '6T SRAM 位元單元讀取／保持靜態雜訊邊限 (SNM) 蝴蝶曲線網表 (.sp)',
-        en: '6T SRAM Bitcell Read/Hold Static Noise Margin (SNM) Butterfly SPICE Deck',
+        zh: '6T SRAM 位元單元讀取靜態雜訊邊限 (Read SNM) 蝴蝶曲線網表 (.sp)',
+        en: '6T SRAM Bitcell Read Static Noise Margin (SNM) Butterfly SPICE Deck',
       },
       caption: {
         zh: '斷開 6T SRAM 雙反相器閉迴路並以獨立 VSWEEP 掃描兩側傳輸曲線（VTC），設定讀取偏壓後疊繪蝴蝶曲線以萃取讀取 SNM。',

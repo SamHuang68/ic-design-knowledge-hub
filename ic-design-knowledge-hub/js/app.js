@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.22.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.23.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -108,7 +108,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.22.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.23.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -1143,6 +1143,8 @@
       const qIdx = hashBody.indexOf('?');
       const rawHash = qIdx >= 0 ? hashBody.slice(0, qIdx) : hashBody;
       const hashParams = new URLSearchParams(qIdx >= 0 ? hashBody.slice(qIdx + 1) : '');
+      // A language switch keeps the reader's place, so the URL's in-page target is not replayed
+      const targetParams = pendingReadingAnchor ? new URLSearchParams() : hashParams;
 
       // Defense-in-depth: never let skip-link anchor #app-main hijack active route
       if (rawHash === 'app-main' && hasRenderedOnce) {
@@ -1204,9 +1206,9 @@
             }
           },
         });
-        if (hashParams.get('open') === 'signoff') {
+        if (targetParams.get('open') === 'signoff') {
           hasInPageTarget = true;
-          const chParam = hashParams.get('ch');
+          const chParam = targetParams.get('ch');
           setTimeout(() => {
             const drawer = document.getElementById('signoff-checklist-drawer');
             if (drawer) {
@@ -1220,7 +1222,7 @@
             }
           }, 60);
         } else {
-          const pillarParam = hashParams.get('pillar');
+          const pillarParam = targetParams.get('pillar');
           if (pillarParam && /^P[1-6]$/.test(pillarParam)) {
             hasInPageTarget = true;
             setTimeout(() => {
@@ -1237,7 +1239,7 @@
           (chId) => navigate(chId),
           (stId) => replaceHashQuery('figures', 'stage', stId)
         );
-        const stageParam = hashParams.get('stage');
+        const stageParam = targetParams.get('stage');
         if (stageParam) {
           hasInPageTarget = true;
           setTimeout(() => {
@@ -1251,8 +1253,8 @@
         }
       } else if (viewKey === 'chapter') {
         renderChapterPage(currentRoute);
-        const secParam = hashParams.get('sec');
-        if (!pendingReadingAnchor && (secParam === 'snippet' || secParam === 'case')) {
+        const secParam = targetParams.get('sec');
+        if (secParam === 'snippet' || secParam === 'case') {
           hasInPageTarget = true;
           const targetId = secParam === 'snippet' ? 'ch-sec-snippet' : 'ch-sec-case';
           setTimeout(() => {
@@ -1271,7 +1273,7 @@
           (chId) => navigate(chId),
           (nextTab) => replaceHashQuery('toolchain', 'tab', nextTab)
         );
-        const tcCard = hashParams.get('card');
+        const tcCard = targetParams.get('card');
         if (tcCard) {
           hasInPageTarget = true;
           setTimeout(() => {
