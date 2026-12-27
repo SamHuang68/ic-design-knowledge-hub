@@ -676,6 +676,7 @@
   font-weight: 700;
   color: var(--accent-primary);
   margin: 7px 0;
+  white-space: pre-line;
   word-break: break-word;
 }
 

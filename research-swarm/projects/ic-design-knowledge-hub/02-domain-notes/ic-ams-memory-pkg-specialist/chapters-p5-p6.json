@@ -193,7 +193,7 @@
         {
           "name": "二階 Charge-Pump PLL 自然頻率、阻尼比與積分抖動換算",
           "formula": "omega_n = sqrt(I_cp * K_vco / (2 * pi * N * C_1)),   zeta = (R_1 / 2) * sqrt(I_cp * K_vco * C_1 / (2 * pi * N)),   sigma_t = sqrt(2 * Integral(L(f) df)) / (2 * pi * f_0)",
-          "variables": "I_cp 為 Charge Pump 電流（A）；K_vco 為 VCO 增益（rad/s/V 或換算 Hz/V）；N 為除頻比；R_1、C_1 為迴路濾波器串聯電阻與電容；omega_n 為自然角頻率；zeta 為阻尼比（常設計 0.7–1.0）；L(f) 為單邊帶相位雜訊功率比；f_0 為載波頻率（Hz）；sigma_t 為 RMS 積分抖動（s）。",
+          "variables": "I_cp 為 Charge Pump 電流（A）；K_vco 為 VCO 增益（rad/s/V；若規格以 Hz/V 標示，須先乘以 2 * pi 再代入）；N 為除頻比；R_1、C_1 為迴路濾波器串聯電阻與電容；omega_n 為自然角頻率；zeta 為阻尼比（常設計 0.7–1.0）；L(f) 為單邊帶相位雜訊功率比；f_0 為載波頻率（Hz）；sigma_t 為 RMS 積分抖動（s）。",
           "workedExample": "設 f_ref = 50 MHz、N = 40（f_0 = 2 GHz）、I_cp = 100 uA、K_vco = 2 * pi * 200 MHz/V、C_1 = 20 pF、R_1 = 10 kOhm。代入得 omega_n = sqrt(100e-6 * 2*pi*200e6 / (2*pi * 40 * 20e-12)) ≈ 5.0e6 rad/s（約 796 kHz），zeta = (10e3 / 2) * sqrt(100e-6 * 200e6 * 20e-12 / 40) = 5e3 * 1e-4 = 0.50（偏低，實務上調高 R_1 至約 16 kOhm 使 zeta ≈ 0.8 以抑制峰值抖動）。"
         }
       ],

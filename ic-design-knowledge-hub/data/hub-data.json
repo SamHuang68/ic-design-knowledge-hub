@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.40.0",
+  "version": "2.41.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:27:54.786Z",
+  "generatedUtc": "2026-12-27T12:33:27.011Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -2190,7 +2190,7 @@
           {
             "name": "Synchronous Setup and Hold Timing Inequalities",
             "formula": "Setup: T_clk + T_skew ≥ t_cq,max + t_comb,max + t_setup + T_jitter\nHold:  t_cq,min + t_comb,min ≥ t_hold + T_skew",
-            "variables": "T_clk: clock period (ps); t_cq: flip-flop clock-to-Q delay; t_comb: combinational logic and wire delay; t_setup, t_hold: capture flip-flop setup and hold times; T_skew = T_capture − T_launch (clock arrival difference between capture and launch flops: negative skew tightens Setup, positive skew tightens Hold); T_jitter: cycle-to-cycle clock jitter (exact values are process-node and PDK-dependent).",
+            "variables": "T_clk: clock period (ps); t_cq: flip-flop clock-to-Q delay; t_comb: combinational logic and wire delay; t_setup, t_hold: capture flip-flop setup and hold times; T_skew = T_capture − T_launch (clock arrival difference between capture and launch flops: negative skew tightens Setup, positive skew tightens Hold); T_jitter: clock period jitter (exact values are process-node and PDK-dependent).",
             "workedExample": "Assume a 2 GHz target (T_clk = 500 ps) in an advanced node where slow-corner parameters are t_cq,max = 45 ps, t_setup = 30 ps, and combined adverse negative skew magnitude plus jitter (|T_skew| + T_jitter) equals 55 ps. Available combinational and wire budget is t_comb,max ≤ 500 − 45 − 30 − 55 = 370 ps. At ~25 ps per FO4 gate delay, pipeline depth must stay within ~14 to 15 FO4 levels. For hold at the fast corner, if t_cq,min = 18 ps, t_hold = 15 ps, and positive skew T_skew = +35 ps, a back-to-back flop pair (t_comb,min ≈ 0) yields 18 < 50 (a 32 ps hold violation), requiring delay-buffer insertion."
           },
           {
@@ -4722,7 +4722,7 @@
           {
             "name": "Hold Time Slack Equation (Same-Edge Synchronous Path)",
             "formula": "Hold_Slack = (T_launch_min + T_cq_min + T_comb_min) - (T_capture_max + T_hold + T_uncert_hold)",
-            "variables": "T_launch_min is minimum launch clock latency (ps); T_cq_min and T_comb_min are minimum data propagation delays (ps); T_capture_max is maximum capture clock latency (ps); T_hold is capture flip-flop hold time (ps); T_uncert_hold is hold uncertainty margin (ps, excluding cycle-to-cycle period jitter but including process/modeling guardband). Hold_Slack >= 0 indicates a passing path and is completely independent of T_clk.",
+            "variables": "T_launch_min is minimum launch clock latency (ps); T_cq_min and T_comb_min are minimum data propagation delays (ps); T_capture_max is maximum capture clock latency (ps); T_hold is capture flip-flop hold time (ps); T_uncert_hold is hold uncertainty margin (ps, usually excluding clock period jitter but including process/modeling guardband). Hold_Slack >= 0 indicates a passing path and is completely independent of T_clk.",
             "workedExample": "At a fast corner (FF, High V), a short path (such as adjacent shift-register stages) has T_launch_min = 180 ps, T_cq_min = 28 ps, and T_comb_min = 12 ps, yielding a minimum arrival time of 220 ps. If clock skew pushes T_capture_max to 225 ps with T_hold = 15 ps and T_uncert_hold = 10 ps, the required time is 250 ps, resulting in Hold_Slack = 220 - 250 = -30 ps. Because hold is frequency-independent, silicon cannot be rescued by lowering clock frequency; delay buffers must be inserted in the data path or clock skew must be corrected."
           }
         ],
@@ -5723,7 +5723,7 @@
         {
           "name": "二階 Charge-Pump PLL 自然頻率、阻尼比與積分抖動換算",
           "formula": "omega_n = sqrt(I_cp * K_vco / (2 * pi * N * C_1)),   zeta = (R_1 / 2) * sqrt(I_cp * K_vco * C_1 / (2 * pi * N)),   sigma_t = sqrt(2 * Integral(L(f) df)) / (2 * pi * f_0)",
-          "variables": "I_cp 為 Charge Pump 電流（A）；K_vco 為 VCO 增益（rad/s/V 或換算 Hz/V）；N 為除頻比；R_1、C_1 為迴路濾波器串聯電阻與電容；omega_n 為自然角頻率；zeta 為阻尼比（常設計 0.7–1.0）；L(f) 為單邊帶相位雜訊功率比；f_0 為載波頻率（Hz）；sigma_t 為 RMS 積分抖動（s）。",
+          "variables": "I_cp 為 Charge Pump 電流（A）；K_vco 為 VCO 增益（rad/s/V；若規格以 Hz/V 標示，須先乘以 2 * pi 再代入）；N 為除頻比；R_1、C_1 為迴路濾波器串聯電阻與電容；omega_n 為自然角頻率；zeta 為阻尼比（常設計 0.7–1.0）；L(f) 為單邊帶相位雜訊功率比；f_0 為載波頻率（Hz）；sigma_t 為 RMS 積分抖動（s）。",
           "workedExample": "設 f_ref = 50 MHz、N = 40（f_0 = 2 GHz）、I_cp = 100 uA、K_vco = 2 * pi * 200 MHz/V、C_1 = 20 pF、R_1 = 10 kOhm。代入得 omega_n = sqrt(100e-6 * 2*pi*200e6 / (2*pi * 40 * 20e-12)) ≈ 5.0e6 rad/s（約 796 kHz），zeta = (10e3 / 2) * sqrt(100e-6 * 200e6 * 20e-12 / 40) = 5e3 * 1e-4 = 0.50（偏低，實務上調高 R_1 至約 16 kOhm 使 zeta ≈ 0.8 以抑制峰值抖動）。"
         }
       ],
@@ -5871,7 +5871,7 @@
           {
             "name": "Second-Order Charge-Pump PLL Natural Frequency, Damping Factor, and Integrated Jitter",
             "formula": "omega_n = sqrt(I_cp * K_vco / (2 * pi * N * C_1)),   zeta = (R_1 / 2) * sqrt(I_cp * K_vco * C_1 / (2 * pi * N)),   sigma_t = sqrt(2 * Integral(L(f) df)) / (2 * pi * f_0)",
-            "variables": "I_cp is charge-pump current (A); K_vco is VCO gain (rad/s/V or converted from Hz/V); N is the feedback division ratio; R_1 and C_1 are the loop filter series resistor and capacitor; omega_n is natural angular frequency; zeta is damping factor (typically 0.7-1.0); L(f) is single-sideband phase noise power ratio; f_0 is carrier frequency (Hz); sigma_t is integrated RMS jitter (s).",
+            "variables": "I_cp is charge-pump current (A); K_vco is VCO gain (rad/s/V; multiply a gain specified in Hz/V by 2 * pi before substituting); N is the feedback division ratio; R_1 and C_1 are the loop filter series resistor and capacitor; omega_n is natural angular frequency; zeta is damping factor (typically 0.7-1.0); L(f) is single-sideband phase noise power ratio; f_0 is carrier frequency (Hz); sigma_t is integrated RMS jitter (s).",
             "workedExample": "Given f_ref = 50 MHz, N = 40 (f_0 = 2 GHz), I_cp = 100 uA, K_vco = 2 * pi * 200 MHz/V, C_1 = 20 pF, and R_1 = 10 kOhm: omega_n = sqrt(100e-6 * 2*pi*200e6 / (2*pi * 40 * 20e-12)) ≈ 5.0e6 rad/s (~796 kHz), and zeta = (10e3 / 2) * sqrt(100e-6 * 200e6 * 20e-12 / 40) = 5e3 * 1e-4 = 0.50 (underdamped; in practice R_1 is increased to ~16 kOhm to reach zeta ≈ 0.8 and suppress jitter peaking)."
           }
         ],

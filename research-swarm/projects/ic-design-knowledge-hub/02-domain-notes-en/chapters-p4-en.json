@@ -186,7 +186,7 @@
         {
           "name": "Hold Time Slack Equation (Same-Edge Synchronous Path)",
           "formula": "Hold_Slack = (T_launch_min + T_cq_min + T_comb_min) - (T_capture_max + T_hold + T_uncert_hold)",
-          "variables": "T_launch_min is minimum launch clock latency (ps); T_cq_min and T_comb_min are minimum data propagation delays (ps); T_capture_max is maximum capture clock latency (ps); T_hold is capture flip-flop hold time (ps); T_uncert_hold is hold uncertainty margin (ps, excluding cycle-to-cycle period jitter but including process/modeling guardband). Hold_Slack >= 0 indicates a passing path and is completely independent of T_clk.",
+          "variables": "T_launch_min is minimum launch clock latency (ps); T_cq_min and T_comb_min are minimum data propagation delays (ps); T_capture_max is maximum capture clock latency (ps); T_hold is capture flip-flop hold time (ps); T_uncert_hold is hold uncertainty margin (ps, usually excluding clock period jitter but including process/modeling guardband). Hold_Slack >= 0 indicates a passing path and is completely independent of T_clk.",
           "workedExample": "At a fast corner (FF, High V), a short path (such as adjacent shift-register stages) has T_launch_min = 180 ps, T_cq_min = 28 ps, and T_comb_min = 12 ps, yielding a minimum arrival time of 220 ps. If clock skew pushes T_capture_max to 225 ps with T_hold = 15 ps and T_uncert_hold = 10 ps, the required time is 250 ps, resulting in Hold_Slack = 220 - 250 = -30 ps. Because hold is frequency-independent, silicon cannot be rescued by lowering clock frequency; delay buffers must be inserted in the data path or clock skew must be corrected."
         }
       ],

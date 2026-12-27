@@ -170,7 +170,7 @@
         {
           "name": "Second-Order Charge-Pump PLL Natural Frequency, Damping Factor, and Integrated Jitter",
           "formula": "omega_n = sqrt(I_cp * K_vco / (2 * pi * N * C_1)),   zeta = (R_1 / 2) * sqrt(I_cp * K_vco * C_1 / (2 * pi * N)),   sigma_t = sqrt(2 * Integral(L(f) df)) / (2 * pi * f_0)",
-          "variables": "I_cp is charge-pump current (A); K_vco is VCO gain (rad/s/V or converted from Hz/V); N is the feedback division ratio; R_1 and C_1 are the loop filter series resistor and capacitor; omega_n is natural angular frequency; zeta is damping factor (typically 0.7-1.0); L(f) is single-sideband phase noise power ratio; f_0 is carrier frequency (Hz); sigma_t is integrated RMS jitter (s).",
+          "variables": "I_cp is charge-pump current (A); K_vco is VCO gain (rad/s/V; multiply a gain specified in Hz/V by 2 * pi before substituting); N is the feedback division ratio; R_1 and C_1 are the loop filter series resistor and capacitor; omega_n is natural angular frequency; zeta is damping factor (typically 0.7-1.0); L(f) is single-sideband phase noise power ratio; f_0 is carrier frequency (Hz); sigma_t is integrated RMS jitter (s).",
           "workedExample": "Given f_ref = 50 MHz, N = 40 (f_0 = 2 GHz), I_cp = 100 uA, K_vco = 2 * pi * 200 MHz/V, C_1 = 20 pF, and R_1 = 10 kOhm: omega_n = sqrt(100e-6 * 2*pi*200e6 / (2*pi * 40 * 20e-12)) ≈ 5.0e6 rad/s (~796 kHz), and zeta = (10e3 / 2) * sqrt(100e-6 * 200e6 * 20e-12 / 40) = 5e3 * 1e-4 = 0.50 (underdamped; in practice R_1 is increased to ~16 kOhm to reach zeta ≈ 0.8 and suppress jitter peaking)."
         }
       ],
