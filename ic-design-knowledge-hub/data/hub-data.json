@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.57.0",
+  "version": "2.58.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T14:12:12.952Z",
+  "generatedUtc": "2026-12-27T14:18:21.840Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -1620,7 +1620,7 @@
       "pitfalls": [
         {
           "title": "違反 AXI 通道依賴規則導致系統死結（Deadlock）",
-          "symptom": "系統在低負載測試正常，但在多 Master 併發背壓時隨機卡死，匯流排 Valid 拉高但 Ready 永久不回應。",
+          "symptom": "系統在低負載測試正常，但在多 Master 併發反壓時隨機卡死，匯流排 Valid 拉高但 Ready 永久不回應。",
           "rootCause": "Master 端等待 Slave 的 ARREADY/AWREADY/WREADY 後才拉高對應的 VALID，或等 AWREADY 後才送出 WVALID，違反 AMBA AXI 協議依賴規範；而規範允許 Slave 先等到 AWVALID 與 WVALID 才拉高 AWREADY，兩者相遇即構成循環等待。",
           "prevention": "嚴格遵守 AMBA 規範（Master 不可等待 READY 才拉高 VALID；寫入回應 BVALID 必須於 AW 與最後一筆 W 皆完成後才發出），並於驗證環境掛載標準 Protocol Checker 與 Formal Assertion。"
         },
@@ -2614,7 +2614,7 @@
         "upstreamInputs": [
           "全晶片時脈架構規格（Clock Matrix：各時脈頻率、同源／非同步關係、可調頻範圍）",
           "全晶片重置樹架構（Reset Matrix：上電重置、軟體局部重置與電源域重置拓撲）",
-          "跨時脈介面吞吐量與延遲需求（單控訊號、低頻設定或高頻資料流）",
+          "跨時脈介面吞吐量與延遲需求（單一位元控制訊號、低頻設定或高頻資料流）",
           "目標製程標準元件庫內建之專屬同步正反器（Dedicated Synchronizer Cells）清單"
         ],
         "downstreamOutputs": [
@@ -2636,7 +2636,7 @@
           "explanation": "當非同步輸入在正反器取樣視窗（Setup + Hold 寬度 T_w）內發生電位轉換時，正反器內部交叉耦合反相器會落入中間不穩定平衡點，輸出無法在正常 t_cq 內收斂至合法邏輯 0 或 1，即為亞穩態。物理上無法完全「消滅」亞穩態，只能透過給予足夠的解析時間（Resolution Time, t_r）將其傳播至下游的機率降至可忽略水準。由於平均無故障時間（MTBF）與解析時間呈指數關係，串接兩級（高頻先進製程有時需三級）專屬高增益同步正反器，並嚴格限制兩級之間的繞線延遲，即可將 MTBF 推升至數百年以上。"
         },
         {
-          "heading": "單控訊號與多位元匯流排之 CDC 拓撲準則",
+          "heading": "單一位元控制訊號與多位元匯流排之 CDC 拓撲準則",
           "explanation": "單一位元控制訊號跨時脈域前，必須先於發射端經正反器暫存消除組合毛刺，再進入接收端 2-FF 同步器；若由快時脈跨向慢時脈，脈衝寬度須足夠寬或改採 Toggle/Handshake 機制避免漏採。對於多位元資料匯流排，絕不可對每個位元分別接 2-FF 同步器，否則各條走線延遲差異與亞穩態解析的隨機 0/1 結果會導致不同位元在不同週期到達，產生「資料撕裂（Data Coherency Corruption）」。多位元跨時脈必須採用：低頻寬使用 Multi-Cycle Path（MCP）搭配 Req/Ack 握手（資料穩定鎖存後僅同步單一控制位元），高頻寬串流則採用格雷碼指標之非同步 FIFO（每次指標進位僅 1 位元變化）。"
         },
         {
@@ -3228,11 +3228,11 @@
         },
         {
           "step": "3. SVA 協定與微架構斷言掛載",
-          "detail": "針對介面握手（如 AXI4 VALID/READY 穩定性）、FIFO 上下溢位、仲裁互斥性與單熱編碼（One-Hot）撰寫 SVA 屬性，使用 bind 檔案獨立掛載而不修改可合成 RTL。"
+          "detail": "針對介面握手（如 AXI4 VALID/READY 穩定性）、FIFO 上下溢位、仲裁互斥性與獨熱編碼（One-Hot）撰寫 SVA 屬性，使用 bind 檔案獨立掛載而不修改可合成 RTL。"
         },
         {
           "step": "4. 冒煙測試與定向邊界測試（Smoke & Directed Tests）",
-          "detail": "先執行基本重置、暫存器讀寫與主資料路徑冒煙測試確認環境連通，再針對重置釋放、背壓（Backpressure）、錯誤注入與跨頁邊界撰寫定向測試。"
+          "detail": "先執行基本重置、暫存器讀寫與主資料路徑冒煙測試確認環境連通，再針對重置釋放、反壓（Backpressure）、錯誤注入與跨頁邊界撰寫定向測試。"
         },
         {
           "step": "5. 夜間回歸與 vPlan 追蹤收斂",
@@ -3265,7 +3265,7 @@
       "pitfalls": [
         {
           "title": "空洞通過（Vacuous Pass）掩蓋協定未觸發漏洞",
-          "symptom": "回歸報告顯示所有 SVA 斷言 100% 通過，但在整合測試或矽片上卻發生握手死鎖。",
+          "symptom": "回歸報告顯示所有 SVA 斷言 100% 通過，但在整合測試或矽片上卻發生握手死結。",
           "rootCause": "蘊含運算子（A |-> B）在前提條件 A 從未成立時，依 IEEE 1800 語意會判定為空洞通過（Vacuous Success），導致未曾實際測試到的屬性被誤判為已驗證。",
           "prevention": "為每條關鍵 assert property 搭配對應的 cover property 確認前提條件確實被觸發，並在模擬器開啟非空洞通過統計報告，將零觸發斷言列為簽核阻擋項。"
         },
@@ -3449,7 +3449,7 @@
       "titleZh": "UVM 驗證方法學、約束隨機驗證（CRV）與覆蓋率收斂（Code / Functional Coverage）",
       "titleEn": "UVM Methodology, Constrained-Random Verification, and Coverage Closure",
       "tagline": "以標準化可重用 UVM 元件、約束求解器與覆蓋率導向閉環，系統性探索龐大狀態空間並量化驗證完備度。",
-      "summary": "面對數億電晶體與錯綜複雜的並發互動，人工編寫定向測試已無法覆蓋隱蔽的角案例（Corner Cases）。本章深入探討 IEEE 1800.2 通用驗證方法學（UVM）的元件階層、執行階段同步（Phasing）與交易級建模（TLM）介面，說明如何結合約束隨機驗證（CRV）與暫存器抽象層（RAL）高效生成合法且多樣的壓力激勵，並以程式碼覆蓋率與功能覆蓋率雙軌驅動閉環收斂，建立具備垂直重用能力的企業級驗證架構。",
+      "summary": "面對數億電晶體與錯綜複雜的並發互動，人工編寫定向測試已無法覆蓋隱蔽的邊角案例（Corner Cases）。本章深入探討 IEEE 1800.2 通用驗證方法學（UVM）的元件階層、執行階段同步（Phasing）與交易級建模（TLM）介面，說明如何結合約束隨機驗證（CRV）與暫存器抽象層（RAL）高效生成合法且多樣的壓力激勵，並以程式碼覆蓋率與功能覆蓋率雙軌驅動閉環收斂，建立具備垂直重用能力的企業級驗證架構。",
       "handoff": {
         "upstreamInputs": [
           "已審查之驗證計畫與覆蓋率目標（vPlan & Coverage Targets）",
@@ -3478,7 +3478,7 @@
         },
         {
           "heading": "約束隨機驗證（CRV）與分布權重控管",
-          "explanation": "CRV 透過 SystemVerilog 約束求解器（Constraint Solver）在合法協定與架構邊界內自動生成成千上萬種交易組合，發掘人類工程師未曾設想的並發競爭條件（如快取淘汰同時遭遇匯流排重試）。為防止求解器過度集中於平庸的「中間值」，需搭配 dist 權重分布、solve-before 求解順序控制與分層 Virtual Sequence，刻意拉高邊界值（0、最大值、滿佇列、背壓切換）的出現機率，並保留隨機種子（Random Seed）確保任何失敗皆可百分之百重現。"
+          "explanation": "CRV 透過 SystemVerilog 約束求解器（Constraint Solver）在合法協定與架構邊界內自動生成成千上萬種交易組合，發掘人類工程師未曾設想的並發競爭條件（如快取淘汰同時遭遇匯流排重試）。為防止求解器過度集中於平庸的「中間值」，需搭配 dist 權重分布、solve-before 求解順序控制與分層 Virtual Sequence，刻意拉高邊界值（0、最大值、滿佇列、反壓切換）的出現機率，並保留隨機種子（Random Seed）確保任何失敗皆可百分之百重現。"
         },
         {
           "heading": "雙軌覆蓋率模型與覆蓋率導向閉環（CDV Closure）",
@@ -3546,7 +3546,7 @@
       ],
       "pitfalls": [
         {
-          "title": "過度約束（Over-Constraining）造成無解或角案例盲區",
+          "title": "過度約束（Over-Constraining）造成無解或邊角案例盲區",
           "symptom": "隨機化呼叫回傳失敗（randomize() == 0），或回歸跑了數萬個種子卻始終無法觸發特定邊界狀態。",
           "rootCause": "在基底類別中寫死過多硬約束（Hard Constraint），或不同子類別約束彼此衝突，使求解器將合法但罕見的極端組合完全排除於解空間之外。",
           "prevention": "區分協定必守之硬約束與情境偏好之軟約束（soft constraint），在測試中強制檢查 randomize() 回傳值，並定期檢查 Covergroup 分佈直方圖以偵測隱性偏差。"
@@ -3772,7 +3772,7 @@
           "name": "有限狀態機狀態空間上界與抽象化壓縮比（State-Space Bound）",
           "formula": "|S| <= 2^(N_ff) ;  R_compress = 2^(N_ff_orig - N_ff_abs)",
           "variables": "|S|：設計可達狀態總數上界；N_ff：設計中正反器總位元數；N_ff_orig / N_ff_abs：抽象化前後之正反器位元數；R_compress：狀態空間壓縮倍率。",
-          "workedExample": "某匯流排橋接器含 16 筆 64-bit 資料緩衝區與 32 位元控制狀態，總計 N_ff_orig = 1,056 個正反器，狀態上界達 2^1056，任何模擬或直接模型檢查皆無法窮舉。透過形式驗證抽象化，將資料寬度參數縮減為 2-bit、緩衝區深度縮為 4 筆（保留滿/空/繞回等所有控制邊界），正反器降至 N_ff_abs = 40，狀態空間壓縮達 2^1016 倍，使 SAT/PDR 引擎可於數分鐘內完成無死鎖與資料完整性之完整數學證明。"
+          "workedExample": "某匯流排橋接器含 16 筆 64-bit 資料緩衝區與 32 位元控制狀態，總計 N_ff_orig = 1,056 個正反器，狀態上界達 2^1056，任何模擬或直接模型檢查皆無法窮舉。透過形式驗證抽象化，將資料寬度參數縮減為 2-bit、緩衝區深度縮為 4 筆（保留滿/空/繞回等所有控制邊界），正反器降至 N_ff_abs = 40，狀態空間壓縮達 2^1016 倍，使 SAT/PDR 引擎可於數分鐘內完成無死結與資料完整性之完整數學證明。"
         },
         {
           "name": "組合邏輯等價性驗證之布林可滿足性條件（LEC Miter SAT Condition）",
@@ -3813,10 +3813,10 @@
         },
         {
           "option": "形式屬性驗證（Formal Property Verification, FPV）",
-          "performance": "對控制密集型模組可提供 100% 窮舉證明，迅速發現深層死鎖與安全漏洞",
+          "performance": "對控制密集型模組可提供 100% 窮舉證明，迅速發現深層死結與安全漏洞",
           "power": "求解器對大型運算與記憶體陣列易遇狀態空間爆炸，需高記憶體伺服器",
           "area": "撰寫精準環境假設與抽象模型需具備高度形式驗證專業能力",
-          "bestUseCase": "仲裁器、匯流排協定橋接、安全權限控制、無死鎖/活鎖證明與覆蓋率不可達（UNR）分析"
+          "bestUseCase": "仲裁器、匯流排協定橋接、安全權限控制、無死結/活鎖證明與覆蓋率不可達（UNR）分析"
         },
         {
           "option": "邏輯等價性驗證（Combinational LEC / Sequential SLEC）",
@@ -6301,7 +6301,7 @@
       "handoff": {
         "upstreamInputs": [
           "SoC 記憶體容量與組態清單（Word Depth、Bit Width、Mux Ratio、單/雙埠與電源域）",
-          "Foundry PDK 設計規則手冊（DRM）、DRC/LVS Rule Deck 與 SRAM Bitcell 專屬推送規則（Push Rules）",
+          "Foundry PDK 設計規則手冊（DRM）、DRC/LVS Rule Deck 與 SRAM Bitcell 專屬緊縮設計規則（Push Rules）",
           "系統非揮發性儲存需求（Boot Code、Trimming 校準碼、晶片 ID 與安全金鑰容量）",
           "晶片級 MBIST（Memory BIST）與冗餘修復（Redundancy Repair）介面規格"
         ],
@@ -6357,7 +6357,7 @@
         },
         {
           "step": "2. 周邊電路設計（Decoder、Sense Amp 與 Self-Timed Loop）",
-          "detail": "設計字元線驅動器、低偏移感測放大器（Sense Amplifier）與 Replica Bitline 自定時控制迴路，以追蹤製程與溫度變化並縮短位元線放電功耗。"
+          "detail": "設計字元線驅動器、低偏移感測放大器（Sense Amplifier）與 Replica Bitline 自定時控制迴路，以追蹤製程與溫度變化並降低位元線放電功耗。"
         },
         {
           "step": "3. 極端統計驗證（Importance Sampling / Fast Monte Carlo）",
@@ -7455,7 +7455,7 @@
         },
         {
           "heading": "AI-EDA 的核心突破領域與「生成 vs. 簽核」不可逾越的邊界",
-          "explanation": "AI 技術正深度重塑 EDA 流程：強化學習（RL）與貝氏最佳化已廣泛應用於宏模組擺放（Macro Placement）、數位合成與 P&R 上百個工具旋鈕的自動探索，能在數日內找出超越人工反覆試誤的 PPA 帕累托前沿；圖神經網路（GNN）可於佈線前快速預測繞線擁塞（Congestion）與 IR Drop 熱點；大型語言模型則輔助撰寫測試平台、斷言（SVA）與除錯日誌分析。然而半導體界堅守「AI 負責探索與加速，傳統物理/數學求解器負責最終簽核（Signoff）」鐵律——所有 Tape-out 交付皆須通過確定性工具 100% 驗證，絕不容許機率性幻覺進入光罩。"
+          "explanation": "AI 技術正深度重塑 EDA 流程：強化學習（RL）與貝氏最佳化已廣泛應用於宏模組擺放（Macro Placement）、數位合成與 P&R 上百個工具旋鈕的自動探索，能在數日內找出超越人工反覆試誤的 PPA 帕累托前沿；圖神經網路（GNN）可於詳細繞線前快速預測繞線擁塞（Congestion）與 IR Drop 熱點；大型語言模型則輔助撰寫測試平台、斷言（SVA）與除錯日誌分析。然而半導體界堅守「AI 負責探索與加速，傳統物理/數學求解器負責最終簽核（Signoff）」鐵律——所有 Tape-out 交付皆須通過確定性工具 100% 驗證，絕不容許機率性幻覺進入光罩。"
         },
         {
           "heading": "從單點專才到系統級架構師的 IC 工程師能力地圖",
@@ -7466,7 +7466,7 @@
         {
           "name": "EDA 自動探索之多目標 PPA 綜合效用函數（Scalarized Objective）",
           "formula": "Cost_PPA = w_P * (P / P_ref) + w_T * (WNS_penalty + TNS_penalty) + w_A * (A / A_ref) + w_D * DRC_count",
-          "variables": "Cost_PPA 為 AI-EDA 搜尋引擎最小化之目標函數；w_P、w_T、w_A、w_D 分別為功耗、時序、面積與設計規則違規之權重；P_ref、A_ref 為基準功耗與面積；WNS/TNS 為最差與總負時序裕量懲罰項。",
+          "variables": "Cost_PPA 為 AI-EDA 搜尋引擎最小化之目標函數；w_P、w_T、w_A、w_D 分別為功耗、時序、面積與設計規則違規之權重；P_ref、A_ref 為基準功耗與面積；WNS/TNS 為最差與總負時序裕度懲罰項。",
           "workedExample": "在 200 次自動化 P&R 探索中，某候選配方使功耗降低 8%（P/P_ref = 0.92）、面積縮小 4%（A/A_ref = 0.96）、時序全數收斂（Penalty = 0）且 DRC = 0。設權重 w_P = 0.5、w_A = 0.3、w_T = 0.2，其綜合分數由基準 0.80 優化至 0.5*0.92 + 0.3*0.96 = 0.748，工程師再針對該帕累托最佳點進行最終人工精修與黃金簽核。"
         }
       ],
@@ -7504,7 +7504,7 @@
           "option": "開源 EDA 流程（OpenROAD / Yosys / Verilator / KLayout）",
           "performance": "成熟節點可完整實現 RTL-to-GDS 自動化，但極限 PPA 與先進製程簽核仍遜於商業工具",
           "power": "基礎分析齊全，複雜多域簽核功能仍在演進",
-          "area": "零授權費、高度可客製化與透明演算法接口",
+          "area": "零授權費、高度可客製化與透明演算法介面",
           "bestUseCase": "大學教學、研究原型流片（MPW）、敏捷 RISC-V 實驗與 AI-EDA 演算法研發"
         },
         {

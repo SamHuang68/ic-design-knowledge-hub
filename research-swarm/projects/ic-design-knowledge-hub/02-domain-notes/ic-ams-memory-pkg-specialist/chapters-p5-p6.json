@@ -445,7 +445,7 @@
       "handoff": {
         "upstreamInputs": [
           "SoC 記憶體容量與組態清單（Word Depth、Bit Width、Mux Ratio、單/雙埠與電源域）",
-          "Foundry PDK 設計規則手冊（DRM）、DRC/LVS Rule Deck 與 SRAM Bitcell 專屬推送規則（Push Rules）",
+          "Foundry PDK 設計規則手冊（DRM）、DRC/LVS Rule Deck 與 SRAM Bitcell 專屬緊縮設計規則（Push Rules）",
           "系統非揮發性儲存需求（Boot Code、Trimming 校準碼、晶片 ID 與安全金鑰容量）",
           "晶片級 MBIST（Memory BIST）與冗餘修復（Redundancy Repair）介面規格"
         ],
@@ -492,7 +492,7 @@
         },
         {
           "step": "2. 周邊電路設計（Decoder、Sense Amp 與 Self-Timed Loop）",
-          "detail": "設計字元線驅動器、低偏移感測放大器（Sense Amplifier）與 Replica Bitline 自定時控制迴路，以追蹤製程與溫度變化並縮短位元線放電功耗。"
+          "detail": "設計字元線驅動器、低偏移感測放大器（Sense Amplifier）與 Replica Bitline 自定時控制迴路，以追蹤製程與溫度變化並降低位元線放電功耗。"
         },
         {
           "step": "3. 極端統計驗證（Importance Sampling / Fast Monte Carlo）",
@@ -1034,7 +1034,7 @@
         },
         {
           "heading": "AI-EDA 的核心突破領域與「生成 vs. 簽核」不可逾越的邊界",
-          "explanation": "AI 技術正深度重塑 EDA 流程：強化學習（RL）與貝氏最佳化已廣泛應用於宏模組擺放（Macro Placement）、數位合成與 P&R 上百個工具旋鈕的自動探索，能在數日內找出超越人工反覆試誤的 PPA 帕累托前沿；圖神經網路（GNN）可於佈線前快速預測繞線擁塞（Congestion）與 IR Drop 熱點；大型語言模型則輔助撰寫測試平台、斷言（SVA）與除錯日誌分析。然而半導體界堅守「AI 負責探索與加速，傳統物理/數學求解器負責最終簽核（Signoff）」鐵律——所有 Tape-out 交付皆須通過確定性工具 100% 驗證，絕不容許機率性幻覺進入光罩。"
+          "explanation": "AI 技術正深度重塑 EDA 流程：強化學習（RL）與貝氏最佳化已廣泛應用於宏模組擺放（Macro Placement）、數位合成與 P&R 上百個工具旋鈕的自動探索，能在數日內找出超越人工反覆試誤的 PPA 帕累托前沿；圖神經網路（GNN）可於詳細繞線前快速預測繞線擁塞（Congestion）與 IR Drop 熱點；大型語言模型則輔助撰寫測試平台、斷言（SVA）與除錯日誌分析。然而半導體界堅守「AI 負責探索與加速，傳統物理/數學求解器負責最終簽核（Signoff）」鐵律——所有 Tape-out 交付皆須通過確定性工具 100% 驗證，絕不容許機率性幻覺進入光罩。"
         },
         {
           "heading": "從單點專才到系統級架構師的 IC 工程師能力地圖",
@@ -1045,7 +1045,7 @@
         {
           "name": "EDA 自動探索之多目標 PPA 綜合效用函數（Scalarized Objective）",
           "formula": "Cost_PPA = w_P * (P / P_ref) + w_T * (WNS_penalty + TNS_penalty) + w_A * (A / A_ref) + w_D * DRC_count",
-          "variables": "Cost_PPA 為 AI-EDA 搜尋引擎最小化之目標函數；w_P、w_T、w_A、w_D 分別為功耗、時序、面積與設計規則違規之權重；P_ref、A_ref 為基準功耗與面積；WNS/TNS 為最差與總負時序裕量懲罰項。",
+          "variables": "Cost_PPA 為 AI-EDA 搜尋引擎最小化之目標函數；w_P、w_T、w_A、w_D 分別為功耗、時序、面積與設計規則違規之權重；P_ref、A_ref 為基準功耗與面積；WNS/TNS 為最差與總負時序裕度懲罰項。",
           "workedExample": "在 200 次自動化 P&R 探索中，某候選配方使功耗降低 8%（P/P_ref = 0.92）、面積縮小 4%（A/A_ref = 0.96）、時序全數收斂（Penalty = 0）且 DRC = 0。設權重 w_P = 0.5、w_A = 0.3、w_T = 0.2，其綜合分數由基準 0.80 優化至 0.5*0.92 + 0.3*0.96 = 0.748，工程師再針對該帕累托最佳點進行最終人工精修與黃金簽核。"
         }
       ],
@@ -1083,7 +1083,7 @@
           "option": "開源 EDA 流程（OpenROAD / Yosys / Verilator / KLayout）",
           "performance": "成熟節點可完整實現 RTL-to-GDS 自動化，但極限 PPA 與先進製程簽核仍遜於商業工具",
           "power": "基礎分析齊全，複雜多域簽核功能仍在演進",
-          "area": "零授權費、高度可客製化與透明演算法接口",
+          "area": "零授權費、高度可客製化與透明演算法介面",
           "bestUseCase": "大學教學、研究原型流片（MPW）、敏捷 RISC-V 實驗與 AI-EDA 演算法研發"
         },
         {

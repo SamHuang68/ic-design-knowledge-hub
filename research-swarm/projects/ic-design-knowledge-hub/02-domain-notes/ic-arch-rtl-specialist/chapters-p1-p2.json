@@ -403,7 +403,7 @@
       "pitfalls": [
         {
           "title": "違反 AXI 通道依賴規則導致系統死結（Deadlock）",
-          "symptom": "系統在低負載測試正常，但在多 Master 併發背壓時隨機卡死，匯流排 Valid 拉高但 Ready 永久不回應。",
+          "symptom": "系統在低負載測試正常，但在多 Master 併發反壓時隨機卡死，匯流排 Valid 拉高但 Ready 永久不回應。",
           "rootCause": "Master 端等待 Slave 的 ARREADY/AWREADY/WREADY 後才拉高對應的 VALID，或等 AWREADY 後才送出 WVALID，違反 AMBA AXI 協議依賴規範；而規範允許 Slave 先等到 AWVALID 與 WVALID 才拉高 AWREADY，兩者相遇即構成循環等待。",
           "prevention": "嚴格遵守 AMBA 規範（Master 不可等待 READY 才拉高 VALID；寫入回應 BVALID 必須於 AW 與最後一筆 W 皆完成後才發出），並於驗證環境掛載標準 Protocol Checker 與 Formal Assertion。"
         },
@@ -890,7 +890,7 @@
         "upstreamInputs": [
           "全晶片時脈架構規格（Clock Matrix：各時脈頻率、同源／非同步關係、可調頻範圍）",
           "全晶片重置樹架構（Reset Matrix：上電重置、軟體局部重置與電源域重置拓撲）",
-          "跨時脈介面吞吐量與延遲需求（單控訊號、低頻設定或高頻資料流）",
+          "跨時脈介面吞吐量與延遲需求（單一位元控制訊號、低頻設定或高頻資料流）",
           "目標製程標準元件庫內建之專屬同步正反器（Dedicated Synchronizer Cells）清單"
         ],
         "downstreamOutputs": [
@@ -912,7 +912,7 @@
           "explanation": "當非同步輸入在正反器取樣視窗（Setup + Hold 寬度 T_w）內發生電位轉換時，正反器內部交叉耦合反相器會落入中間不穩定平衡點，輸出無法在正常 t_cq 內收斂至合法邏輯 0 或 1，即為亞穩態。物理上無法完全「消滅」亞穩態，只能透過給予足夠的解析時間（Resolution Time, t_r）將其傳播至下游的機率降至可忽略水準。由於平均無故障時間（MTBF）與解析時間呈指數關係，串接兩級（高頻先進製程有時需三級）專屬高增益同步正反器，並嚴格限制兩級之間的繞線延遲，即可將 MTBF 推升至數百年以上。"
         },
         {
-          "heading": "單控訊號與多位元匯流排之 CDC 拓撲準則",
+          "heading": "單一位元控制訊號與多位元匯流排之 CDC 拓撲準則",
           "explanation": "單一位元控制訊號跨時脈域前，必須先於發射端經正反器暫存消除組合毛刺，再進入接收端 2-FF 同步器；若由快時脈跨向慢時脈，脈衝寬度須足夠寬或改採 Toggle/Handshake 機制避免漏採。對於多位元資料匯流排，絕不可對每個位元分別接 2-FF 同步器，否則各條走線延遲差異與亞穩態解析的隨機 0/1 結果會導致不同位元在不同週期到達，產生「資料撕裂（Data Coherency Corruption）」。多位元跨時脈必須採用：低頻寬使用 Multi-Cycle Path（MCP）搭配 Req/Ack 握手（資料穩定鎖存後僅同步單一控制位元），高頻寬串流則採用格雷碼指標之非同步 FIFO（每次指標進位僅 1 位元變化）。"
         },
         {
