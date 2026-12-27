@@ -12,7 +12,7 @@
   /** @const {!Object<string, !Object<string, string>>} */
   const COPY = {
     zh: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.5.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.6.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
@@ -41,7 +41,7 @@
       rolesTitle: '依工程師角色快速切入',
     },
     en: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.5.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.6.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
@@ -331,8 +331,17 @@
           </div>
         </div>
 
-        <div class="home-hero-art" aria-hidden="true">
-          ${buildHeroSiliconArtSvg()}
+        <div class="home-hero-art">
+          <figure class="home-hero-figure">
+            <img
+              src="./assets/img/hero-silicon-wafer.jpg"
+              alt="${esc(copy.heroTitle)}"
+              class="home-hero-img"
+              width="640"
+              height="360"
+              decoding="async"
+            >
+          </figure>
         </div>
       </section>
     `;
@@ -397,99 +406,204 @@
   }
 
   /**
-   * Renders Band 3: Six-Pillar Visual Chapter Directory + Role-Based Entry Strip.
+   * Builds a single Pillar card inside a Master Domain group.
+   * @param {!Object} meta Pillar metadata entry.
    * @param {!Object<string, string>} copy Localized UI strings.
-   * @param {!Array<!Object>} chapters Chapter dataset list.
-   * @param {string} lang Active language ('zh' | 'en').
+   * @param {!Array<!Object>} chapters Full chapter list.
+   * @param {string} lang Active language ('zh'|'en').
    * @param {!Set<string>} readSet Set of read chapter IDs.
-   * @return {string} Band 3 HTML markup.
+   * @return {string} Pillar card HTML.
    */
-  function renderDirectoryBand(copy, chapters, lang, readSet) {
+  function renderSinglePillarCard(meta, copy, chapters, lang, readSet) {
     const isEn = lang === 'en';
-    const chapterById = {};
-    chapters.forEach((ch) => {
-      chapterById[ch.id] = ch;
-    });
+    const list = chapters.filter((c) => c.pillar === meta.id);
+    const readInPillar = list.filter((c) => readSet.has(c.id)).length;
+    const primaryTitle = isEn ? meta.titleEn : meta.titleZh;
+    const secondaryTitle = isEn ? meta.range : meta.titleEn;
 
-    const pillarCardsHtml = PILLAR_META.map((meta) => {
-      const list = chapters.filter((c) => c.pillar === meta.id);
-      const readInPillar = list.filter((c) => readSet.has(c.id)).length;
-      const primaryTitle = isEn ? meta.titleEn : meta.titleZh;
-      const secondaryTitle = isEn ? meta.range : meta.titleEn;
-
-      const chLinksHtml = list.map((ch) => {
-        const isRead = readSet.has(ch.id);
-        const title = getChapterTitle(ch, lang);
-        const statusAria = isRead ? copy.readDoneAria : copy.readUnreadAria;
-        return `
-          <a href="#${esc(ch.id)}" class="pillar-ch-link ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(ch.id)}">
-            <span class="pillar-ch-dot ${isRead ? 'is-read' : ''}" title="${esc(statusAria)}" aria-label="${esc(statusAria)}"></span>
-            <span class="pillar-ch-num tabular-nums">Ch ${esc(ch.number)}</span>
-            <span class="pillar-ch-title">${esc(title)}</span>
-          </a>
-        `;
-      }).join('');
-
+    const chLinksHtml = list.map((ch) => {
+      const isRead = readSet.has(ch.id);
+      const title = getChapterTitle(ch, lang);
+      const statusAria = isRead ? copy.readDoneAria : copy.readUnreadAria;
       return `
-        <article class="pillar-card" id="pillar-card-${esc(meta.id)}" data-pillar-card="${esc(meta.id)}" style="--pillar-accent:${esc(meta.accent)};--pillar-accent-soft:${esc(meta.accentSoft)};">
-          <div class="pillar-accent-bar" style="background:${esc(meta.accent)};" aria-hidden="true"></div>
-          <div class="pillar-card-head">
-            <div class="pillar-code-row">
-              <span class="pillar-code-badge" style="background:${esc(meta.accentSoft)};color:${esc(meta.accent)};">${esc(meta.id)} · ${esc(meta.range)}</span>
-              <span class="pillar-read-count tabular-nums">${readInPillar} / ${list.length}</span>
-            </div>
-            <h3 class="pillar-card-title">${esc(primaryTitle)}</h3>
-            <div class="pillar-card-sub">${esc(secondaryTitle)}</div>
-            <div class="pillar-eda-badge">
-              <span class="pillar-eda-label">${esc(copy.edaBadgeLabel)}</span>
-              <span class="pillar-eda-tools">${esc(meta.goldenEda)}</span>
-            </div>
-          </div>
-          <div class="pillar-ch-list">
-            ${chLinksHtml}
-          </div>
-        </article>
+        <a href="#${esc(ch.id)}" class="pillar-ch-link ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(ch.id)}">
+          <span class="pillar-ch-dot ${isRead ? 'is-read' : ''}" title="${esc(statusAria)}" aria-label="${esc(statusAria)}"></span>
+          <span class="pillar-ch-num tabular-nums">Ch ${esc(ch.number)}</span>
+          <span class="pillar-ch-title">${esc(title)}</span>
+        </a>
       `;
     }).join('');
 
-    const roleCardsHtml = ROLE_ENTRIES.map((role) => {
-      const title = isEn ? role.titleEn : role.titleZh;
-      const desc = isEn ? role.descEn : role.descZh;
-      const chips = role.chapters.map((chId) => {
-        const ch = chapterById[chId];
-        const num = ch ? ch.number : chId.replace('ch', '');
-        const isRead = readSet.has(chId);
-        return `
-          <button type="button" class="role-ch-chip tabular-nums ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(chId)}">
-            Ch ${esc(num)}
-          </button>
-        `;
-      }).join('');
+    return `
+      <article class="pillar-card" id="pillar-card-${esc(meta.id)}" data-pillar-card="${esc(meta.id)}" style="--pillar-accent:${esc(meta.accent)};--pillar-accent-soft:${esc(meta.accentSoft)};">
+        <div class="pillar-accent-bar" style="background:${esc(meta.accent)};" aria-hidden="true"></div>
+        <div class="pillar-card-head">
+          <div class="pillar-code-row">
+            <span class="pillar-code-badge" style="background:${esc(meta.accentSoft)};color:${esc(meta.accent)};">${esc(meta.id)} · ${esc(meta.range)}</span>
+            <span class="pillar-read-count tabular-nums">${readInPillar} / ${list.length}</span>
+          </div>
+          <h3 class="pillar-card-title">${esc(primaryTitle)}</h3>
+          <div class="pillar-card-sub">${esc(secondaryTitle)}</div>
+          <div class="pillar-eda-badge">
+            <span class="pillar-eda-label">${esc(copy.edaBadgeLabel)}</span>
+            <span class="pillar-eda-tools">${esc(meta.goldenEda)}</span>
+          </div>
+        </div>
+        <div class="pillar-ch-list">
+          ${chLinksHtml}
+        </div>
+      </article>
+    `;
+  }
+
+  /**
+   * Renders the Re-Grouped Three Master Silicon Engineering Domains with bespoke
+   * editorial illustrations, domain filter bar, and grouped Pillar/Chapter cards.
+   * @param {!Object<string, string>} copy Localized UI strings.
+   * @param {!Array<!Object>} chapters Chapter dataset list.
+   * @param {string} lang Active language ('zh'|'en').
+   * @param {!Set<string>} readSet Set of read chapter IDs.
+   * @return {string} Domain-grouped directory HTML.
+   */
+  function renderDomainGroupsBand(copy, chapters, lang, readSet) {
+    const isEn = lang === 'en';
+    const pillarById = {};
+    PILLAR_META.forEach((p) => { pillarById[p.id] = p; });
+
+    const domains = [
+      {
+        id: 'frontend',
+        code: isEn ? 'Domain I · Front-End & Verification' : '領域一 · 前端架構、RTL 與驗證',
+        title: isEn ? 'Architecture, Synthesizable RTL, Verification & DFT' : '製程架構、RTL 設計、驗證閉環與可測性',
+        summary: isEn
+          ? 'Covers Ch 01–12 across CMOS/GAA physics, SoC microarchitecture, synthesizable SystemVerilog, CDC/UPF low-power intent, UVM/SVA, Formal LEC, and Scan ATPG.'
+          : '統整 Ch 01–12：涵蓋 FinFET/GAA 製程物理、SoC 微架構、可合成 SystemVerilog RTL、CDC/UPF 低功耗意圖、UVM/SVA 驗證、Formal LEC 與 Scan ATPG。',
+        img: './assets/img/domain-frontend-rtl.jpg',
+        alt: isEn ? 'Isometric silicon logic datapath, clock tree and digital waveforms' : '前端矽邏輯資料路徑、時脈樹與數位驗證波形等角剖面視覺圖',
+        pillars: ['P1', 'P2', 'P3'],
+        cols: 3,
+        links: [
+          { label: isEn ? 'Front-End EDA Stack' : '前端 EDA 工具鏈', route: 'toolchain', subtab: 'frontend' },
+          { label: isEn ? 'Stage Figures 01–05' : '前端階段圖 01–05', route: 'figures' },
+          { label: isEn ? 'CMOS Power Calc' : 'CMOS 功耗計算器', route: 'calculators' },
+        ],
+      },
+      {
+        id: 'backend',
+        code: isEn ? 'Domain II · Physical Implementation & Signoff' : '領域二 · 後端實體實現、時序與先進簽核',
+        title: isEn ? 'Synthesis, MCMM STA, Place & Route & Advanced-Node Gates' : '邏輯合成、MCMM 時序、P&R 實體繞線與先進製程門禁',
+        summary: isEn
+          ? 'Covers Ch 13–16 plus 6 mandatory <=7nm / GAA / 2nm BSPDN signoff gates: SDC constraints, PrimeTime STA/SI, CTS & BEOL routing, Calibre DRC/LVS, and Dynamic IR/EM.'
+          : '統整 Ch 13–16 與先進製程 6 項強制門禁（<=7nm / GAA / 2nm BSPDN）：從 SDC 約束、PrimeTime STA/SI、CTS 與多層金屬繞線到 Calibre DRC/LVS 與動態 IR/EM 簽核。',
+        img: './assets/img/domain-backend-signoff.jpg',
+        alt: isEn ? 'Isometric GAA transistor and multi-layer copper BEOL metal stack' : 'GAA 奈米片電晶體與多層銅金屬繞線堆疊等角剖面視覺圖',
+        pillars: ['P4'],
+        cols: 2,
+        extraCard: `
+          <article class="pillar-card adv-domain-card">
+            <div class="pillar-accent-bar" style="background:#992323;" aria-hidden="true"></div>
+            <div class="pillar-card-head">
+              <div class="pillar-code-row">
+                <span class="pillar-code-badge" style="background:#FBEAEA;color:#992323;">${isEn ? 'ADV · <=7nm / 2nm / 3D-IC' : '先進門禁 · <=7nm / 2nm / 3D-IC'}</span>
+                <span class="pillar-read-count tabular-nums">6 Gates</span>
+              </div>
+              <h3 class="pillar-card-title">${isEn ? 'Mandatory Advanced-Node Signoff Escalations' : '先進製程必跑六大追加簽核門禁'}</h3>
+              <div class="pillar-card-sub">${isEn ? 'Extra EDA checks required beyond mature 28nm+ flows' : '相較 28nm 成熟製程必須額外加跑的關鍵檢查與工具'}</div>
+            </div>
+            <ul class="adv-gate-mini-list">
+              <li><strong>EUV / MPT LFD</strong> — ${isEn ? 'Multi-patterning coloring & lithography hotspot signoff' : '多重曝光分色與微影熱點檢查'}</li>
+              <li><strong>POCV / LVF / SHE</strong> — ${isEn ? 'Statistical variation & self-heating timing closure' : '統計變異時序與電晶體自熱效應'}</li>
+              <li><strong>IR-Aware STA &amp; BSPDN</strong> — ${isEn ? 'Dynamic voltage drop & backside power grid signoff' : '動態壓降時序連動與背面供電網路'}</li>
+              <li><strong>Calibre PERC</strong> — ${isEn ? 'Reliability, ESD clamp topology & point-to-point resistance' : 'ESD 放電路徑拓撲與可靠度簽核'}</li>
+              <li><strong>UPF Formal &amp; 3D Thermal</strong> — ${isEn ? 'Multi-domain power intent & multi-die thermal warpage' : '多電源域形式驗證與 3D-IC 熱翹曲'}</li>
+            </ul>
+            <div class="adv-card-foot">
+              <button type="button" class="btn-outline" data-home-open-route="toolchain" data-home-subtab="advanced">
+                ${isEn ? 'Open 28nm -> 2nm Escalation Matrix' : '檢視 28nm → 2nm 演進矩陣'} &rarr;
+              </button>
+            </div>
+          </article>
+        `,
+        links: [
+          { label: isEn ? 'Back-End EDA Stack' : '後端 EDA 工具鏈', route: 'toolchain', subtab: 'backend' },
+          { label: isEn ? 'Advanced-Node Gates' : '先進製程 6 門禁', route: 'toolchain', subtab: 'advanced' },
+          { label: isEn ? 'STA / RC Calculators' : 'STA / RC 計算器', route: 'calculators' },
+        ],
+      },
+      {
+        id: 'silicon',
+        code: isEn ? 'Domain III · Analog, Memory & Silicon Bring-Up' : '領域三 · 類比、記憶體、先進封裝與量產',
+        title: isEn ? 'Analog/AMS, 6T SRAM, 2.5D CoWoS & ATE Yield Bring-Up' : '類比混合訊號、6T SRAM、2.5D CoWoS 封裝與矽驗證良率',
+        summary: isEn
+          ? 'Covers Ch 17–24: Op-Amp/PLL/ADC/SerDes custom design, Common-Centroid layout, SRAM/eNVM arrays, UCIe/CoWoS 2.5D/3D-IC packaging, ATE STIL patterns, and Shmoo yield ramp.'
+          : '統整 Ch 17–24：涵蓋 Op-Amp/PLL/ADC/SerDes 類比設計、共質心匹配佈局、SRAM/eNVM 記憶體、UCIe/CoWoS 2.5D/3D-IC 先進封裝、ATE 測試與 Shmoo 良率爬升。',
+        img: './assets/img/domain-analog-cowos.jpg',
+        alt: isEn ? 'Isometric 2.5D CoWoS silicon interposer with HBM stacks and analog probe' : '2.5D CoWoS 矽中介層、HBM 堆疊與類比探針量測等角剖面視覺圖',
+        pillars: ['P5', 'P6'],
+        cols: 2,
+        links: [
+          { label: isEn ? 'Analog & 3D-IC Tools' : '類比與封裝工具', route: 'toolchain', subtab: 'backend' },
+          { label: isEn ? 'ADC / Yield Calculators' : 'ADC / 良率計算器', route: 'calculators' },
+          { label: isEn ? '72 Bilingual Terms' : '72 筆雙語術語表', route: 'glossary' },
+        ],
+      },
+    ];
+
+    const filterBtns = [
+      { key: 'all', label: isEn ? 'All 3 Domains (24 Ch)' : '全部三大領域（24 章）' },
+      { key: 'frontend', label: isEn ? 'I. Front-End & Verif (01–12)' : 'I. 前端架構與驗證（01–12）' },
+      { key: 'backend', label: isEn ? 'II. Back-End & Signoff (13–16)' : 'II. 後端實體與簽核（13–16）' },
+      { key: 'silicon', label: isEn ? 'III. Analog, CoWoS & ATE (17–24)' : 'III. 類比、封裝與量產（17–24）' },
+    ];
+
+    const domainSectionsHtml = domains.map((d) => {
+      const cardsHtml = d.pillars
+        .map((pid) => (pillarById[pid] ? renderSinglePillarCard(pillarById[pid], copy, chapters, lang, readSet) : ''))
+        .join('') + (d.extraCard || '');
+
+      const linksHtml = d.links.map((lk) => `
+        <button type="button" class="domain-quick-link" data-home-open-route="${esc(lk.route)}" ${lk.subtab ? `data-home-subtab="${esc(lk.subtab)}"` : ''}>
+          ${esc(lk.label)} &rarr;
+        </button>
+      `).join('');
 
       return `
-        <div class="role-entry-card" style="--role-accent:${esc(role.accent)};">
-          <div class="role-entry-head">
-            <span class="role-entry-tag" style="color:${esc(role.accent)};">${esc(role.tag)}</span>
-            <h3 class="role-entry-title">${esc(title)}</h3>
+        <div class="domain-group-block" data-domain-group="${esc(d.id)}">
+          <div class="domain-visual-header">
+            <div class="domain-visual-copy">
+              <div class="domain-code-line">${esc(d.code)}</div>
+              <h3 class="domain-visual-title">${esc(d.title)}</h3>
+              <p class="domain-visual-summary">${esc(d.summary)}</p>
+              <div class="domain-links-row">${linksHtml}</div>
+            </div>
+            <figure class="domain-visual-media">
+              <img src="${esc(d.img)}" alt="${esc(d.alt)}" class="domain-visual-img" width="640" height="360" loading="lazy" decoding="async">
+            </figure>
           </div>
-          <p class="role-entry-desc">${esc(desc)}</p>
-          <div class="role-chip-row">${chips}</div>
+          <div class="domain-pillars-grid cols-${d.cols}">
+            ${cardsHtml}
+          </div>
         </div>
       `;
     }).join('');
 
     return `
-      <section class="pillar-directory-section" aria-labelledby="home-dir-title">
+      <section class="domains-atlas-section" aria-labelledby="home-domains-title">
         <div class="section-header compact-header">
           <div>
-            <span class="eyebrow">${esc(copy.dirEyebrow)}</span>
-            <h2 id="home-dir-title" class="section-title">${esc(copy.dirTitle)}</h2>
-            <p class="section-subtitle">${esc(copy.dirLead)}</p>
+            <h2 id="home-domains-title" class="section-title">${isEn ? 'Knowledge Architecture by Three Engineering Domains' : '依三大矽工程領域重組之知識圖譜'}</h2>
+            <p class="section-subtitle">${isEn ? 'All 6 pillars and 24 chapters organized by real silicon team boundaries—paired with cleanroom visual schematics and direct EDA tool links.' : '依實際 IC 設計團隊分工將 6 大支柱與 24 章重組為三大核心領域，每區皆配對專屬矽工程視覺圖、對應 EDA 工具鏈與計算器入口。'}</p>
           </div>
         </div>
 
-        <div class="pillar-directory-grid">
-          ${pillarCardsHtml}
+        <div class="domain-filter-bar" role="group" aria-label="${isEn ? 'Filter engineering domains' : '篩選工程領域'}">
+          ${filterBtns.map((b, i) => `
+            <button type="button" class="filter-btn" data-domain-filter="${b.key}" aria-pressed="${i === 0 ? 'true' : 'false'}">${esc(b.label)}</button>
+          `).join('')}
+        </div>
+
+        <div class="domains-stack">
+          ${domainSectionsHtml}
         </div>
       </section>
     `;
@@ -497,11 +611,16 @@
 
   /**
    * Smoothly scrolls to a pillar card and briefly applies a highlight state.
+   * Ensures all domain groups are visible if a domain filter was active.
    * @param {!HTMLElement} root Home view container element.
    * @param {string} pillarId Pillar identifier ('P1'..'P6').
    */
   function focusPillarCard(root, pillarId) {
     if (!pillarId) return;
+    root.querySelectorAll('[data-domain-group]').forEach((el) => { el.hidden = false; });
+    root.querySelectorAll('[data-domain-filter]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-domain-filter') === 'all' ? 'true' : 'false');
+    });
     const card = root.querySelector(`[data-pillar-card="${pillarId}"]`);
     if (!card) return;
     root.querySelectorAll('.pillar-card.is-highlighted').forEach((el) => {
@@ -562,54 +681,30 @@
     const readCount = chapters.filter((c) => safeReadSet.has(c.id)).length;
 
     const stageSectionHead = '<section class="stage-fig-section"><div id="home-stage-figures-box"></div></section>';
-
-    const roleTracks = safeLang === 'en'
-      ? [
-          { tag: 'TRACK 1 · FRONT-END', title: 'RTL, Verification & DFT Engineer', desc: 'Microarchitecture, SystemVerilog RTL, CDC/UPF, UVM/SVA, Formal LEC, and Scan ATPG.', ch: 'ch06', pills: ['ch05', 'ch06', 'ch07', 'ch10', 'ch12'] },
-          { tag: 'TRACK 2 · BACK-END', title: 'Synthesis, STA, P&R & Signoff Engineer', desc: 'SDC constraints, MCMM STA, floorplan/CTS/route, Calibre DRC/LVS, IR Drop/EM, and ECO.', ch: 'ch14', pills: ['ch13', 'ch14', 'ch15', 'ch16', 'ch17'] },
-          { tag: 'TRACK 3 · AMS & 3D-IC', title: 'Analog, Memory & Packaging Engineer', desc: 'MOSFET/GAA physics, op-amp/PLL/SerDes, 6T SRAM, CoWoS 2.5D/3D-IC, and ATE bring-up.', ch: 'ch20', pills: ['ch02', 'ch20', 'ch21', 'ch23', 'ch24'] },
-        ]
-      : [
-          { tag: '軌道 1 · 前端設計與驗證', title: 'RTL、驗證與 DFT 工程師', desc: '涵蓋微架構、SystemVerilog RTL、CDC/UPF、UVM/SVA、Formal LEC 與 Scan ATPG。', ch: 'ch06', pills: ['ch05', 'ch06', 'ch07', 'ch10', 'ch12'] },
-          { tag: '軌道 2 · 後端實體與簽核', title: '合成、STA、P&R 與簽核工程師', desc: '涵蓋 SDC 約束、MCMM STA、佈局與繞線、Calibre DRC/LVS、IR Drop/EM 與 ECO。', ch: 'ch14', pills: ['ch13', 'ch14', 'ch15', 'ch16', 'ch17'] },
-          { tag: '軌道 3 · 類比／記憶體／封裝', title: '類比、SRAM 與先進封裝工程師', desc: '涵蓋 FinFET/GAA 物理、放大器/PLL/SerDes、6T SRAM、CoWoS 2.5D/3D-IC 與量產測試。', ch: 'ch20', pills: ['ch02', 'ch20', 'ch21', 'ch23', 'ch24'] },
-        ];
-
-    const roleTrackHtml = `
-      <section class="role-tracks-section" aria-label="${safeLang === 'en' ? 'Role-based engineering reference tracks' : '角色導向工程閱讀軌道'}">
-        <div class="section-header compact-header">
-          <div>
-            <span class="eyebrow">ROLE-BASED REFERENCE TRACKS</span>
-            <h2 class="section-title">${safeLang === 'en' ? 'Start by Engineering Role' : '依工程角色快速切入'}</h2>
-          </div>
-        </div>
-        <div class="role-tracks-grid">
-          ${roleTracks.map((tr) => `
-            <article class="role-track-card">
-              <span class="badge badge-core">${esc(tr.tag)}</span>
-              <h3>${esc(tr.title)}</h3>
-              <p>${esc(tr.desc)}</p>
-              <div class="role-track-pills">
-                ${tr.pills.map((cid) => `<button type="button" class="tc-ch-chip" data-home-open-ch="${cid}">${cid.toUpperCase()}</button>`).join('')}
-              </div>
-            </article>
-          `).join('')}
-        </div>
-      </section>
-    `;
-
     const signoffMountHtml = '<section class="home-signoff-section"><div id="home-signoff-checklist-box"></div></section>';
 
     container.innerHTML = `
       <div class="view-container home-atlas-container">
         ${renderHeroBand(copy, counts)}
         ${renderAtlasBand(copy, readCount, chapters.length || 24)}
-        ${roleTrackHtml}
+        ${renderDomainGroupsBand(copy, chapters, safeLang, safeReadSet)}
         ${stageSectionHead}
-        ${renderDirectoryBand(copy, chapters, safeLang, safeReadSet)}
         ${signoffMountHtml}
       </div>
     `;
+
+    // Bind 3-Domain filter bar
+    container.querySelectorAll('[data-domain-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-domain-filter') || 'all';
+        container.querySelectorAll('[data-domain-filter]').forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        container.querySelectorAll('[data-domain-group]').forEach((grp) => {
+          grp.hidden = key !== 'all' && grp.getAttribute('data-domain-group') !== key;
+        });
+      });
+    });
 
     const signoffBox = container.querySelector('#home-signoff-checklist-box');
     if (signoffBox && global.IcSignoffChecklist && typeof global.IcSignoffChecklist.mount === 'function') {

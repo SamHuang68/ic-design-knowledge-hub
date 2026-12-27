@@ -192,9 +192,31 @@
 
 .home-hero-art {
   min-width: 0;
-  max-width: 400px;
+  max-width: 520px;
   justify-self: end;
   width: 100%;
+}
+
+.home-hero-figure {
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.home-hero-img,
+.domain-visual-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+[data-theme="litho-amber"] .home-hero-img,
+[data-theme="litho-amber"] .domain-visual-img {
+  filter: sepia(0.14) saturate(0.95) brightness(0.98);
 }
 
 .home-hero-svg {
@@ -667,6 +689,145 @@
   color: var(--accent-primary);
 }
 
+/* ---------- Three Master Silicon Engineering Domains (v2.6.0) ---------- */
+.domains-atlas-section {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.domain-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.domains-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.domain-group-block {
+  padding-top: 28px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.domain-group-block:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.domain-visual-header {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.domain-visual-copy {
+  min-width: 0;
+}
+
+.domain-code-line {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--accent-primary);
+  margin-bottom: 6px;
+}
+
+.domain-visual-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.domain-visual-summary {
+  margin: 0 0 14px;
+  max-width: 64ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.domain-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+}
+
+.domain-quick-link {
+  border: 0;
+  background: none;
+  padding: 0 14px 0 0;
+  margin-right: 14px;
+  border-right: 1px solid var(--border-strong);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.domain-quick-link:last-child {
+  border-right: 0;
+  margin-right: 0;
+}
+
+.domain-quick-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.domain-visual-media {
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.domain-pillars-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.domain-pillars-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.domain-pillars-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.adv-gate-mini-list {
+  margin: 6px 0 0;
+  padding: 10px 0 0 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.adv-gate-mini-list strong {
+  color: var(--text-primary);
+}
+
+.adv-card-foot {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
 /* ---------- Toolchain & Calculators: cleaner visual hierarchy ---------- */
 .tc-card {
   padding: 20px 22px;
@@ -723,6 +884,17 @@
 }
 
 @media (max-width: 1024px) {
+  .domain-visual-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .domain-pillars-grid.cols-3,
+  .domain-pillars-grid.cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .app-sidebar {
     transform: translateX(-105%);
     visibility: hidden;
