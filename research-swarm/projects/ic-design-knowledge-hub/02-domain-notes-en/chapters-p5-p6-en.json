@@ -73,7 +73,7 @@
       "tradeoffs": [
         {
           "option": "Telescopic Cascode Op-Amp",
-          "performance": "High speed, low noise, and high single-stage gain without extra non-dominant poles",
+          "performance": "High speed, low noise, and high single-stage gain without the low-frequency non-dominant pole of a second stage",
           "power": "Lowest (single primary current branch)",
           "area": "Small (no large compensation capacitor required)",
           "bestUseCase": "High-speed, low-noise switched-capacitor circuits or ADC inter-stage amplifiers with controlled output swing"

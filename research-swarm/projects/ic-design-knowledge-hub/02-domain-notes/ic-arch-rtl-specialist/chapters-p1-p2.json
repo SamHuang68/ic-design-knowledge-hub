@@ -290,7 +290,7 @@
           "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Morgan Kaufmann, 2017."
         },
         {
-          "tier": "E2",
+          "tier": "E1",
           "citation": "S. Williams, A. Waterman, and D. Patterson, 'Roofline: An Insightful Visual Performance Model for Multicore Architectures,' Communications of the ACM, vol. 52, no. 4, pp. 65-76, 2009."
         },
         {
@@ -1014,7 +1014,7 @@
       },
       "references": [
         {
-          "tier": "E2",
+          "tier": "E3",
           "citation": "C. E. Cummings, 'Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog,' SNUG Boston, 2008."
         },
         {
@@ -1023,7 +1023,7 @@
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Synchronizers and Arbiters), Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Sequential Circuit Design: Synchronizers), Addison-Wesley, 2010."
         }
       ]
     },

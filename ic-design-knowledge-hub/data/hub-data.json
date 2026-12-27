@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.25.0",
+  "version": "2.26.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T10:35:47.775Z",
+  "generatedUtc": "2026-12-27T10:43:26.207Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -507,7 +507,7 @@
           ".svrf",
           ".tvf",
           ".cdl",
-          ".rve"
+          "DRC Results DB / SVDB (Calibre RVE)"
         ],
         "confidence": "高",
         "sources": [
@@ -1328,7 +1328,7 @@
           "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Morgan Kaufmann, 2017."
         },
         {
-          "tier": "E2",
+          "tier": "E1",
           "citation": "S. Williams, A. Waterman, and D. Patterson, 'Roofline: An Insightful Visual Performance Model for Multicore Architectures,' Communications of the ACM, vol. 52, no. 4, pp. 65-76, 2009."
         },
         {
@@ -2689,7 +2689,7 @@
       },
       "references": [
         {
-          "tier": "E2",
+          "tier": "E3",
           "citation": "C. E. Cummings, 'Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog,' SNUG Boston, 2008."
         },
         {
@@ -2698,7 +2698,7 @@
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Synchronizers and Arbiters), Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Sequential Circuit Design: Synchronizers), Addison-Wesley, 2010."
         }
       ],
       "en": {
@@ -4100,7 +4100,7 @@
         },
         {
           "tier": "E2",
-          "citation": "Michael L. Bushnell & Vishwani D. Agrawal, Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer."
+          "citation": "Michael L. Bushnell & Vishwani D. Agrawal, Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer, 2000."
         }
       ],
       "en": {
@@ -4949,7 +4949,7 @@
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 6 Interconnect; Ch. 13 Power & Clock Distribution)."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 6 Interconnect; Ch. 13 Special-Purpose Subsystems: Power Distribution & Clocks)."
         },
         {
           "tier": "E3",
@@ -5464,7 +5464,7 @@
       "tradeoffs": [
         {
           "option": "Telescopic Cascode Op-Amp",
-          "performance": "高速度、低雜訊、單級高增益（免額外次極點）",
+          "performance": "高速度、低雜訊、單級高增益（無第二級帶來的低頻次極點）",
           "power": "最低（僅一條主電流支路）",
           "area": "小（無需大型補償電容）",
           "bestUseCase": "高速、低雜訊且輸出電壓擺幅需求受控的開關電容電路或 ADC 級間放大器"
@@ -5612,7 +5612,7 @@
         "tradeoffs": [
           {
             "option": "Telescopic Cascode Op-Amp",
-            "performance": "High speed, low noise, and high single-stage gain without extra non-dominant poles",
+            "performance": "High speed, low noise, and high single-stage gain without the low-frequency non-dominant pole of a second stage",
             "power": "Lowest (single primary current branch)",
             "area": "Small (no large compensation capacitor required)",
             "bestUseCase": "High-speed, low-noise switched-capacitor circuits or ADC inter-stage amplifiers with controlled output swing"
@@ -7505,7 +7505,7 @@
           "citation": "Ajayi, T., et al., Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project, Proc. 56th Annual Design Automation Conference (DAC), 2019."
         },
         {
-          "tier": "E2",
+          "tier": "E1",
           "citation": "Mirhoseini, A., et al., A Graph Placement Methodology for Fast Chip Design, Nature, Vol. 594, pp. 207–212, 2021."
         },
         {

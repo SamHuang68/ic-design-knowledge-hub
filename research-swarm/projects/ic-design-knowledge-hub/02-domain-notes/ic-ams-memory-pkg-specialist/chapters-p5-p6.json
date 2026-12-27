@@ -78,7 +78,7 @@
       "tradeoffs": [
         {
           "option": "Telescopic Cascode Op-Amp",
-          "performance": "高速度、低雜訊、單級高增益（免額外次極點）",
+          "performance": "高速度、低雜訊、單級高增益（無第二級帶來的低頻次極點）",
           "power": "最低（僅一條主電流支路）",
           "area": "小（無需大型補償電容）",
           "bestUseCase": "高速、低雜訊且輸出電壓擺幅需求受控的開關電容電路或 ADC 級間放大器"
@@ -1133,7 +1133,7 @@
           "citation": "Ajayi, T., et al., Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project, Proc. 56th Annual Design Automation Conference (DAC), 2019."
         },
         {
-          "tier": "E2",
+          "tier": "E1",
           "citation": "Mirhoseini, A., et al., A Graph Placement Methodology for Fast Chip Design, Nature, Vol. 594, pp. 207–212, 2021."
         },
         {

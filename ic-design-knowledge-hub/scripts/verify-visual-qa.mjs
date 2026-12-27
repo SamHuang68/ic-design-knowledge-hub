@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.25.0.
+ * for IC Design Knowledge Hub v2.26.0.
  */
 
 import fs from 'node:fs';
@@ -44,10 +44,22 @@ function main() {
     [{ step: '1. Arch', detail: 'd' }],
     'en'
   ).includes('<svg');
-  const ppaOk = sandbox.IcDiagrams.renderPpaBars(
-    [{ option: 'Opt A', performance: 'High', power: 'Low', area: 'Medium' }],
+  // Bars must follow the stated level (low < moderate < high) and skip free-form sentences
+  const ppaHtml = sandbox.IcDiagrams.renderPpaBars(
+    [
+      { option: 'Opt A', performance: '高頻設計', power: '低（說明）', area: '小' },
+      { option: 'Opt B', performance: '面積小', power: '中等', area: '見說明' },
+      { option: 'Opt C', performance: '延遲低', power: '極高，說明', area: '大（說明）' },
+    ],
     'en'
-  ).includes('ppa-vis-card');
+  );
+  const ppaWidths = (cls) => Array.from(ppaHtml.matchAll(new RegExp(`${cls}" style="width:(\\d+)%`, 'g')), (m) => Number(m[1]));
+  const ppaPower = ppaWidths('ppa-pwr');
+  const ppaOk = ppaHtml.includes('ppa-vis-card')
+    && ppaWidths('ppa-perf').length === 0
+    && ppaWidths('ppa-area').length === 2
+    && ppaPower.length === 3 && ppaPower[0] < ppaPower[1] && ppaPower[1] < ppaPower[2]
+    && !/\p{Script=Han}/u.test(ppaHtml);
 
   // 2b. Verify all 10 Stage Example Figures in ZH & EN (zero Han in EN)
   const feZh = sandbox.IcStageFiguresFE.getStages('zh');

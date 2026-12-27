@@ -49,7 +49,7 @@
 ### Stage 4：實體驗證與可製造性簽核（DRC / LVS / PERC / DFM）
 - **對應章節**：`ch16`、`ch20`、`ch24`
 - **黃金標準**：Siemens EDA Calibre（nmDRC、nmLVS、PERC、YieldEnhancer / SmartFill）（信心：高）
-- **核心交付產物**：`.gds`、`.oasis`、`.svrf`、`.tvf`、`.cdl`、`.rve`
+- **核心交付產物**：`.gds`、`.oasis`、`.svrf`、`.tvf`、`.cdl`、`DRC Results DB / SVDB (Calibre RVE)`
 - **業界主導機制**：
   - [Siemens EDA Calibre](https://www.siemens.com/en-us/products/ic/calibre-design/physical-verification/) 是整個 IC 設計工具鏈中「最接近單一壟斷」的簽核關卡。其難以撼動的護城河在於 **Foundry Golden Rule Deck 生態**：TSMC 等主流代工廠將所有先進幾何限制、多重曝光（SAQP）、CMP 金屬密度填補規則與元件辨識邏輯，優先以 Calibre 專屬的 [SVRF（Standard Verification Rule Format）與 TVF](https://blogs.sw.siemens.com/calibre/2025/10/30/design-rule-checking-guide/) 編寫並加密發布。
   - 在靜電放電（ESD）與閂鎖效應（Latch-Up）等可靠度檢查上，[Calibre PERC](https://www.siemens.com/en-us/products/ic/calibre-design/reliability-verification/perc/) 亦為 TSMC 認證的標準引擎，並透過 [Calibre RealTime Custom](https://resources.sw.siemens.com/en-US/technical-paper-calibre-realtime-custom-drc-places-signoff-verification-into-the-custom-ic/) 直接嵌入 Virtuoso 等編輯器實現即時 DRC 檢查。

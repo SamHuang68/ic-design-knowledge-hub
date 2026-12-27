@@ -116,7 +116,7 @@
         "siemens": "Calibre nmDRC, Calibre nmLVS, Calibre PERC, Calibre RealTime Custom, Calibre SmartFill",
         "otherOpen": "KLayout (DRC/LVS scripting), Magic (DRC), Netgen (LVS)"
       },
-      "keyArtifacts": [".gds", ".oasis", ".svrf", ".tvf", ".cdl", ".rve"],
+      "keyArtifacts": [".gds", ".oasis", ".svrf", ".tvf", ".cdl", "DRC Results DB / SVDB (Calibre RVE)"],
       "confidence": "高",
       "sources": [
         {

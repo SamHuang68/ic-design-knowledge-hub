@@ -341,44 +341,83 @@
     `;
   }
 
+  /** Level words a trade-off cell may open with, ranked 1 (least) to 7 (most). */
+  const PPA_LEVELS = {
+    '最低': { rank: 1, en: 'Lowest' },
+    '極低': { rank: 1, en: 'Very low' },
+    '最小': { rank: 1, en: 'Smallest' },
+    '極小': { rank: 1, en: 'Very small' },
+    '低': { rank: 2, en: 'Low' },
+    '小': { rank: 2, en: 'Small' },
+    '低至中': { rank: 3, en: 'Low to moderate' },
+    '小至中': { rank: 3, en: 'Small to moderate' },
+    '中等': { rank: 4, en: 'Moderate' },
+    '適中': { rank: 4, en: 'Moderate' },
+    '中至高': { rank: 5, en: 'Moderate to high' },
+    '中高': { rank: 5, en: 'Medium-high' },
+    '較大': { rank: 5, en: 'Larger' },
+    '高': { rank: 6, en: 'High' },
+    '大': { rank: 6, en: 'Large' },
+    '極高': { rank: 7, en: 'Very high' },
+    '最高': { rank: 7, en: 'Highest' },
+  };
+
   /**
-   * Computes a lightweight visual bar percentage (25–88%) from PPA text cues.
-   * @param {string} txt Performance/Power/Area description.
-   * @return {number} Width percentage.
+   * Reads the level a trade-off cell states outright, e.g. "中至高（…）".
+   * Free-form sentences return null instead of a guessed level.
+   * @param {string} txt Chinese performance / power / area description.
+   * @return {?{rank: number, zh: string, en: string}} Stated level or null.
    */
-  function scorePpaCue(txt) {
-    const s = String(txt || '').toLowerCase();
-    if (/極高|最高|極優|最優|優異|highest|best|fastest|lowest power|ultra|minimal|compact/.test(s)) return 88;
-    if (/高|佳|優|快|省電|小|high|good|fast|low|small|efficient/.test(s)) return 68;
-    if (/中|平衡|適中|medium|moderate|balanced/.test(s)) return 52;
-    return 34;
+  function readPpaLevel(txt) {
+    const lead = String(txt || '').trim().split(/[（，]/)[0];
+    const level = Object.prototype.hasOwnProperty.call(PPA_LEVELS, lead) ? PPA_LEVELS[lead] : null;
+    return level ? { rank: level.rank, zh: lead, en: level.en } : null;
   }
 
   /**
-   * Renders visual PPA comparison micro-bars above the Trade-Off table.
-   * @param {!Array<!Object>} tradeoffs Tradeoff rows.
+   * Renders PPA comparison bars above the Trade-Off table. A dimension appears only when
+   * at least two options state a level for it; other chapters rely on the table alone.
+   * @param {!Array<!Object>} tradeoffs Localized tradeoff rows (option names).
    * @param {string} lang Active language ('zh' | 'en').
-   * @return {string} HTML markup.
+   * @param {!Array<!Object>=} levelRows Chinese rows the levels are read from, so both
+   *     languages draw identical bars. Defaults to `tradeoffs`.
+   * @return {string} HTML markup, or an empty string when nothing is comparable.
    */
-  function renderPpaBars(tradeoffs, lang) {
+  function renderPpaBars(tradeoffs, lang, levelRows) {
     if (!Array.isArray(tradeoffs) || tradeoffs.length === 0) return '';
     const isEn = lang === 'en';
+    const source = Array.isArray(levelRows) ? levelRows : tradeoffs;
+    const dims = [
+      { key: 'performance', cls: 'ppa-perf', label: isEn ? 'Perf' : '效能' },
+      { key: 'power', cls: 'ppa-pwr', label: isEn ? 'Power' : '功耗' },
+      { key: 'area', cls: 'ppa-area', label: isEn ? 'Area' : '面積' },
+    ].map((dim) => ({
+      ...dim,
+      levels: tradeoffs.map((t, idx) => readPpaLevel(source[idx] && source[idx][dim.key])),
+    })).filter((dim) => dim.levels.filter(Boolean).length >= 2);
+    if (dims.length === 0) return '';
+
+    const renderRow = (dim, idx) => {
+      const level = dim.levels[idx];
+      const bar = level
+        ? `<div class="ppa-track" aria-hidden="true"><div class="ppa-fill ${dim.cls}" style="width:${Math.round((level.rank / 7) * 100)}%"></div></div>`
+        : '<div aria-hidden="true"></div>';
+      const text = level ? (isEn ? level.en : level.zh) : (isEn ? 'See table' : '見下表');
+      return `<div class="ppa-bar-row"><span>${dim.label}</span>${bar}<span class="ppa-level">${esc(text)}</span></div>`;
+    };
+
     return `
       <div class="ppa-visual-grid">
-        ${tradeoffs.map((t) => {
-          const pScore = scorePpaCue(t.performance);
-          const wScore = scorePpaCue(t.power);
-          const aScore = scorePpaCue(t.area);
-          return `
-            <div class="ppa-vis-card">
-              <div class="ppa-vis-title">${esc(t.option)}</div>
-              <div class="ppa-bar-row"><span>${isEn ? 'Perf' : '效能'}</span><div class="ppa-track"><div class="ppa-fill ppa-perf" style="width:${pScore}%"></div></div></div>
-              <div class="ppa-bar-row"><span>${isEn ? 'Power' : '功耗'}</span><div class="ppa-track"><div class="ppa-fill ppa-pwr" style="width:${wScore}%"></div></div></div>
-              <div class="ppa-bar-row"><span>${isEn ? 'Area' : '面積'}</span><div class="ppa-track"><div class="ppa-fill ppa-area" style="width:${aScore}%"></div></div></div>
-            </div>
-          `;
-        }).join('')}
+        ${tradeoffs.map((t, idx) => `
+          <div class="ppa-vis-card">
+            <div class="ppa-vis-title">${esc(t.option)}</div>
+            ${dims.map((dim) => renderRow(dim, idx)).join('')}
+          </div>
+        `).join('')}
       </div>
+      <p class="ppa-note">${isEn
+        ? 'Longer bars mean a higher or larger value, not a better one. Levels are relative and come from the table below.'
+        : '長條愈長代表數值愈高或愈大，不代表愈好；等級為相對比較，取自下表。'}</p>
     `;
   }
 

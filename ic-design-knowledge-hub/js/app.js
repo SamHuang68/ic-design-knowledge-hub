@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.25.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.26.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -109,7 +109,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.25.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.26.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -387,6 +387,44 @@
       `).join('');
     }
 
+    /** Copies text; falls back to a selection copy where the Clipboard API is missing or blocked. */
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const prevFocus = document.activeElement;
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.readOnly = true;
+        area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+        document.body.appendChild(area);
+        area.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch (err) {}
+        area.remove();
+        if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true });
+        return copied;
+      }
+    }
+
+    const copyResetTimers = new WeakMap(); // Copy button -> pending label reset
+
+    /** Copies text and reports success or failure on the button and to screen readers. */
+    async function copyWithFeedback(btn, text) {
+      const copied = await copyText(text);
+      const isEn = lang === 'en';
+      const message = copied ? (isEn ? 'Copied' : '已複製') : (isEn ? 'Copy failed' : '複製失敗');
+      const statusEl = document.getElementById('copy-status');
+      btn.textContent = message;
+      if (statusEl) statusEl.textContent = message;
+      global.clearTimeout(copyResetTimers.get(btn));
+      copyResetTimers.set(btn, global.setTimeout(() => {
+        btn.textContent = isEn ? 'Copy' : '複製';
+        if (statusEl) statusEl.textContent = '';
+      }, copied ? 1400 : 2600));
+    }
+
     /** Records a finished chapter; updates its sidebar row in place to keep keyboard focus. */
     function markChapterRead(chId) {
       readSet.add(chId);
@@ -492,7 +530,7 @@
               </div>
               <button type="button" class="btn-outline" id="btn-copy-snippet">${lang === 'en' ? 'Copy' : '複製'}</button>
             </div>
-            <pre class="snippet-code" id="ch-snippet-code"><code>${highlightedSnippet}</code></pre>
+            <pre class="snippet-code" id="ch-snippet-code" tabindex="0" role="region" aria-label="${esc(snippet.title)}"><code>${highlightedSnippet}</code></pre>
             <p class="snippet-caption">${esc(snippet.caption)}</p>
           </div>
         </section>
@@ -719,7 +757,7 @@
 
               <section id="ch-sec-ppa" class="chapter-section">
                 <h2>${esc(dict.sec_ppa)}</h2>
-                ${global.IcDiagrams.renderPpaBars(ch.tradeoffs, lang)}
+                ${global.IcDiagrams.renderPpaBars(ch.tradeoffs, lang, rawCh.tradeoffs)}
                 <div class="table-wrap tradeoff-wrap" style="margin-bottom:16px;">
                   <table class="data-table tradeoff-table" role="table">
                     <thead role="rowgroup">
@@ -760,13 +798,7 @@
 
       const copySnipBtn = document.getElementById('btn-copy-snippet');
       if (copySnipBtn && snippet) {
-        copySnipBtn.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(snippet.code);
-            copySnipBtn.textContent = lang === 'en' ? 'Copied' : '已複製';
-            setTimeout(() => { copySnipBtn.textContent = lang === 'en' ? 'Copy' : '複製'; }, 1400);
-          } catch (e) {}
-        };
+        copySnipBtn.onclick = () => copyWithFeedback(copySnipBtn, snippet.code);
       }
       const tcJumpBtn = document.getElementById('btn-ch-toolchain');
       if (tcJumpBtn) {
@@ -936,16 +968,12 @@
       }).join('');
 
       bodyEl.querySelectorAll('.gloss-copy-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const item = filtered[Number(btn.getAttribute('data-gcopy'))];
           if (!item) return;
           const defText = lang === 'en' ? (item.definitionEn || item.definition) : item.definition;
           const text = `${item.term}${item.abbr ? ` (${item.abbr})` : ''} — ${item.zh}: ${defText}`;
-          try {
-            await navigator.clipboard.writeText(text);
-            btn.textContent = lang === 'en' ? 'Copied' : '已複製';
-            setTimeout(() => { btn.textContent = lang === 'en' ? 'Copy' : '複製'; }, 1200);
-          } catch (e) {}
+          copyWithFeedback(btn, text);
         });
       });
     }
