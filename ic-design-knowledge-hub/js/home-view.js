@@ -342,7 +342,7 @@
             <span class="pillar-read-count tabular-nums">${readInPillar} / ${list.length}</span>
           </div>
           <h3 class="pillar-card-title">${esc(primaryTitle)}</h3>
-          <div class="pillar-card-sub">${esc(secondaryTitle)}</div>
+          <div class="pillar-card-sub" lang="en">${esc(secondaryTitle)}</div>
           <div class="pillar-eda-badge">
             <span class="pillar-eda-label">${esc(copy.edaBadgeLabel)}</span>
             <span class="pillar-eda-tools">${esc(meta.goldenEda)}</span>

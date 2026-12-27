@@ -1146,7 +1146,8 @@
     };
 
     tabsEl.onkeydown = (ev) => {
-      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') {
+      // Alt+Arrow and Cmd+Arrow are the browser's Back / Forward
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(ev.key)) {
         return;
       }
       const tabBtns = Array.from(tabsEl.querySelectorAll('[role="tab"]'));
@@ -1155,7 +1156,9 @@
         return;
       }
       ev.preventDefault();
-      const nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+      let nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+      if (ev.key === 'Home') nextIdx = 0;
+      if (ev.key === 'End') nextIdx = tabBtns.length - 1;
       const nextBtn = tabBtns[nextIdx];
       activeTab = nextBtn.dataset.tcTab;
       renderActive();

@@ -1057,6 +1057,7 @@
     width: min(296px, 84vw);
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain; /* Keep the covered page still at the end of the list */
     pointer-events: auto;
   }
 

@@ -810,6 +810,21 @@
    */
   const sessionInputs = {};
 
+  // Shared by every mount: a language switch mounts again while a readout may be pending
+  let announceTimer = 0;
+  let announcedMessage = '';
+
+  /** Drops a pending result readout and removes one that is still in the live region. */
+  function cancelAnnouncement() {
+    global.clearTimeout(announceTimer);
+    const statusEl = document.getElementById('copy-status');
+    // The region is shared; leave messages written by other controls alone
+    if (statusEl && announcedMessage && statusEl.textContent === announcedMessage) {
+      statusEl.textContent = '';
+    }
+    announcedMessage = '';
+  }
+
   /**
    * Mounts or re-renders the 5-calculator interactive workbench for the active language.
    * @param {!HTMLElement} tabsEl Tab list container.
@@ -819,7 +834,6 @@
    * @param {function(string): void=} onTabChange Optional callback when user switches tabs.
    */
   function mountCalculators(tabsEl, panelEl, lang, onJumpChapter, onTabChange) {
-    let announceTimer = 0;
     const isEn = lang === 'en';
     const L = isEn ? 'en' : 'zh';
     const jumpChapter = typeof onJumpChapter === 'function' ? onJumpChapter : null;
@@ -830,7 +844,7 @@
         btn.setAttribute('aria-selected', btn.dataset.calcId === activeId ? 'true' : 'false');
       });
       panelEl.setAttribute('aria-labelledby', `calc-tab-${calc.id}`);
-      global.clearTimeout(announceTimer); // Drop a pending readout of the previous calculator
+      cancelAnnouncement(); // It belongs to the previous calculator or language
 
       const saved = sessionInputs[calc.id];
       const values = {};
@@ -937,7 +951,7 @@
 
       /** Reads the new results to screen readers once the inputs have settled. */
       function announceResults() {
-        global.clearTimeout(announceTimer);
+        cancelAnnouncement();
         announceTimer = global.setTimeout(() => {
           const statusEl = document.getElementById('copy-status');
           if (!statusEl || !resultsBox.isConnected) return;
@@ -946,9 +960,8 @@
             .map((r) => `${r.label} ${r.value}${verdicts[r.status] || ''}`)
             .join(isEn ? '; ' : '；');
           statusEl.textContent = message;
-          announceTimer = global.setTimeout(() => {
-            if (statusEl.textContent === message) statusEl.textContent = '';
-          }, 4000);
+          announcedMessage = message;
+          announceTimer = global.setTimeout(cancelAnnouncement, 4000);
         }, 800);
       }
 
@@ -1034,7 +1047,8 @@
     };
 
     tabsEl.onkeydown = (ev) => {
-      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') {
+      // Alt+Arrow and Cmd+Arrow are the browser's Back / Forward
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(ev.key)) {
         return;
       }
       const tabBtns = Array.from(tabsEl.querySelectorAll('[role="tab"]'));
@@ -1043,7 +1057,9 @@
         return;
       }
       ev.preventDefault();
-      const nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+      let nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+      if (ev.key === 'Home') nextIdx = 0;
+      if (ev.key === 'End') nextIdx = tabBtns.length - 1;
       const nextBtn = tabBtns[nextIdx];
       activeId = nextBtn.dataset.calcId;
       renderActive();
