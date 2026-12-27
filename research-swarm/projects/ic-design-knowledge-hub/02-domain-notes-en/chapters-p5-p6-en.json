@@ -727,7 +727,7 @@
         {
           "title": "Probe Contact Resistance and Load-Board Inductance Causing False Yield Loss",
           "symptom": "Chips run flawlessly on bench evaluation boards, but fail heavily during at-speed scan capture on the ATE.",
-          "rootCause": "Simultaneous flip-flop toggling during scan capture generates sharp di/dt current spikes across probe-card or socket parasitic inductance, causing severe IR drop and timing failures.",
+          "rootCause": "Simultaneous flip-flop toggling during scan capture generates sharp di/dt current spikes across probe-card or socket parasitic inductance, causing severe inductive supply droop (L * di/dt) and timing failures.",
           "prevention": "Place dense high-frequency ceramic decoupling capacitors right next to the DUT on probe cards and load boards, and enable low-power shift/capture constraints during ATPG generation."
         },
         {

@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.41.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.42.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -114,7 +114,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.41.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.42.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -527,15 +527,29 @@
       const prevCh = idx > 0 ? chapters[idx - 1] : null;
       const nextCh = idx >= 0 && idx < chapters.length - 1 ? chapters[idx + 1] : null;
 
-      // One relation per line. A comma only separates relations when another "=" or "≈" follows,
-      // so function arguments such as min( P_peak,   I · BW_mem ) stay on one line.
-      const splitRelations = (formula) => String(formula || '')
-        .replace(/, {2,}(?=[^,;=≈]*[=≈])| ; {2,}/g, '\n');
+      // One relation per line. A comma or semicolon followed by a space separates relations only
+      // outside brackets, so min( P_peak,   I · BW_mem ) and subscripts such as t_cq,max stay whole.
+      const splitRelations = (formula) => {
+        const text = String(formula || '');
+        const lines = [''];
+        let depth = 0;
+        for (let i = 0; i < text.length; i += 1) {
+          const c = text[i];
+          if ('([{⌊'.includes(c)) depth += 1;
+          else if (')]}⌋'.includes(c)) depth -= 1;
+          if (c === '\n' || (depth === 0 && (c === ',' || c === ';') && /\s/.test(text[i + 1] || ''))) {
+            lines.push('');
+          } else {
+            lines[lines.length - 1] += c;
+          }
+        }
+        return lines.map((line) => line.trim()).filter(Boolean);
+      };
 
       const eqHtml = (ch.equations || []).map((eq) => `
         <div class="equation-card">
           <strong>${esc(eq.name)}</strong>
-          <div class="equation-formula">${esc(splitRelations(eq.formula))}</div>
+          <div class="equation-formula">${splitRelations(eq.formula).map((line) => `<span class="equation-line">${esc(line)}</span>`).join('')}</div>
           <p class="equation-meta"><strong>${esc(dict.var_label)}</strong>${esc(eq.variables)}</p>
           <p class="equation-meta"><strong>${esc(dict.ex_label)}</strong>${esc(eq.workedExample)}</p>
         </div>

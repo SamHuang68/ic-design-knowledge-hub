@@ -113,7 +113,7 @@
         {
           "title": "錯誤或過度寬鬆的 False Path / Multicycle Path 遮蔽真實違規",
           "symptom": "合成與 STA 報告完全無時序違規（Clean Timing），但 Gate-Level 帶反標模擬或實片測試出現隨機資料錯誤。",
-          "rootCause": "使用萬用字元（Wildcard）撰寫 set_false_path -from/-to 時意外涵蓋同步控制路徑，或設定 Multicycle Path 時忘記同步調整 Hold Multiplier，導致工具將該路徑移出檢查或放寬至錯誤週期。",
+          "rootCause": "使用萬用字元（Wildcard）撰寫 set_false_path -from/-to 時意外涵蓋同步控制路徑，或將必須單週期完成的路徑誤設為 Multicycle Path，導致工具將該路徑移出檢查或放寬至錯誤週期。（只設 Setup Multiplier 而漏設 Hold Multiplier 的後果相反：Hold 檢查會過嚴，產生大量假性 Hold 違規與多餘的延遲緩衝器。）",
           "prevention": "禁止以模糊萬用字元定義時序例外；所有 False Path 須與 CDC 簽核報告一對一對應，並利用 Formal Constraint Verification 工具審查 SDC 覆蓋率與正確性。"
         },
         {
@@ -270,7 +270,7 @@
         {
           "title": "修補 Hold 違規引發 Setup 惡化的震盪迴圈（Ping-Pong Convergence）",
           "symptom": "在 Fast Corner 插入大量 Delay Cell 修完 Hold 後，回到 Slow Corner 卻出現大量新的 Setup 違規，來回反覆無法收斂。",
-          "rootCause": "關鍵路徑同時存在大時脈 Skew（使該路徑既缺 Setup 又缺 Hold），或 Hold 修補時未同時納入所有 Setup Corner 作為約束邊界（Multi-Scenario Aware Fixing）。",
+          "rootCause": "發射與擷取時脈的非共同路徑過長，OCV 降額與跨 Corner 的 Skew 差異使同一路徑在 Slow Corner 缺 Setup、在 Fast Corner 又缺 Hold（單一 Corner 內的固定 Skew 只會讓其中一項變差、另一項變好），或 Hold 修補時未同時納入所有 Setup Corner 作為約束邊界（Multi-Scenario Aware Fixing）。",
           "prevention": "優先修正根源性的異常 Clock Skew 或過度深入的時脈分支差異，並在進行 Hold ECO 時強制開啟 Multi-Corner Timing-Aware 模式，確保插入 Delay Cell 不破壞最差 Setup 餘裕。"
         },
         {

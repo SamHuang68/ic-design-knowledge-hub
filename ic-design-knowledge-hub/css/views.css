@@ -676,8 +676,18 @@
   font-weight: 700;
   color: var(--accent-primary);
   margin: 7px 0;
-  white-space: pre-line;
   word-break: break-word;
+}
+
+/* Hanging indent: a wrapped relation stays distinguishable from the next one */
+.equation-line {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.equation-line + .equation-line {
+  margin-top: 4px;
 }
 
 .equation-meta {

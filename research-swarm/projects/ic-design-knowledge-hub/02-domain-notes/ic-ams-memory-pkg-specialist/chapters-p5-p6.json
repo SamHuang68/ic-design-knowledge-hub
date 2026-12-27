@@ -822,7 +822,7 @@
         {
           "title": "探針接觸電阻與 Load Board 電源電感導致假性良率下跌（False Fail）",
           "symptom": "晶片在實驗室系統板運作完美，但上 ATE 機台執行全速 Scan Capture 時大片失效。",
-          "rootCause": "Scan 測試同時翻轉大量正反器產生劇烈 di/dt 電流脈衝，透過探針卡或 Socket 寄生電感引發嚴重 IR Drop，導致時序違規。",
+          "rootCause": "Scan 測試同時翻轉大量正反器產生劇烈 di/dt 電流脈衝，透過探針卡或 Socket 寄生電感引發嚴重的電感性供電壓降（L * di/dt），導致時序違規。",
           "prevention": "在 Load Board 與探針卡最靠近 DUT 處佈置高頻陶瓷去耦電容陣列，並於 ATPG 生成階段啟用 Low-Power Shift/Capture 限制單週期翻轉率。"
         },
         {

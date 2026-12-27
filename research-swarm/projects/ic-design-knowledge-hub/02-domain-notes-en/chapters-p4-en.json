@@ -106,7 +106,7 @@
         {
           "title": "Erroneous or Overly Broad False Path / Multicycle Path Exceptions Masking Real Violations",
           "symptom": "Synthesis and STA report clean timing with zero violations, yet back-annotated gate-level simulation or silicon bring-up exhibits intermittent data corruption.",
-          "rootCause": "Wildcard patterns in set_false_path -from/-to accidentally cover synchronous control paths, or set_multicycle_path setups omit the companion hold multiplier adjustment, removing paths from analysis or checking them on the wrong edge.",
+          "rootCause": "Wildcard patterns in set_false_path -from/-to accidentally cover synchronous control paths, or set_multicycle_path is applied to paths that must complete in a single cycle, removing paths from analysis or relaxing them to the wrong cycle. (Setting only the setup multiplier and omitting the hold multiplier has the opposite effect: the hold check becomes too strict, producing many false hold violations and unnecessary delay buffers.)",
           "prevention": "Ban broad wildcards in timing exceptions, map every false path one-to-one against signed-off CDC reports, and audit SDC completeness and validity with formal constraint verification tools."
         },
         {
@@ -245,7 +245,7 @@
         {
           "title": "Ping-Pong Convergence Between Hold Fixing and Setup Violations",
           "symptom": "Inserting delay cells at the fast corner clears hold violations, but re-running the slow corner introduces numerous new setup violations in an endless loop.",
-          "rootCause": "Critical paths suffer from excessive clock skew (simultaneously starving setup and hold), or hold fixing is executed without multi-scenario setup awareness.",
+          "rootCause": "Long non-common launch and capture clock paths let OCV derates and corner-to-corner skew variation starve the same path of setup at the slow corner and hold at the fast corner (a fixed skew within one corner only worsens one check while helping the other), or hold fixing is executed without multi-scenario setup awareness.",
           "prevention": "Fix root-cause anomalous clock skew or divergent clock branches first, and always run hold ECOs in multi-corner timing-aware mode so delay insertion never degrades worst-case setup margin."
         },
         {

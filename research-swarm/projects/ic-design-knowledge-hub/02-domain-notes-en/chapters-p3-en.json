@@ -439,7 +439,7 @@
           "name": "Williams-Brown Defect Escape Level Model (Defect Level vs. Yield & Fault Coverage)",
           "formula": "DL = 1 - Y^(1 - T) ;  DPPM = DL * 10^6",
           "variables": "DL: probability that a shipped die passing test still contains a manufacturing defect (Defect Level); Y: true wafer/die manufacturing yield (0 < Y < 1, dependent on process node and die area); T: test pattern fault coverage (0 <= T <= 1); DPPM: defective parts per million shipped.",
-          "workedExample": "Suppose an advanced-node large SoC has an early production yield of Y = 0.70 (70%). If ATPG fault coverage is only T = 0.90 (90%), then DL = 1 - 0.70^0.10 = 0.0350, or 35,000 DPPM (3.5 defective parts per 100 shipped). Raising coverage to T = 0.995 (99.5%) cuts DL to 1 - 0.70^0.005 = 0.00178 (1,780 DPPM). Meeting an automotive threshold of < 100 DPPM at Y = 0.70 requires fault coverage above 99.97%, along with Cell-Aware ATPG to model internal standard-cell defects."
+          "workedExample": "Suppose an advanced-node large SoC has an early production yield of Y = 0.70 (70%). If ATPG fault coverage is only T = 0.90 (90%), then DL = 1 - 0.70^0.10 = 0.0350, or 35,000 DPPM (3.5 defective parts per 100 shipped). Raising coverage to T = 0.995 (99.5%) cuts DL to 1 - 0.70^0.005 = 0.00178 (1,780 DPPM). Meeting an automotive threshold of < 100 DPPM at Y = 0.70 requires fault coverage of at least about 99.972%, along with Cell-Aware ATPG to model internal standard-cell defects."
         },
         {
           "name": "ATE Scan Test Time and Compression Benefit Estimation (Scan Test Time)",

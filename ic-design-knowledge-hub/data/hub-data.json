@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.41.0",
+  "version": "2.42.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:33:27.011Z",
+  "generatedUtc": "2026-12-27T12:38:46.918Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -4002,7 +4002,7 @@
           "name": "Williams-Brown 缺陷逃逸水準模型（Defect Level vs. Yield & Fault Coverage）",
           "formula": "DL = 1 - Y^(1 - T) ;  DPPM = DL * 10^6",
           "variables": "DL：通過測試之出貨晶片仍含製造缺陷的機率（Defect Level）；Y：晶圓/裸晶真實製造良率（0 < Y < 1，視製程節點與晶片面積而定）；T：測試向量之故障覆蓋率（0 <= T <= 1）；DPPM：每百萬顆出貨晶片之不良品數。",
-          "workedExample": "假設某先進製程大型 SoC 初期量產良率 Y = 0.70（70%）。若 ATPG 故障覆蓋率僅 T = 0.90（90%），則 DL = 1 - 0.70^0.10 = 0.0350，相當於 35,000 DPPM（每百顆就有 3.5 顆壞片逃逸至客戶端）。當覆蓋率提升至 T = 0.995（99.5%）時，DL = 1 - 0.70^0.005 = 0.00178，降至 1,780 DPPM；若要滿足車用電子 < 100 DPPM 門檻，在 Y = 0.70 下故障覆蓋率須達 99.97% 以上，並須結合 Cell-Aware ATPG 針對標準元件內部缺陷建模。"
+          "workedExample": "假設某先進製程大型 SoC 初期量產良率 Y = 0.70（70%）。若 ATPG 故障覆蓋率僅 T = 0.90（90%），則 DL = 1 - 0.70^0.10 = 0.0350，相當於 35,000 DPPM（每百顆就有 3.5 顆壞片逃逸至客戶端）。當覆蓋率提升至 T = 0.995（99.5%）時，DL = 1 - 0.70^0.005 = 0.00178，降至 1,780 DPPM；若要滿足車用電子 < 100 DPPM 門檻，在 Y = 0.70 下故障覆蓋率須達約 99.972% 以上，並須結合 Cell-Aware ATPG 針對標準元件內部缺陷建模。"
         },
         {
           "name": "掃描測試機台時間與測試壓縮效益估算（Scan Test Time）",
@@ -4146,7 +4146,7 @@
             "name": "Williams-Brown Defect Escape Level Model (Defect Level vs. Yield & Fault Coverage)",
             "formula": "DL = 1 - Y^(1 - T) ;  DPPM = DL * 10^6",
             "variables": "DL: probability that a shipped die passing test still contains a manufacturing defect (Defect Level); Y: true wafer/die manufacturing yield (0 < Y < 1, dependent on process node and die area); T: test pattern fault coverage (0 <= T <= 1); DPPM: defective parts per million shipped.",
-            "workedExample": "Suppose an advanced-node large SoC has an early production yield of Y = 0.70 (70%). If ATPG fault coverage is only T = 0.90 (90%), then DL = 1 - 0.70^0.10 = 0.0350, or 35,000 DPPM (3.5 defective parts per 100 shipped). Raising coverage to T = 0.995 (99.5%) cuts DL to 1 - 0.70^0.005 = 0.00178 (1,780 DPPM). Meeting an automotive threshold of < 100 DPPM at Y = 0.70 requires fault coverage above 99.97%, along with Cell-Aware ATPG to model internal standard-cell defects."
+            "workedExample": "Suppose an advanced-node large SoC has an early production yield of Y = 0.70 (70%). If ATPG fault coverage is only T = 0.90 (90%), then DL = 1 - 0.70^0.10 = 0.0350, or 35,000 DPPM (3.5 defective parts per 100 shipped). Raising coverage to T = 0.995 (99.5%) cuts DL to 1 - 0.70^0.005 = 0.00178 (1,780 DPPM). Meeting an automotive threshold of < 100 DPPM at Y = 0.70 requires fault coverage of at least about 99.972%, along with Cell-Aware ATPG to model internal standard-cell defects."
           },
           {
             "name": "ATE Scan Test Time and Compression Benefit Estimation (Scan Test Time)",
@@ -4344,7 +4344,7 @@
         {
           "title": "錯誤或過度寬鬆的 False Path / Multicycle Path 遮蔽真實違規",
           "symptom": "合成與 STA 報告完全無時序違規（Clean Timing），但 Gate-Level 帶反標模擬或實片測試出現隨機資料錯誤。",
-          "rootCause": "使用萬用字元（Wildcard）撰寫 set_false_path -from/-to 時意外涵蓋同步控制路徑，或設定 Multicycle Path 時忘記同步調整 Hold Multiplier，導致工具將該路徑移出檢查或放寬至錯誤週期。",
+          "rootCause": "使用萬用字元（Wildcard）撰寫 set_false_path -from/-to 時意外涵蓋同步控制路徑，或將必須單週期完成的路徑誤設為 Multicycle Path，導致工具將該路徑移出檢查或放寬至錯誤週期。（只設 Setup Multiplier 而漏設 Hold Multiplier 的後果相反：Hold 檢查會過嚴，產生大量假性 Hold 違規與多餘的延遲緩衝器。）",
           "prevention": "禁止以模糊萬用字元定義時序例外；所有 False Path 須與 CDC 簽核報告一對一對應，並利用 Formal Constraint Verification 工具審查 SDC 覆蓋率與正確性。"
         },
         {
@@ -4492,7 +4492,7 @@
           {
             "title": "Erroneous or Overly Broad False Path / Multicycle Path Exceptions Masking Real Violations",
             "symptom": "Synthesis and STA report clean timing with zero violations, yet back-annotated gate-level simulation or silicon bring-up exhibits intermittent data corruption.",
-            "rootCause": "Wildcard patterns in set_false_path -from/-to accidentally cover synchronous control paths, or set_multicycle_path setups omit the companion hold multiplier adjustment, removing paths from analysis or checking them on the wrong edge.",
+            "rootCause": "Wildcard patterns in set_false_path -from/-to accidentally cover synchronous control paths, or set_multicycle_path is applied to paths that must complete in a single cycle, removing paths from analysis or relaxing them to the wrong cycle. (Setting only the setup multiplier and omitting the hold multiplier has the opposite effect: the hold check becomes too strict, producing many false hold violations and unnecessary delay buffers.)",
             "prevention": "Ban broad wildcards in timing exceptions, map every false path one-to-one against signed-off CDC reports, and audit SDC completeness and validity with formal constraint verification tools."
           },
           {
@@ -4636,7 +4636,7 @@
         {
           "title": "修補 Hold 違規引發 Setup 惡化的震盪迴圈（Ping-Pong Convergence）",
           "symptom": "在 Fast Corner 插入大量 Delay Cell 修完 Hold 後，回到 Slow Corner 卻出現大量新的 Setup 違規，來回反覆無法收斂。",
-          "rootCause": "關鍵路徑同時存在大時脈 Skew（使該路徑既缺 Setup 又缺 Hold），或 Hold 修補時未同時納入所有 Setup Corner 作為約束邊界（Multi-Scenario Aware Fixing）。",
+          "rootCause": "發射與擷取時脈的非共同路徑過長，OCV 降額與跨 Corner 的 Skew 差異使同一路徑在 Slow Corner 缺 Setup、在 Fast Corner 又缺 Hold（單一 Corner 內的固定 Skew 只會讓其中一項變差、另一項變好），或 Hold 修補時未同時納入所有 Setup Corner 作為約束邊界（Multi-Scenario Aware Fixing）。",
           "prevention": "優先修正根源性的異常 Clock Skew 或過度深入的時脈分支差異，並在進行 Hold ECO 時強制開啟 Multi-Corner Timing-Aware 模式，確保插入 Delay Cell 不破壞最差 Setup 餘裕。"
         },
         {
@@ -4781,7 +4781,7 @@
           {
             "title": "Ping-Pong Convergence Between Hold Fixing and Setup Violations",
             "symptom": "Inserting delay cells at the fast corner clears hold violations, but re-running the slow corner introduces numerous new setup violations in an endless loop.",
-            "rootCause": "Critical paths suffer from excessive clock skew (simultaneously starving setup and hold), or hold fixing is executed without multi-scenario setup awareness.",
+            "rootCause": "Long non-common launch and capture clock paths let OCV derates and corner-to-corner skew variation starve the same path of setup at the slow corner and hold at the fast corner (a fixed skew within one corner only worsens one check while helping the other), or hold fixing is executed without multi-scenario setup awareness.",
             "prevention": "Fix root-cause anomalous clock skew or divergent clock branches first, and always run hold ECOs in multi-corner timing-aware mode so delay insertion never degrades worst-case setup margin."
           },
           {
@@ -6920,7 +6920,7 @@
         {
           "title": "探針接觸電阻與 Load Board 電源電感導致假性良率下跌（False Fail）",
           "symptom": "晶片在實驗室系統板運作完美，但上 ATE 機台執行全速 Scan Capture 時大片失效。",
-          "rootCause": "Scan 測試同時翻轉大量正反器產生劇烈 di/dt 電流脈衝，透過探針卡或 Socket 寄生電感引發嚴重 IR Drop，導致時序違規。",
+          "rootCause": "Scan 測試同時翻轉大量正反器產生劇烈 di/dt 電流脈衝，透過探針卡或 Socket 寄生電感引發嚴重的電感性供電壓降（L * di/dt），導致時序違規。",
           "prevention": "在 Load Board 與探針卡最靠近 DUT 處佈置高頻陶瓷去耦電容陣列，並於 ATPG 生成階段啟用 Low-Power Shift/Capture 限制單週期翻轉率。"
         },
         {
@@ -7066,7 +7066,7 @@
           {
             "title": "Probe Contact Resistance and Load-Board Inductance Causing False Yield Loss",
             "symptom": "Chips run flawlessly on bench evaluation boards, but fail heavily during at-speed scan capture on the ATE.",
-            "rootCause": "Simultaneous flip-flop toggling during scan capture generates sharp di/dt current spikes across probe-card or socket parasitic inductance, causing severe IR drop and timing failures.",
+            "rootCause": "Simultaneous flip-flop toggling during scan capture generates sharp di/dt current spikes across probe-card or socket parasitic inductance, causing severe inductive supply droop (L * di/dt) and timing failures.",
             "prevention": "Place dense high-frequency ceramic decoupling capacitors right next to the DUT on probe cards and load boards, and enable low-power shift/capture constraints during ATPG generation."
           },
           {
