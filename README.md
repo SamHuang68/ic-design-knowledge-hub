@@ -3,7 +3,7 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v2.23.0`（2026-12-27）
+- **版本**：`v2.24.0`（2026-12-27）
 
 ## 專案結構
 
@@ -16,7 +16,7 @@
   - **EDA 工具鏈專頁（`#toolchain`）**：Front-End 7 站管線 SVG、Back-End 匯聚簽核 SVG、先進製程（28nm+ → 2nm GAA/BSPDN/3D-IC）6 門禁演進矩陣 SVG、四廠牌對照與 **EDA 供應商堆疊濾鏡高亮**（Synopsys / Cadence / Siemens EDA / Ansys & Keysight）
   - **即時圖表計算器專頁（`#calculators`）**（5 款計算器共 15 組真實製程工程預設情境）與 **術語／預設收合自檢專頁（`#glossary`）**（支援支柱與 E1–E3 證據等級篩選與一鍵複製）
   - 5 款互動式 IC 設計工程計算器（STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連 Elmore 延遲、ADC ENOB、晶圓良率 GDPW/Poisson）
-  - 72 筆雙語權威術語表（附 E1–E3 證據等級）、三軌學習路徑與 12 題六支柱隨堂快測
+  - 72 筆雙語權威術語表（附 E1–E3 證據等級與對應章節連結）、三軌學習路徑與 12 題六支柱隨堂快測
 - [`research-swarm/`](./research-swarm/) — 彈性多代理研究蜂群架構（`6 Core + N Scalable Domain Specialists`，不限於 5 位 Subagent）
   - 運作手冊、E1–E4 研究方法論、6 套研究藍圖、離線互動控制台與 PowerShell 5.1 / 7+ 輔助腳本
   - 首發專案工作區（`research-swarm/projects/ic-design-knowledge-hub/`）：研究憲章、30 筆 E1–E3 權威來源索引、4 路專家研究筆記與獨立稽核報告

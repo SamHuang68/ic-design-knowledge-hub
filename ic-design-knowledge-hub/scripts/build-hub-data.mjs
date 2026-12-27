@@ -30,6 +30,7 @@ const EN_FILES = [
 
 const GLOSSARY_ZH_FILE = path.join(SWARM_PROJ, '03-knowledge-architecture/glossary-master.json');
 const GLOSSARY_EN_FILE = path.join(SWARM_PROJ, '03-knowledge-architecture/glossary-en.json');
+const GLOSSARY_CHAPTERS_FILE = path.join(SWARM_PROJ, '03-knowledge-architecture/glossary-chapters.json');
 const TOOLCHAIN_DIR = path.join(SWARM_PROJ, '02-domain-notes/eda-toolchain');
 
 /**
@@ -99,6 +100,8 @@ function main() {
   // Merge bilingual glossary
   const glossaryZh = readJson(GLOSSARY_ZH_FILE).terms || [];
   const glossaryEnDefs = fs.existsSync(GLOSSARY_EN_FILE) ? (readJson(GLOSSARY_EN_FILE).definitions || {}) : {};
+  const glossaryChapters = readJson(GLOSSARY_CHAPTERS_FILE).chapters || {};
+  const chapterIds = new Set(allChapters.map((ch) => ch.id));
   let enTermCount = 0;
   const glossary = glossaryZh.map((item) => {
     const defEn = glossaryEnDefs[item.term];
@@ -110,7 +113,11 @@ function main() {
       }
       enTermCount += 1;
     }
-    return { ...item, definitionEn: defEn || item.definition };
+    const chapter = glossaryChapters[item.term];
+    if (!chapterIds.has(chapter)) {
+      issues.push(`Missing or invalid chapter for glossary term "${item.term}"`);
+    }
+    return { ...item, chapter, definitionEn: defEn || item.definition };
   });
 
   if (glossary.length < 60) {
@@ -145,7 +152,7 @@ function main() {
 
   const unified = {
     schemaVersion: 3,
-    version: '2.23.0',
+    version: '2.24.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
@@ -175,7 +182,7 @@ function main() {
     console.error('BUILD ISSUES:\n' + issues.map((x) => `  - ${x}`).join('\n'));
     process.exit(2);
   }
-  console.log(`BUILD OK v2.23.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
+  console.log(`BUILD OK v2.24.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
 }
 
 main();

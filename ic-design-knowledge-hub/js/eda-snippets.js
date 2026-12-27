@@ -665,7 +665,7 @@
     ch21: {
       format: 'IEEE 1838 / 3D-IC (.tcl)',
       title: {
-        zh: '2.5D/3D-IC CoWoS 晶片堆疊熱阻與 Die-to-Die 測試約束',
+        zh: '2.5D/3D-IC CoWoS 晶片堆疊熱簽核與 Die-to-Die 測試約束',
         en: '2.5D/3D-IC CoWoS Die-Stack Thermal & Die-to-Die Test Constraints',
       },
       caption: {
@@ -681,7 +681,7 @@
         '',
         '# IEEE 1838 Primary/Secondary Test Access Port (PTAP/STAP) for D2D',
         'set_3d_test_wrapper -die die_soc -protocol ieee1838_fpp -lanes 64',
-        'check_d2d_timing    -interface ucie_x64 -lane_skew_max 15ps',
+        'check_d2d_timing    -interface hbm3e_phy -lane_skew_max 15ps',
         'run_thermal_signoff -ambient 45C -report out/3dic_hotspot.rpt',
       ].join('\n'),
     },

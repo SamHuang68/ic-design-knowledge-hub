@@ -405,7 +405,8 @@
               <li><strong>POCV / LVF / SHE</strong> — ${isEn ? 'Statistical variation & self-heating timing closure' : '統計變異時序與電晶體自熱效應'}</li>
               <li><strong>IR-Aware STA &amp; BSPDN</strong> — ${isEn ? 'Dynamic voltage drop & backside power grid signoff' : '動態壓降時序連動與背面供電網路'}</li>
               <li><strong>Calibre PERC</strong> — ${isEn ? 'Reliability, ESD clamp topology & point-to-point resistance' : 'ESD 放電路徑拓撲與可靠度簽核'}</li>
-              <li><strong>UPF Formal &amp; 3D Thermal</strong> — ${isEn ? 'Multi-domain power intent & multi-die thermal warpage' : '多電源域形式驗證與 3D-IC 熱翹曲'}</li>
+              <li><strong>UPF Formal &amp; PA-LEC</strong> — ${isEn ? 'Multi-domain power intent & power-aware equivalence' : '多電源域形式驗證與電源意識等價性檢查'}</li>
+              <li><strong>3D-IC Multi-Physics</strong> — ${isEn ? 'Multi-die thermal, warpage & 3D LVS co-signoff' : '多晶片熱、翹曲與 3D LVS 協同簽核'}</li>
             </ul>
             <div class="adv-card-foot">
               <button type="button" class="btn-outline" data-home-open-route="toolchain" data-home-subtab="advanced">

@@ -38,11 +38,11 @@
       quiz_reset: '重置自檢',
       th_term: '英文術語 / 縮寫',
       th_zh: '繁體中文',
-      th_pillar: '支柱',
+      th_pillar: '支柱 / 章節',
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.23.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.24.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -104,11 +104,11 @@
       quiz_reset: 'Reset',
       th_term: 'English Term / Acronym',
       th_zh: 'Traditional Chinese',
-      th_pillar: 'Pillar',
+      th_pillar: 'Pillar / Chapter',
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.23.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.24.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -845,7 +845,6 @@
         }
       }
 
-      const PILLAR_LEAD_CH = { P1: 'ch01', P2: 'ch05', P3: 'ch09', P4: 'ch13', P5: 'ch17', P6: 'ch21' };
       if (filtered.length === 0) {
         bodyEl.innerHTML = `
           <tr role="row">
@@ -865,12 +864,16 @@
         const tierCls = t.tier === 'E1' ? 'badge-e1' : (t.tier === 'E2' ? 'badge-e2' : 'badge-e3');
         const abbrPart = t.abbr ? ` <code>${esc(t.abbr)}</code>` : '';
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
-        const leadCh = PILLAR_LEAD_CH[t.pillar] || 'ch01';
+        const termCh = chapters.find((c) => c.id === t.chapter);
+        const pillarName = PILLAR_NAMES[lang][t.pillar] || t.pillar;
+        const chapterCell = termCh
+          ? `<a href="#${esc(termCh.id)}" class="badge badge-core" title="${esc(lang === 'en' ? termCh.titleEn : termCh.titleZh)}">${esc(t.pillar)} · Ch ${esc(termCh.number)}</a>`
+          : `<span class="badge badge-core" title="${esc(pillarName)}">${esc(t.pillar)}</span>`;
         return `
           <tr role="row">
             <td role="cell"><strong>${esc(t.term)}</strong>${abbrPart}</td>
             <td role="cell">${esc(t.zh)}</td>
-            <td role="cell"><a href="#${esc(leadCh)}" class="badge badge-core" data-gloss-pillar-ch="${esc(leadCh)}" title="${esc(PILLAR_NAMES[lang][t.pillar] || t.pillar)}">${esc(t.pillar)}</a></td>
+            <td role="cell">${chapterCell}</td>
             <td role="cell"><span class="badge ${tierCls}">${esc(t.tier)}</span></td>
             <td role="cell">
               <div class="gloss-def-cell">
@@ -1143,8 +1146,6 @@
       const qIdx = hashBody.indexOf('?');
       const rawHash = qIdx >= 0 ? hashBody.slice(0, qIdx) : hashBody;
       const hashParams = new URLSearchParams(qIdx >= 0 ? hashBody.slice(qIdx + 1) : '');
-      // A language switch keeps the reader's place, so the URL's in-page target is not replayed
-      const targetParams = pendingReadingAnchor ? new URLSearchParams() : hashParams;
 
       // Defense-in-depth: never let skip-link anchor #app-main hijack active route
       if (rawHash === 'app-main' && hasRenderedOnce) {
@@ -1156,6 +1157,10 @@
       }
 
       const revisitScrollY = enterHistoryEntry();
+      // Language switches, Back / Forward and reloads keep the reader's place, so the URL's
+      // in-page target is only followed the first time an entry is opened
+      const keepsPlace = Boolean(pendingReadingAnchor) || revisitScrollY !== null;
+      const targetParams = keepsPlace ? new URLSearchParams() : hashParams;
 
       let viewKey = 'home';
       if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(rawHash)) {

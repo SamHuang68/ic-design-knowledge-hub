@@ -37,6 +37,15 @@
   }
 
   /**
+   * Removes floating-point residue so an exact zero slack is not reported as a violation.
+   * @param {number} ns Time in nanoseconds.
+   * @return {number} Time rounded to 1e-6 ns.
+   */
+  function snapNs(ns) {
+    return Math.round(ns * 1e6) / 1e6;
+  }
+
+  /**
    * Formats an SVG coordinate safely with 1 decimal place.
    * @param {number} n Coordinate value.
    * @return {string}
@@ -93,8 +102,8 @@
       compute: (v, isEn) => {
         const arrival = v.tCq + v.tComb;
         const reqSetup = v.tClk + v.tSkew - v.tSetup - v.tUncert;
-        const setupSlack = reqSetup - arrival;
-        const holdSlack = arrival - (v.tSkew + v.tHold + v.tUncert);
+        const setupSlack = snapNs(reqSetup - arrival);
+        const holdSlack = snapNs(arrival - (v.tSkew + v.tHold + v.tUncert));
         const minPeriod = v.tCq + v.tComb + v.tSetup + v.tUncert - v.tSkew;
         const fMax = minPeriod > 0 ? 1000 / minPeriod : 0;
         return [
@@ -118,9 +127,9 @@
         const reqSetup = tClk + tSkew - tSetup - tUncert;
         const reqPos = Math.max(0, reqSetup);
         const arrival = tCq + tComb;
-        const setupSlack = reqSetup - arrival;
+        const setupSlack = snapNs(reqSetup - arrival);
         const holdReq = tSkew + tHold + tUncert;
-        const holdSlack = arrival - holdReq;
+        const holdSlack = snapNs(arrival - holdReq);
 
         const x0 = 78;
         const plotW = 362;
@@ -322,7 +331,12 @@
         const lowY = toY(low.pT);
         const vTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => vMin + (vMax - vMin) * f);
 
-        const title = isEn ? 'Power Breakdown & V_DD² DVFS Curve' : '動態/靜態功耗佔比與 V_DD² 降壓曲線';
+        // Sub-watt designs need mW ticks; one decimal in W would round them to 0.0 / 0.1
+        const fmtAxisW = (p) => (maxCurveP < 1
+          ? `${(p * 1000).toFixed(0)}mW`
+          : `${p.toFixed(maxCurveP < 10 ? 2 : 1)}W`);
+
+        const title = isEn ? 'Power Breakdown & V_DD² Curve (Fixed f)' : '動態/靜態功耗佔比與 V_DD² 降壓曲線（f 固定）';
         const rangeLabel = `${vMin.toFixed(1)}V–${vMax.toFixed(1)}V`;
         const curveSub = isEn ? `V_DD² Scaling (${rangeLabel})` : `V_DD² 功耗曲線 (${rangeLabel})`;
         const dvfsLabel = isEn
@@ -355,8 +369,8 @@
           <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
           <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
 
-          <text x="48" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${maxCurveP.toFixed(1)}W</text>
-          <text x="48" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(maxCurveP / 2).toFixed(1)}W</text>
+          <text x="48" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisW(maxCurveP)}</text>
+          <text x="48" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisW(maxCurveP / 2)}</text>
           <text x="48" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0W</text>
 
           <path d="${areaPath}" fill="var(--accent-primary-soft, #E8F1F8)" fill-opacity="0.7"></path>
@@ -514,7 +528,7 @@
     },
     {
       id: 'adc',
-      relatedChapters: ['ch19', 'ch20'],
+      relatedChapters: ['ch19'],
       name: { zh: 'ADC ENOB 與動態範圍', en: 'ADC ENOB & Dynamic Range' },
       desc: {
         zh: '依理想量化雜訊 SNR = 6.02N + 1.76 dB 與實測 SINAD 換算有效位元數（ENOB）及最小可解析電壓（LSB）。',
@@ -549,7 +563,7 @@
         const lsbMv = lsbV * 1000;
         const lsbStr = lsbMv >= 1
           ? `${lsbMv.toFixed(3)} mV`
-          : (lsbMv >= 1e-3 ? `${(lsbV * 1e6).toFixed(3)} uV` : `${(lsbV * 1e9).toFixed(3)} nV`);
+          : (lsbMv >= 1e-3 ? `${(lsbV * 1e6).toFixed(3)} µV` : `${(lsbV * 1e9).toFixed(3)} nV`);
         const lossBits = Math.max(0, v.bits - enob);
         return [
           { label: isEn ? 'Ideal Quantization SNR' : '理想量化 SNR', value: `${idealSnr.toFixed(2)} dB` },
@@ -963,6 +977,11 @@
           syncPresetButtons(null);
           rememberInputs(null);
           updateResults();
+        });
+        // Once editing ends, show the value actually used if the entry was blank or out of range
+        inp.addEventListener('change', () => {
+          const used = values[inp.dataset.key];
+          if (parseFloat(inp.value) !== used) inp.value = String(used);
         });
       });
 
