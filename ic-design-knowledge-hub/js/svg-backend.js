@@ -187,88 +187,90 @@
       `
       ${arrowDefs(p)}
       <!-- Signal Label Column -->
-      <rect x="14" y="14" width="112" height="170" rx="6" fill="#F6F8FA" stroke="#D8E0EA"/>
-      <text x="70" y="54" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#0F4C81">CLK_LAUNCH</text>
-      <text x="70" y="106" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#0F172A">DATA_PATH</text>
-      <text x="70" y="120" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="#526071">(Q -&gt; D_cap)</text>
-      <text x="70" y="160" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#165B3E">CLK_CAPTURE</text>
+      <rect x="14" y="10" width="112" height="178" rx="6" fill="#F6F8FA" stroke="#D8E0EA"/>
+      <text x="70" y="58" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#0F4C81">CLK_LAUNCH</text>
+      <text x="70" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#0F172A">DATA_PATH</text>
+      <text x="70" y="124" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="#526071">(Q -&gt; D_cap)</text>
+      <text x="70" y="164" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#165B3E">CLK_CAPTURE</text>
 
       <!-- Timing Canvas Background -->
-      <rect x="132" y="14" width="632" height="170" rx="6" fill="#FFFFFF" stroke="#D8E0EA"/>
+      <rect x="132" y="10" width="632" height="178" rx="6" fill="#FFFFFF" stroke="#D8E0EA"/>
 
       <!-- Shaded Setup Window (x=518..568) -->
-      <rect x="518" y="18" width="50" height="162" fill="#FDF1E8" opacity="0.9"/>
+      <rect x="518" y="34" width="50" height="150" fill="#FDF1E8" opacity="0.9"/>
       <!-- Shaded Hold Window (x=568..604) -->
-      <rect x="568" y="18" width="36" height="162" fill="#E8F1F8" opacity="0.9"/>
+      <rect x="568" y="34" width="36" height="150" fill="#E8F1F8" opacity="0.9"/>
       <!-- Shaded Setup Slack (x=462..518) -->
-      <rect x="462" y="84" width="56" height="44" fill="#E6F4EC" opacity="0.9"/>
+      <rect x="462" y="88" width="56" height="44" fill="#E6F4EC" opacity="0.9"/>
 
-      <!-- Vertical Dashed Timing References -->
+      <!-- Vertical Dashed Timing References (start below top callout band) -->
       <!-- Launch edge x=180 -->
-      <line x1="180" y1="22" x2="180" y2="180" stroke="#0F4C81" stroke-width="1.1" stroke-dasharray="3 3"/>
+      <line x1="180" y1="34" x2="180" y2="184" stroke="#0F4C81" stroke-width="1.1" stroke-dasharray="3 3"/>
       <!-- Period T x=536 -->
-      <line x1="536" y1="22" x2="536" y2="180" stroke="#526071" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="536" y1="34" x2="536" y2="184" stroke="#526071" stroke-width="1" stroke-dasharray="3 3"/>
       <!-- Capture edge (T + Skew) x=568 -->
-      <line x1="568" y1="22" x2="568" y2="180" stroke="#165B3E" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <line x1="568" y1="34" x2="568" y2="184" stroke="#165B3E" stroke-width="1.3" stroke-dasharray="3 3"/>
 
-      <!-- Top Timing Callouts -->
-      <text x="180" y="29" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" font-weight="700" fill="#0F4C81">${tLaunch}</text>
-      <text x="646" y="29" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" font-weight="700" fill="#165B3E">${tCapture}</text>
+      <!-- Top Timing Callouts (isolated in dedicated header band y=14..30) -->
+      <rect x="138" y="14" width="104" height="16" rx="4" fill="#E8F1F8" stroke="#A8C7E2" stroke-width="0.8"/>
+      <text x="190" y="25" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" font-weight="700" fill="#0F4C81">${tLaunch}</text>
+      <rect x="562" y="14" width="136" height="16" rx="4" fill="#E6F4EC" stroke="#9ED0B6" stroke-width="0.8"/>
+      <text x="630" y="25" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" font-weight="700" fill="#165B3E">${tCapture}</text>
 
-      <!-- Track 1: CLK_LAUNCH (y high=38, low=62) -->
-      <polyline points="140,62 180,62 180,38 358,38 358,62 536,62 536,38 714,38 714,62 754,62"
+      <!-- Track 1: CLK_LAUNCH (y high=42, low=66) -->
+      <polyline points="140,66 180,66 180,42 358,42 358,66 536,66 536,42 714,42 714,66 754,66"
         fill="none" stroke="#0F4C81" stroke-width="2"/>
       <!-- Rising edge arrow markers -->
-      <polygon points="176,52 180,44 184,52" fill="#0F4C81"/>
-      <polygon points="532,52 536,44 540,52" fill="#0F4C81"/>
+      <polygon points="176,56 180,48 184,56" fill="#0F4C81"/>
+      <polygon points="532,56 536,48 540,56" fill="#0F4C81"/>
 
       <!-- Period T bracket -->
-      <line x1="184" y1="73" x2="532" y2="73" stroke="#526071" stroke-width="1" marker-start="url(#${p}-arr-slate)" marker-end="url(#${p}-arr-slate)"/>
-      <rect x="318" y="65" width="80" height="14" rx="3" fill="#FFFFFF"/>
-      <text x="358" y="75" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#526071">T_period</text>
+      <line x1="184" y1="77" x2="532" y2="77" stroke="#526071" stroke-width="1" marker-start="url(#${p}-arr-slate)" marker-end="url(#${p}-arr-slate)"/>
+      <rect x="318" y="69" width="80" height="14" rx="3" fill="#FFFFFF"/>
+      <text x="358" y="79" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#526071">T_period</text>
 
-      <!-- Track 2: DATA_PATH (y top=90, bottom=122) -->
+      <!-- Track 2: DATA_PATH (y top=94, bottom=126) -->
       <!-- Previous valid data -->
-      <polygon points="140,90 226,90 236,106 226,122 140,122" fill="#F6F8FA" stroke="#526071" stroke-width="1.2"/>
-      <text x="184" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="#526071">Data(n-1)</text>
+      <polygon points="140,94 226,94 236,110 226,126 140,126" fill="#F6F8FA" stroke="#526071" stroke-width="1.2"/>
+      <text x="184" y="114" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="#526071">Data(n-1)</text>
       <!-- Transition / Comb delay region (x=236..462) -->
-      <polygon points="236,106 246,90 452,90 462,106 452,122 246,122" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
-      <text x="349" y="104" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#0F4C81">T_comb (Logic + Wire)</text>
-      <text x="349" y="117" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" fill="#526071">${isEn ? 'Data Switching / Propagation' : '組合邏輯與繞線延遲'}</text>
+      <polygon points="236,110 246,94 452,94 462,110 452,126 246,126" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
+      <text x="349" y="108" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#0F4C81">T_comb (Logic + Wire)</text>
+      <text x="349" y="121" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" fill="#526071">${isEn ? 'Data Switching / Propagation' : '組合邏輯與繞線延遲'}</text>
       <!-- Stable New Data (x=462..740) -->
-      <polygon points="462,106 472,90 744,90 754,106 744,122 472,122" fill="#FFFFFF" stroke="#165B3E" stroke-width="1.4"/>
-      <text x="668" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#165B3E">Data(n) Stable</text>
+      <polygon points="462,110 472,94 744,94 754,110 744,126 472,126" fill="#FFFFFF" stroke="#165B3E" stroke-width="1.4"/>
+      <text x="668" y="114" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#165B3E">Data(n) Stable</text>
 
       <!-- T_cq callout -->
-      <line x1="182" y1="131" x2="234" y2="131" stroke="#0F4C81" stroke-width="1.2" marker-start="url(#${p}-arr-blue)" marker-end="url(#${p}-arr-blue)"/>
-      <text x="208" y="142" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#0F4C81">T_cq</text>
+      <line x1="182" y1="135" x2="234" y2="135" stroke="#0F4C81" stroke-width="1.2" marker-start="url(#${p}-arr-blue)" marker-end="url(#${p}-arr-blue)"/>
+      <text x="208" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#0F4C81">T_cq</text>
 
       <!-- Setup Slack callout -->
-      <line x1="464" y1="106" x2="516" y2="106" stroke="#165B3E" stroke-width="1.5" marker-start="url(#${p}-arr-green)" marker-end="url(#${p}-arr-green)"/>
-      <rect x="448" y="126" width="84" height="16" rx="3" fill="#E6F4EC" stroke="#165B3E" stroke-width="0.8"/>
-      <text x="490" y="137" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" font-weight="700" fill="#165B3E">${tSlack}</text>
+      <line x1="464" y1="110" x2="516" y2="110" stroke="#165B3E" stroke-width="1.5" marker-start="url(#${p}-arr-green)" marker-end="url(#${p}-arr-green)"/>
+      <rect x="448" y="130" width="84" height="16" rx="3" fill="#E6F4EC" stroke="#165B3E" stroke-width="0.8"/>
+      <text x="490" y="141" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" font-weight="700" fill="#165B3E">${tSlack}</text>
 
       <!-- Setup & Hold Window labels -->
-      <rect x="520" y="43" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#9A4A1C" stroke-opacity="0.35" stroke-width="0.8"/>
-      <text x="541" y="53" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#9A4A1C">T_su</text>
-      <text x="541" y="63" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#9A4A1C">${tSetup}</text>
-      <rect x="572" y="43" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#0F4C81" stroke-opacity="0.35" stroke-width="0.8"/>
-      <text x="593" y="53" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#0F4C81">T_hd</text>
-      <text x="593" y="63" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#0F4C81">${tHold}</text>
+      <rect x="520" y="46" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#9A4A1C" stroke-opacity="0.35" stroke-width="0.8"/>
+      <text x="541" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#9A4A1C">T_su</text>
+      <text x="541" y="66" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#9A4A1C">${tSetup}</text>
+      <rect x="572" y="46" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#0F4C81" stroke-opacity="0.35" stroke-width="0.8"/>
+      <text x="593" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#0F4C81">T_hd</text>
+      <text x="593" y="66" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#0F4C81">${tHold}</text>
 
       <!-- Track 3: CLK_CAPTURE (shifted right by +32px skew: 212, 568) -->
-      <polyline points="140,172 212,172 212,148 390,148 390,172 568,172 568,148 746,148 746,172 754,172"
+      <polyline points="140,176 212,176 212,152 390,152 390,176 568,176 568,152 746,152 746,176 754,176"
         fill="none" stroke="#165B3E" stroke-width="2"/>
-      <polygon points="208,162 212,154 216,162" fill="#165B3E"/>
-      <polygon points="564,162 568,154 572,162" fill="#165B3E"/>
+      <polygon points="208,166 212,158 216,166" fill="#165B3E"/>
+      <polygon points="564,166 568,158 572,166" fill="#165B3E"/>
 
       <!-- Clock Skew Callout -->
-      <line x1="538" y1="160" x2="566" y2="160" stroke="#9A4A1C" stroke-width="1.4" marker-end="url(#${p}-arr-copper)"/>
-      <text x="650" y="166" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" font-weight="700" fill="#9A4A1C">${tSkew}</text>
+      <line x1="538" y1="164" x2="566" y2="164" stroke="#9A4A1C" stroke-width="1.4" marker-end="url(#${p}-arr-copper)"/>
+      <text x="650" y="170" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" font-weight="700" fill="#9A4A1C">${tSkew}</text>
 
       <!-- Formula Footer -->
-      <rect x="14" y="192" width="750" height="26" rx="5" fill="#F6F8FA" stroke="#D8E0EA"/>
-      <text x="389" y="209" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#0F172A">
+      <rect x="14" y="196" width="750" height="24" rx="5" fill="#F6F8FA" stroke="#D8E0EA"/>
+      <text x="389" y="211" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#0F172A">
         Setup Slack = (T + T_skew - T_su) - (T_cq + T_comb) &gt;= 0   |   Hold Slack = (T_cq + T_comb) - (T_skew + T_hd) &gt;= 0
       </text>
       `

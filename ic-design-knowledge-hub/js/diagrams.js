@@ -237,12 +237,36 @@
     const outputs = (handoff && handoff.downstreamOutputs) ? handoff.downstreamOutputs.slice(0, 2) : [];
     const formats = (handoff && handoff.keyFormats) ? handoff.keyFormats.slice(0, 5) : [];
 
-    const stepW = 126;
-    const gap = 14;
+    const stepW = 148;
+    const gap = 12;
     const startX = 180;
-    const wrapTwo = (txt, maxPerLine) => {
-      const clean = String(txt || '').trim();
+    const wrapTwo = (txt, maxPerLine, wordBoundary) => {
+      const clean = String(txt || '').trim().replace(/\s+/g, ' ');
       if (clean.length <= maxPerLine) return [clean, ''];
+      if (wordBoundary) {
+        const words = clean.split(' ');
+        if (words.length === 1) {
+          return [clean.slice(0, maxPerLine), clip(clean.slice(maxPerLine), maxPerLine)];
+        }
+        let line1 = '';
+        let idx = 0;
+        while (idx < words.length) {
+          const candidate = line1 ? `${line1} ${words[idx]}` : words[idx];
+          if (candidate.length <= maxPerLine) {
+            line1 = candidate;
+            idx += 1;
+          } else {
+            break;
+          }
+        }
+        if (!line1) {
+          const first = words[0];
+          const tail = [first.slice(maxPerLine), ...words.slice(1)].join(' ').trim();
+          return [first.slice(0, maxPerLine), clip(tail, maxPerLine)];
+        }
+        const line2 = words.slice(idx).join(' ');
+        return [line1, clip(line2, maxPerLine)];
+      }
       const splitIdx = clean.lastIndexOf(' ', maxPerLine);
       if (splitIdx > 3) {
         return [clean.slice(0, splitIdx).trim(), clip(clean.slice(splitIdx + 1).trim(), maxPerLine)];
@@ -252,40 +276,40 @@
     const stepNodes = steps.map((fs, i) => {
       const x = startX + i * (stepW + gap);
       const rawStep = String(fs.step || '').replace(/^\d+\.\s*/, '');
-      const [l1, l2] = wrapTwo(rawStep, isEn ? 15 : 9);
+      const [l1, l2] = wrapTwo(rawStep, isEn ? 21 : 12, isEn);
       const arrow = i < steps.length - 1
-        ? `<line x1="${x + stepW}" y1="46" x2="${x + stepW + gap - 2}" y2="46" stroke="#0F4C81" stroke-width="1.4"/>`
+        ? `<line x1="${x + stepW}" y1="48" x2="${x + stepW + gap - 2}" y2="48" stroke="#0F4C81" stroke-width="1.4"/>`
         : '';
       return `
-        <rect x="${x}" y="14" width="${stepW}" height="64" rx="7" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.3"/>
-        <text x="${x + stepW / 2}" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">0${i + 1}</text>
-        <text x="${x + stepW / 2}" y="${l2 ? 47 : 54}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F172A">${esc(l1)}</text>
-        ${l2 ? `<text x="${x + stepW / 2}" y="62" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">${esc(l2)}</text>` : ''}
+        <rect x="${x}" y="14" width="${stepW}" height="68" rx="7" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.3"/>
+        <text x="${x + stepW / 2}" y="30" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">0${i + 1}</text>
+        <text x="${x + stepW / 2}" y="${l2 ? 49 : 57}" text-anchor="middle" font-size="10" font-weight="600" fill="#0F172A">${esc(l1)}</text>
+        ${l2 ? `<text x="${x + stepW / 2}" y="64" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">${esc(l2)}</text>` : ''}
         ${arrow}
       `;
     }).join('');
 
     const rightX = startX + steps.length * (stepW + gap) + 8;
-    const totalW = Math.max(960, rightX + 168);
+    const totalW = Math.max(1060, rightX + 168);
 
     return `
       <div class="ipo-strip-box">
-        <svg viewBox="0 0 ${totalW} 106" width="100%" style="min-width:660px;display:block;" role="img" aria-label="Chapter Input-Process-Output Flow">
-          <rect x="8" y="14" width="156" height="64" rx="7" fill="#E8F1F8" stroke="#A8C7E2"/>
-          <text x="18" y="30" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${isEn ? 'UPSTREAM IN' : '上游輸入'}</text>
-          <text x="18" y="48" font-size="10.5" fill="#0F172A">${esc(clip(inputs[0] || '', isEn ? 20 : 12))}</text>
-          <text x="18" y="64" font-size="10" fill="#526071">${esc(clip(inputs[1] || '', isEn ? 20 : 12))}</text>
-          <line x1="164" y1="46" x2="178" y2="46" stroke="#0F4C81" stroke-width="1.5"/>
+        <svg viewBox="0 0 ${totalW} 112" width="100%" style="min-width:660px;display:block;" role="img" aria-label="Chapter Input-Process-Output Flow">
+          <rect x="8" y="14" width="156" height="68" rx="7" fill="#E8F1F8" stroke="#A8C7E2"/>
+          <text x="18" y="31" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${isEn ? 'UPSTREAM IN' : '上游輸入'}</text>
+          <text x="18" y="50" font-size="10" fill="#0F172A">${esc(clip(inputs[0] || '', isEn ? 20 : 12))}</text>
+          <text x="18" y="66" font-size="10" fill="#526071">${esc(clip(inputs[1] || '', isEn ? 20 : 12))}</text>
+          <line x1="164" y1="48" x2="178" y2="48" stroke="#0F4C81" stroke-width="1.5"/>
 
           ${stepNodes}
 
-          <line x1="${rightX - 18}" y1="46" x2="${rightX - 2}" y2="46" stroke="#165B3E" stroke-width="1.5"/>
-          <rect x="${rightX}" y="14" width="156" height="64" rx="7" fill="#E6F4EC" stroke="#9ED0B6"/>
-          <text x="${rightX + 10}" y="30" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#165B3E">${isEn ? 'DOWNSTREAM OUT' : '下游交付'}</text>
-          <text x="${rightX + 10}" y="48" font-size="10.5" fill="#0F172A">${esc(clip(outputs[0] || '', isEn ? 20 : 12))}</text>
-          <text x="${rightX + 10}" y="64" font-size="10" fill="#526071">${esc(clip(outputs[1] || '', isEn ? 20 : 12))}</text>
+          <line x1="${rightX - 18}" y1="48" x2="${rightX - 2}" y2="48" stroke="#165B3E" stroke-width="1.5"/>
+          <rect x="${rightX}" y="14" width="156" height="68" rx="7" fill="#E6F4EC" stroke="#9ED0B6"/>
+          <text x="${rightX + 10}" y="31" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#165B3E">${isEn ? 'DOWNSTREAM OUT' : '下游交付'}</text>
+          <text x="${rightX + 10}" y="50" font-size="10" fill="#0F172A">${esc(clip(outputs[0] || '', isEn ? 20 : 12))}</text>
+          <text x="${rightX + 10}" y="66" font-size="10" fill="#526071">${esc(clip(outputs[1] || '', isEn ? 20 : 12))}</text>
 
-          <text x="12" y="96" font-family="Consolas, monospace" font-size="10" fill="#526071">${isEn ? 'KEY FORMATS:' : '關鍵格式：'} ${esc(formats.join('  ·  '))}</text>
+          <text x="12" y="101" font-family="Consolas, monospace" font-size="10" fill="#526071">${isEn ? 'KEY FORMATS:' : '關鍵格式：'} ${esc(formats.join('  ·  '))}</text>
         </svg>
       </div>
     `;

@@ -1,5 +1,19 @@
 # 修訂歷史（Revision History）
 
+## v2.7.0 · 2026-12-27 · 三路專家蜂群優化：12 篇實務矽除錯案例、先進製程目標節點篩選器、162 筆搜尋與 SVG 排版精修
+
+- **修改原因與內容**：
+  1. **12 篇雙語實務矽除錯與設計審查案例（`js/chapter-scenarios.js`）**：涵蓋 6 大支柱各 2 篇（`ch02`, `ch06`, `ch07`, `ch08`, `ch10`, `ch12`, `ch14`, `ch15`, `ch16`, `ch17`, `ch21`, `ch23`），採四格結構（觀察現象 → 報表／波形線索 → 根本原因 → 修復與防再發門禁），完整掛載至章節頁、右側黏性 TOC 與 `Ctrl+K` 全域搜尋（索引擴充至 **162 筆**，新增「除錯案例 / Debug Cases」分類篩選）。
+  2. **先進製程目標節點互動篩選器（`js/toolchain.js`）**：於 `#toolchain` 先進製程分頁新增 5 顆製程節點篩選膠囊（`全部先進節點 (6)` / `≤ 7nm EUV / FinFET` / `≤ 3nm GAA` / `2nm BSPDN` / `2.5D / 3D-IC`）與即時適用門禁計數徽章；點擊矩陣圖內任一項目自動重設篩選並捲動至該卡片。
+  3. **SVG 排版斷詞與間距精修（`js/diagrams.js`、`js/svg-backend.js`）**：
+     - 放寬 IPO 流程圖節點寬度（`stepW: 126 → 148`）並升級英文詞界換行，消除單字腰斬與過度省略。
+     - 將 `ch14` STA 時序窗的 `發射緣 / 擷取緣` 標籤移至獨立頂部徽章列並下移波形軌道，消除標籤與虛線／框線擁擠。
+- **實際驗證結果**：
+  - 全部 16 支 JS 模組通過 `node --check`；`node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 全項通過（`uniqueSvgCount: 24`, `snippetZh/En: 24/24`, `caseZh/En: 12/12`, `caseEnHan: 0`, `signoffGateCount: 18`, `stageFigDoubleEscaped: 0`, `enHan: 0`, `hasEmoji: false`, `cdnCount: 0`）。
+  - VM 驗證先進製程 5 顆節點篩選器回傳準確覆蓋數（`all: 6/6`, `7nm: 5/6`, `3nm: 5/6`, `2nm: 4/6`, `3dic: 3/6`）且 EN 模式零漢字。
+- **已知限制**：
+  - 本機提交完成，尚未推送至遠端或重新部署 GitHub Pages（待使用者確認後推送）。
+
 ## v2.6.0 · 2026-12-27 · 三大矽工程領域重組排版與 4 張無塵室專屬等角視覺圖
 
 - **修改原因與內容**：

@@ -17,27 +17,29 @@
     chapter: 0,
     figure: 1,
     snippet: 2,
-    'eda-fe': 3,
-    'eda-be': 4,
-    'adv-gate': 5,
-    glossary: 6,
+    case: 3,
+    'eda-fe': 4,
+    'eda-be': 5,
+    'adv-gate': 6,
+    glossary: 7,
   };
 
-  const GROUP_ORDER = ['chapters', 'figures', 'snippets', 'toolchain', 'glossary'];
+  const GROUP_ORDER = ['chapters', 'figures', 'snippets', 'cases', 'toolchain', 'glossary'];
 
   const UI_TEXT = {
     zh: {
       dialogLabel: '全域知識檢索',
-      placeholder: '搜尋 24 章節、10 階段範例圖、24 EDA 語法、工具鏈或 72 術語...',
+      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、12 除錯案例、工具鏈或 72 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 EDA 語法 · 20 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 12 除錯案例 · 20 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆）',
-      statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、工具或術語',
+      statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、案例、工具或術語',
       emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、UVM、ch14',
       groupChapters: '核心章節',
       groupFigures: '十階段範例圖解',
       groupSnippets: '業界標準 EDA 語法範本',
+      groupCases: '實務矽除錯與設計審查案例',
       groupToolchain: 'EDA 工具鏈與先進製程門禁',
       groupGlossary: '雙語權威術語',
       hintNav: '選擇項目',
@@ -46,16 +48,17 @@
     },
     en: {
       dialogLabel: 'Global Knowledge Search',
-      placeholder: 'Search 24 chapters, 10 stage figures, 24 EDA snippets, tools, or 72 glossary terms...',
+      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 12 debug cases, tools, or 72 glossary terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 10 stage figures, 24 EDA snippets, 20 toolchain, 72 glossary) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 12 debug cases, 20 toolchain, 72 glossary) - showing {shown} quick jumps',
       statusFound: 'Found {matched} matching items (showing top {shown})',
-      statusEmpty: 'No chapters, figures, EDA snippets, tools, or glossary terms matched "{query}"',
+      statusEmpty: 'No chapters, figures, snippets, debug cases, tools, or glossary terms matched "{query}"',
       emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, UVM, or ch14',
       groupChapters: 'Core Chapters',
       groupFigures: '10-Stage Visual Example Figures',
       groupSnippets: 'Industry Standard EDA Snippets',
+      groupCases: 'Silicon Debug & Design Review Cases',
       groupToolchain: 'EDA Tool Chain & Advanced-Node Gates',
       groupGlossary: 'Bilingual Glossary',
       hintNav: 'select',
@@ -204,6 +207,7 @@
       ':where(.search-modal-badge[data-kind="glossary"]){color:#165B3E;background:#E6F4EC;}',
       ':where(.search-modal-badge[data-kind="figure"]){color:#0F4C81;background:#E8F1F8;}',
       ':where(.search-modal-badge[data-kind="snippet"]){color:#7C3AED;background:#F3E8FF;}',
+      ':where(.search-modal-badge[data-kind="case"]){color:#874E0C;background:#FAF0E1;}',
       ':where(.search-modal-body){flex:1 1 auto;min-width:0;}',
       ':where(.search-modal-title){font-size:14px;font-weight:600;line-height:1.35;color:var(--text-primary,#0F172A);}',
       ':where(.search-modal-sub){font-size:12px;line-height:1.45;color:var(--text-secondary,#334155);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
@@ -450,6 +454,35 @@
       });
     });
 
+    // 7. Index 12 Silicon Debug & Design Review Case Studies (#chXX -> #ch-sec-case)
+    const casesZh = (global.IcChapterScenarios && typeof global.IcChapterScenarios.listCases === 'function')
+      ? global.IcChapterScenarios.listCases('zh')
+      : [];
+    const casesEn = (global.IcChapterScenarios && typeof global.IcChapterScenarios.listCases === 'function')
+      ? global.IcChapterScenarios.listCases('en')
+      : [];
+    casesZh.forEach((csZh, idx) => {
+      const csEn = casesEn[idx] || csZh;
+      const cid = csZh.chapterId || '';
+      entries.push({
+        uid: `case:${cid}`,
+        group: 'cases',
+        kind: 'case',
+        order: idx,
+        badge: 'CASE',
+        titleZh: `${csZh.title} (${cid.toUpperCase()})`,
+        titleEn: `${csEn.title} (${cid.toUpperCase()})`,
+        subZh: `${csZh.node} — ${csZh.symptom}`,
+        subEn: `${csEn.node} — ${csEn.symptom}`,
+        exactKeys: [cid.toLowerCase(), String(csZh.node || '').toLowerCase()],
+        primaryText: normalizeText([cid, csZh.node, csZh.title, csEn.title]),
+        secondaryText: normalizeText(['debug', 'case', 'bug', 'root cause', csZh.clue, csEn.clue]),
+        detailText: normalizeText([csZh.symptom, csEn.symptom, csZh.rootCause, csEn.rootCause, csZh.fix, csEn.fix]),
+        route: cid,
+        meta: { route: cid, scrollToId: 'ch-sec-case' },
+      });
+    });
+
     return entries;
   }
 
@@ -686,6 +719,9 @@
     if (groupKey === 'snippets') {
       return dict.groupSnippets;
     }
+    if (groupKey === 'cases') {
+      return dict.groupCases;
+    }
     if (groupKey === 'toolchain') {
       return dict.groupToolchain;
     }
@@ -724,6 +760,7 @@
             { key: 'chapters', label: 'Chapters' },
             { key: 'figures', label: 'Figures' },
             { key: 'snippets', label: 'Code' },
+            { key: 'cases', label: 'Debug Cases' },
             { key: 'toolchain', label: 'EDA Tools' },
             { key: 'glossary', label: 'Glossary' },
           ]
@@ -732,6 +769,7 @@
             { key: 'chapters', label: '章節' },
             { key: 'figures', label: '階段圖' },
             { key: 'snippets', label: 'EDA 語法' },
+            { key: 'cases', label: '除錯案例' },
             { key: 'toolchain', label: '工具鏈' },
             { key: 'glossary', label: '術語' },
           ];
@@ -788,7 +826,7 @@
     const result = queryIndex(rawQuery);
 
     // Group the top results while maintaining deterministic group order.
-    const grouped = { chapters: [], figures: [], snippets: [], toolchain: [], glossary: [] };
+    const grouped = { chapters: [], figures: [], snippets: [], cases: [], toolchain: [], glossary: [] };
     result.items.forEach((item) => {
       if (grouped[item.group]) {
         grouped[item.group].push(item);

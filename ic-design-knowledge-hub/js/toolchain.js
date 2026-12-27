@@ -11,7 +11,16 @@
 
   let activeTab = 'frontend';
   let activeVendor = 'all';
+  let activeNode = 'all';
   let rerenderFn = null;
+
+  const NODE_OPTIONS = [
+    { id: 'all', labelEn: 'All Advanced Nodes', labelZh: '全部先進節點', includeTotal: true },
+    { id: '7nm', labelEn: '≤ 7nm EUV / FinFET', labelZh: '≤ 7nm EUV / FinFET' },
+    { id: '3nm', labelEn: '≤ 3nm GAA', labelZh: '≤ 3nm GAA' },
+    { id: '2nm', labelEn: '2nm BSPDN', labelZh: '2nm BSPDN' },
+    { id: '3dic', labelEn: '2.5D / 3D-IC', labelZh: '2.5D / 3D-IC' },
+  ];
 
   const VENDOR_OPTIONS = [
     { id: 'all', labelEn: 'All Vendors', labelZh: '全部供應商' },
@@ -48,6 +57,15 @@
       '.tc-tools-pills .badge{transition:opacity 160ms ease,background-color 160ms ease,border-color 160ms ease,color 160ms ease;}',
       '.tc-tools-pills .badge.is-vendor-focus{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:#FFFFFF;}',
       '.tc-tools-pills .badge.is-vendor-dim{opacity:0.42;}',
+      '.tc-node-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 14px;margin:0 0 14px;background:var(--bg-surface,#FFFFFF);border:1px solid var(--border-subtle,#D8E1EB);border-radius:var(--radius-md,10px);box-shadow:var(--shadow-sm,none);}',
+      '.tc-node-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
+      '.tc-node-filter-label{font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-muted,#4B5B6E);margin-right:4px;}',
+      '.tc-node-chip{appearance:none;border:1px solid var(--border-subtle,#D8E1EB);background:var(--bg-canvas,#F5F7FA);color:var(--text-secondary,#334155);border-radius:999px;padding:5px 11px;font-family:var(--font-sans,system-ui,sans-serif);font-size:12.5px;font-weight:600;line-height:1.25;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;}',
+      '.tc-node-chip:hover{background:var(--bg-surface-subtle,#EDF2F7);border-color:var(--accent-primary-border,#B3CEE5);color:var(--text-primary,#0F172A);}',
+      '.tc-node-chip:focus-visible{outline:2px solid var(--border-focus,#0B4A7E);outline-offset:2px;}',
+      '.tc-node-chip.is-active,.tc-node-chip[aria-pressed="true"]{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:#FFFFFF;}',
+      '.tc-node-count-pill{font-family:var(--font-mono,monospace);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg-surface-subtle,#EDF2F7);border:1px solid var(--border-subtle,#D8E1EB);color:var(--text-secondary,#334155);white-space:nowrap;}',
+      '.tc-node-count-pill.is-filtered{background:var(--accent-primary-soft,#E6F0F8);border-color:var(--accent-primary-border,#B3CEE5);color:var(--accent-primary,#0B4A7E);}',
     ].join('');
     document.head.appendChild(style);
   }
@@ -183,6 +201,86 @@
           ${chipsHtml}
         </div>
         <span class="tc-vendor-summary-pill${activeVendor !== 'all' ? ' is-filtered' : ''}" aria-live="polite">${esc(summaryText)}</span>
+      </div>
+    `;
+  }
+
+  /**
+   * Determines whether an advanced-node gate applies to the selected target process node.
+   * Matches against nodeThreshold, titleEn, and id so each node shows realistic gates.
+   * @param {!Object} gate Advanced-node gate item.
+   * @param {string} nodeId Active process node filter ID ('all'|'7nm'|'3nm'|'2nm'|'3dic').
+   * @return {boolean} True when the gate applies to the selected node.
+   */
+  function gateMatchesProcessNode(gate, nodeId) {
+    if (nodeId === 'all') {
+      return true;
+    }
+    const haystack = `${gate.id || ''} ${gate.nodeThreshold || ''} ${gate.titleEn || ''}`;
+    if (nodeId === '7nm') {
+      return /\b7nm\b|euv|finfet/i.test(haystack);
+    }
+    if (nodeId === '3nm') {
+      return /\b3nm\b|\bgaa\b|\b5nm\b/i.test(haystack);
+    }
+    if (nodeId === '2nm') {
+      return /bspdn|\ba16\b|2nm\s+gaa|3nm[–-]2nm|5nm[–-]2nm/i.test(haystack);
+    }
+    if (nodeId === '3dic') {
+      return /2\.5d|3d-?ic|cowos|soic|\bslm\b|bspdn|multi-power-domain/i.test(haystack);
+    }
+    return true;
+  }
+
+  /**
+   * Filters advanced-node gate cards by the active process node with a non-empty fallback.
+   * @param {!Array<!Object>} checks Full advanced-node gate list.
+   * @param {string} nodeId Active process node filter ID.
+   * @return {!Array<!Object>} Filtered gate list (never empty when input is non-empty).
+   */
+  function filterAdvancedChecksByNode(checks, nodeId) {
+    if (nodeId === 'all' || !checks.length) {
+      return checks;
+    }
+    const matched = checks.filter((ck) => gateMatchesProcessNode(ck, nodeId));
+    return matched.length > 0 ? matched : checks;
+  }
+
+  /**
+   * Renders the bilingual Target Process Node Filter toolbar for the Advanced-Node tab.
+   * @param {!Array<!Object>} allChecks Complete list of advanced-node gates.
+   * @param {!Array<!Object>} visibleChecks Filtered list of advanced-node gates.
+   * @param {boolean} isEn English flag.
+   * @return {string} HTML markup for the process node filter toolbar.
+   */
+  function renderNodeFilterBar(allChecks, visibleChecks, isEn) {
+    const total = allChecks.length;
+    const shown = visibleChecks.length;
+    const selectedOpt = NODE_OPTIONS.find((opt) => opt.id === activeNode) || NODE_OPTIONS[0];
+
+    const chipsHtml = NODE_OPTIONS.map((opt) => {
+      const isActive = opt.id === activeNode;
+      const baseLabel = isEn ? opt.labelEn : opt.labelZh;
+      const label = opt.includeTotal ? `${baseLabel} (${total})` : baseLabel;
+      return `
+        <button type="button" class="tc-node-chip${isActive ? ' is-active' : ''}" data-tc-node="${esc(opt.id)}" aria-pressed="${isActive ? 'true' : 'false'}">${esc(label)}</button>
+      `;
+    }).join('');
+
+    const barLabel = isEn ? 'Target Process Node Filter' : '目標製程節點篩選';
+    const labelText = isEn ? 'Target Node' : '目標製程節點';
+    const selectedLabel = isEn ? selectedOpt.labelEn : selectedOpt.labelZh;
+    const countText = activeNode === 'all'
+      ? (isEn ? `Showing ${shown}/${total} gates` : `顯示 ${shown}/${total} 項門禁`)
+      : (isEn ? `${selectedLabel}: ${shown}/${total} applicable gates` : `${selectedLabel}：適用 ${shown}/${total} 項門禁`);
+
+    return `
+      <div class="tc-node-filter-bar" role="region" aria-label="${esc(barLabel)}">
+        <div class="tc-node-filter-group" role="group" aria-label="${esc(barLabel)}">
+          <span class="tc-node-filter-label">${esc(labelText)}</span>
+          ${chipsHtml}
+        </div>
+        <span class="tc-node-count-pill${activeNode !== 'all' ? ' is-filtered' : ''}" aria-live="polite">${esc(countText)}</span>
       </div>
     `;
   }
@@ -909,9 +1007,11 @@
           + renderVendorFilterBar(be, 'backend', isEn)
           + renderStages(be, 'BE', isEn);
       } else {
+        const visibleAdv = filterAdvancedChecksByNode(adv, activeNode);
         panelEl.innerHTML = renderAdvancedBanner(adv, isEn)
-          + renderVendorFilterBar(adv, 'advanced', isEn)
-          + renderAdvancedChecks(adv, isEn);
+          + renderVendorFilterBar(visibleAdv, 'advanced', isEn)
+          + renderNodeFilterBar(adv, visibleAdv, isEn)
+          + renderAdvancedChecks(visibleAdv, isEn);
       }
 
       panelEl.querySelectorAll('[data-tc-vendor]').forEach((chip) => {
@@ -924,17 +1024,34 @@
         });
       });
 
+      panelEl.querySelectorAll('[data-tc-node]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const nextNode = chip.getAttribute('data-tc-node') || 'all';
+          if (nextNode !== activeNode) {
+            activeNode = nextNode;
+            renderActive();
+          }
+        });
+      });
+
       panelEl.querySelectorAll('[data-tc-jump]').forEach((btn) => {
         btn.addEventListener('click', () => onJumpChapter(btn.getAttribute('data-tc-jump')));
       });
 
       panelEl.querySelectorAll('[data-tc-scroll]').forEach((node) => {
         const targetId = node.getAttribute('data-tc-scroll');
-        node.addEventListener('click', () => scrollToCard(targetId));
+        const jumpToCard = () => {
+          if (activeTab === 'advanced' && activeNode !== 'all' && !document.getElementById(`tc-card-${targetId}`)) {
+            activeNode = 'all';
+            renderActive();
+          }
+          scrollToCard(targetId);
+        };
+        node.addEventListener('click', jumpToCard);
         node.addEventListener('keydown', (ev) => {
           if (ev.key === 'Enter' || ev.key === ' ') {
             ev.preventDefault();
-            scrollToCard(targetId);
+            jumpToCard();
           }
         });
       });

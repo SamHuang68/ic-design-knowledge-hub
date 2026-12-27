@@ -16,7 +16,7 @@ function main() {
   const sandbox = { console };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -71,11 +71,16 @@ function main() {
     sandbox.IcEdaSnippets.highlightCode('module a; // comment').includes('code-line')
   );
   const signoffGateCount = sandbox.IcSignoffChecklist ? sandbox.IcSignoffChecklist.getGateCount() : 0;
+  const casesZh = sandbox.IcChapterScenarios ? sandbox.IcChapterScenarios.listCases('zh') : [];
+  const casesEn = sandbox.IcChapterScenarios
+    ? casesZh.map((c) => sandbox.IcChapterScenarios.getCase(c.chapterId, 'en')).filter(Boolean)
+    : [];
+  const caseEnHan = casesEn.filter((c) => /\p{Script=Han}/u.test(JSON.stringify(c))).length;
   const inspectorReady = Boolean(sandbox.IcSvgInspector && typeof sandbox.IcSvgInspector.init === 'function');
 
   // 3. Verify static compliance & collapsed quiz drawer
   const html = fs.readFileSync(path.join(HUB_ROOT, 'index.html'), 'utf8');
-  const allJs = ['js/svg-frontend.js', 'js/svg-backend.js', 'js/eda-snippets.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/search-palette.js', 'js/app.js']
+  const allJs = ['js/svg-frontend.js', 'js/svg-backend.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/search-palette.js', 'js/app.js']
     .map((f) => fs.readFileSync(path.join(HUB_ROOT, f), 'utf8'))
     .join('\n');
 
@@ -105,6 +110,9 @@ function main() {
     snippetEnHan,
     highlightCodeReady,
     signoffGateCount,
+    caseZhCount: casesZh.length,
+    caseEnCount: casesEn.length,
+    caseEnHan,
     inspectorReady,
     quizCollapsed,
     hasEmoji,
@@ -131,6 +139,9 @@ function main() {
     snippetEnHan !== 0 ||
     !highlightCodeReady ||
     signoffGateCount !== 18 ||
+    casesZh.length !== 12 ||
+    casesEn.length !== 12 ||
+    caseEnHan !== 0 ||
     !inspectorReady ||
     !quizCollapsed ||
     hasEmoji ||

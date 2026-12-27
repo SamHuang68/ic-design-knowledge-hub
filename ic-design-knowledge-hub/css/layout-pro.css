@@ -828,6 +828,75 @@
   padding-top: 12px;
 }
 
+/* ---------- Silicon Debug Case Study Card (v2.7.0) ---------- */
+.debug-case-card {
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-warn, #874e0c);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  padding: 18px 20px;
+}
+
+.debug-case-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.debug-case-head h3 {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.35;
+  border-left: 0;
+  padding-left: 0;
+  color: var(--text-primary);
+}
+
+.debug-case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.debug-case-step {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.debug-step-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.debug-step-label.is-symptom { color: var(--accent-hold, #992323); }
+.debug-step-label.is-clue { color: var(--accent-primary, #0b4a7e); }
+.debug-step-label.is-cause { color: var(--accent-secondary, #9a4a1c); }
+.debug-step-label.is-fix { color: var(--accent-pass, #145a3d); }
+
+.debug-case-step p {
+  margin: 0;
+  font-size: 13.5px !important;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.debug-case-step code {
+  font-size: 12px;
+  word-break: break-word;
+}
+
+@media (max-width: 760px) {
+  .debug-case-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- Toolchain & Calculators: cleaner visual hierarchy ---------- */
 .tc-card {
   padding: 20px 22px;
