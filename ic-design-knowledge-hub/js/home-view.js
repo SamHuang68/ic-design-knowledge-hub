@@ -31,6 +31,8 @@
       tcAdvanced: 'Advanced-Node <=7nm',
       progressPrefix: '已讀',
       progressSuffix: '章',
+      progressReset: '清除紀錄',
+      progressResetConfirm: '確定清除？',
       dirEyebrow: 'SIX-PILLAR CHAPTER DIRECTORY',
       dirTitle: '六大支柱視覺章節目錄（24 章）',
       dirLead: '每個支柱對應 4 個核心工程章節與業界黃金標準 EDA 工具，點選章節直接進入全文頁。',
@@ -60,6 +62,8 @@
       tcAdvanced: 'Advanced-Node <=7nm',
       progressPrefix: 'Read',
       progressSuffix: 'Chapters',
+      progressReset: 'Clear',
+      progressResetConfirm: 'Clear progress?',
       dirEyebrow: 'SIX-PILLAR CHAPTER DIRECTORY',
       dirTitle: 'Six-Pillar Visual Chapter Directory (24 Chapters)',
       dirLead: 'Four dedicated engineering chapters per pillar paired with industry golden-standard EDA tools. Select any chapter to open its full technical page.',
@@ -293,6 +297,7 @@
             <div class="atlas-progress-track" aria-hidden="true">
               <div class="atlas-progress-fill" style="width:${pct}%;"></div>
             </div>
+            ${readCount > 0 ? `<button type="button" class="atlas-pill" data-home-reset-read>${esc(copy.progressReset)}</button>` : ''}
           </div>
         </div>
       </section>
@@ -399,7 +404,7 @@
             <div class="pillar-card-head">
               <div class="pillar-code-row">
                 <span class="pillar-code-badge" style="background:var(--accent-hold-soft);color:var(--accent-hold);">${isEn ? 'ADV · <=7nm / 2nm / 3D-IC' : '先進門禁 · <=7nm / 2nm / 3D-IC'}</span>
-                <span class="pillar-read-count tabular-nums">6 Gates</span>
+                <span class="pillar-read-count tabular-nums">${isEn ? '6 Gates' : '6 項門禁'}</span>
               </div>
               <h3 class="pillar-card-title">${isEn ? 'Mandatory Advanced-Node Signoff Escalations' : '先進製程必跑六大追加簽核門禁'}</h3>
               <div class="pillar-card-sub">${isEn ? 'Extra EDA checks required beyond mature 28nm+ flows' : '相較 28nm 成熟製程必須額外加跑的關鍵檢查與工具'}</div>
@@ -695,6 +700,15 @@
         if (route) onOpenRoute(route, subTab, scrollToId);
       });
     });
+
+    const resetReadBtn = container.querySelector('[data-home-reset-read]');
+    if (resetReadBtn && global.IcConfirmButton && handlers && typeof handlers.onResetRead === 'function') {
+      global.IcConfirmButton.bind(resetReadBtn, {
+        needsConfirm: () => true,
+        question: () => copy.progressResetConfirm,
+        onConfirm: handlers.onResetRead,
+      });
+    }
 
     // Bind pillar inspector quick-jump pills
     container.querySelectorAll('[data-atlas-pillar]').forEach((el) => {

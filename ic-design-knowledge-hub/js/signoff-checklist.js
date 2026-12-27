@@ -68,6 +68,7 @@
       summaryTitle: 'Tape-Out 簽核準備度檢查表（18 項業界必過門禁 — 點擊展開互動勾選）',
       lead: '依循 Front-End → Timing → Physical/EM → Analog/Package 順序逐項勾選；進度自動保存於本機，點擊章節標籤可直接跳轉對應技術說明。',
       reset: '重設勾選',
+      resetConfirm: '確定清除勾選？',
       phaseFe: '前端凍結 (FE)',
       phaseTiming: '時序簽核 (STA)',
       phasePhys: '實體與電源 (PV/EM)',
@@ -79,6 +80,7 @@
       summaryTitle: 'Tape-Out Signoff Readiness Checklist (18 Mandatory Industry Gates — Click to Expand)',
       lead: 'Track signoff closure from Front-End Freeze through Timing, Physical/EM, and Analog/Packaging. Progress persists locally; click any chapter badge to jump directly to its guide.',
       reset: 'Reset Checks',
+      resetConfirm: 'Clear all checks?',
       phaseFe: 'Front-End Freeze',
       phaseTiming: 'Timing Signoff',
       phasePhys: 'Physical & Power',
@@ -216,12 +218,16 @@
 
     const resetBtn = container.querySelector('#sg-reset-btn');
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        saveChecked(new Set());
-        mount(container, lang, onOpenChapter);
-        // Re-mounting replaces this button; hand keyboard focus to its successor
-        const nextReset = container.querySelector('#sg-reset-btn');
-        if (nextReset) nextReset.focus({ preventScroll: true });
+      global.IcConfirmButton.bind(resetBtn, {
+        needsConfirm: () => loadChecked().size > 0,
+        question: () => t.resetConfirm,
+        onConfirm: () => {
+          saveChecked(new Set());
+          mount(container, lang, onOpenChapter);
+          // Re-mounting replaces this button; hand keyboard focus to its successor
+          const nextReset = container.querySelector('#sg-reset-btn');
+          if (nextReset) nextReset.focus({ preventScroll: true });
+        },
       });
     }
   }

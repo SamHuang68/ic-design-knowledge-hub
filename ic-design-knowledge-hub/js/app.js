@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.27.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.28.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -111,7 +111,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.27.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.28.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -265,7 +265,7 @@
       if (global.localStorage.getItem('ic_hub_lang') === 'en') lang = 'en';
       if (global.localStorage.getItem('ic_hub_theme') === 'litho-amber') theme = 'litho-amber';
       const savedRead = JSON.parse(global.localStorage.getItem('ic_hub_read_chapters') || '[]');
-      if (Array.isArray(savedRead)) readSet = new Set(savedRead);
+      if (Array.isArray(savedRead)) readSet = new Set(savedRead.filter((id) => chapters.some((c) => c.id === id)));
       const savedQuiz = JSON.parse(global.localStorage.getItem('ic_hub_quiz_v11') || '{}');
       if (savedQuiz && typeof savedQuiz === 'object') quizAnswers = savedQuiz;
     } catch (e) {
@@ -455,6 +455,21 @@
       if (status) status.textContent = UI_I18N[lang].read_status;
     }
 
+    /** Clears every read mark and redraws the current view in place. */
+    function resetReadProgress() {
+      readSet.clear();
+      persistRead();
+      pendingReadingAnchor = captureReadingAnchor();
+      try {
+        renderRoute();
+      } finally {
+        pendingReadingAnchor = null;
+      }
+      // The reset button is gone once nothing is marked as read
+      if (appMain) appMain.focus({ preventScroll: true });
+      announceCopy(lang === 'en' ? 'Reading progress cleared' : '已清除閱讀紀錄');
+    }
+
     function stopReadTracking() {
       global.clearTimeout(readTimer);
       if (readObserver) {
@@ -586,7 +601,7 @@
       let tcCardId = '';
       // Chapters listed on several cards: name the one matching the chapter's main topic,
       // otherwise the first card in list order wins (e.g. Ch 16 signoff would open STA)
-      const CH_PRIMARY_TC_CARD = { ch11: 'fe-formal-lec', ch16: 'be-pv', ch20: 'be-analog-custom' };
+      const CH_PRIMARY_TC_CARD = { ch11: 'fe-formal-lec', ch12: 'fe-dft', ch16: 'be-pv', ch20: 'be-analog-custom' };
       if (data && data.toolchain) {
         const primaryCard = CH_PRIMARY_TC_CARD[rawCh.id];
         const tcGroups = [
@@ -709,7 +724,8 @@
         debugCase && ['ch-sec-case', dict.sec_case],
         ['ch-sec-refs', dict.sec_refs],
       ].filter(Boolean)
-        .map(([id, label]) => `<a href="#${id}" class="toc-link">${esc(label)}</a>`)
+        // Full route links, so opening one in a new tab lands on the section instead of home
+        .map(([id, label]) => `<a href="#${esc(rawCh.id)}?sec=${id.replace('ch-sec-', '')}" class="toc-link" data-toc-target="${id}">${esc(label)}</a>`)
         .join('');
 
       views.chapter.innerHTML = `
@@ -850,9 +866,13 @@
       const tocLinks = Array.from(views.chapter.querySelectorAll('.toc-link'));
       tocLinks.forEach((link) => {
         link.addEventListener('click', (ev) => {
+          // Keep the browser's open-in-new-tab / new-window clicks
+          if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
           ev.preventDefault();
-          const target = document.getElementById(link.getAttribute('href').slice(1));
+          const targetId = link.getAttribute('data-toc-target');
+          const target = document.getElementById(targetId);
           if (!target) return;
+          replaceHashQuery(rawCh.id, 'sec', targetId.replace('ch-sec-', ''));
           // Collapse the compact TOC first so its height does not shift the target
           const compactToc = link.closest('details');
           if (compactToc) compactToc.open = false;
@@ -870,10 +890,10 @@
       }
       if (typeof global.IntersectionObserver === 'function' && tocLinks.length > 0) {
         // The sidebar and compact TOCs list the same sections
-        const secIds = Array.from(new Set(tocLinks.map((a) => a.getAttribute('href').slice(1))));
+        const secIds = Array.from(new Set(tocLinks.map((a) => a.getAttribute('data-toc-target'))));
         const setTocActive = (activeId) => {
           tocLinks.forEach((a) => {
-            const isAct = a.getAttribute('href') === `#${activeId}`;
+            const isAct = a.getAttribute('data-toc-target') === activeId;
             a.classList.toggle('is-active', isAct);
             if (isAct) a.setAttribute('aria-current', 'location');
             else a.removeAttribute('aria-current');
@@ -1318,6 +1338,7 @@
               navigate(r, tab ? { tab } : null);
             }
           },
+          onResetRead: resetReadProgress,
         });
         if (targetParams.get('open') === 'signoff') {
           hasInPageTarget = true;
@@ -1367,9 +1388,10 @@
       } else if (viewKey === 'chapter') {
         renderChapterPage(currentRoute);
         const secParam = targetParams.get('sec');
-        if (secParam === 'snippet' || secParam === 'case') {
+        const targetId = `ch-sec-${secParam}`;
+        // Not every chapter has a case study; unknown sections open the chapter at the top
+        if (secParam && document.getElementById(targetId)) {
           hasInPageTarget = true;
-          const targetId = secParam === 'snippet' ? 'ch-sec-snippet' : 'ch-sec-case';
           setTimeout(() => {
             const el = document.getElementById(targetId);
             if (el) el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
@@ -1551,10 +1573,14 @@
       }
     });
 
-    document.getElementById('quiz-reset-btn').addEventListener('click', () => {
-      quizAnswers = {};
-      persistQuiz();
-      renderQuiz();
+    global.IcConfirmButton.bind(document.getElementById('quiz-reset-btn'), {
+      needsConfirm: () => Object.keys(quizAnswers).length > 0,
+      question: () => (lang === 'en' ? 'Clear all answers?' : '確定清除作答？'),
+      onConfirm: () => {
+        quizAnswers = {};
+        persistQuiz();
+        renderQuiz();
+      },
     });
 
     // Global Search Palette & SVG Diagram Zoom/Pan Inspector

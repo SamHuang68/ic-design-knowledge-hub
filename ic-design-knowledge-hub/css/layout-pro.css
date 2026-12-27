@@ -387,8 +387,19 @@
   flex-shrink: 0;
 }
 
+/* Armed state of the two-step reset buttons (js/confirm-button.js) */
+.btn-outline.is-confirming,
+.btn-outline.is-confirming:hover,
+.atlas-pill.is-confirming,
+.atlas-pill.is-confirming:hover {
+  background: var(--accent-hold-soft);
+  border-color: var(--accent-hold);
+  color: var(--accent-hold);
+}
+
 .atlas-inspector-progress {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-left: auto;
