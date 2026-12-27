@@ -221,10 +221,10 @@
       return /\b7nm\b|euv|finfet/i.test(haystack);
     }
     if (nodeId === '3nm') {
-      return /\b3nm\b|\bgaa\b|\b5nm\b/i.test(haystack);
+      return /\b3nm\b|\bgaa\b|\b5nm\b|7nm[–-]2nm/i.test(haystack);
     }
     if (nodeId === '2nm') {
-      return /bspdn|\ba16\b|2nm\s+gaa|3nm[–-]2nm|5nm[–-]2nm/i.test(haystack);
+      return /bspdn|\ba16\b|\b2nm\b|3nm[–-]2nm|5nm[–-]2nm|7nm[–-]2nm/i.test(haystack);
     }
     if (nodeId === '3dic') {
       return /2\.5d|3d-?ic|cowos|soic|\bslm\b|bspdn|multi-power-domain/i.test(haystack);
@@ -456,7 +456,7 @@
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81" />
             </marker>
           </defs>
-          <rect x="0" y="0" width="1012" height="148" rx="8" fill="#FFFFFF" />
+          <rect x="0" y="0" width="1012" height="148" rx="8" fill="transparent" />
           <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
           <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#0F4C81">${esc(headerMeta)}</text>
           ${nodesSvg}
@@ -617,7 +617,7 @@
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#165B3E" />
             </marker>
           </defs>
-          <rect x="0" y="0" width="980" height="176" rx="8" fill="#FFFFFF" />
+          <rect x="0" y="0" width="980" height="176" rx="8" fill="transparent" />
           <text x="12" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
           <text x="968" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${esc(headerMeta)}</text>
 
@@ -785,7 +785,7 @@
     return `
       <div class="tc-visual-banner">
         <svg viewBox="0 0 980 264" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
-          <rect x="0" y="0" width="980" height="264" rx="8" fill="#FFFFFF" />
+          <rect x="0" y="0" width="980" height="264" rx="8" fill="transparent" />
           <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
 
           <rect x="614" y="6" width="12" height="12" rx="2" fill="#F6F8FA" stroke="#D8E0EA" stroke-width="1" />
@@ -974,14 +974,32 @@
   }
 
   /**
+   * Focuses a toolchain card by ID, clearing an active Advanced-Node filter if needed.
+   * @param {string} itemId Toolchain item ID.
+   */
+  function focusCard(itemId) {
+    if (!itemId) {
+      return;
+    }
+    if (activeTab === 'advanced' && activeNode !== 'all' && !document.getElementById(`tc-card-${itemId}`)) {
+      activeNode = 'all';
+      if (typeof rerenderFn === 'function') {
+        rerenderFn();
+      }
+    }
+    scrollToCard(itemId);
+  }
+
+  /**
    * Mounts or re-renders the EDA Tool Chain workbench.
    * @param {!HTMLElement} tabsEl Tab list container.
    * @param {!HTMLElement} panelEl Active panel container.
    * @param {!Object} toolchainData Unified toolchain data.
    * @param {string} lang Active language ('zh' | 'en').
    * @param {function(string): void} onJumpChapter Callback to jump to chapter ID.
+   * @param {function(string): void=} onTabChange Optional callback when user switches tabs.
    */
-  function mountToolchain(tabsEl, panelEl, toolchainData, lang, onJumpChapter) {
+  function mountToolchain(tabsEl, panelEl, toolchainData, lang, onJumpChapter, onTabChange) {
     if (!toolchainData) {
       panelEl.innerHTML = '<p style="color:#526071;">EDA Tool Chain dataset not loaded.</p>';
       return;
@@ -1075,6 +1093,29 @@
       if (btn) {
         activeTab = btn.dataset.tcTab;
         renderActive();
+        if (typeof onTabChange === 'function') {
+          onTabChange(activeTab);
+        }
+      }
+    };
+
+    tabsEl.onkeydown = (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') {
+        return;
+      }
+      const tabBtns = Array.from(tabsEl.querySelectorAll('[role="tab"]'));
+      const curIdx = tabBtns.indexOf(document.activeElement);
+      if (curIdx < 0) {
+        return;
+      }
+      ev.preventDefault();
+      const nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+      const nextBtn = tabBtns[nextIdx];
+      activeTab = nextBtn.dataset.tcTab;
+      renderActive();
+      nextBtn.focus();
+      if (typeof onTabChange === 'function') {
+        onTabChange(activeTab);
       }
     };
 
@@ -1098,5 +1139,6 @@
   global.IcToolchain = {
     mountToolchain: mountToolchain,
     selectTab: selectTab,
+    focusCard: focusCard,
   };
 }(window));

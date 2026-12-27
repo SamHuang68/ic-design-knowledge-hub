@@ -293,9 +293,9 @@
         const dynW = (dynPct / 100) * barW;
         const statW = Math.max(0, barW - dynW);
 
-        // Bottom V_DD^2 scaling curve (0.5V to 1.2V)
-        const vMin = 0.5;
-        const vMax = 1.2;
+        // Bottom V_DD^2 scaling curve (dynamically covers [vddLow, vdd])
+        const vMin = Math.max(0.05, Math.min(0.5, Math.floor(vddLow * 10) / 10));
+        const vMax = Math.max(vMin + 0.4, Math.max(1.2, Math.ceil(vdd * 10) / 10));
         const px0 = 54;
         const px1 = 442;
         const pw = px1 - px0;
@@ -320,9 +320,11 @@
         const curY = toY(cur.pT);
         const lowX = toX(vddLow);
         const lowY = toY(low.pT);
+        const vTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => vMin + (vMax - vMin) * f);
 
         const title = isEn ? 'Power Breakdown & V_DD² DVFS Curve' : '動態/靜態功耗佔比與 V_DD² 降壓曲線';
-        const curveSub = isEn ? 'V_DD² Scaling (0.5V–1.2V)' : 'V_DD² 功耗曲線 (0.5V–1.2V)';
+        const rangeLabel = `${vMin.toFixed(1)}V–${vMax.toFixed(1)}V`;
+        const curveSub = isEn ? `V_DD² Scaling (${rangeLabel})` : `V_DD² 功耗曲線 (${rangeLabel})`;
         const dvfsLabel = isEn
           ? `-10% V_DD (${vddLow.toFixed(2)}V): -${dvfsDropPct.toFixed(1)}% P`
           : `-10% V_DD (${vddLow.toFixed(2)}V): 省電 ${dvfsDropPct.toFixed(1)}%`;
@@ -368,11 +370,10 @@
           <circle cx="${f1(curX)}" cy="${f1(curY)}" r="6.5" fill="#0F4C81" fill-opacity="0.18"></circle>
           <circle cx="${f1(curX)}" cy="${f1(curY)}" r="4" fill="#0F4C81" stroke="#FFFFFF" stroke-width="1.5"></circle>
 
-          <text x="${f1(toX(0.5))}" y="175" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0.5V</text>
-          <text x="${f1(toX(0.7))}" y="175" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0.7V</text>
-          <text x="${f1(toX(0.85))}" y="175" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0.85V</text>
-          <text x="${f1(toX(1.0))}" y="175" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">1.0V</text>
-          <text x="${f1(toX(1.2))}" y="175" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">1.2V</text>
+          ${vTicks.map((vt, idx) => {
+            const anchor = idx === 0 ? 'start' : (idx === vTicks.length - 1 ? 'end' : 'middle');
+            return `<text x="${f1(toX(vt))}" y="175" text-anchor="${anchor}" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${vt.toFixed(2)}V</text>`;
+          }).join('')}
         `;
 
         return wrapSvg(title, inner);
@@ -420,7 +421,7 @@
           { label: isEn ? 'Total Wire Resistance R_wire' : '總金屬電阻 R_wire', value: `${rTotal.toFixed(0)} Ω` },
           { label: isEn ? 'Total Wire Capacitance C_wire' : '總金屬電容 C_wire', value: `${cTotalFf.toFixed(0)} fF` },
           { label: isEn ? 'Unbuffered Wire Delay (50%)' : '無 Repeater 繞線延遲 (50%)', value: `${delayNoRepPs.toFixed(1)} ps` },
-          { label: isEn ? `Wire Delay (${n} segments)` : `分 ${n} 段後純繞線延遲`, value: `${delayWithRepPs.toFixed(1)} ps` },
+          { label: isEn ? `Wire-Only Delay (${n} seg., excl. buffer)` : `分 ${n} 段後純繞線延遲`, value: `${delayWithRepPs.toFixed(1)} ps` },
         ];
       },
       renderChart: (v, isEn) => {
@@ -541,13 +542,17 @@
       compute: (v, isEn) => {
         const idealSnr = 6.02 * v.bits + 1.76;
         const enob = (v.sinad - 1.76) / 6.02;
-        const lsbMv = (v.vref / Math.pow(2, v.bits)) * 1000;
-        const lossBits = v.bits - enob;
+        const lsbV = v.vref / Math.pow(2, v.bits);
+        const lsbMv = lsbV * 1000;
+        const lsbStr = lsbMv >= 1
+          ? `${lsbMv.toFixed(3)} mV`
+          : (lsbMv >= 1e-3 ? `${(lsbV * 1e6).toFixed(3)} uV` : `${(lsbV * 1e9).toFixed(3)} nV`);
+        const lossBits = Math.max(0, v.bits - enob);
         return [
           { label: isEn ? 'Ideal Quantization SNR' : '理想量化 SNR', value: `${idealSnr.toFixed(2)} dB` },
           { label: isEn ? 'Effective Bits (ENOB)' : '有效位元數 ENOB', value: `${enob.toFixed(2)} bits`, status: enob >= v.bits - 2 ? 'pass' : 'fail' },
           { label: isEn ? 'Non-Ideal Bit Loss' : '非理想損失位元', value: `${lossBits.toFixed(2)} bits` },
-          { label: isEn ? '1 LSB Step Voltage' : '1 LSB 電壓解析度', value: `${lsbMv.toFixed(3)} mV` },
+          { label: isEn ? '1 LSB Step Voltage' : '1 LSB 電壓解析度', value: lsbStr },
         ];
       },
       renderChart: (v, isEn) => {
@@ -558,7 +563,7 @@
         const lossBits = Math.max(0, bits - enob);
         const pass = enob >= bits - 2;
 
-        // Top bullet gauge: 0..max(16, N) bits
+        // Top bullet gauge: 0..max(16, N) bits with evenly spaced ticks
         const maxBits = Math.max(16, Math.ceil(bits));
         const gx0 = 24;
         const gx1 = 438;
@@ -566,14 +571,20 @@
         const toBX = (b) => gx0 + (clamp(b, 0, maxBits) / maxBits) * gw;
 
         const nomX = toBX(bits);
-        const enobX = toBX(Math.max(0, enob));
+        const enobX = Math.min(nomX, toBX(Math.max(0, enob)));
         const threshBits = Math.max(0, bits - 2);
         const threshX = toBX(threshBits);
         const lossStart = Math.min(enobX, nomX);
         const lossW = Math.max(0, nomX - lossStart);
 
-        const ticks = [0, 4, 8, 12, 16];
-        if (maxBits > 16) ticks.push(maxBits);
+        const tickStep = maxBits <= 16 ? 4 : Math.ceil(maxBits / 4);
+        const ticks = [0];
+        for (let t = tickStep; t < maxBits; t += tickStep) {
+          if (maxBits - t >= tickStep * 0.45) {
+            ticks.push(t);
+          }
+        }
+        ticks.push(maxBits);
 
         // Bottom companion Ideal SNR vs. Measured SINAD bars
         const dbMax = Math.max(100, idealSnr, sinad) * 1.08;
@@ -648,7 +659,7 @@
       relatedChapters: ['ch21', 'ch22'],
       name: { zh: '晶圓良率與 GDPW 估算', en: 'Wafer Yield & GDPW' },
       desc: {
-        zh: '以 300mm 晶圓估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，評估大型 SoC vs. Chiplet 成本效益。',
+        zh: '依指定晶圓直徑（常用 300mm / 200mm）估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，評估大型 SoC vs. Chiplet 成本效益。',
         en: 'Estimate Gross Die Per Wafer (GDPW) and Poisson die yield Y = exp(-D0 · A) to compare monolithic SoCs against chiplets.',
       },
       fields: [
@@ -777,8 +788,10 @@
    * @param {!HTMLElement} tabsEl Tab list container.
    * @param {!HTMLElement} panelEl Active calculator panel container.
    * @param {string} lang Active language ('zh' | 'en').
+   * @param {function(string): void=} onJumpChapter Optional callback to jump to chapter ID.
+   * @param {function(string): void=} onTabChange Optional callback when user switches tabs.
    */
-  function mountCalculators(tabsEl, panelEl, lang, onJumpChapter) {
+  function mountCalculators(tabsEl, panelEl, lang, onJumpChapter, onTabChange) {
     const isEn = lang === 'en';
     const L = isEn ? 'en' : 'zh';
     const jumpChapter = typeof onJumpChapter === 'function' ? onJumpChapter : null;
@@ -932,6 +945,29 @@
       if (btn) {
         activeId = btn.dataset.calcId;
         renderActive();
+        if (typeof onTabChange === 'function') {
+          onTabChange(activeId);
+        }
+      }
+    };
+
+    tabsEl.onkeydown = (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') {
+        return;
+      }
+      const tabBtns = Array.from(tabsEl.querySelectorAll('[role="tab"]'));
+      const curIdx = tabBtns.indexOf(document.activeElement);
+      if (curIdx < 0) {
+        return;
+      }
+      ev.preventDefault();
+      const nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+      const nextBtn = tabBtns[nextIdx];
+      activeId = nextBtn.dataset.calcId;
+      renderActive();
+      nextBtn.focus();
+      if (typeof onTabChange === 'function') {
+        onTabChange(activeId);
       }
     };
 

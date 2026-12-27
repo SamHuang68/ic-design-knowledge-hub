@@ -1,5 +1,34 @@
 # 修訂歷史（Revision History）
 
+## v2.9.0 · 2026-12-27 · 第二輪蜂群全站精修（狀態化 Hash 路由、無障礙導覽與 ScrollSpy、EDA 語法與計算器邊界修正、Command Atlas 與黃光視覺對齊）
+
+- **修改原因與內容**：
+  1. **狀態化 Hash 子路由、深層連結與跨視圖閉環（`js/app.js`、`js/toolchain.js`、`js/calculators.js`、`js/home-view.js`、`index.html`）**：
+     - 支援可選 Hash 查詢參數（`#toolchain?tab=...&card=...`、`#calculators?tab=...`、`#glossary?q=...`、`#figures?stage=...`、`#home?open=signoff`），同時 100% 向下相容既有純路由。
+     - 新增 `IcToolchain.focusCard(cardId)`，跳轉目標卡片若被先進製程節點濾鏡隱藏會自動重設為全部並高亮捲動；跳轉至 `#signoff-checklist-drawer` 時自動展開 `<details>`。
+     - `#glossary` 新增即時筆數統計列（`顯示 X / 72 筆術語`）與「重置篩選」按鈕及空狀態重設，並清除殘留查詢。
+     - 章節頁 `.chapter-cross-bar` 新增對應 Tape-Out 簽核門禁快捷連結（`簽核門禁 (N) ->`）；首頁領域 II（`st06`）與領域 III（`st09`）補上十階段範例圖直達連結。
+  2. **全域 `Ctrl+K` 搜尋鍵盤無障礙與篩選體驗修正（`js/search-palette.js`）**：
+     - 修正搜尋對話框內 `Enter` 攔截邏輯，讓 Tab 聚焦至分類膠囊或關閉按鈕時正常觸發按鈕。
+     - 狀態列動態顯示已選分類名稱與該分類筆數，無結果時提供一鍵「顯示全部分類」按鈕，且空白重新開啟時自動重設分類篩選。
+  3. **路由導向、無障礙焦點、鍵盤分頁與章節 TOC ScrollSpy（`index.html`、`js/app.js`、`js/toolchain.js`、`js/calculators.js`、`css/layout-pro.css`）**：
+     - 新增視覺隱藏 Skip Link（`.skip-link`）、動態依路由／章節更新 `document.title`、於導覽列與側邊欄啟用項補上 `aria-current="page"`、切頁時安全移動焦點至 `#app-main`。
+     - 行動版側邊欄初始同步 `aria-expanded` 並支援 `Escape` 關閉；工具鏈與計算器面板加上 `role="tabpanel"` 與 `ArrowLeft`/`ArrowRight` 鍵盤切換；章節頁右側黏性 TOC 加入輕量 `IntersectionObserver` ScrollSpy 亮顯。
+  4. **EDA 語法技術修正、計算器邊界處理與先進製程節點匹配補全（`js/eda-snippets.js`、`js/calculators.js`、`js/toolchain.js`）**：
+     - `ch07` CDC 範本改為來源時脈域先暫存格雷碼指標（`src_gray_q`）再跨雙級同步器以消除組合毛刺；`ch18` 修正為 CMOS Op-Amp（Kuijk）Bandgap 並更正 SPICE PNP 腳位順序（`C B E`）；`ch20` 6T SRAM SNM 網表改為明確 `VSWEEP` 開迴路 VTC 掃描以符合 SPICE 語法。
+     - 功耗計算器 DVFS 曲線依輸入 `[vddLow, vdd]` 動態縮放電壓軸與刻度；ADC 計算器針對 `< 1 mV` LSB 自動換算 `uV`/`nV`、對齊 `lossBits` 邊界與等距刻度避免標籤重疊；修正 RC 英文標籤與晶圓良率中文說明口徑。
+     - 補全先進製程節點濾鏡 `3nm` 與 `2nm` 正則（納入 `7nm–2nm` 與 `2nm`），確保 `adv-upf-formal-lp` 與 `adv-esd-latchup-perc` 強制門禁不遺漏。
+  5. **Command Atlas 英文排版、SVG 互動回饋與黃光主題一致性（`js/diagrams.js`、`js/toolchain.js`、`css/views.css`、`css/layout-pro.css`、`scripts/build-hub-data.mjs`、`scripts/verify-visual-qa.mjs`）**：
+     - 調整 Command Atlas 先進製程卡片英文文案與字級、圖例右緣對齊與 P6 標題字級，消除英文模式右下角擁擠。
+     - 補齊 `.flow-node polygon`（Signoff 菱形）、`.flow-tc-jump` 與 `.tc-svg-node` 的 `:hover`/`:focus-visible` 樣式；將 `.home-hero-svg` 納入 500nm 黃光濾鏡並將工具鏈橫幅 SVG 外框背景改為 `transparent`。
+     - 統一版本號至 `2.9.0` 並重建 `data/hub-data.json` 與 `js/hub-data-bundle.js`。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 重建通過（`v2.9.0`，24 章雙語、72 術語、7 FE / 7 BE / 6 Adv）。
+  - 全部 18 支 JS／MJS 模組通過 `node --check`。
+  - `node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 全項通過（`uniqueSvgCount: 24`, `snippetZh/En: 24/24`, `stageFigZh/En: 10/10`, `caseZh/En: 12/12`, `signoffGateCount: 18`, `enHan: 0`, `undefinedCssVarCount: 0`, `sub8SvgFontCount: 0`, `hasEmoji: false`, `cdnCount: 0`, `versionParityOk: true`）。
+- **已知限制**：
+  - 本機變更尚未提交或推送至遠端（待 `@qa-auditor` 完成 Phase 3 獨立驗證與使用者確認）。
+
 ## v2.8.0 · 2026-12-27 · 第一輪蜂群全站對齊與閉環優化（EDA 語法重排、跨頁導覽閉環、168 筆全域搜尋、黃光主題與 QA 門禁強化）
 
 - **修改原因與內容**：

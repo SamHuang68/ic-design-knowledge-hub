@@ -12,7 +12,7 @@
   /** @const {!Object<string, !Object<string, string>>} */
   const COPY = {
     zh: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.8.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.9.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
@@ -41,7 +41,7 @@
       rolesTitle: '依工程師角色快速切入',
     },
     en: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.8.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.9.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
@@ -527,6 +527,7 @@
         links: [
           { label: isEn ? 'Back-End EDA Stack' : '後端 EDA 工具鏈', route: 'toolchain', subtab: 'backend' },
           { label: isEn ? 'Advanced-Node Gates' : '先進製程 6 門禁', route: 'toolchain', subtab: 'advanced' },
+          { label: isEn ? 'Stage Figures 06–08' : '後端階段圖 06–08', route: 'figures', scrollToId: 'stage-fig-card-st06' },
           { label: isEn ? 'STA / RC Calculators' : 'STA / RC 計算器', route: 'calculators', subtab: 'sta' },
         ],
       },
@@ -543,6 +544,7 @@
         cols: 2,
         links: [
           { label: isEn ? 'Analog & 3D-IC Tools' : '類比與封裝工具', route: 'toolchain', subtab: 'backend' },
+          { label: isEn ? 'Stage Figures 09–10' : '類比封裝圖 09–10', route: 'figures', scrollToId: 'stage-fig-card-st09' },
           { label: isEn ? 'ADC / Yield Calculators' : 'ADC / 良率計算器', route: 'calculators', subtab: 'adc' },
           { label: isEn ? '72 Bilingual Terms' : '72 筆雙語術語表', route: 'glossary' },
         ],
@@ -562,7 +564,7 @@
         .join('') + (d.extraCard || '');
 
       const linksHtml = d.links.map((lk) => `
-        <button type="button" class="domain-quick-link" data-home-open-route="${esc(lk.route)}" ${lk.subtab ? `data-home-subtab="${esc(lk.subtab)}"` : ''}>
+        <button type="button" class="domain-quick-link" data-home-open-route="${esc(lk.route)}" ${lk.subtab ? `data-home-subtab="${esc(lk.subtab)}"` : ''} ${lk.scrollToId ? `data-home-scroll-to="${esc(lk.scrollToId)}"` : ''}>
           ${esc(lk.label)} &rarr;
         </button>
       `).join('');
@@ -782,7 +784,8 @@
         ev.preventDefault();
         const route = el.getAttribute('data-home-open-route');
         const subTab = el.getAttribute('data-home-subtab') || undefined;
-        if (route) onOpenRoute(route, subTab);
+        const scrollToId = el.getAttribute('data-home-scroll-to') || undefined;
+        if (route) onOpenRoute(route, subTab, scrollToId);
       });
     });
 

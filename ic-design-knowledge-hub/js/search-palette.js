@@ -34,9 +34,11 @@
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
       statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 12 除錯案例 · 20 工具鏈 · 5 計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
+      statusCategory: '目前篩選分類：{cat}（共 {total} 筆）— 顯示 {shown} 筆',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆）',
       statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、案例、工具、計算器或術語',
       emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、ENOB、Signoff、ch14',
+      resetCategoryBtn: '顯示全部分類',
       groupChapters: '核心章節',
       groupFigures: '十階段範例圖解',
       groupSnippets: '業界標準 EDA 語法範本',
@@ -54,9 +56,11 @@
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
       statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 12 debug cases, 20 toolchain, 5 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
+      statusCategory: 'Filtered category: {cat} ({total} items) - showing {shown}',
       statusFound: 'Found {matched} matching items (showing top {shown})',
       statusEmpty: 'No chapters, figures, snippets, debug cases, tools, calculators, or glossary terms matched "{query}"',
       emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, ENOB, Signoff, or ch14',
+      resetCategoryBtn: 'Show all categories',
       groupChapters: 'Core Chapters',
       groupFigures: '10-Stage Visual Example Figures',
       groupSnippets: 'Industry Standard EDA Snippets',
@@ -936,10 +940,18 @@
     currentMatches = orderedFlat;
 
     if (result.isDefault) {
-      statusEl.textContent = formatText(dict.statusIndexed, {
-        total: searchIndex.length,
-        shown: orderedFlat.length,
-      });
+      if (activeCategoryFilter === 'all') {
+        statusEl.textContent = formatText(dict.statusIndexed, {
+          total: searchIndex.length,
+          shown: orderedFlat.length,
+        });
+      } else {
+        statusEl.textContent = formatText(dict.statusCategory, {
+          cat: getGroupLabel(activeCategoryFilter, dict),
+          total: result.totalMatched,
+          shown: orderedFlat.length,
+        });
+      }
     } else if (orderedFlat.length > 0) {
       statusEl.textContent = formatText(dict.statusFound, {
         matched: result.totalMatched,
@@ -952,7 +964,10 @@
     }
 
     if (!orderedFlat.length) {
-      resultsEl.innerHTML = `<div class="search-modal-empty">${escapeHtml(dict.emptyHint)}</div>`;
+      const resetHtml = activeCategoryFilter !== 'all'
+        ? `<div><button type="button" class="search-empty-reset" data-search-reset-cat="true">${escapeHtml(dict.resetCategoryBtn)}</button></div>`
+        : '';
+      resultsEl.innerHTML = `<div class="search-modal-empty">${escapeHtml(dict.emptyHint)}${resetHtml}</div>`;
       activeIndex = -1;
       inputEl.removeAttribute('aria-activedescendant');
       return;
@@ -1081,6 +1096,14 @@
 
     if (resultsEl) {
       resultsEl.addEventListener('click', (ev) => {
+        const resetBtn = ev.target.closest('[data-search-reset-cat]');
+        if (resetBtn) {
+          activeCategoryFilter = 'all';
+          syncChromeLanguage();
+          renderResults();
+          if (inputEl) inputEl.focus();
+          return;
+        }
         const btn = ev.target.closest('.search-modal-item');
         if (btn) {
           selectMatch(Number(btn.getAttribute('data-idx')));
@@ -1113,6 +1136,9 @@
         ev.preventDefault();
         setActiveIndex(activeIndex - 1, true);
       } else if (ev.key === 'Enter') {
+        if (ev.target !== inputEl && ev.target.closest('button')) {
+          return;
+        }
         if (activeIndex >= 0 && currentMatches[activeIndex]) {
           ev.preventDefault();
           selectMatch(activeIndex);
@@ -1176,6 +1202,9 @@
    */
   function open() {
     ensureDialogDom();
+    if (!inputEl || !inputEl.value.trim()) {
+      activeCategoryFilter = 'all';
+    }
     syncChromeLanguage();
     if (dialogEl && !dialogEl.open) {
       if (typeof dialogEl.showModal === 'function') {

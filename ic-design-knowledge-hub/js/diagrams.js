@@ -51,7 +51,7 @@
         <text x="195" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#165B3E">■ BACK-END (P&amp;R/Signoff/Silicon)</text>
         <text x="435" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9A4A1C">■ PARALLEL ANALOG &amp; MEMORY</text>
         <text x="645" y="22" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#992323">■ ADVANCED-NODE GATE (≤7nm/3D-IC)</text>
-        <text x="895" y="22" font-family="Consolas, monospace" font-size="10" fill="#526071">-- ECO / Bring-Up Loop</text>
+        <text x="1020" y="22" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#526071">-- ECO / Bring-Up Loop</text>
 
         <!-- Lane 1: Front-End -->
         <rect x="8" y="38" width="1024" height="94" rx="10" fill="#F8FBFE" stroke="#D8E0EA"/>
@@ -156,7 +156,7 @@
         <g class="flow-node" data-pillar="P6" role="button" tabindex="0">
           <rect x="828" y="172" width="188" height="74" rx="8" fill="#FFFFFF" stroke="#165B3E" stroke-width="1.6"/>
           <text x="840" y="191" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#165B3E">P6 · Ch 21–24</text>
-          <text x="840" y="211" font-size="13.5" font-weight="700" fill="#0F172A">${isEn ? 'Pkg, ATE &amp; Bring-Up' : '封裝、ATE 與矽驗證'}</text>
+          <text x="840" y="211" font-size="12.5" font-weight="700" fill="#0F172A">${isEn ? 'Pkg, ATE &amp; Bring-Up' : '封裝、ATE 與矽驗證'}</text>
           <text x="840" y="231" font-family="Consolas, monospace" font-size="10" fill="#526071">CoWoS/UCIe · Shmoo</text>
         </g>
 
@@ -177,8 +177,8 @@
         <!-- Advanced-Node Overlay Bar -->
         <g class="flow-tc-jump" data-tc-tab="advanced" role="button" tabindex="0">
           <rect x="494" y="278" width="538" height="84" rx="10" fill="#FBEAEA" stroke="#992323" stroke-width="1.6"/>
-          <text x="510" y="301" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#992323">${isEn ? 'ADVANCED-NODE MANDATORY GATES (≤7nm / GAA / 2nm BSPDN / 3D-IC)' : '先進製程強制追加門禁（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）'}</text>
-          <text x="510" y="323" font-size="13" font-weight="700" fill="#0F172A">${isEn ? 'EUV/MPT LFD · POCV/LVF/SHE · IR-STA/BSPDN · Calibre PERC · UPF Formal · 3D Thermal' : 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D 熱力'}</text>
+          <text x="510" y="301" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#992323">${isEn ? 'ADVANCED-NODE MANDATORY GATES (≤7nm / GAA / 2nm BSPDN / 3D-IC)' : '先進製程強制追加門禁（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）'}</text>
+          <text x="510" y="323" font-size="11.5" font-weight="700" fill="#0F172A">${isEn ? 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D Thermal' : 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D 熱力'}</text>
           <text x="510" y="344" font-family="Consolas, monospace" font-size="10" fill="#7F1D1D">${isEn ? 'Click to open 6-Gate Escalation Matrix ->' : '點選檢視 28nm+ vs. 2nm/3D-IC 演進階梯矩陣 ->'}</text>
         </g>
 

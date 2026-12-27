@@ -13,6 +13,7 @@
   const UI_I18N = {
     zh: {
       page_title: 'IC Design Knowledge Hub | 積體電路設計工程知識中心',
+      skip_to_main: '跳至主要內容',
       nav_home: '全景首頁',
       nav_figures: '階段範例圖',
       nav_chapters: '24 章圖譜',
@@ -41,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.8.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.9.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -68,6 +69,7 @@
     },
     en: {
       page_title: 'IC Design Knowledge Hub | Silicon Engineering Knowledge Platform',
+      skip_to_main: 'Skip to main content',
       nav_home: 'Atlas Home',
       nav_figures: 'Stage Figures',
       nav_chapters: '24 Chapters',
@@ -96,7 +98,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.8.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.9.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -227,6 +229,8 @@
     let glossQuery = '';
     let lastChapterId = 'ch01';
     let currentRoute = 'home';
+    let tocObserver = null;
+    let hasRenderedOnce = false;
 
     try {
       if (global.localStorage.getItem('ic_hub_lang') === 'en') lang = 'en';
@@ -240,6 +244,7 @@
     }
 
     const appShell = document.getElementById('app-shell');
+    const appMain = document.getElementById('app-main');
     const sidebarBtn = document.getElementById('sidebar-toggle-btn');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
     const sidebarTree = document.getElementById('sidebar-tree');
@@ -315,7 +320,7 @@
                 const isAct = currentRoute === c.id;
                 const isRead = readSet.has(c.id);
                 return `
-                  <a href="#${esc(c.id)}" class="side-ch-link ${isAct ? 'is-active' : ''} ${isRead ? 'is-read' : ''}" data-ch-link="${esc(c.id)}">
+                  <a href="#${esc(c.id)}" class="side-ch-link ${isAct ? 'is-active' : ''} ${isRead ? 'is-read' : ''}" data-ch-link="${esc(c.id)}" ${isAct ? 'aria-current="page"' : ''}>
                     <span class="side-ch-num tabular-nums">${esc(c.number)}</span>
                     <span class="side-ch-text">${esc(title)}</span>
                   </a>
@@ -437,6 +442,9 @@
           `).join('')}
         </nav>
       ` : '';
+      const signoffGatesForCh = (global.IcSignoffChecklist && typeof global.IcSignoffChecklist.listGates === 'function')
+        ? global.IcSignoffChecklist.listGates().filter((g) => g.ch === rawCh.id)
+        : [];
       const crossBarHtml = `
         <div class="chapter-cross-bar">
           <button type="button" class="btn-outline" id="btn-ch-toolchain" data-tc-tab="${tcTabKey}">
@@ -446,6 +454,7 @@
             ${lang === 'en' ? '10-Stage Visual Figures' : '對照十階段範例圖'} &rarr;
           </button>
           ${calcRef ? `<button type="button" class="btn-outline btn-calc-jump" id="btn-ch-calc" data-calc-tab="${calcRef.tab}">${esc(lang === 'en' ? calcRef.en : calcRef.zh)} &rarr;</button>` : ''}
+          ${signoffGatesForCh.length > 0 ? `<button type="button" class="btn-outline" id="btn-ch-signoff">${lang === 'en' ? `Signoff Gates (${signoffGatesForCh.length})` : `簽核門禁 (${signoffGatesForCh.length})`} &rarr;</button>` : ''}
           <button type="button" class="btn-outline" id="btn-ch-print">
             ${lang === 'en' ? 'Print / Spec Sheet' : '列印工程規格頁'}
           </button>
@@ -613,24 +622,58 @@
       if (figJumpBtn) {
         figJumpBtn.onclick = () => {
           const targetId = figJumpBtn.getAttribute('data-fig-target');
-          navigate('figures', targetId ? { scrollToId: targetId } : null);
+          const stageCode = targetId ? targetId.replace(/^stage-fig-card-/, '') : '';
+          navigate('figures', stageCode ? { stage: stageCode, scrollToId: targetId } : null);
         };
       }
       const calcJumpBtn = document.getElementById('btn-ch-calc');
       if (calcJumpBtn) {
         calcJumpBtn.onclick = () => navigate('calculators', { calcTab: calcJumpBtn.getAttribute('data-calc-tab') });
       }
+      const signoffJumpBtn = document.getElementById('btn-ch-signoff');
+      if (signoffJumpBtn) {
+        signoffJumpBtn.onclick = () => navigate('home', { open: 'signoff', scrollToId: 'signoff-checklist-drawer' });
+      }
       const printBtn = document.getElementById('btn-ch-print');
       if (printBtn) {
         printBtn.onclick = () => global.print();
       }
-      views.chapter.querySelectorAll('.toc-link').forEach((link) => {
+      const tocLinks = Array.from(views.chapter.querySelectorAll('.toc-link'));
+      tocLinks.forEach((link) => {
         link.addEventListener('click', (ev) => {
           ev.preventDefault();
           const target = document.getElementById(link.getAttribute('href').slice(1));
           if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
+
+      if (tocObserver) {
+        tocObserver.disconnect();
+        tocObserver = null;
+      }
+      if (typeof global.IntersectionObserver === 'function' && tocLinks.length > 0) {
+        const secIds = tocLinks.map((a) => a.getAttribute('href').slice(1));
+        const setTocActive = (activeId) => {
+          tocLinks.forEach((a) => {
+            const isAct = a.getAttribute('href') === `#${activeId}`;
+            a.classList.toggle('is-active', isAct);
+            if (isAct) a.setAttribute('aria-current', 'location');
+            else a.removeAttribute('aria-current');
+          });
+        };
+        setTocActive(secIds[0]);
+        tocObserver = new global.IntersectionObserver((entries) => {
+          const visible = entries.filter((e) => e.isIntersecting);
+          if (visible.length > 0) {
+            visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            setTocActive(visible[0].target.id);
+          }
+        }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+        secIds.forEach((sid) => {
+          const secEl = document.getElementById(sid);
+          if (secEl) tocObserver.observe(secEl);
+        });
+      }
     }
 
     function renderGlossaryView() {
@@ -659,7 +702,38 @@
         return [t.term, t.abbr, t.zh, defText].join(' ').toLowerCase().indexOf(q) >= 0;
       });
 
+      const statusEl = document.getElementById('glossary-status-bar');
+      const isFiltered = glossPillar !== 'all' || glossTier !== 'all' || q.length > 0;
+      if (statusEl) {
+        const countLabel = lang === 'en'
+          ? `Showing ${filtered.length} / ${glossary.length} terms`
+          : `顯示 ${filtered.length} / ${glossary.length} 筆術語`;
+        statusEl.innerHTML = `
+          <span class="tabular-nums">${esc(countLabel)}</span>
+          ${isFiltered ? `<button type="button" class="btn-outline" id="glossary-reset-btn">${lang === 'en' ? 'Reset Filters' : '重置篩選'}</button>` : ''}
+        `;
+        const resetBtn = document.getElementById('glossary-reset-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', resetGlossaryFilters);
+        }
+      }
+
       const PILLAR_LEAD_CH = { P1: 'ch01', P2: 'ch05', P3: 'ch09', P4: 'ch13', P5: 'ch17', P6: 'ch21' };
+      if (filtered.length === 0) {
+        bodyEl.innerHTML = `
+          <tr>
+            <td colspan="5" class="glossary-empty-cell">
+              <p style="margin:0 0 10px;">${lang === 'en' ? 'No glossary terms match the current filter.' : '目前篩選條件下無符合的術語詞條。'}</p>
+              <button type="button" class="btn-outline" id="glossary-empty-reset-btn">${lang === 'en' ? 'Reset Filters' : '重置篩選'}</button>
+            </td>
+          </tr>
+        `;
+        const emptyResetBtn = document.getElementById('glossary-empty-reset-btn');
+        if (emptyResetBtn) {
+          emptyResetBtn.addEventListener('click', resetGlossaryFilters);
+        }
+        return;
+      }
       bodyEl.innerHTML = filtered.map((t, idx) => {
         const tierCls = t.tier === 'E1' ? 'badge-e1' : (t.tier === 'E2' ? 'badge-e2' : 'badge-e3');
         const abbrPart = t.abbr ? ` <code>${esc(t.abbr)}</code>` : '';
@@ -731,30 +805,79 @@
       }).join('');
     }
 
+    function resetGlossaryFilters() {
+      glossPillar = 'all';
+      glossTier = 'all';
+      glossQuery = '';
+      const gs = document.getElementById('glossary-search');
+      if (gs) gs.value = '';
+      if (global.history && typeof global.history.replaceState === 'function' && currentRoute === 'glossary') {
+        global.history.replaceState(null, '', '#glossary');
+      }
+      renderGlossaryView();
+    }
+
+    function buildHash(route, meta) {
+      const params = new URLSearchParams();
+      if (meta) {
+        if (route === 'toolchain') {
+          if (meta.tab) params.set('tab', meta.tab);
+          if (meta.cardId) params.set('card', meta.cardId);
+        } else if (route === 'calculators') {
+          const cTab = meta.calcTab || meta.tab;
+          if (cTab) params.set('tab', cTab);
+        } else if (route === 'glossary') {
+          if (meta.query) params.set('q', meta.query);
+        } else if (route === 'figures') {
+          const st = meta.stage || (meta.scrollToId && meta.scrollToId.startsWith('stage-fig-card-')
+            ? meta.scrollToId.replace(/^stage-fig-card-/, '')
+            : '');
+          if (st) params.set('stage', st);
+        } else if (route === 'home') {
+          if (meta.open === 'signoff' || meta.scrollToId === 'signoff-checklist-drawer') {
+            params.set('open', 'signoff');
+          }
+        }
+      }
+      const qs = params.toString();
+      return qs ? `#${route}?${qs}` : `#${route}`;
+    }
+
+    function updateDocumentTitle(viewKey) {
+      const base = 'IC Design Knowledge Hub';
+      const dict = UI_I18N[lang];
+      if (viewKey === 'chapter') {
+        const rawCh = chapters.find((c) => c.id === currentRoute);
+        if (rawCh) {
+          const chTitle = lang === 'en' ? rawCh.titleEn : rawCh.titleZh;
+          document.title = `Ch ${rawCh.number}: ${chTitle} | ${base}`;
+          return;
+        }
+      }
+      const titleMap = {
+        home: dict.page_title,
+        figures: `${dict.nav_figures} | ${base}`,
+        toolchain: `${dict.nav_toolchain} | ${base}`,
+        calculators: `${dict.nav_calculators} | ${base}`,
+        glossary: `${dict.nav_glossary} | ${base}`,
+      };
+      document.title = titleMap[viewKey] || dict.page_title;
+    }
+
+    function replaceHashQuery(route, key, val) {
+      if (!global.history || typeof global.history.replaceState !== 'function') return;
+      const qs = val ? `?${key}=${encodeURIComponent(val)}` : '';
+      global.history.replaceState(null, '', `#${route}${qs}`);
+    }
+
     function navigate(route, meta) {
-      if (route === 'toolchain' && meta && meta.tab && global.IcToolchain) {
-        global.IcToolchain.selectTab(meta.tab, true);
-      }
-      if (route === 'calculators' && meta && meta.calcTab && global.IcCalculators && typeof global.IcCalculators.selectTab === 'function') {
-        global.IcCalculators.selectTab(meta.calcTab);
-      }
-      if (route === 'glossary' && meta && meta.query) {
-        glossQuery = meta.query;
-        const gs = document.getElementById('glossary-search');
-        if (gs) gs.value = glossQuery;
-      }
-      const targetHash = `#${route}`;
+      const targetHash = buildHash(route, meta);
       if (global.location.hash !== targetHash) {
         global.location.hash = targetHash;
       } else {
         renderRoute();
       }
-      if (route === 'toolchain' && meta && meta.cardId) {
-        setTimeout(() => {
-          const el = document.getElementById(`tc-card-${meta.cardId}`);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 60);
-      } else if (meta && meta.scrollToId) {
+      if (meta && meta.scrollToId && route !== 'toolchain' && route !== 'figures' && meta.scrollToId !== 'signoff-checklist-drawer') {
         setTimeout(() => {
           const el = document.getElementById(meta.scrollToId);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -763,7 +886,11 @@
     }
 
     function renderRoute() {
-      const rawHash = (global.location.hash || '#home').replace(/^#/, '').split('?')[0];
+      const hashBody = (global.location.hash || '#home').replace(/^#/, '');
+      const qIdx = hashBody.indexOf('?');
+      const rawHash = qIdx >= 0 ? hashBody.slice(0, qIdx) : hashBody;
+      const hashParams = new URLSearchParams(qIdx >= 0 ? hashBody.slice(qIdx + 1) : '');
+
       let viewKey = 'home';
       if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(rawHash)) {
         viewKey = 'chapter';
@@ -776,54 +903,106 @@
         currentRoute = 'home';
       }
 
+      if (viewKey !== 'chapter' && tocObserver) {
+        tocObserver.disconnect();
+        tocObserver = null;
+      }
+
       Object.keys(views).forEach((k) => {
         views[k].hidden = k !== viewKey;
       });
 
       document.querySelectorAll('[data-nav-route]').forEach((a) => {
         const r = a.getAttribute('data-nav-route');
-        a.classList.toggle('is-active', r === viewKey);
+        const isAct = r === viewKey;
+        a.classList.toggle('is-active', isAct);
+        if (isAct) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
         if (r === 'chapter') a.setAttribute('href', `#${lastChapterId}`);
       });
 
       applyStaticI18n();
+      updateDocumentTitle(viewKey);
       renderSidebar();
+
+      let hasInPageTarget = false;
 
       if (viewKey === 'home' && global.IcHomeView) {
         global.IcHomeView.render(views.home, data, lang, readSet, {
           onOpenChapter: (chId) => navigate(chId),
-          onOpenRoute: (r, tab) => {
+          onOpenRoute: (r, tab, scrollToId) => {
             if (r === 'calculators') {
               navigate(r, tab ? { calcTab: tab } : null);
+            } else if (scrollToId) {
+              navigate(r, { scrollToId });
             } else {
               navigate(r, tab ? { tab } : null);
             }
           },
         });
+        if (hashParams.get('open') === 'signoff') {
+          hasInPageTarget = true;
+          setTimeout(() => {
+            const drawer = document.getElementById('signoff-checklist-drawer');
+            if (drawer) {
+              drawer.open = true;
+              drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }, 60);
+        }
       } else if (viewKey === 'figures' && global.IcStageFigures) {
         global.IcStageFigures.renderFullGallery(
           document.getElementById('figures-gallery-root'),
           lang,
           (chId) => navigate(chId)
         );
+        const stageParam = hashParams.get('stage');
+        if (stageParam) {
+          hasInPageTarget = true;
+          setTimeout(() => {
+            const el = document.getElementById(`stage-fig-card-${stageParam}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
       } else if (viewKey === 'chapter') {
         renderChapterPage(currentRoute);
       } else if (viewKey === 'toolchain' && global.IcToolchain) {
+        const tcTab = hashParams.get('tab');
+        if (tcTab) global.IcToolchain.selectTab(tcTab, true);
         global.IcToolchain.mountToolchain(
           document.getElementById('toolchain-tabs'),
           document.getElementById('toolchain-panel'),
           data.toolchain,
           lang,
-          (chId) => navigate(chId)
+          (chId) => navigate(chId),
+          (nextTab) => replaceHashQuery('toolchain', 'tab', nextTab)
         );
+        const tcCard = hashParams.get('card');
+        if (tcCard) {
+          hasInPageTarget = true;
+          setTimeout(() => {
+            if (typeof global.IcToolchain.focusCard === 'function') {
+              global.IcToolchain.focusCard(tcCard);
+            }
+          }, 60);
+        }
       } else if (viewKey === 'calculators' && global.IcCalculators) {
+        const calcTab = hashParams.get('tab');
+        if (calcTab && typeof global.IcCalculators.selectTab === 'function') {
+          global.IcCalculators.selectTab(calcTab);
+        }
         global.IcCalculators.mountCalculators(
           document.getElementById('calc-tabs'),
           document.getElementById('calc-panel'),
           lang,
-          (chId) => navigate(chId)
+          (chId) => navigate(chId),
+          (nextTab) => replaceHashQuery('calculators', 'tab', nextTab)
         );
       } else if (viewKey === 'glossary') {
+        const qParam = hashParams.get('q');
+        glossQuery = qParam || '';
+        const gs = document.getElementById('glossary-search');
+        if (gs) gs.value = glossQuery;
         renderGlossaryView();
         renderQuiz();
       }
@@ -832,7 +1011,13 @@
         appShell.classList.remove('is-drawer-open');
         sidebarBtn.setAttribute('aria-expanded', 'false');
       }
-      global.scrollTo({ top: 0, behavior: 'auto' });
+      if (!hasInPageTarget) {
+        global.scrollTo({ top: 0, behavior: 'auto' });
+        if (hasRenderedOnce && appMain && typeof appMain.focus === 'function') {
+          appMain.focus({ preventScroll: true });
+        }
+      }
+      hasRenderedOnce = true;
       progressBar.style.width = '0%';
     }
 
@@ -887,6 +1072,7 @@
 
     document.getElementById('glossary-search').addEventListener('input', (ev) => {
       glossQuery = ev.target.value;
+      replaceHashQuery('glossary', 'q', glossQuery.trim());
       renderGlossaryView();
     });
 
@@ -914,8 +1100,14 @@
       global.IcSvgInspector.init(() => lang);
     }
 
-    // Keyboard chapter navigation '[' / ']' and reading progress scroll bar
+    // Keyboard chapter navigation '[' / ']' and Escape to close mobile drawer
     document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && appShell.classList.contains('is-drawer-open')) {
+        appShell.classList.remove('is-drawer-open');
+        sidebarBtn.setAttribute('aria-expanded', 'false');
+        sidebarBtn.focus();
+        return;
+      }
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
       if (document.querySelector('dialog[open]')) return;
@@ -934,6 +1126,9 @@
 
     global.addEventListener('hashchange', renderRoute);
 
+    if (global.innerWidth < 1024) {
+      sidebarBtn.setAttribute('aria-expanded', 'false');
+    }
     applyTheme();
     renderRoute();
   }

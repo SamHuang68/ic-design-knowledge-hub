@@ -166,15 +166,44 @@
   cursor: pointer;
 }
 
-.flow-node rect {
+.flow-node rect,
+.flow-node polygon,
+.flow-tc-jump rect,
+.tc-svg-node rect {
   transition: stroke var(--dur-fast) var(--ease-standard),
-              fill var(--dur-fast) var(--ease-standard);
+              stroke-width var(--dur-fast) var(--ease-standard),
+              fill var(--dur-fast) var(--ease-standard),
+              filter var(--dur-fast) var(--ease-standard);
 }
 
 .flow-node:hover rect,
-.flow-node.is-selected rect {
+.flow-node:focus-visible rect,
+.flow-node.is-selected rect,
+.flow-node:hover polygon,
+.flow-node:focus-visible polygon,
+.flow-node.is-selected polygon {
   stroke: var(--accent-primary);
+  stroke-width: 2.2;
   fill: var(--accent-primary-soft);
+}
+
+.flow-tc-jump,
+.tc-svg-node {
+  cursor: pointer;
+}
+
+.flow-tc-jump:hover rect,
+.flow-tc-jump:focus-visible rect,
+.tc-svg-node:hover rect,
+.tc-svg-node:focus-visible rect {
+  stroke-width: 2.2;
+  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.14));
+}
+
+.flow-node:focus-visible,
+.flow-tc-jump:focus-visible,
+.tc-svg-node:focus-visible {
+  outline: none;
 }
 
 /* Live Station Summary Inspector Bar */
