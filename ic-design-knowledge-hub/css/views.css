@@ -654,6 +654,18 @@
   margin-top: 0;
 }
 
+/* Card titles are real h3 headings for screen readers, but keep the compact card look */
+.chapter-section .chapter-card-title {
+  margin: 0;
+  padding-left: 0;
+  border-left: 0;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+  letter-spacing: normal;
+  color: var(--text-primary);
+}
+
 /* Equation Card */
 .equation-card {
   background: var(--bg-surface-subtle);
@@ -712,11 +724,9 @@
   min-width: 0;
 }
 
-.principle-card strong {
-  display: block;
+.principle-card .chapter-card-title {
   margin-bottom: 5px;
   font-size: 14.5px;
-  color: var(--text-primary);
 }
 
 .principle-card p {
@@ -808,9 +818,8 @@
   margin-bottom: 12px;
 }
 
-.pitfall-card strong {
+.pitfall-card .chapter-card-title {
   color: var(--accent-warn);
-  display: block;
   margin-bottom: 6px;
   font-size: 14.5px;
 }

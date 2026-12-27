@@ -340,7 +340,7 @@
         },
         {
           "heading": "模型檢查、有界證明與複雜度抽象控管（Model Checking & Abstraction）",
-          "explanation": "形式屬性驗證（FPV）將 RTL 轉為有限狀態轉移系統，運用 SAT/SMT 求解器與 IC3/PDR 等演算法，在所有符合 assume 約束的輸入序列下窮舉驗證 assert 屬性是否永恆成立。一旦發現違規，工具會輸出最短路徑反例（Counterexample, CEX）。面對大型資料路徑造成的狀態空間爆炸（State-Space Explosion），工程師須運用參數縮減（縮小佇列深度或資料寬度）、黑箱化（Black-Boxing）與切點（Cut-Point）抽象技術，確保核心控制不變量達成完整證明（Full Proof）或具足夠深度的有界證明（Bounded Proof）。"
+          "explanation": "形式屬性驗證（FPV）將 RTL 轉為有限狀態轉移系統，運用 SAT/SMT 求解器與 IC3/PDR 等演算法，在所有符合 assume 約束的輸入序列下窮舉驗證 assert 屬性是否永恆成立。一旦發現違規，工具會輸出可重現違規的反例波形（Counterexample, CEX）；逐週期加深的有界模型檢查（BMC）可得到最短反例，IC3/PDR 則不保證最短。面對大型資料路徑造成的狀態空間爆炸（State-Space Explosion），工程師須運用參數縮減（縮小佇列深度或資料寬度）、黑箱化（Black-Boxing）與切點（Cut-Point）抽象技術，確保核心控制不變量達成完整證明（Full Proof）或具足夠深度的有界證明（Bounded Proof）。"
         },
         {
           "heading": "組合與循序邏輯等價性驗證（Combinational & Sequential LEC）",

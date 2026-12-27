@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.43.0",
+  "version": "2.44.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:44:12.331Z",
+  "generatedUtc": "2026-12-27T12:49:58.634Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -3711,7 +3711,7 @@
         },
         {
           "heading": "模型檢查、有界證明與複雜度抽象控管（Model Checking & Abstraction）",
-          "explanation": "形式屬性驗證（FPV）將 RTL 轉為有限狀態轉移系統，運用 SAT/SMT 求解器與 IC3/PDR 等演算法，在所有符合 assume 約束的輸入序列下窮舉驗證 assert 屬性是否永恆成立。一旦發現違規，工具會輸出最短路徑反例（Counterexample, CEX）。面對大型資料路徑造成的狀態空間爆炸（State-Space Explosion），工程師須運用參數縮減（縮小佇列深度或資料寬度）、黑箱化（Black-Boxing）與切點（Cut-Point）抽象技術，確保核心控制不變量達成完整證明（Full Proof）或具足夠深度的有界證明（Bounded Proof）。"
+          "explanation": "形式屬性驗證（FPV）將 RTL 轉為有限狀態轉移系統，運用 SAT/SMT 求解器與 IC3/PDR 等演算法，在所有符合 assume 約束的輸入序列下窮舉驗證 assert 屬性是否永恆成立。一旦發現違規，工具會輸出可重現違規的反例波形（Counterexample, CEX）；逐週期加深的有界模型檢查（BMC）可得到最短反例，IC3/PDR 則不保證最短。面對大型資料路徑造成的狀態空間爆炸（State-Space Explosion），工程師須運用參數縮減（縮小佇列深度或資料寬度）、黑箱化（Black-Boxing）與切點（Cut-Point）抽象技術，確保核心控制不變量達成完整證明（Full Proof）或具足夠深度的有界證明（Bounded Proof）。"
         },
         {
           "heading": "組合與循序邏輯等價性驗證（Combinational & Sequential LEC）",
@@ -3855,7 +3855,7 @@
           },
           {
             "heading": "Model Checking, Bounded Proofs, and Complexity Abstraction",
-            "explanation": "Formal Property Verification (FPV) compiles RTL into a finite state-transition system and invokes SAT/SMT solvers and IC3/PDR engines to exhaustively verify that assert properties hold across all legal input sequences permitted by assume constraints. Whenever a violation exists, the engine produces the shortest possible Counterexample (CEX). To overcome state-space explosion caused by wide datapaths, engineers apply parameter reduction (scaling down queue depth or data width), black-boxing, and cut-point abstraction so core control invariants reach a Full Proof or a sufficiently deep Bounded Proof."
+            "explanation": "Formal Property Verification (FPV) compiles RTL into a finite state-transition system and invokes SAT/SMT solvers and IC3/PDR engines to exhaustively verify that assert properties hold across all legal input sequences permitted by assume constraints. When an engine finds a violation, it produces a Counterexample (CEX) trace that reproduces it; bounded model checking (BMC) that deepens one cycle at a time yields a shortest trace, whereas IC3/PDR does not guarantee one. To overcome state-space explosion caused by wide datapaths, engineers apply parameter reduction (scaling down queue depth or data width), black-boxing, and cut-point abstraction so core control invariants reach a Full Proof or a sufficiently deep Bounded Proof."
           },
           {
             "heading": "Combinational and Sequential Logic Equivalence Checking (Combinational & Sequential LEC)",

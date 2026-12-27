@@ -297,7 +297,7 @@
         },
         {
           "heading": "Model Checking, Bounded Proofs, and Complexity Abstraction",
-          "explanation": "Formal Property Verification (FPV) compiles RTL into a finite state-transition system and invokes SAT/SMT solvers and IC3/PDR engines to exhaustively verify that assert properties hold across all legal input sequences permitted by assume constraints. Whenever a violation exists, the engine produces the shortest possible Counterexample (CEX). To overcome state-space explosion caused by wide datapaths, engineers apply parameter reduction (scaling down queue depth or data width), black-boxing, and cut-point abstraction so core control invariants reach a Full Proof or a sufficiently deep Bounded Proof."
+          "explanation": "Formal Property Verification (FPV) compiles RTL into a finite state-transition system and invokes SAT/SMT solvers and IC3/PDR engines to exhaustively verify that assert properties hold across all legal input sequences permitted by assume constraints. When an engine finds a violation, it produces a Counterexample (CEX) trace that reproduces it; bounded model checking (BMC) that deepens one cycle at a time yields a shortest trace, whereas IC3/PDR does not guarantee one. To overcome state-space explosion caused by wide datapaths, engineers apply parameter reduction (scaling down queue depth or data width), black-boxing, and cut-point abstraction so core control invariants reach a Full Proof or a sufficiently deep Bounded Proof."
         },
         {
           "heading": "Combinational and Sequential Logic Equivalence Checking (Combinational & Sequential LEC)",

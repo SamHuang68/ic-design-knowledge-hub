@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.43.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.44.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -114,7 +114,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.43.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.44.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -548,7 +548,7 @@
 
       const eqHtml = (ch.equations || []).map((eq) => `
         <div class="equation-card">
-          <strong>${esc(eq.name)}</strong>
+          <h3 class="chapter-card-title">${esc(eq.name)}</h3>
           <div class="equation-formula">${splitRelations(eq.formula).map((line) => `<span class="equation-line">${esc(line)}</span>`).join('')}</div>
           <p class="equation-meta"><strong>${esc(dict.var_label)}</strong>${esc(eq.variables)}</p>
           <p class="equation-meta"><strong>${esc(dict.ex_label)}</strong>${esc(eq.workedExample)}</p>
@@ -567,7 +567,7 @@
 
       const pitfallHtml = (ch.pitfalls || []).map((p) => `
         <div class="pitfall-card">
-          <strong>${esc(p.title)}</strong>
+          <h3 class="chapter-card-title">${esc(p.title)}</h3>
           <div class="pitfall-chain">
             <div class="pitfall-col"><span class="pitfall-col-tag" style="color:var(--accent-hold);">1. ${esc(dict.sym_label)}</span><div>${esc(p.symptom)}</div></div>
             <div class="pitfall-col"><span class="pitfall-col-tag" style="color:var(--accent-secondary);">2. ${esc(dict.rc_label)}</span><div>${esc(p.rootCause)}</div></div>
@@ -818,7 +818,7 @@
                 <div class="principles-grid">
                   ${(ch.corePrinciples || []).map((cp) => `
                     <div class="principle-card">
-                      <strong>${esc(cp.heading)}</strong>
+                      <h3 class="chapter-card-title">${esc(cp.heading)}</h3>
                       <p>${esc(cp.explanation)}</p>
                     </div>
                   `).join('')}

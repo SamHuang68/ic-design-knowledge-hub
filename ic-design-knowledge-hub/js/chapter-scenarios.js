@@ -251,7 +251,7 @@
 
     ch23: {
       zh: {
-        title: 'Shmoo 圖反向溫度效應電壓牆與 HBM ESD 箝位誤觸發',
+        title: 'Shmoo 圖反向溫度效應電壓牆與 HBM ESD 箝位觸發過慢',
         node: '5nm FinFET SoC',
         symptom: '矽後 ATE Bring-Up 量測在 0.68 V / -20C 出現陡峭的 Vmin 頻率失敗牆（但在 85C 可通過），且 2 kV HBM ESD 認證時高速 GPIO 接腳漏電暴增 15 mA。',
         clue: 'Shmoo Vmin 於 -20C 為 0.74 V，高於 85C 之 0.66 V（反向溫度效應 RTD）；TLP I-V 曲線顯示 ESD 箝位觸發電壓 V_t1 = 4.2 V，超過閘極氧化層崩潰點 3.8 V。',
