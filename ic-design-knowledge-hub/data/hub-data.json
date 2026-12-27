@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.45.0",
+  "version": "2.46.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:54:29.140Z",
+  "generatedUtc": "2026-12-27T12:59:58.387Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -8148,7 +8148,7 @@
       "abbr": "Op-Amp",
       "zh": "運算放大器",
       "pillar": "P5",
-      "definition": "具備高開迴路增益與差動輸入的核心類比建構模組，設計重點在於直流增益、單位增益頻寬（GBW）、相位邊界（Phase Margin）、雜訊、偏移電壓與共模斥拒比（CMRR）。",
+      "definition": "具備高開迴路增益與差動輸入的核心類比建構模組，設計重點在於直流增益、單位增益頻寬（GBW）、相位邊限（Phase Margin）、雜訊、偏移電壓與共模斥拒比（CMRR）。",
       "tier": "E2",
       "chapter": "ch17",
       "definitionEn": "A high-open-loop-gain differential-input analog building block characterized by key design metrics including DC gain, gain-bandwidth product (GBW), phase margin, noise, input offset voltage, and common-mode rejection ratio (CMRR)."
@@ -8198,7 +8198,7 @@
       "abbr": "SRAM",
       "zh": "靜態隨機存取記憶體",
       "pillar": "P5",
-      "definition": "以交叉耦合反相器構成雙穩態鎖存（最常見為 6T 位元胞）的高速晶片內揮發性記憶體，作為處理器快取（Cache）與緩衝區，設計核心在於讀取／寫入靜態雜訊邊界（SNM）與漏電控制。",
+      "definition": "以交叉耦合反相器構成雙穩態鎖存（最常見為 6T 位元胞）的高速晶片內揮發性記憶體，作為處理器快取（Cache）與緩衝區，設計核心在於讀取／寫入靜態雜訊邊限（SNM）與漏電控制。",
       "tier": "E2",
       "chapter": "ch20",
       "definitionEn": "A high-speed volatile on-chip memory built from cross-coupled inverters forming a bistable latch (typically a 6T bitcell), used for processor caches and buffers, with core design challenges centered on read/write Static Noise Margin (SNM) and leakage control."
@@ -8338,7 +8338,7 @@
       "abbr": "ESD",
       "zh": "靜電放電",
       "pillar": "P6",
-      "definition": "累積的靜電荷在極短時間內經晶片接腳釋放的高壓大電流現象，常以人體放電模型（HBM）與元件充電模型（CDM）評估；晶片須以 I/O 與電源箝位保護網路安全洩放電流，避免閘極氧化層擊穿或金屬熔毀。",
+      "definition": "累積的靜電荷在極短時間內經晶片接腳釋放的高壓大電流現象，常以人體放電模式（HBM）與帶電元件模式（CDM）評估；晶片須以 I/O 與電源箝位保護網路安全洩放電流，避免閘極氧化層擊穿或金屬熔毀。",
       "tier": "E1",
       "chapter": "ch23",
       "definitionEn": "The very rapid, high-voltage, high-current release of accumulated static charge through chip pins, commonly evaluated with the Human Body Model (HBM) and Charged Device Model (CDM); on-chip I/O and power-clamp protection networks must shunt the current safely to prevent gate oxide breakdown and metal melt."

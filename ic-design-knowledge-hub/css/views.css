@@ -2485,7 +2485,10 @@ summary:focus-visible {
   .flow-ol li,
   .handoff-card,
   .ref-list li,
-  .debug-case-card {
+  .debug-case-card,
+  .stage-fig-card,
+  .sg-item,
+  .quiz-card {
     break-inside: avoid;
     page-break-inside: avoid;
   }

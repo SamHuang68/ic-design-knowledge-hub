@@ -14,6 +14,7 @@
     zh: {
       heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS',
       heroTitle: 'IC Design Knowledge Hub',
+      heroImageAlt: '矽晶圓主視覺圖',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
       ctaSecondary: '檢視 EDA 工具鏈',
@@ -45,6 +46,7 @@
     en: {
       heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS',
       heroTitle: 'IC Design Knowledge Hub',
+      heroImageAlt: 'Silicon wafer hero illustration',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
       ctaSecondary: 'Explore EDA Tool Chain',
@@ -229,7 +231,7 @@
           <figure class="home-hero-figure">
             <img
               src="./assets/img/hero-silicon-wafer.jpg"
-              alt="${esc(copy.heroTitle)}"
+              alt="${esc(copy.heroImageAlt)}"
               class="home-hero-img"
               width="640"
               height="360"
