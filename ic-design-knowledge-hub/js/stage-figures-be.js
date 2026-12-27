@@ -622,6 +622,7 @@
     const tPcb = isEn ? 'System PCB + BGA Balls' : '系統主板 PCB + BGA 錫球';
     // The grid below draws 69 dies with 6 fails: 63 / 69 = 91.3% (slow-bin dies still pass)
     const tYield = isEn ? 'Yield 91.3% | KGD / Fail' : '良率 91.3% | 良裸晶 / 失效';
+    const tSlowBin = isEn ? 'Orange: Slow Bin (Pass)' : '橘：慢速分級（仍為良品）';
     const tShmooLeg = isEn ? 'Green: Pass | Red: Setup Wall' : '綠：通過 | 紅：時序極限牆';
     const tLabel = isEn
       ? '2.5D CoWoS Packaging, ATE Wafer Map, and Shmoo Plot Example'
@@ -658,7 +659,7 @@
     }
 
     // Build 6x6 Shmoo Plot matrix (x=672..822, y=62..206)
-    // Rows 0..5 = V_DD 0.90V down to 0.65V; Cols 0..5 = Freq 1.6 to 3.2 GHz
+    // Rows 0..5 = V_DD 0.90V down to 0.65V; Cols 0..5 = Freq 1.6 to 3.1 GHz in 0.3 GHz steps
     const shmooPass = [
       [1, 1, 1, 1, 1, 1],
       [1, 1, 1, 1, 1, 0],
@@ -759,7 +760,8 @@
       // Wafer notch
       '<path d="M 526 214 L 532 208 L 538 214" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--text-muted, #526071)" stroke-width="1.4"/>' +
       waferDies +
-      '<text x="532" y="246" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">' + tYield + '</text>' +
+      '<text x="532" y="241" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">' + tYield + '</text>' +
+      '<text x="532" y="256" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9" fill="var(--accent-secondary, #9A4A1C)">' + tSlowBin + '</text>' +
 
       // === Right Panel: Shmoo Plot (x=642..846) ===
       '<rect x="642" y="14" width="204" height="252" rx="8" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)"/>' +
@@ -778,7 +780,7 @@
       // X-axis Freq labels
       '<text x="685" y="218" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--text-muted, #526071)">1.6</text>' +
       '<text x="735" y="218" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--accent-primary, #0F4C81)" font-weight="700">2.2</text>' +
-      '<text x="810" y="218" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--text-muted, #526071)">3.2G</text>' +
+      '<text x="810" y="218" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--text-muted, #526071)">3.1G</text>' +
       '<text x="744" y="244" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9" font-weight="700" fill="var(--text-muted, #526071)">' + tShmooLeg + '</text>';
 
     return wrapSvg(tLabel, inner);

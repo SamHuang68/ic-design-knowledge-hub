@@ -846,7 +846,8 @@
       '" font-size="9.5" font-weight="700" fill="' +
       PALETTE.text +
       '">' +
-      t(isEn, 'Latency = 2 Cycles', '管線延遲 = 2 時脈週期') +
+      // c skips the first register, so it reaches y one cycle sooner than a and b
+      t(isEn, 'Latency a,b: 2 | c: 1 cycle', '延遲 a,b：2 | c：1 週期') +
       '</text>';
 
     return svgWrap(
@@ -1570,14 +1571,14 @@
       '">2. SDC (1 GHz Target)</text>' +
       '<text x="38" y="156" font-family="' +
       FONT_MONO +
-      '" font-size="9.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.text +
-      '">create_clock -period 1.0</text>' +
+      '">create_clock -period 1 [get_ports clk]</text>' +
       '<text x="38" y="171" font-family="' +
       FONT_MONO +
       '" font-size="9" fill="' +
       PALETTE.muted +
-      '">set_max_transition 0.08</text>' +
+      '">set_max_transition .08 [current_design]</text>' +
       // Input 3: .lib
       '<rect x="28" y="190" width="224" height="62" rx="6" fill="' +
       PALETTE.greenSoft +
@@ -1928,8 +1929,8 @@
         ),
         subtitle: pick(
           isEn,
-          'Catching protocol deadlocks automatically with SystemVerilog Assertions while tracking coverage closure',
-          '透過 SystemVerilog 斷言自動捕捉協定死鎖，並追蹤覆蓋率收斂'
+          'Catching handshake timeouts automatically with SystemVerilog Assertions while tracking coverage closure',
+          '透過 SystemVerilog 斷言自動捕捉交握逾時，並追蹤覆蓋率收斂'
         ),
         goldenTool: pick(
           isEn,

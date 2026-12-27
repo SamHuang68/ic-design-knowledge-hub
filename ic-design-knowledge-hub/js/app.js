@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.31.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.32.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -79,6 +79,8 @@
       aria_gloss_filter: '依支柱與證據等級篩選術語',
       aria_gloss_table: 'IC 設計雙語術語表',
       aria_breadcrumb: '頁面路徑',
+      aria_tc_tabs: 'EDA 工具鏈分頁',
+      aria_calc_tabs: '計算器分頁',
     },
     en: {
       page_title: 'IC Design Knowledge Hub | Silicon Engineering Knowledge Platform',
@@ -111,7 +113,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.31.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.32.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -148,6 +150,8 @@
       aria_gloss_filter: 'Filter terms by pillar and evidence tier',
       aria_gloss_table: 'IC Design bilingual glossary',
       aria_breadcrumb: 'Breadcrumb',
+      aria_tc_tabs: 'EDA tool chain tabs',
+      aria_calc_tabs: 'Calculator tabs',
     },
   };
 
@@ -265,13 +269,22 @@
     try {
       if (global.localStorage.getItem('ic_hub_lang') === 'en') lang = 'en';
       if (global.localStorage.getItem('ic_hub_theme') === 'litho-amber') theme = 'litho-amber';
-      const savedRead = JSON.parse(global.localStorage.getItem('ic_hub_read_chapters') || '[]');
-      if (Array.isArray(savedRead)) readSet = new Set(savedRead.filter((id) => chapters.some((c) => c.id === id)));
-      const savedQuiz = JSON.parse(global.localStorage.getItem('ic_hub_quiz_v11') || '{}');
-      if (savedQuiz && typeof savedQuiz === 'object') quizAnswers = savedQuiz;
     } catch (e) {
       // Ignore storage restrictions
     }
+
+    /** Reads the saved chapter marks and quiz answers, which every open tab shares. */
+    function loadProgress() {
+      try {
+        const savedRead = JSON.parse(global.localStorage.getItem('ic_hub_read_chapters') || '[]');
+        if (Array.isArray(savedRead)) readSet = new Set(savedRead.filter((id) => chapters.some((c) => c.id === id)));
+        const savedQuiz = JSON.parse(global.localStorage.getItem('ic_hub_quiz_v11') || '{}');
+        if (savedQuiz && typeof savedQuiz === 'object') quizAnswers = savedQuiz;
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+    loadProgress();
 
     const appShell = document.getElementById('app-shell');
     const appMain = document.getElementById('app-main');
@@ -1652,6 +1665,40 @@
     global.addEventListener('pagehide', persistScrollPositions);
 
     global.addEventListener('hashchange', renderRoute);
+
+    /**
+     * Picks up progress saved by another tab. Each save writes the whole list, so a tab
+     * holding an old copy would otherwise erase what the other one recorded.
+     */
+    function syncSavedProgress() {
+      loadProgress();
+      sidebarProgress.textContent = `${readSet.size} / ${chapters.length}`;
+      sidebarTree.querySelectorAll('[data-ch-link]').forEach((link) => {
+        const isRead = readSet.has(link.getAttribute('data-ch-link'));
+        link.classList.toggle('is-read', isRead);
+        const status = link.querySelector('[data-ch-status]');
+        if (status) status.textContent = isRead ? UI_I18N[lang].read_status : '';
+      });
+      if (currentRoute === 'glossary') {
+        renderQuiz();
+      } else if (currentRoute === 'home' && !document.querySelector('dialog[open]')) {
+        pendingReadingAnchor = captureReadingAnchor();
+        try {
+          renderRoute();
+        } finally {
+          pendingReadingAnchor = null;
+        }
+      }
+    }
+    const SHARED_PROGRESS_KEYS = ['ic_hub_read_chapters', 'ic_hub_quiz_v11', 'ic_hub_signoff_checklist_v24'];
+    global.addEventListener('storage', (ev) => {
+      // A null key means the whole storage was cleared
+      if (ev.key === null || SHARED_PROGRESS_KEYS.includes(ev.key)) syncSavedProgress();
+    });
+    // Pages kept in the back/forward cache miss storage events
+    global.addEventListener('pageshow', (ev) => {
+      if (ev.persisted) syncSavedProgress();
+    });
 
     /** Closes the drawer and re-reads the toggle state when the layout crosses the breakpoint. */
     const syncSidebarLayout = () => {

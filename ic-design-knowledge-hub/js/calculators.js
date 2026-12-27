@@ -819,6 +819,7 @@
    * @param {function(string): void=} onTabChange Optional callback when user switches tabs.
    */
   function mountCalculators(tabsEl, panelEl, lang, onJumpChapter, onTabChange) {
+    let announceTimer = 0;
     const isEn = lang === 'en';
     const L = isEn ? 'en' : 'zh';
     const jumpChapter = typeof onJumpChapter === 'function' ? onJumpChapter : null;
@@ -828,6 +829,8 @@
       tabsEl.querySelectorAll('.filter-btn').forEach((btn) => {
         btn.setAttribute('aria-selected', btn.dataset.calcId === activeId ? 'true' : 'false');
       });
+      panelEl.setAttribute('aria-labelledby', `calc-tab-${calc.id}`);
+      global.clearTimeout(announceTimer); // Drop a pending readout of the previous calculator
 
       const saved = sessionInputs[calc.id];
       const values = {};
@@ -932,6 +935,23 @@
         }).join('');
       }
 
+      /** Reads the new results to screen readers once the inputs have settled. */
+      function announceResults() {
+        global.clearTimeout(announceTimer);
+        announceTimer = global.setTimeout(() => {
+          const statusEl = document.getElementById('copy-status');
+          if (!statusEl || !resultsBox.isConnected) return;
+          const verdicts = isEn ? { pass: ' (pass)', fail: ' (violation)' } : { pass: '（通過）', fail: '（違規）' };
+          const message = calc.compute(values, isEn)
+            .map((r) => `${r.label} ${r.value}${verdicts[r.status] || ''}`)
+            .join(isEn ? '; ' : '；');
+          statusEl.textContent = message;
+          announceTimer = global.setTimeout(() => {
+            if (statusEl.textContent === message) statusEl.textContent = '';
+          }, 4000);
+        }, 800);
+      }
+
       presetButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const preset = presets.find((p) => p.id === btn.dataset.presetId);
@@ -947,6 +967,7 @@
           syncPresetButtons(preset.id);
           rememberInputs(preset.id);
           updateResults();
+          announceResults();
         });
       });
 
@@ -961,6 +982,7 @@
           delete sessionInputs[calc.id];
           syncPresetButtons(null);
           updateResults();
+          announceResults();
         });
       }
 
@@ -981,6 +1003,7 @@
           syncPresetButtons(null);
           rememberInputs(null);
           updateResults();
+          announceResults();
         });
         // Once editing ends, show the value actually used if the entry was blank or out of range
         inp.addEventListener('change', () => {
@@ -994,7 +1017,7 @@
     }
 
     tabsEl.innerHTML = CALCULATORS.map((c) => `
-      <button type="button" class="filter-btn" role="tab" data-calc-id="${c.id}" aria-selected="${c.id === activeId ? 'true' : 'false'}">
+      <button type="button" class="filter-btn" role="tab" id="calc-tab-${c.id}" aria-controls="calc-panel" data-calc-id="${c.id}" aria-selected="${c.id === activeId ? 'true' : 'false'}">
         ${c.name[L]}
       </button>
     `).join('');

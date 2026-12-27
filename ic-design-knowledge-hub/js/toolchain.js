@@ -199,7 +199,7 @@
           <span class="tc-vendor-filter-label">${esc(labelText)}</span>
           ${chipsHtml}
         </div>
-        <span class="tc-vendor-summary-pill${activeVendor !== 'all' ? ' is-filtered' : ''}" aria-live="polite">${esc(summaryText)}</span>
+        <span class="tc-vendor-summary-pill${activeVendor !== 'all' ? ' is-filtered' : ''}">${esc(summaryText)}</span>
       </div>
     `;
   }
@@ -279,7 +279,7 @@
           <span class="tc-node-filter-label">${esc(labelText)}</span>
           ${chipsHtml}
         </div>
-        <span class="tc-node-count-pill${activeNode !== 'all' ? ' is-filtered' : ''}" aria-live="polite">${esc(countText)}</span>
+        <span class="tc-node-count-pill${activeNode !== 'all' ? ' is-filtered' : ''}">${esc(countText)}</span>
       </div>
     `;
   }
@@ -1037,10 +1037,31 @@
       }
     }
 
+    /**
+     * Announces a filter summary. The pill itself is rebuilt with the panel, and live
+     * regions only report changes made after they exist, so the page-level one is used.
+     * @param {string} pillSelector Selector of the summary pill to read out.
+     */
+    function announceSummary(pillSelector) {
+      const pill = panelEl.querySelector(pillSelector);
+      const statusEl = document.getElementById('copy-status');
+      if (!pill || !statusEl) {
+        return;
+      }
+      const message = pill.textContent.trim();
+      statusEl.textContent = message;
+      global.setTimeout(() => {
+        if (statusEl.textContent === message) {
+          statusEl.textContent = '';
+        }
+      }, 2600);
+    }
+
     function renderActive() {
       tabsEl.querySelectorAll('.filter-btn').forEach((btn) => {
         btn.setAttribute('aria-selected', btn.dataset.tcTab === activeTab ? 'true' : 'false');
       });
+      panelEl.setAttribute('aria-labelledby', `tc-tab-${activeTab}`);
 
       if (activeTab === 'frontend') {
         panelEl.innerHTML = renderFrontendBanner(fe, isEn)
@@ -1065,6 +1086,7 @@
             activeVendor = nextVendor;
             renderActive();
             restoreChipFocus('data-tc-vendor', nextVendor);
+            announceSummary('.tc-vendor-summary-pill');
           }
         });
       });
@@ -1076,6 +1098,7 @@
             activeNode = nextNode;
             renderActive();
             restoreChipFocus('data-tc-node', nextNode);
+            announceSummary('.tc-node-count-pill');
           }
         });
       });
@@ -1106,7 +1129,7 @@
     rerenderFn = renderActive;
 
     tabsEl.innerHTML = tabs.map((t) => `
-      <button type="button" class="filter-btn" role="tab" data-tc-tab="${t.id}" aria-selected="${t.id === activeTab ? 'true' : 'false'}">
+      <button type="button" class="filter-btn" role="tab" id="tc-tab-${t.id}" aria-controls="toolchain-panel" data-tc-tab="${t.id}" aria-selected="${t.id === activeTab ? 'true' : 'false'}">
         ${esc(t.label)}
       </button>
     `).join('');
