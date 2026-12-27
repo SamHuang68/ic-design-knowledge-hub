@@ -21,7 +21,7 @@
       metricChapters: '24 章完整圖譜',
       metricToolchain: '20 項 EDA 階段與門禁',
       metricCalculators: '5 組即時計算器',
-      metricGlossary: '72 條權威術語',
+      metricGlossary: '72 條雙語術語',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: '晶片實現全景指令圖譜',
       atlasHint: '點選 P1–P6 節點定位支柱，或點選 FRONT-END、BACK-END、先進製程色塊進入 EDA 工具鏈',

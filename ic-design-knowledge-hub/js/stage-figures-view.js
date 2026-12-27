@@ -288,6 +288,18 @@
   }
 
   /**
+   * Prefixes the ids inside a figure (arrowhead markers) and every reference to them.
+   * The home card stays in the DOM while hidden; with shared ids the #figures copy would
+   * point at markers in a display:none subtree, and browsers then draw no arrowheads.
+   * @param {string} svgMarkup Inline SVG markup.
+   * @param {string} prefix Prefix unique to the view that shows the figure.
+   * @return {string} SVG markup with view-scoped ids.
+   */
+  function scopeSvgIds(svgMarkup, prefix) {
+    return svgMarkup.replace(/(\sid="|url\(#)/g, (match) => match + prefix);
+  }
+
+  /**
    * Renders a single Stage Figure Card markup.
    * @param {!Object} stage Normalized stage view model.
    * @param {!Object<string, string>} copy Active copy dictionary.
@@ -364,7 +376,7 @@
         </div>
 
         <div class="stage-fig-canvas">
-          ${stage.svgMarkup}
+          ${scopeSvgIds(stage.svgMarkup, options.idPrefix)}
         </div>
       </article>
     `;

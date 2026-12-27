@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.54.0",
+  "version": "2.55.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T13:49:42.053Z",
+  "generatedUtc": "2026-12-27T13:58:47.123Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -3812,7 +3812,7 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023 (SystemVerilog Formal Semantics) & IEEE Std 1801-2018 (Unified Power Format, UPF)."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Annex F: Formal Semantics of Concurrent Assertions); IEEE Std 1801-2018 (UPF 3.1), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems."
         },
         {
           "tier": "E2",

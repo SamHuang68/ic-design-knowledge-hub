@@ -122,7 +122,7 @@
         node: '5nm FinFET',
         symptom: '夜間 UVM 回歸已達 98.4% 程式碼行覆蓋率並通過 10,000 組隨機種子，但在硬體模擬開機測試執行併發 DMA 寫入與 CPU 驅逐時，出現無預警 L2 快取陳舊資料錯誤。',
         clue: '功能覆蓋率群組 cg_snoop_race 之交叉區間 (snoop_inv && wb_evict_same_line) 命中數為 0；基底約束 c_addr_align 排除了 4 KB 邊界別名位址。',
-        rootCause: '基礎 UVM sequence item 的位址對齊約束過於嚴格，使隨機激勵永遠不會同時對同一快取組發出 snoop invalidation 與 dirty writeback，導致高行覆蓋率下仍存在關鍵一致性盲區。',
+        rootCause: '基礎 UVM sequence item 的位址對齊約束過於嚴格，使隨機激勵無法製造同一快取組的位址衝突，因此從未在某一髒快取行被驅逐回寫時，同時對該行發出 snoop invalidation，導致高行覆蓋率下仍存在關鍵一致性盲區。',
         fix: '放寬位址約束並導入加權熱區集合衝突（hot-set aliasing）分布，補寫針對性測試與 JasperGold 形式驗證斷言檢查 snoop/eviction 順序，並以一致性競爭交叉覆蓋率 100% 作為驗證簽核門檻。',
       },
       en: {
@@ -130,7 +130,7 @@
         node: '5nm FinFET',
         symptom: 'Nightly UVM regressions reach 98.4% line coverage and pass 10,000 random seeds, yet an emulation boot workload hits silent L2 cache stale-data corruption under concurrent DMA writes and CPU evictions.',
         clue: 'Functional covergroup cg_snoop_race bin (snoop_inv && wb_evict_same_line) = 0 hits; base constraint c_addr_align excluded 4 KB boundary aliasing.',
-        rootCause: 'An overly restrictive address-alignment constraint in the base UVM sequence item prevented simultaneous snoop invalidation and dirty writeback targeting the same cache set, masking a coherency race behind high code coverage.',
+        rootCause: 'An overly restrictive address-alignment constraint in the base UVM sequence item kept random stimulus from creating same-set address conflicts, so a snoop invalidation never hit a dirty line while that line was being evicted and written back, masking a coherency race behind high code coverage.',
         fix: 'Relax address constraints with weighted hot-set aliasing profiles, add directed tests and formal (JasperGold) assertions verifying snoop/eviction ordering, and gate verification signoff on 100% cross-coverage of coherency race bins.',
       },
     },
