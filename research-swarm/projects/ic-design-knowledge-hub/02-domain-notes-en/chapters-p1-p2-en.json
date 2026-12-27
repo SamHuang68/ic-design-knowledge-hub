@@ -903,7 +903,7 @@
     {
       "id": "ch08",
       "tagline": "Driving IEEE 1801 UPF power intent across the full IC flow to systematically suppress dynamic switching and static leakage power",
-      "summary": "With the breakdown of Dennard scaling in FinFET and GAA nodes, power density has become the primary ceiling on chip performance, while static leakage claims a growing share of total power at elevated temperatures. This chapter dissects the physical origins of CMOS dynamic and static power, presents a layered low-power methodology spanning Clock Gating, Power Gating, DVFS, and multi-Vt optimization, and demonstrates how IEEE 1801 Unified Power Format (UPF) maintains consistent power intent across simulation, synthesis, PnR, and signoff.",
+      "summary": "Dennard scaling broke down in the mid-2000s, during the planar-transistor era; power density has been the primary ceiling on chip performance ever since, including at FinFET and GAA nodes, while static leakage claims a growing share of total power at elevated temperatures. This chapter dissects the physical origins of CMOS dynamic and static power, presents a layered low-power methodology spanning Clock Gating, Power Gating, DVFS, and multi-Vt optimization, and demonstrates how IEEE 1801 Unified Power Format (UPF) maintains consistent power intent across simulation, synthesis, PnR, and signoff.",
       "handoff": {
         "upstreamInputs": [
           "Chip power-management architecture specification (Active, Idle, Retention, Power-Off states)",

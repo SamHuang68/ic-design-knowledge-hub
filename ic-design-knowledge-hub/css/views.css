@@ -2461,6 +2461,16 @@ summary:focus-visible {
   .data-table {
     min-width: 0 !important;
   }
+  /* Browsers drop backgrounds on paper by default, which would leave these bars blank */
+  .ppa-track,
+  .ppa-fill,
+  .atlas-progress-track,
+  .atlas-progress-fill,
+  .sg-progress-track,
+  .sg-progress-fill {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   /* Paper cannot scroll: wrap long code lines instead of cutting them off */
   .snippet-card,
   .snippet-code {

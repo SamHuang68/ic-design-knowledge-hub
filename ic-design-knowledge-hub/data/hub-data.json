@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.46.0",
+  "version": "2.47.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:59:58.387Z",
+  "generatedUtc": "2026-12-27T13:04:27.445Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -2840,7 +2840,7 @@
       "titleZh": "低功耗設計方法學：Clock Gating、Power Gating、DVFS 與 UPF 規範",
       "titleEn": "Low-Power Design Methodology: Clock Gating, Power Gating, DVFS, and UPF",
       "tagline": "以 IEEE 1801 UPF 電源意圖貫穿全流程，系統性壓制動態切換與靜態漏電功耗",
-      "summary": "隨著電晶體微縮進入奈米級 FinFET 與 GAA 世代，Dennard 縮放定律失效導致功率密度成為晶片效能的首要天花板，靜態漏電功耗更在高溫與先進製程下佔據總功耗極大比例。本章剖析 CMOS 動態與靜態功耗的物理來源，系統化介紹時脈閘控（Clock Gating）、電源閘控（Power Gating）、動態電壓頻率調整（DVFS）與多臨界電壓設計，並闡述如何以 IEEE 1801 統一功耗格式（UPF）貫穿模擬、合成、佈局與簽核。",
+      "summary": "Dennard 縮放定律早在 2000 年代中期的平面電晶體世代即已失效，功率密度從此成為晶片效能的首要天花板，到 FinFET 與 GAA 世代依然如此；靜態漏電占總功耗的比例也會隨溫度升高而增加。本章剖析 CMOS 動態與靜態功耗的物理來源，系統化介紹時脈閘控（Clock Gating）、電源閘控（Power Gating）、動態電壓頻率調整（DVFS）與多臨界電壓設計，並闡述如何以 IEEE 1801 統一功耗格式（UPF）貫穿模擬、合成、佈局與簽核。",
       "handoff": {
         "upstreamInputs": [
           "晶片電源管理架構規格（Power States：Active、Idle、Retention、Power-Off）",
@@ -2983,7 +2983,7 @@
       "en": {
         "id": "ch08",
         "tagline": "Driving IEEE 1801 UPF power intent across the full IC flow to systematically suppress dynamic switching and static leakage power",
-        "summary": "With the breakdown of Dennard scaling in FinFET and GAA nodes, power density has become the primary ceiling on chip performance, while static leakage claims a growing share of total power at elevated temperatures. This chapter dissects the physical origins of CMOS dynamic and static power, presents a layered low-power methodology spanning Clock Gating, Power Gating, DVFS, and multi-Vt optimization, and demonstrates how IEEE 1801 Unified Power Format (UPF) maintains consistent power intent across simulation, synthesis, PnR, and signoff.",
+        "summary": "Dennard scaling broke down in the mid-2000s, during the planar-transistor era; power density has been the primary ceiling on chip performance ever since, including at FinFET and GAA nodes, while static leakage claims a growing share of total power at elevated temperatures. This chapter dissects the physical origins of CMOS dynamic and static power, presents a layered low-power methodology spanning Clock Gating, Power Gating, DVFS, and multi-Vt optimization, and demonstrates how IEEE 1801 Unified Power Format (UPF) maintains consistent power intent across simulation, synthesis, PnR, and signoff.",
         "handoff": {
           "upstreamInputs": [
             "Chip power-management architecture specification (Active, Idle, Retention, Power-Off states)",

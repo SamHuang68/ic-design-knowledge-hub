@@ -179,7 +179,7 @@
         node: '5nm FinFET',
         symptom: '詳細佈線在兩顆 SRAM 巨集之間的窄通道內出現超過 1,800 筆 DRC 短路並中止，同時 CTS 回報全域時脈偏斜達 78 ps（目標 30 ps）且時脈緩衝器面積膨脹 14%。',
         clue: '24 um 寬 SRAM 通道內 M3/M4 GRC 溢位達 18.6%；CTS 最大延遲 410 ps、偏斜 78 ps，Hold 修正緩衝器數量暴增 32%。',
-        rootCause: '兩顆大型 SRAM 巨集的接腳面相對擺放且通道僅留 24 um，導致水平佈線軌嚴重不足，迫使標準單元與時脈幹道被迫繞行巨集外圍。',
+        rootCause: '兩顆大型 SRAM 巨集的接腳面相對擺放且通道僅留 24 um，導致水平佈線軌嚴重不足，迫使標準單元與時脈幹道繞行巨集外圍。',
         fix: '將巨集改為背對背擺放使接腳朝向開闊核心區，將巨集間通道放寬至 60 um 以上並設 60% 密度上限阻擋區，再以 NDR 遮蔽重跑 H-Tree/Mesh CTS，將偏斜壓回 24 ps 以內並清零佈線短路。',
       },
       en: {
@@ -213,11 +213,11 @@
 
     ch17: {
       zh: {
-        title: '兩級運算放大器相位餘裕崩潰與輸入失調漂移',
+        title: '兩級運算放大器相位邊限崩潰與輸入失調漂移',
         node: '28nm CMOS',
-        symptom: '兩級米勒補償運算放大器於佈局後 Spectre AC 與蒙地卡羅模擬顯示：階躍響應出現振鈴，FF/-40C 下相位餘裕自 62 度跌至 31 度，且 3-sigma 輸入失調達 11.4 mV（規格 <= 3 mV）。',
-        clue: 'FF/-40C 相位餘裕 PM = 31 deg（受右半平面零點 f_z = gm2 / (2*pi*C_c) = 18 MHz 拖累）；MC 3-sigma V_os = 11.4 mV 伴隨 18% 電流鏡失配。',
-        rootCause: '米勒補償電容 C_c 的前饋路徑引入右半平面（RHP）零點，在高轉導與重載角嚴重侵蝕相位餘裕；同時輸入差動對與電流鏡採用最小通道長度，承受顯著 Pelgrom 臨界電壓失配與梯度效應。',
+        symptom: '兩級米勒補償運算放大器於佈局後 Spectre AC 與蒙地卡羅模擬顯示：階躍響應出現振鈴，FF/-40C 下相位邊限自 62 度跌至 31 度，且 3-sigma 輸入失調達 11.4 mV（規格 <= 3 mV）。',
+        clue: 'FF/-40C 相位邊限 PM = 31 deg（受右半平面零點 f_z = gm2 / (2*pi*C_c) = 18 MHz 拖累）；MC 3-sigma V_os = 11.4 mV 伴隨 18% 電流鏡失配。',
+        rootCause: '米勒補償電容 C_c 的前饋路徑引入右半平面（RHP）零點，在高轉導角嚴重侵蝕相位邊限；同時輸入差動對與電流鏡採用最小通道長度，承受顯著 Pelgrom 臨界電壓失配與梯度效應。',
         fix: '於 C_c 串聯調零電阻 R_z（或改採 Cascode 補償）將 RHP 零點推向無窮遠或左半平面，將輸入對與電流鏡 W*L 面積放大為 16 倍（依 Pelgrom 定律隨機失配降為 1/4），並採用共質心交叉佈局與虛擬指（dummy fingers）抑制梯度，使 PM >= 60 度且 3-sigma 失調 <= 2.9 mV。',
       },
       en: {
@@ -256,7 +256,7 @@
         symptom: '矽後 ATE Bring-Up 量測在 0.68 V / -20C 出現陡峭的 Vmin 頻率失敗牆（但在 85C 可通過），且 2 kV HBM ESD 認證時高速 GPIO 接腳漏電暴增 15 mA。',
         clue: 'Shmoo Vmin 於 -20C 為 0.74 V，高於 85C 之 0.66 V（反向溫度效應 RTD）；TLP I-V 曲線顯示 ESD 箝位觸發電壓 V_t1 = 4.2 V，超過閘極氧化層崩潰點 3.8 V。',
         rootCause: '低電壓與低溫（-20C）下臨界電壓上升壓過載子遷移率增益，暴露出餘裕不足的 SRAM 讀取輔助時序路徑；另方面 GPIO ESD 匯流排金屬阻抗過高，延遲 RC 觸發大型箝位電晶體動作而傷及氧化層。',
-        fix: '於 0.72 V 以下啟用自適應 SRAM 讀取輔助升壓，並於後續改版將低壓 SSG/-40C 納入簽核角；加寬 ESD 電源箝位金屬匯流排使匯流排電阻低於 1.2 ohm，並重測 TLP 箝位視窗（< 3.2 V）後再執行 HTOL/ESD 認證。',
+        fix: '於供電低於 -20C 實測 Vmin（0.74 V）時啟用自適應 SRAM 讀取輔助升壓，並於後續改版將低壓 SSG/-40C 納入簽核角；加寬 ESD 電源箝位金屬匯流排使匯流排電阻低於 1.2 ohm，並重測 TLP 箝位視窗（< 3.2 V）後再執行 HTOL/ESD 認證。',
       },
       en: {
         title: 'Shmoo-Plot Reverse-Temperature Wall and HBM ESD Clamp Failure',
@@ -264,7 +264,7 @@
         symptom: 'Post-silicon ATE bring-up reveals a sharp Vmin-vs-frequency wall at 0.68 V / -20C (passing at 85C), and 2 kV HBM ESD qualification fails with a 15 mA leakage jump on a high-speed GPIO pad.',
         clue: 'Shmoo Vmin = 0.74 V at -20C vs. 0.66 V at 85C (reverse temperature dependence); TLP I-V curve shows ESD clamp trigger voltage V_t1 = 4.2 V exceeding 3.8 V gate-oxide breakdown.',
         rootCause: 'At low VDD and cold temperature (-20C), threshold-voltage increase outweighed carrier-mobility gain (reverse temperature dependence), exposing an under-margined SRAM read-assist path; excessive metal resistance in the ESD bus delayed the RC-triggered bigFET clamp past oxide breakdown.',
-        fix: 'Enable adaptive SRAM read-assist boost below 0.72 V and add low-voltage SSG/-40C signoff corners for future spins; widen the ESD power-clamp metal bus to hold bus resistance below 1.2 ohm and re-verify the TLP clamping window (< 3.2 V) prior to HTOL/ESD re-qualification.',
+        fix: 'Enable adaptive SRAM read-assist boost whenever VDD is below the measured -20C Vmin (0.74 V) and add low-voltage SSG/-40C signoff corners for future spins; widen the ESD power-clamp metal bus to hold bus resistance below 1.2 ohm and re-verify the TLP clamping window (< 3.2 V) prior to HTOL/ESD re-qualification.',
       },
     },
   };
