@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.42.0",
+  "version": "2.43.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:38:46.918Z",
+  "generatedUtc": "2026-12-27T12:44:12.331Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -1027,7 +1027,7 @@
         {
           "title": "輕忽可測試性與矽片點亮觀測機制",
           "symptom": "工程樣品回片後系統當機或特定溫度下失效，卻因缺乏內部觀測介面無法區分是邏輯錯誤、時序違規或製程缺陷。",
-          "rootCause": "為趕時程刪減掃描鏈（Scan Chain）、除錯匯流排（Debug Bus）或晶載時脈／電壓感測器（PVT Monitor），使晶片成為黑箱。",
+          "rootCause": "為趕時程刪減掃描鏈（Scan Chain）、除錯匯流排（Debug Bus）或晶載製程／電壓／溫度感測器（PVT Monitor），使晶片成為黑箱。",
           "prevention": "在架構凍結階段即納入 DFT 覆蓋率目標與矽後除錯基礎設施（如 JTAG/SWD、內建邏輯分析儀、PLL 旁路與頻率分頻觀測腳位）。"
         }
       ],
@@ -4642,7 +4642,7 @@
         {
           "title": "漏設異步時脈群組或誤設 Clock Uncertainty 造成假性違規與漏檢",
           "symptom": "不同異步時脈域之間報出成千上萬條無意義的極小週期 Setup 違規，或者在正式 Signoff 遺漏 PLL Jitter 與電源壓降導致的時脈不確定度。",
-          "rootCause": "未替異步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段忘記將 Pre-CTS 的 Skew 估計量自 Uncertainty 中移除，僅保留 Jitter 與 Margin。",
+          "rootCause": "未替異步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段未分項調整 Uncertainty：此時應只移除 Pre-CTS 的 Skew 估計量，並保留 Jitter 與 Margin；整項刪除會漏算 PLL Jitter 與電源壓降，整項沿用則會重複計入 Skew 而過度悲觀。",
           "prevention": "建立標準化的 Pre-CTS 與 Post-CTS SDC 切換檢查清單，將 PLL Jitter、SI/IR Drop Margin 與異步 CDC Datapath 約束分別參數化管理並納入自動化審查。"
         }
       ],
@@ -4787,7 +4787,7 @@
           {
             "title": "Missing Asynchronous Clock Groups or Stale Clock Uncertainty Settings",
             "symptom": "Thousands of false, ultra-tight setup violations appear between asynchronous clock domains, or official signoff misses PLL jitter and IR-drop-induced clock uncertainty.",
-            "rootCause": "Missing the right asynchronous exception (set_clock_groups -asynchronous where skew needs no bound, or set_max_delay -ignore_clock_latency on Gray-code/MCP CDC paths; never stack both on the same clock pair, because clock groups take precedence and void the max-delay bound), or forgetting to strip pre-CTS skew estimates from uncertainty after CTS while retaining jitter and margin.",
+            "rootCause": "Missing the right asynchronous exception (set_clock_groups -asynchronous where skew needs no bound, or set_max_delay -ignore_clock_latency on Gray-code/MCP CDC paths; never stack both on the same clock pair, because clock groups take precedence and void the max-delay bound), or not adjusting clock uncertainty term by term after CTS: only the pre-CTS skew estimate should be removed, while jitter and margin stay. Deleting the whole value drops PLL jitter and IR-drop margin; keeping the whole value counts skew twice and is overly pessimistic.",
             "prevention": "Maintain standardized pre-CTS and post-CTS SDC transition checklists, parameterizing PLL jitter, SI/IR-drop margins, and asynchronous CDC datapath constraints under automated constraint audits."
           }
         ],

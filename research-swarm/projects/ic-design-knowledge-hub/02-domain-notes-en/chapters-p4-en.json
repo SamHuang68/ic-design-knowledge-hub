@@ -251,7 +251,7 @@
         {
           "title": "Missing Asynchronous Clock Groups or Stale Clock Uncertainty Settings",
           "symptom": "Thousands of false, ultra-tight setup violations appear between asynchronous clock domains, or official signoff misses PLL jitter and IR-drop-induced clock uncertainty.",
-          "rootCause": "Missing the right asynchronous exception (set_clock_groups -asynchronous where skew needs no bound, or set_max_delay -ignore_clock_latency on Gray-code/MCP CDC paths; never stack both on the same clock pair, because clock groups take precedence and void the max-delay bound), or forgetting to strip pre-CTS skew estimates from uncertainty after CTS while retaining jitter and margin.",
+          "rootCause": "Missing the right asynchronous exception (set_clock_groups -asynchronous where skew needs no bound, or set_max_delay -ignore_clock_latency on Gray-code/MCP CDC paths; never stack both on the same clock pair, because clock groups take precedence and void the max-delay bound), or not adjusting clock uncertainty term by term after CTS: only the pre-CTS skew estimate should be removed, while jitter and margin stay. Deleting the whole value drops PLL jitter and IR-drop margin; keeping the whole value counts skew twice and is overly pessimistic.",
           "prevention": "Maintain standardized pre-CTS and post-CTS SDC transition checklists, parameterizing PLL jitter, SI/IR-drop margins, and asynchronous CDC datapath constraints under automated constraint audits."
         }
       ],

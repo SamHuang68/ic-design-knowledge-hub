@@ -146,6 +146,16 @@
   }
 
   /**
+   * Zooms one step for the buttons and +/- keys, keeping the centre of the view in place
+   * so a panned diagram does not drift away from the detail being read.
+   * @param {number} delta Signed zoom change.
+   */
+  function zoomStep(delta) {
+    const rect = stageEl.getBoundingClientRect();
+    zoomAt(currentScale + delta, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  }
+
+  /**
    * Midpoint and spread of the pressed pointers (spread is 0 for a single pointer).
    * @return {{x: number, y: number, spread: number}} Gesture geometry.
    */
@@ -284,8 +294,8 @@
     exportBtn = dialogEl.querySelector('[data-insp-act="export"]');
     closeBtn = dialogEl.querySelector('[data-insp-act="close"]');
 
-    zoomOutBtn.addEventListener('click', () => setScale(currentScale - ZOOM_STEP));
-    zoomInBtn.addEventListener('click', () => setScale(currentScale + ZOOM_STEP));
+    zoomOutBtn.addEventListener('click', () => zoomStep(-ZOOM_STEP));
+    zoomInBtn.addEventListener('click', () => zoomStep(ZOOM_STEP));
     resetBtn.addEventListener('click', resetView);
     exportBtn.addEventListener('click', exportCurrentSvg);
     closeBtn.addEventListener('click', () => dialogEl.close());
@@ -301,10 +311,10 @@
       if (!dialogEl.open || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === '+' || ev.key === '=') {
         ev.preventDefault();
-        setScale(currentScale + ZOOM_STEP);
+        zoomStep(ZOOM_STEP);
       } else if (ev.key === '-' || ev.key === '_') {
         ev.preventDefault();
-        setScale(currentScale - ZOOM_STEP);
+        zoomStep(-ZOOM_STEP);
       } else if (ev.key === '0') {
         ev.preventDefault();
         resetView();

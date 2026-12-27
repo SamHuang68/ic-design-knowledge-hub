@@ -276,7 +276,7 @@
         {
           "title": "漏設異步時脈群組或誤設 Clock Uncertainty 造成假性違規與漏檢",
           "symptom": "不同異步時脈域之間報出成千上萬條無意義的極小週期 Setup 違規，或者在正式 Signoff 遺漏 PLL Jitter 與電源壓降導致的時脈不確定度。",
-          "rootCause": "未替異步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段忘記將 Pre-CTS 的 Skew 估計量自 Uncertainty 中移除，僅保留 Jitter 與 Margin。",
+          "rootCause": "未替異步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段未分項調整 Uncertainty：此時應只移除 Pre-CTS 的 Skew 估計量，並保留 Jitter 與 Margin；整項刪除會漏算 PLL Jitter 與電源壓降，整項沿用則會重複計入 Skew 而過度悲觀。",
           "prevention": "建立標準化的 Pre-CTS 與 Post-CTS SDC 切換檢查清單，將 PLL Jitter、SI/IR Drop Margin 與異步 CDC Datapath 約束分別參數化管理並納入自動化審查。"
         }
       ],
