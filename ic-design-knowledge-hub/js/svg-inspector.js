@@ -32,7 +32,7 @@
       reset: '重設 100%',
       exportSvg: '匯出 SVG',
       close: '關閉',
-      hint: '滾輪或 +/- 縮放 · 拖曳或方向鍵平移 · 0 重設 · Esc 關閉',
+      hint: '滾輪、雙指或 +/- 縮放 · 拖曳或方向鍵平移 · 0 重設 · Esc 關閉',
     },
     en: {
       inspectBtn: 'Inspect',
@@ -43,7 +43,7 @@
       reset: 'Reset 100%',
       exportSvg: 'Export SVG',
       close: 'Close',
-      hint: 'Wheel or +/- to zoom · Drag or Arrows to pan · 0 to reset · Esc to close',
+      hint: 'Wheel, pinch or +/- to zoom · Drag or Arrows to pan · 0 to reset · Esc to close',
     },
   };
 
@@ -75,11 +75,8 @@
   let currentScale = 1;
   let panX = 0;
   let panY = 0;
-  let isDragging = false;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let dragOriginX = 0;
-  let dragOriginY = 0;
+  /** Pressed pointers on the stage: one pans, two pinch-zoom. */
+  const activePointers = new Map();
   let currentSvgMarkup = '';
   let currentFileSlug = 'ic-diagram';
   let initialized = false;
@@ -112,8 +109,38 @@
    * @param {number} nextScale Desired zoom factor.
    */
   function setScale(nextScale) {
-    currentScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(2))));
+    // Four decimals: slow trackpad gestures arrive in steps far smaller than 1%
+    currentScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(4))));
     applyTransform();
+  }
+
+  /**
+   * Zooms while keeping the diagram point under the given screen position in place.
+   * @param {number} nextScale Desired zoom factor.
+   * @param {number} clientX Viewport X of the cursor or pinch center.
+   * @param {number} clientY Viewport Y of the cursor or pinch center.
+   */
+  function zoomAt(nextScale, clientX, clientY) {
+    const rect = stageEl.getBoundingClientRect();
+    const offsetX = clientX - (rect.left + rect.width / 2);
+    const offsetY = clientY - (rect.top + rect.height / 2);
+    const prevScale = currentScale;
+    setScale(nextScale);
+    const ratio = currentScale / prevScale;
+    panX = offsetX - (offsetX - panX) * ratio;
+    panY = offsetY - (offsetY - panY) * ratio;
+    applyTransform();
+  }
+
+  /**
+   * Midpoint and spread of the pressed pointers (spread is 0 for a single pointer).
+   * @return {{x: number, y: number, spread: number}} Gesture geometry.
+   */
+  function readGesture() {
+    const pts = Array.from(activePointers.values());
+    const a = pts[0];
+    const b = pts[1] || a;
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
   }
 
   /**
@@ -152,6 +179,7 @@
     const rootStyle = global.getComputedStyle(document.documentElement);
     const copy = svgEl.cloneNode(true);
     copy.removeAttribute('style');
+    stripInteractivity(copy);
     const box = (copy.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
     if (box.length === 4) {
       copy.setAttribute('width', box[2]);
@@ -208,6 +236,7 @@
     dialogEl = document.createElement('dialog');
     dialogEl.id = DIALOG_ID;
     dialogEl.className = 'svg-inspector-modal';
+    dialogEl.setAttribute('aria-labelledby', 'svg-inspector-title');
     dialogEl.innerHTML = [
       '<div class="svg-inspector-head">',
       '  <div class="svg-inspector-title-wrap">',
@@ -216,7 +245,7 @@
       '  </div>',
       '  <div class="svg-inspector-controls">',
       '    <button type="button" class="svg-insp-btn" data-insp-act="zoom-out" title="-">−</button>',
-      '    <span class="svg-insp-pct tabular-nums" id="svg-insp-pct">100%</span>',
+      '    <span class="svg-insp-pct tabular-nums" id="svg-insp-pct" aria-live="polite">100%</span>',
       '    <button type="button" class="svg-insp-btn" data-insp-act="zoom-in" title="+">+</button>',
       '    <button type="button" class="svg-insp-btn" data-insp-act="reset"></button>',
       '    <button type="button" class="svg-insp-btn svg-insp-btn-accent" data-insp-act="export"></button>',
@@ -255,7 +284,8 @@
     });
 
     dialogEl.addEventListener('keydown', (ev) => {
-      if (!dialogEl.open) return;
+      // Leave browser shortcuts such as Ctrl/Cmd +, -, 0 and Alt+Left alone
+      if (!dialogEl.open || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === '+' || ev.key === '=') {
         ev.preventDefault();
         setScale(currentScale + ZOOM_STEP);
@@ -286,17 +316,16 @@
 
     stageEl.addEventListener('wheel', (ev) => {
       ev.preventDefault();
-      const delta = ev.deltaY < 0 ? 0.15 : -0.15;
-      setScale(currentScale + delta);
+      if (!ev.deltaY) return;
+      // Browsers report a trackpad pinch as Ctrl + wheel with small deltas
+      const deltaPx = ev.deltaMode === 0 ? ev.deltaY : ev.deltaY * 33;
+      const step = -deltaPx * (ev.ctrlKey ? 0.01 : 0.0015);
+      zoomAt(currentScale + Math.max(-0.15, Math.min(0.15, step)), ev.clientX, ev.clientY);
     }, { passive: false });
 
     stageEl.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== 0) return;
-      isDragging = true;
-      dragStartX = ev.clientX;
-      dragStartY = ev.clientY;
-      dragOriginX = panX;
-      dragOriginY = panY;
+      if (ev.button !== 0 || activePointers.size >= 2) return;
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       stageEl.classList.add('is-dragging');
       if (stageEl.setPointerCapture) {
         try { stageEl.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -304,18 +333,42 @@
     });
 
     stageEl.addEventListener('pointermove', (ev) => {
-      if (!isDragging) return;
-      panX = dragOriginX + (ev.clientX - dragStartX);
-      panY = dragOriginY + (ev.clientY - dragStartY);
-      applyTransform();
+      if (!activePointers.has(ev.pointerId)) return;
+      const before = readGesture();
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      const after = readGesture();
+      panX += after.x - before.x;
+      panY += after.y - before.y;
+      if (before.spread > 0 && after.spread > 0) {
+        zoomAt(currentScale * (after.spread / before.spread), after.x, after.y);
+      } else {
+        applyTransform();
+      }
     });
 
-    const endDrag = () => {
-      isDragging = false;
-      stageEl.classList.remove('is-dragging');
+    const endPointer = (ev) => {
+      activePointers.delete(ev.pointerId);
+      if (activePointers.size === 0) stageEl.classList.remove('is-dragging');
     };
-    stageEl.addEventListener('pointerup', endDrag);
-    stageEl.addEventListener('pointercancel', endDrag);
+    stageEl.addEventListener('pointerup', endPointer);
+    stageEl.addEventListener('pointercancel', endPointer);
+    dialogEl.addEventListener('close', () => {
+      activePointers.clear();
+      stageEl.classList.remove('is-dragging');
+    });
+  }
+
+  /**
+   * Drops button semantics from a copied diagram: click handlers are not cloned, so the
+   * nodes would be dead Tab stops in the inspector and in exported files.
+   * @param {!SVGElement} svgCopy Cloned SVG element.
+   */
+  function stripInteractivity(svgCopy) {
+    svgCopy.querySelectorAll('[role="button"], [tabindex]').forEach((node) => {
+      node.removeAttribute('role');
+      node.removeAttribute('tabindex');
+      node.style.removeProperty('cursor');
+    });
   }
 
   /**
@@ -333,6 +386,8 @@
 
     const clone = svgEl.cloneNode(true);
     clone.removeAttribute('style');
+    stripInteractivity(clone);
+    clone.style.pointerEvents = 'none'; // No hover or hand cursor; the stage handles gestures
     clone.style.width = '100%';
     clone.style.height = 'auto';
     clone.style.display = 'block';
@@ -344,9 +399,9 @@
     currentSvgMarkup = buildExportMarkup(svgEl);
     currentFileSlug = rawTitle
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 48) || 'ic-engineering-diagram';
+      .replace(/[^\p{L}\p{N}]+/gu, '-') // Keeps Chinese titles, so files stay distinguishable
+      .slice(0, 48)
+      .replace(/^-+|-+$/g, '') || 'ic-engineering-diagram';
 
     resetView();
     if (typeof dialogEl.showModal === 'function') {

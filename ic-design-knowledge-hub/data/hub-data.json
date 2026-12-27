@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.26.0",
+  "version": "2.27.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T10:43:26.207Z",
+  "generatedUtc": "2026-12-27T10:50:12.106Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -7988,10 +7988,10 @@
       "abbr": "JTAG",
       "zh": "聯合測試行動小組／邊界掃描介面",
       "pillar": "P3",
-      "definition": "依據 IEEE Std 1149.1 規範的串列測試存取埠（TCK/TMS/TDI/TDO/TRST），提供印刷電路板級接腳互連測試（Boundary Scan）、晶片內部 DFT 控制與處理器線上除錯存取。",
+      "definition": "依據 IEEE Std 1149.1 規範的串列測試存取埠（TCK/TMS/TDI/TDO，TRST 為選用），提供印刷電路板級接腳互連測試（Boundary Scan）、晶片內部 DFT 控制與處理器線上除錯存取。",
       "tier": "E1",
       "chapter": "ch12",
-      "definitionEn": "A serial Test Access Port (TCK, TMS, TDI, TDO, TRST) standardized under IEEE Std 1149.1 for board-level interconnect boundary scan, on-chip DFT control, and in-circuit processor debug access."
+      "definitionEn": "A serial Test Access Port (TCK, TMS, TDI, TDO, and optional TRST) standardized under IEEE Std 1149.1 for board-level interconnect boundary scan, on-chip DFT control, and in-circuit processor debug access."
     },
     {
       "term": "Stuck-At and Transition Delay Fault",
@@ -8238,10 +8238,10 @@
       "abbr": "SNDR / ENOB",
       "zh": "訊號雜訊失真比與有效位元數",
       "pillar": "P5",
-      "definition": "評估 ADC/DAC 動態效能的關鍵綜合指標：SNDR 為基波訊號功率與所有雜訊及諧波失真總功率之比值，並可透過 ENOB = (SNDR - 1.76) / 6.02 換算為等效理想位元數。",
+      "definition": "評估 ADC/DAC 動態效能的關鍵綜合指標：SNDR 為基波訊號功率與所有雜訊及諧波失真總功率之比值，並可透過 ENOB = (SNDR - 1.76) / 6.02（SNDR 以 dB 計）換算為等效理想位元數。",
       "tier": "E2",
       "chapter": "ch19",
-      "definitionEn": "A comprehensive dynamic performance metric for ADCs and DACs defined as the ratio of fundamental signal power to the combined power of all noise and harmonic distortion components, convertible to Effective Number of Bits via ENOB = (SNDR - 1.76) / 6.02."
+      "definitionEn": "A comprehensive dynamic performance metric for ADCs and DACs defined as the ratio of fundamental signal power to the combined power of all noise and harmonic distortion components, convertible to Effective Number of Bits via ENOB = (SNDR - 1.76) / 6.02, with SNDR in dB."
     },
     {
       "term": "Chiplet",

@@ -189,7 +189,7 @@
         <g class="flow-node" data-pillar="P5" role="button" tabindex="0">
           <rect x="8" y="292" width="466" height="84" rx="10" fill="${P.secondarySoft}" stroke="${P.secondary}" stroke-width="1.6"/>
           <text x="22" y="315" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="${P.secondary}">P5 · Ch 17–20 · ${isEn ? 'PARALLEL ANALOG, AMS &amp; MEMORY' : '平行類比、混合訊號與記憶體'}</text>
-          <text x="22" y="337" font-size="13" font-weight="700" fill="${P.text}">${isEn ? 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / PDK Layout' : 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM 客製佈局'}</text>
+          <text x="22" y="337" font-size="13" font-weight="700" fill="${P.text}">${isEn ? 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / Custom Layout' : 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM 客製佈局'}</text>
           <text x="22" y="358" font-family="Consolas, monospace" font-size="10" fill="${P.muted}">Virtuoso · Spectre X · PrimeSim HSPICE · Calibre xACT</text>
         </g>
 
@@ -320,7 +320,7 @@
 
     return `
       <div class="ipo-strip-box">
-        <svg viewBox="0 0 ${totalW} 112" width="100%" style="min-width:660px;display:block;" role="img" aria-label="Chapter Input-Process-Output Flow">
+        <svg viewBox="0 0 ${totalW} 112" width="100%" style="min-width:660px;display:block;" role="img" aria-label="${isEn ? 'Chapter input, process and output flow' : '本章輸入、處理步驟與產出流程'}">
           <rect x="8" y="14" width="156" height="68" rx="7" fill="${P.primarySoft}" stroke="${P.primaryBorder}"/>
           <text x="18" y="31" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="${P.primary}">${isEn ? 'UPSTREAM IN' : '上游輸入'}</text>
           <text x="18" y="50" font-size="10" fill="${P.text}">${esc(clip(inputs[0] || '', isEn ? 20 : 12))}</text>

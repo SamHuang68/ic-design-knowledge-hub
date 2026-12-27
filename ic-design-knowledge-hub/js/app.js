@@ -42,13 +42,15 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.26.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.27.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
       sec_diagram: '工程架構圖解',
       sec_ipo: '上下游交接與流程',
       sec_math: '核心方程式與數值範例',
+      sec_snippet: '實務工程語法與檔案範例',
+      sec_case: '實務矽除錯與設計審查案例',
       sec_principles: '核心物理與架構原理',
       sec_ppa: 'PPA 權衡與實務地雷',
       sec_refs: '權威來源（E1–E3）',
@@ -109,13 +111,15 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.26.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.27.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
       sec_diagram: 'Engineering Schematic',
       sec_ipo: 'Handoff & Process Flow',
       sec_math: 'Governing Equations',
+      sec_snippet: 'Industry Syntax & File Example',
+      sec_case: 'Silicon Debug Case Study',
       sec_principles: 'Core Principles',
       sec_ppa: 'PPA Trade-Offs & Pitfalls',
       sec_refs: 'References (E1–E3)',
@@ -409,19 +413,33 @@
     }
 
     const copyResetTimers = new WeakMap(); // Copy button -> pending label reset
+    let copyStatusTimer = 0;
+
+    /**
+     * Announces a copy result. Live regions ignore unchanged text, so the region is emptied
+     * first and refilled a moment later; repeated copies are then read out every time.
+     */
+    function announceCopy(message) {
+      const statusEl = document.getElementById('copy-status');
+      if (!statusEl) return;
+      statusEl.textContent = '';
+      global.clearTimeout(copyStatusTimer);
+      copyStatusTimer = global.setTimeout(() => {
+        statusEl.textContent = message;
+        copyStatusTimer = global.setTimeout(() => { statusEl.textContent = ''; }, 2600);
+      }, 80);
+    }
 
     /** Copies text and reports success or failure on the button and to screen readers. */
     async function copyWithFeedback(btn, text) {
       const copied = await copyText(text);
       const isEn = lang === 'en';
       const message = copied ? (isEn ? 'Copied' : '已複製') : (isEn ? 'Copy failed' : '複製失敗');
-      const statusEl = document.getElementById('copy-status');
       btn.textContent = message;
-      if (statusEl) statusEl.textContent = message;
+      announceCopy(message);
       global.clearTimeout(copyResetTimers.get(btn));
       copyResetTimers.set(btn, global.setTimeout(() => {
         btn.textContent = isEn ? 'Copy' : '複製';
-        if (statusEl) statusEl.textContent = '';
       }, copied ? 1400 : 2600));
     }
 
@@ -521,7 +539,7 @@
 
       const snippetHtml = snippet ? `
         <section id="ch-sec-snippet" class="chapter-section">
-          <h2>${lang === 'en' ? 'Practical Industry Syntax / Artifact Example' : '實務工程語法與檔案範例'}</h2>
+          <h2>${esc(dict.sec_snippet)}</h2>
           <div class="snippet-card">
             <div class="snippet-head">
               <div>
@@ -648,7 +666,7 @@
 
       const debugCaseHtml = debugCase ? `
         <section id="ch-sec-case" class="chapter-section">
-          <h2>${lang === 'en' ? 'Silicon Debug & Design Review Case Study' : '實務矽除錯與設計審查案例'}</h2>
+          <h2>${esc(dict.sec_case)}</h2>
           <article class="debug-case-card">
             <div class="debug-case-head">
               <span class="badge badge-warn">${esc(debugCase.node)}</span>
@@ -685,10 +703,10 @@
         ['ch-sec-diagram', dict.sec_diagram],
         ['ch-sec-ipo', dict.sec_ipo],
         ['ch-sec-math', dict.sec_math],
-        snippet && ['ch-sec-snippet', lang === 'en' ? 'Industry Syntax' : '實務語法範例'],
+        snippet && ['ch-sec-snippet', dict.sec_snippet],
         ['ch-sec-principles', dict.sec_principles],
         ['ch-sec-ppa', dict.sec_ppa],
-        debugCase && ['ch-sec-case', lang === 'en' ? 'Debug Case Study' : '實務除錯案例'],
+        debugCase && ['ch-sec-case', dict.sec_case],
         ['ch-sec-refs', dict.sec_refs],
       ].filter(Boolean)
         .map(([id, label]) => `<a href="#${id}" class="toc-link">${esc(label)}</a>`)
@@ -724,6 +742,7 @@
               </header>
 
               <section id="ch-sec-diagram" class="chapter-section">
+                <h2>${esc(dict.sec_diagram)}</h2>
                 ${global.IcDiagrams.renderChapterDiagram(rawCh.id, ch.diagramSpec || {}, lang)}
               </section>
 
@@ -960,7 +979,7 @@
             <td role="cell">
               <div class="gloss-def-cell">
                 <span>${esc(defText)}</span>
-                <button type="button" class="gloss-copy-btn" data-gcopy="${idx}" title="${lang === 'en' ? 'Copy term & definition' : '複製術語與定義'}">${lang === 'en' ? 'Copy' : '複製'}</button>
+                <button type="button" class="gloss-copy-btn" data-gcopy="${idx}" aria-label="${esc(`${lang === 'en' ? 'Copy' : '複製'} ${t.term}`)}" title="${lang === 'en' ? 'Copy term & definition' : '複製術語與定義'}">${lang === 'en' ? 'Copy' : '複製'}</button>
               </div>
             </td>
           </tr>

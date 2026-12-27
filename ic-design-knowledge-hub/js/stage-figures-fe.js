@@ -1109,7 +1109,8 @@
       '" stroke="' +
       PALETTE.red +
       '"/>' +
-      '<rect x="626" y="176" width="194" height="12" rx="4" fill="' +
+      // 127 / 128 = 99.2% of the 204 px track
+      '<rect x="626" y="176" width="202" height="12" rx="4" fill="' +
       PALETTE.green +
       '"/>' +
       // Action card

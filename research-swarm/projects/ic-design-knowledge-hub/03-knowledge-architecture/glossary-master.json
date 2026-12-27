@@ -278,7 +278,7 @@
       "abbr": "JTAG",
       "zh": "聯合測試行動小組／邊界掃描介面",
       "pillar": "P3",
-      "definition": "依據 IEEE Std 1149.1 規範的串列測試存取埠（TCK/TMS/TDI/TDO/TRST），提供印刷電路板級接腳互連測試（Boundary Scan）、晶片內部 DFT 控制與處理器線上除錯存取。",
+      "definition": "依據 IEEE Std 1149.1 規範的串列測試存取埠（TCK/TMS/TDI/TDO，TRST 為選用），提供印刷電路板級接腳互連測試（Boundary Scan）、晶片內部 DFT 控制與處理器線上除錯存取。",
       "tier": "E1"
     },
     {
@@ -478,7 +478,7 @@
       "abbr": "SNDR / ENOB",
       "zh": "訊號雜訊失真比與有效位元數",
       "pillar": "P5",
-      "definition": "評估 ADC/DAC 動態效能的關鍵綜合指標：SNDR 為基波訊號功率與所有雜訊及諧波失真總功率之比值，並可透過 ENOB = (SNDR - 1.76) / 6.02 換算為等效理想位元數。",
+      "definition": "評估 ADC/DAC 動態效能的關鍵綜合指標：SNDR 為基波訊號功率與所有雜訊及諧波失真總功率之比值，並可透過 ENOB = (SNDR - 1.76) / 6.02（SNDR 以 dB 計）換算為等效理想位元數。",
       "tier": "E2"
     },
     {

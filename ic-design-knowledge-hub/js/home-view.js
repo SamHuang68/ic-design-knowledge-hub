@@ -242,18 +242,22 @@
    * @param {!Object<string, string>} copy Localized UI strings.
    * @param {number} readCount Number of read chapters.
    * @param {number} totalChapters Total number of chapters.
+   * @param {string} lang Active language ('zh' | 'en').
    * @return {string} Band 2 HTML markup.
    */
-  function renderAtlasBand(copy, readCount, totalChapters) {
+  function renderAtlasBand(copy, readCount, totalChapters, lang) {
     const pct = totalChapters > 0 ? Math.round((readCount / totalChapters) * 100) : 0;
     const progressText = `${copy.progressPrefix} ${readCount} / ${totalChapters} ${copy.progressSuffix}`;
 
-    const pillarPills = PILLAR_META.map((p) => `
-      <button type="button" class="atlas-pill" data-atlas-pillar="${esc(p.id)}" style="--pill-accent:${esc(p.accent)};">
+    const pillarPills = PILLAR_META.map((p) => {
+      const pillarName = `${p.id} ${lang === 'en' ? p.titleEn : p.titleZh}`;
+      return `
+      <button type="button" class="atlas-pill" data-atlas-pillar="${esc(p.id)}" title="${esc(pillarName)}" aria-label="${esc(pillarName)}" style="--pill-accent:${esc(p.accent)};">
         <span class="atlas-pill-dot" style="background:${esc(p.accent)};" aria-hidden="true"></span>
         <span>${esc(p.id)}</span>
       </button>
-    `).join('');
+    `;
+    }).join('');
 
     return `
       <section class="atlas-section" aria-labelledby="home-atlas-title">
@@ -633,7 +637,7 @@
     container.innerHTML = `
       <div class="view-container home-atlas-container">
         ${renderHeroBand(copy, counts, (data && data.version) || '')}
-        ${renderAtlasBand(copy, readCount, chapters.length || 24)}
+        ${renderAtlasBand(copy, readCount, chapters.length || 24, safeLang)}
         ${renderDomainGroupsBand(copy, chapters, safeLang, safeReadSet)}
         ${renderRoleEntryStrip(copy, safeLang)}
         ${stageSectionHead}
@@ -673,6 +677,8 @@
     // Bind chapter links & buttons
     container.querySelectorAll('[data-home-open-ch]').forEach((el) => {
       el.addEventListener('click', (ev) => {
+        // Chapter links keep the browser's open-in-new-tab / new-window clicks
+        if (el.tagName === 'A' && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey)) return;
         ev.preventDefault();
         const chId = el.getAttribute('data-home-open-ch');
         if (chId) onOpenChapter(chId);

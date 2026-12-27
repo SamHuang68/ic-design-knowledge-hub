@@ -183,7 +183,7 @@
 
     const c1 = isEn ? 'SRAM Macros + Power Ring' : 'SRAM 巨集 + 電源環';
     const c2 = isEn ? 'Std-Cell Rows &amp; Legalize' : '標準元件列對齊與密度控制';
-    const c3 = isEn ? 'Balanced H-Tree (Skew &lt;15ps)' : '對稱 H-Tree (低偏斜)';
+    const c3 = isEn ? 'Balanced H-Tree (Skew &lt;15ps)' : '對稱 H-Tree (偏斜 &lt;15ps)';
     const c4 = isEn ? 'M1-M4 Manhattan Tracks' : 'M1-M4 正交繞線與貫孔';
 
     const tLabel = isEn
@@ -719,7 +719,7 @@
       // SoC Logic Die
       '<rect x="38" y="74" width="186" height="56" rx="4" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.5"/>' +
       '<text x="131" y="99" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="11" font-weight="700" fill="var(--accent-primary, #0F4C81)">' + tSoc + '</text>' +
-      '<text x="131" y="116" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--text-muted, #526071)">N3 / FinFET / GAA</text>' +
+      '<text x="131" y="116" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--text-muted, #526071)">N3 FinFET / N2 GAA</text>' +
 
       // HBM3E 8-Hi Stack (4 visual tiers)
       '<rect x="272" y="62" width="114" height="15" rx="2" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2"/>' +
