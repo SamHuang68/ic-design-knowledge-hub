@@ -235,11 +235,11 @@
   }
 
   /**
-   * Returns a shallow copy of all signoff gate definitions for QA validation.
+   * Returns a shallow copy of all signoff gate definitions for search and QA validation.
    * @return {!Array<!Object>} Signoff gates array.
    */
   function listGates() {
-    return SIGNOFF_GATES.map((g) => ({ id: g.id, phase: g.phase, ch: g.ch, tool: g.tool }));
+    return SIGNOFF_GATES.map((g) => ({ id: g.id, phase: g.phase, ch: g.ch, tool: g.tool, zh: g.zh, en: g.en }));
   }
 
   /**

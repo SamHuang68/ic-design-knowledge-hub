@@ -84,8 +84,20 @@
   white-space: nowrap;
 }
 
+/* Read chapters carry a dot, so the state does not rely on the number color alone */
+.side-ch-link.is-read {
+  position: relative; /* Contains the .sr-only status text */
+  grid-template-columns: 26px minmax(0, 1fr) 7px;
+}
+
 .side-ch-link.is-read::after {
-  display: none;
+  content: "";
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-pass);
 }
 
 .side-ch-link.is-read .side-ch-num {

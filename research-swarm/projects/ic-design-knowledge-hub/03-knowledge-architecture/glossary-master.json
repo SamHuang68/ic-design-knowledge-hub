@@ -526,7 +526,7 @@
       "abbr": "CP / Wafer Sort",
       "zh": "晶圓針測",
       "pillar": "P6",
-      "definition": "在晶圓切割與封裝前，透過探針卡（Probe Card）直接接觸裸晶焊墊（Pad）進行電氣與結構篩檢的測試站點，旨在提早剔除不良裸晶、確保進入封裝的是已知良品裸晶（Known Good Die, KGD），以節省封裝成本。",
+      "definition": "在晶圓切割與封裝前，透過探針卡（Probe Card）直接接觸裸晶焊墊（Pad）進行電氣與結構篩檢的測試站點，旨在提早剔除不良裸晶、確保進入封裝的是已知良裸晶（Known Good Die, KGD），以節省封裝成本。",
       "tier": "E2"
     },
     {

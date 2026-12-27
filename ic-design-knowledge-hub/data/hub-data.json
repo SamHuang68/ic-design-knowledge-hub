@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.24.0",
+  "version": "2.25.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T10:28:55.885Z",
+  "generatedUtc": "2026-12-27T10:35:47.775Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -6382,7 +6382,7 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "Weste, N. H. E., and Harris, D. M., CMOS VLSI Design: A Circuits and Systems Perspective, 4th Ed., Addison-Wesley, 2011 (Chapter 12: Array Subsystems)."
+          "citation": "Weste, N. H. E., and Harris, D. M., CMOS VLSI Design: A Circuits and Systems Perspective, 4th Ed., Addison-Wesley, 2010 (Chapter 12: Array Subsystems)."
         },
         {
           "tier": "E2",
@@ -8298,7 +8298,7 @@
       "abbr": "CP / Wafer Sort",
       "zh": "晶圓針測",
       "pillar": "P6",
-      "definition": "在晶圓切割與封裝前，透過探針卡（Probe Card）直接接觸裸晶焊墊（Pad）進行電氣與結構篩檢的測試站點，旨在提早剔除不良裸晶、確保進入封裝的是已知良品裸晶（Known Good Die, KGD），以節省封裝成本。",
+      "definition": "在晶圓切割與封裝前，透過探針卡（Probe Card）直接接觸裸晶焊墊（Pad）進行電氣與結構篩檢的測試站點，旨在提早剔除不良裸晶、確保進入封裝的是已知良裸晶（Known Good Die, KGD），以節省封裝成本。",
       "tier": "E2",
       "chapter": "ch22",
       "definitionEn": "The wafer-level electrical and structural screening stage performed prior to dicing and packaging by landing a probe card onto die bond pads, filtering out defective dies early to ensure Known Good Die (KGD) and avoid wasting packaging cost."

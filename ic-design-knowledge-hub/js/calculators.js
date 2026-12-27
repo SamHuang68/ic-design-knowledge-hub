@@ -312,7 +312,8 @@
         const py1 = 160;
         const ph = py1 - py0;
 
-        const maxCurveP = Math.max(0.05, evalPower(vMax).pT, cur.pT) * 1.12;
+        // Fall back only when power is zero; a fixed floor would flatten low-power curves
+        const maxCurveP = (Math.max(evalPower(vMax).pT, cur.pT) || 0.05) * 1.12;
         const toX = (u) => px0 + ((clamp(u, vMin, vMax) - vMin) / (vMax - vMin)) * pw;
         const toY = (p) => py1 - (clamp(p, 0, maxCurveP) / maxCurveP) * ph;
 
@@ -331,10 +332,13 @@
         const lowY = toY(low.pT);
         const vTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => vMin + (vMax - vMin) * f);
 
-        // Sub-watt designs need mW ticks; one decimal in W would round them to 0.0 / 0.1
-        const fmtAxisW = (p) => (maxCurveP < 1
-          ? `${(p * 1000).toFixed(0)}mW`
-          : `${p.toFixed(maxCurveP < 10 ? 2 : 1)}W`);
+        // Pick the unit and decimals from the axis top, so the midpoint tick is not rounded away
+        const axisUnit = maxCurveP >= 1
+          ? { scale: 1, label: 'W' }
+          : (maxCurveP >= 1e-3 ? { scale: 1e3, label: 'mW' } : { scale: 1e6, label: 'µW' });
+        const axisTop = maxCurveP * axisUnit.scale;
+        const axisDigits = axisTop < 10 ? 2 : (axisTop < 100 || axisUnit.scale === 1 ? 1 : 0);
+        const fmtAxisW = (p) => `${(p * axisUnit.scale).toFixed(axisDigits)}${axisUnit.label}`;
 
         const title = isEn ? 'Power Breakdown & V_DD² Curve (Fixed f)' : '動態/靜態功耗佔比與 V_DD² 降壓曲線（f 固定）';
         const rangeLabel = `${vMin.toFixed(1)}V–${vMax.toFixed(1)}V`;

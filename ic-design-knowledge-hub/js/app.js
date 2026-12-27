@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.24.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.25.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -64,6 +64,7 @@
       tr_use: '最佳適用情境',
       prev_ch: '上一章',
       next_ch: '下一章',
+      read_status: '（已讀）',
       correct_prefix: '正確：',
       explain_prefix: '答錯，解析：',
       aria_sidebar_toggle: '切換章節目錄',
@@ -108,7 +109,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.24.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.25.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -130,6 +131,7 @@
       tr_use: 'Best Use Case',
       prev_ch: 'Previous Chapter',
       next_ch: 'Next Chapter',
+      read_status: ' (read)',
       correct_prefix: 'Correct: ',
       explain_prefix: 'Incorrect. Explanation: ',
       aria_sidebar_toggle: 'Toggle chapter directory',
@@ -176,7 +178,7 @@
     { pillar: 'P5', q: { zh: '類比客製佈局為何採用 Common-Centroid 與 Dummy 元件？', en: 'Why do analog layouts use Common-Centroid and Dummy devices?' }, options: { zh: ['縮短合成時間', '抵銷晶圓線性製程/溫度梯度並統一邊界蝕刻環境', '最大化金屬電阻'], en: ['Speed up synthesis', 'Cancel first-order process/thermal gradients and equalize boundary etch', 'Maximize metal resistance'] }, answer: 1, explain: { zh: '詳見 Ch 17 與 Ch 20：類比差動對與電流鏡高度依賴元件匹配以壓低輸入偏移。', en: 'See Ch 17 & Ch 20: Cancels gradients and boundary effects to minimize offset and mismatch.' } },
     { pillar: 'P5', q: { zh: '依 Pelgrom 定律，要將隨機 Vth 失配標準差縮小一半，面積 W·L 須如何調整？', en: 'By Pelgrom’s law, how must W·L area change to halve random Vth mismatch?' }, options: { zh: ['放大為 4 倍（4x）', '放大為 2 倍（2x）', '縮小一半'], en: ['Increase area by 4x', 'Increase area by 2x', 'Halve area'] }, answer: 0, explain: { zh: '詳見 Ch 20：失配與 1/√(W·L) 成正比，σ 減半需 4x 面積。', en: 'See Ch 20: Mismatch scales as 1/√(W·L), so halving σ requires 4x area.' } },
     { pillar: 'P6', q: { zh: '矽後驗證繪製 Shmoo Plot（V_DD vs. 頻率）的主要目的為何？', en: 'What is the main purpose of a Shmoo Plot (VDD vs. frequency) in Silicon Bring-Up?' }, options: { zh: ['檢視標準元件面積利用率', '量測實際操作邊界裕度並定位 Setup/Hold/IR Drop 失效特徵', '自動產生 RTL'], en: ['Check cell utilization', 'Measure real operating margins and diagnose Setup/Hold/IR Drop signatures', 'Auto-generate RTL'] }, answer: 1, explain: { zh: '詳見 Ch 23：Shmoo 牆與凹洞能清楚區分時序、Hold 與供電雜訊問題。', en: 'See Ch 23: Shmoo walls and holes pinpoint timing, hold, and power-delivery failures.' } },
-    { pillar: 'P6', q: { zh: '量產測試為何須在封裝前先做 Wafer Sort（CP）？', en: 'Why is Wafer Sort (CP) performed before packaging and Final Test?' }, options: { zh: ['剔除不良晶粒避免浪費先進封裝成本，並即時回饋晶圓良率圖', '封裝後無法供電', 'CP 可取代 HTOL 認證'], en: ['Screens bad dies before expensive packaging and feeds back wafer-map yield', 'Packaged chips cannot power on', 'CP replaces HTOL qualification'] }, answer: 0, explain: { zh: '詳見 Ch 22：KGD（已知良品晶粒）是 CoWoS 與多晶片封裝良率與成本關鍵防線。', en: 'See Ch 22: Known Good Die (KGD) screening prevents compounding multi-die assembly loss.' } },
+    { pillar: 'P6', q: { zh: '量產測試為何須在封裝前先做 Wafer Sort（CP）？', en: 'Why is Wafer Sort (CP) performed before packaging and Final Test?' }, options: { zh: ['剔除不良晶粒避免浪費先進封裝成本，並即時回饋晶圓良率圖', '封裝後無法供電', 'CP 可取代 HTOL 認證'], en: ['Screens bad dies before expensive packaging and feeds back wafer-map yield', 'Packaged chips cannot power on', 'CP replaces HTOL qualification'] }, answer: 0, explain: { zh: '詳見 Ch 22：KGD（已知良裸晶）是 CoWoS 與多晶片封裝良率與成本關鍵防線。', en: 'See Ch 22: Known Good Die (KGD) screening prevents compounding multi-die assembly loss.' } },
   ];
 
   function esc(val) {
@@ -250,6 +252,8 @@
     let lastChapterId = 'ch01';
     let currentRoute = 'home';
     let tocObserver = null;
+    let readObserver = null;
+    let readTimer = 0;
     let hasRenderedOnce = false;
     let pendingReadingAnchor = null; // Set only while a language switch re-renders the view
 
@@ -370,9 +374,10 @@
                 const isAct = currentRoute === c.id;
                 const isRead = readSet.has(c.id);
                 return `
-                  <a href="#${esc(c.id)}" class="side-ch-link ${isAct ? 'is-active' : ''} ${isRead ? 'is-read' : ''}" data-ch-link="${esc(c.id)}" ${isAct ? 'aria-current="page"' : ''}>
+                  <a href="#${esc(c.id)}" class="side-ch-link ${isAct ? 'is-active' : ''} ${isRead ? 'is-read' : ''}" data-ch-link="${esc(c.id)}" title="${esc(title)}" ${isAct ? 'aria-current="page"' : ''}>
                     <span class="side-ch-num tabular-nums">${esc(c.number)}</span>
                     <span class="side-ch-text">${esc(title)}</span>
+                    <span class="sr-only" data-ch-status>${isRead ? esc(UI_I18N[lang].read_status) : ''}</span>
                   </a>
                 `;
               }).join('')}
@@ -382,13 +387,52 @@
       `).join('');
     }
 
+    /** Records a finished chapter; updates its sidebar row in place to keep keyboard focus. */
+    function markChapterRead(chId) {
+      readSet.add(chId);
+      persistRead();
+      sidebarProgress.textContent = `${readSet.size} / ${chapters.length}`;
+      const link = sidebarTree.querySelector(`[data-ch-link="${chId}"]`);
+      if (!link) return;
+      link.classList.add('is-read');
+      const status = link.querySelector('[data-ch-status]');
+      if (status) status.textContent = UI_I18N[lang].read_status;
+    }
+
+    function stopReadTracking() {
+      global.clearTimeout(readTimer);
+      if (readObserver) {
+        readObserver.disconnect();
+        readObserver = null;
+      }
+    }
+
+    /**
+     * Marks a chapter as read once its closing references stay on screen for a moment.
+     * The delay ignores the smooth scroll back to the top that follows a pager click.
+     */
+    function trackChapterRead(chId) {
+      if (readSet.has(chId)) return;
+      const endEl = document.getElementById('ch-sec-refs');
+      if (!endEl || typeof global.IntersectionObserver !== 'function') {
+        markChapterRead(chId);
+        return;
+      }
+      readObserver = new global.IntersectionObserver((entries) => {
+        global.clearTimeout(readTimer);
+        if (!entries[entries.length - 1].isIntersecting) return;
+        readTimer = global.setTimeout(() => {
+          stopReadTracking();
+          markChapterRead(chId);
+        }, 1200);
+      });
+      readObserver.observe(endEl);
+    }
+
     function renderChapterPage(chId) {
       const rawCh = chapters.find((c) => c.id === chId) || chapters[0];
       if (!rawCh) return;
       lastChapterId = rawCh.id;
-      readSet.add(rawCh.id);
-      persistRead();
-      renderSidebar();
 
       const dict = UI_I18N[lang];
       const ch = getLocalizedChapter(rawCh, lang);
@@ -484,7 +528,11 @@
       const fallbackTcTab = chNumInt <= 12 ? 'frontend' : (chNumInt <= 22 ? 'backend' : 'advanced');
       let tcTabKey = fallbackTcTab;
       let tcCardId = '';
+      // Chapters listed on several cards: name the one matching the chapter's main topic,
+      // otherwise the first card in list order wins (e.g. Ch 16 signoff would open STA)
+      const CH_PRIMARY_TC_CARD = { ch11: 'fe-formal-lec', ch16: 'be-pv', ch20: 'be-analog-custom' };
       if (data && data.toolchain) {
+        const primaryCard = CH_PRIMARY_TC_CARD[rawCh.id];
         const tcGroups = [
           { tab: 'frontend', list: data.toolchain.frontend || [] },
           { tab: 'backend', list: data.toolchain.backend || [] },
@@ -492,7 +540,9 @@
         ];
         for (let g = 0; g < tcGroups.length; g += 1) {
           const hit = tcGroups[g].list.find(
-            (item) => Array.isArray(item.chapters) && item.chapters.indexOf(rawCh.id) >= 0
+            (item) => (primaryCard
+              ? item.id === primaryCard
+              : Array.isArray(item.chapters) && item.chapters.indexOf(rawCh.id) >= 0)
           );
           if (hit) {
             tcTabKey = tcGroups[g].tab;
@@ -1091,6 +1141,16 @@
       }
     }
 
+    /** Centers the current item of a sideways-scrolling bar when it is cut off. */
+    function revealInScroller(scroller, item) {
+      if (!scroller || !item || scroller.scrollWidth <= scroller.clientWidth) return;
+      const box = scroller.getBoundingClientRect();
+      const rect = item.getBoundingClientRect();
+      if (rect.left < box.left || rect.right > box.right) {
+        scroller.scrollLeft += rect.left - box.left - (box.width - rect.width) / 2;
+      }
+    }
+
     function navigate(route, meta) {
       const targetHash = buildHash(route, meta);
       if (global.location.hash !== targetHash) {
@@ -1174,6 +1234,7 @@
         currentRoute = 'home';
       }
 
+      stopReadTracking();
       if (viewKey !== 'chapter' && tocObserver) {
         tocObserver.disconnect();
         tocObserver = null;
@@ -1333,7 +1394,14 @@
           }
         }
       }
-      if (viewKey === 'chapter') revealActiveSidebarLink();
+      const navBar = document.querySelector('.header-nav');
+      if (navBar) revealInScroller(navBar, navBar.querySelector('.nav-route-link.is-active'));
+      if (viewKey === 'chapter') {
+        revealActiveSidebarLink();
+        const ribbon = views.chapter.querySelector('.chapter-flow-ribbon');
+        if (ribbon) revealInScroller(ribbon, ribbon.querySelector('.is-current'));
+        trackChapterRead(currentRoute);
+      }
       hasRenderedOnce = true;
     }
 
@@ -1363,6 +1431,15 @@
         sidebarBtn.setAttribute('aria-expanded', 'false');
       });
     }
+
+    // Choosing the chapter already on screen fires no hashchange, so close the drawer here
+    sidebarTree.addEventListener('click', (ev) => {
+      const link = ev.target.closest('[data-ch-link]');
+      if (!link || !isDrawerLayout() || link.getAttribute('href') !== global.location.hash) return;
+      appShell.classList.remove('is-drawer-open');
+      sidebarBtn.setAttribute('aria-expanded', 'false');
+      if (appMain) appMain.focus({ preventScroll: true });
+    });
 
     document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {

@@ -566,20 +566,25 @@
       });
     });
 
+    const signoffGates = (global.IcSignoffChecklist && typeof global.IcSignoffChecklist.listGates === 'function')
+      ? global.IcSignoffChecklist.listGates()
+      : [];
+    const signoffTitleZh = 'Tape-Out 簽核準備度檢查表（18 項必過門禁）';
+    const signoffTitleEn = 'Tape-Out Signoff Readiness Checklist (18 Mandatory Gates)';
     entries.push({
       uid: 'tool:signoff-checklist',
       group: 'tools',
       kind: 'tool',
       order: calcTools.length,
       badge: 'SIGNOFF',
-      titleZh: 'Tape-Out 簽核準備度檢查表（18 項必過門禁）',
-      titleEn: 'Tape-Out Signoff Readiness Checklist (18 Mandatory Gates)',
+      titleZh: signoffTitleZh,
+      titleEn: signoffTitleEn,
       subZh: 'Front-End / STA / Calibre DRC-LVS / IR-EM / CoWoS / ATE 互動勾選清單',
       subEn: 'Interactive 18-gate checklist spanning Front-End, STA, DRC/LVS, IR/EM, CoWoS, and ATE',
       exactKeys: ['signoff', 'tapeout', 'tape-out', 'checklist'],
-      primaryText: normalizeText(['tape-out', 'signoff', 'checklist', '簽核', '檢查表', '18']),
-      secondaryText: normalizeText(['drc', 'lvs', 'lec', 'cdc', 'upf', 'ir drop', 'em', 'mbist', 'stil']),
-      detailText: normalizeText(['Tape-Out Signoff Readiness Checklist 18 mandatory industry gates']),
+      primaryText: normalizeText([signoffTitleZh, signoffTitleEn]),
+      secondaryText: normalizeText(['簽核清單', 'sta', 'drc', 'lvs', 'lec', 'cdc', 'upf', 'ir drop', 'em', 'cowos', 'ate', 'mbist', 'stil']),
+      detailText: normalizeText(signoffGates.map((g) => [g.zh, g.en, g.tool].join(' '))),
       route: 'home',
       meta: { route: 'home', scrollToId: 'signoff-checklist-drawer' },
     });
@@ -939,7 +944,7 @@
     const rawQuery = inputEl.value || '';
     const result = queryIndex(rawQuery);
 
-    // Group the top results while maintaining deterministic group order.
+    // Group the top results; items stay in score order within each group.
     const grouped = { chapters: [], figures: [], snippets: [], cases: [], toolchain: [], tools: [], glossary: [] };
     result.items.forEach((item) => {
       if (grouped[item.group]) {
@@ -947,8 +952,14 @@
       }
     });
 
+    // A query lists groups by their best hit, so the preselected first row (what Enter opens)
+    // is the top-scoring match; the empty state keeps the fixed browsing order.
+    const groupOrder = result.isDefault
+      ? GROUP_ORDER
+      : Array.from(new Set(result.items.map((item) => item.group)));
+
     const orderedFlat = [];
-    GROUP_ORDER.forEach((gKey) => {
+    groupOrder.forEach((gKey) => {
       grouped[gKey].forEach((item) => orderedFlat.push(item));
     });
     currentMatches = orderedFlat;
@@ -992,7 +1003,7 @@
     let flatIdx = 0;
     const htmlParts = [];
 
-    GROUP_ORDER.forEach((gKey) => {
+    groupOrder.forEach((gKey) => {
       const items = grouped[gKey];
       if (!items.length) {
         return;
