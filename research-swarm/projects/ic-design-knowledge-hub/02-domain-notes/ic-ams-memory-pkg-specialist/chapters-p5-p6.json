@@ -120,8 +120,8 @@
       ],
       "diagramSpec": {
         "type": "circuit",
-        "title": "兩級 Miller 補償運算放大器與偏壓穩定架構",
-        "caption": "呈現輸入差動對、主動負載、第二級共源輸出級、Miller 補償網路（Cc + Rz）與電流鏡偏壓迴路的訊號與回授路徑。",
+        "title": "差動對放大級與電荷幫浦 PLL 迴路",
+        "caption": "左圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；右圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -264,8 +264,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Charge-Pump PLL 閉迴路架構與雜訊傳遞特性",
-        "caption": "展示 PFD、Charge Pump、二階迴路濾波器（R1、C1、C2，構成三階迴路）、VCO 與除頻器回授路徑，標示參考雜訊低通與 VCO 雜訊高通的頻譜互補關係。",
+        "title": "能隙參考電壓、LDO 與電荷幫浦 PLL 架構",
+        "caption": "左圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；右圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -408,8 +408,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "高速 PAM4 SerDes 收發機與通道等化訊號鏈",
-        "caption": "呈現傳送端 PRBS/FFE、高損耗通道、接收端 CTLE、ADC/DSP（或 DFE）等化器與 CDR 時脈回復閉迴路的端對端訊號流。",
+        "title": "ADC 轉換鏈與高速 SerDes 通道等化",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -552,8 +552,8 @@
       ],
       "diagramSpec": {
         "type": "circuit",
-        "title": "6T SRAM 單元結構與周邊讀寫控制架構",
-        "caption": "呈現 6T Bitcell 交叉耦合結構、字元線解碼、位元線預充電、感測放大器與自定時追蹤迴路之協同運作。",
+        "title": "6T SRAM 位元胞與共質心匹配佈局",
+        "caption": "左圖為 6T 位元胞的交叉耦合反相器、存取電晶體、字元線與位元線；右圖為 A、B 匹配元件的共質心排列（用以抵銷線性製程梯度），以及外圍用以降低邊緣效應的虛設元件環。",
         "nodes": [
           "Row Decoder & Wordline Driver",
           "6T SRAM Bitcell Array",
@@ -840,8 +840,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "量產測試流程（CP 到 FT）與良率回饋閉環",
-        "caption": "呈現晶圓針測、雷射/電性修復、封裝組裝、最終分級測試、STDF 數據解析與製程/設計良率改善的完整閉環。",
+        "title": "量產測試流程（CP 到 FT）、分級與晶圓圖",
+        "caption": "呈現晶圓針測、封裝、成品測試到軟硬分級的流程，下方為各分級的良率分佈，以及用於空間缺陷診斷與異常值篩選的晶圓圖。",
         "nodes": [
           "Wafer Sort (CP) & Trimming",
           "Memory Repair & KGD Map",
@@ -978,8 +978,8 @@
       ],
       "diagramSpec": {
         "type": "chart",
-        "title": "Shmoo Plot（VDD vs. Frequency）典型操作牆與失效特徵診斷",
-        "caption": "對比正常 Setup 單調邊界、低壓 Vmin 水平牆（SRAM/類比限制）以及異常高壓缺口（Hold 違規或 PDN 共振）的二維判讀特徵。",
+        "title": "Shmoo Plot（VDD vs. Frequency）、晶圓圖與矽後回饋",
+        "caption": "左圖對比隨電壓升高而外推的 Setup 邊界，與最高電壓整列失效、不隨頻率改變的 Hold 違規特徵；右圖為晶圓良率圖，以及量測資料回饋至下一版設計的流程。",
         "nodes": [
           "X-Axis: Operating Frequency (MHz/GHz)",
           "Y-Axis: Core Supply Voltage (VDD)",
@@ -1116,8 +1116,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "現代 IC 設計 EDA 工具鏈、AI-EDA 賦能層與工程師角色地圖",
-        "caption": "整合六大支柱流程（架構、前端/驗證、後端/簽核、類比/記憶體、封裝/測試、矽後量產）與底層 AI 探索加速及黃金簽核防線。",
+        "title": "AI-EDA 最佳化閉環與 IC 工程師角色地圖",
+        "caption": "左圖為圖特徵、強化學習決策、EDA 引擎與 PPA 獎勵構成的最佳化閉環；右圖為前端、後端、類比與矽驗證四類角色圍繞 SoC 設計定案的分工與交接介面。",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",

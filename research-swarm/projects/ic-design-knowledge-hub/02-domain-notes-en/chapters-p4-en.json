@@ -125,7 +125,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Logic Synthesis and Constraint-Driven Optimization Flow",
-        "caption": "Illustrates how RTL, Liberty (.lib), and SDC enter the synthesis engine through elaboration, generic optimization, physical-aware mapping, and DFT insertion to produce an LEC-verified gate-level netlist.",
+        "caption": "Shows RTL, SDC, and Liberty (.lib) entering the synthesis engine and passing through elaboration, technology mapping, and PPA optimization, with a timing/area/power closure loop, to produce the gate-level netlist and QoR report.",
         "nodes": [
           "RTL (.sv) & UPF",
           "Liberty (.lib) & SDC",
@@ -257,8 +257,8 @@
       ],
       "diagramSpec": {
         "type": "timing",
-        "title": "Setup and Hold Timing Window with OCV/POCV and CPPR",
-        "caption": "Contrasts launch and capture clock paths across their shared CPPR segment and divergent branches, highlighting the data arrival window, setup check, and hold check boundaries.",
+        "title": "Setup and Hold Windows Between Launch and Capture Clocks",
+        "caption": "Aligns the launch clock, the data path, and a skewed capture clock, marking T_cq, T_comb, the setup and hold windows, and setup slack. The formulas shown exclude OCV derating and CPPR credit.",
         "nodes": [
           "Common Clock Path (CPPR)",
           "Launch Clock & T_cq + T_comb",
@@ -390,8 +390,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "End-to-End Physical Design (P&R) Implementation Pipeline",
-        "caption": "Depicts the physical implementation sequence and feedback loops from floorplanning, power grid, placement, CTS, and routing to final post-route optimization and GDSII stream-out.",
+        "title": "Floorplan, Power Mesh, and Balanced Clock Tree",
+        "caption": "A top view of the die showing the I/O pad ring, power ring and mesh, hard macros with keepout halos, the standard-cell placement region, and the H-tree spreading from the clock root.",
         "nodes": [
           "Floorplan & Macro Place",
           "Power Grid (PDN)",
@@ -526,7 +526,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Golden Signoff and Tape-out Verification Convergence",
-        "caption": "Shows the merged layout advancing through five golden signoff gates—DRC/LVS/Antenna, Signoff PEX, STA/SI, IR Drop/EM, and DFM/Dummy Fill—before release to foundry mask fabrication.",
+        "caption": "Shows the routed design entering four kinds of signoff engine: parasitic extraction, STA/SI, DRC/LVS/PERC, and IR drop/EM. Failures go back through the ECO loop, and GDSII/OASIS is released only when all of them pass.",
         "nodes": [
           "Merged GDSII / OASIS",
           "DRC / LVS / Antenna",

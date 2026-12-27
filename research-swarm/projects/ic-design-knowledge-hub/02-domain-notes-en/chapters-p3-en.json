@@ -121,8 +121,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Layered Self-Checking Testbench and SVA Bind Verification Architecture",
-        "caption": "The transaction generator drives the DUT through the pin-level interface, the monitor routes bus activity simultaneously to the golden reference model and scoreboard, and SVA modules bind non-intrusively inside the DUT for cycle-accurate temporal checking.",
+        "title": "Layered Self-Checking Testbench with Formal and LEC Architecture",
+        "caption": "Stimulus drives the DUT through the driver and interface, the monitor sends bus activity to the scoreboard and coverage collector, and coverage results feed back into the constraints. Below, the same RTL also goes through formal property verification and logic equivalence checking.",
         "nodes": [
           "vPlan & Test Scenarios",
           "Transaction Generator",
@@ -254,7 +254,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "UVM Verification Environment and Coverage-Driven Closed-Loop Architecture",
-        "caption": "The top-level test drives UVM Agents via Virtual Sequences and RAL; Monitors stream transactions to the Scoreboard and Functional Coverage collectors, while merged UCDB analysis feeds back into constraint refinement for closure.",
+        "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model and scoreboard, and coverage results feed back into constraint tuning and directed tests for closure.",
         "nodes": [
           "uvm_test & Virtual Sequence",
           "UVM RAL & Config DB",
@@ -385,8 +385,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Static Checking, Formal Proof, and Equivalence Signoff Flow",
-        "caption": "RTL undergoes static Lint and CDC/RDC cleanup in parallel with SVA formal model checking, while every subsequent synthesis, DFT, and PnR netlist transformation must pass mathematical LEC equivalence signoff.",
+        "title": "Formal Property Verification (FPV) and Logic Equivalence Checking (LEC)",
+        "caption": "Top: RTL and SVA properties enter the proof engine, which returns a proof or a counterexample waveform. Bottom: the golden RTL is compared with the revised gate netlist, giving an equivalent result or a mismatch cone to debug.",
         "nodes": [
           "RTL (.sv) & Constraints (.sdc / UPF)",
           "Static Lint & CDC / RDC Signoff",
@@ -515,8 +515,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "SoC DFT Integration Architecture and Pre-Silicon Hardware-Accelerated Verification",
-        "caption": "JTAG/IJTAG uniformly controls on-chip scan compression, OCC at-speed clocking, and MBIST controllers to ensure production testability, partnering with pre-silicon emulation and FPGA prototyping for end-to-end quality assurance.",
+        "title": "SoC DFT Scan Chain and Test Integration Architecture",
+        "caption": "Top: shift and capture paths from the decompressor through the scan chain to the compactor. Bottom: the JTAG/IJTAG access port, OCC at-speed clocking with scan control, and MBIST memory test and repair.",
         "nodes": [
           "Emulation / FPGA SW-HW Bring-Up",
           "IEEE 1149.1 JTAG & 1687 IJTAG TAP",

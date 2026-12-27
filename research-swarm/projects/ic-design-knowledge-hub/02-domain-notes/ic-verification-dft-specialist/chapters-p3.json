@@ -128,8 +128,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "分層自檢測試平台與 SVA Bind 驗證架構",
-        "caption": "交易產生器透過介面驅動 DUT，監控器將匯流排活動同時送往黃金參考模型與比對器，SVA 則以無侵入方式掛載於 DUT 內部進行即時時序檢查。",
+        "title": "分層自檢測試平台與形式驗證、LEC 架構",
+        "caption": "激勵經由 Driver 與介面驅動 DUT，Monitor 將匯流排活動送往記分板與覆蓋率收集器，覆蓋率結果再回饋調整約束；下方為同一份 RTL 並行進行的形式屬性驗證與邏輯等價性檢查。",
         "nodes": [
           "vPlan & Test Scenarios",
           "Transaction Generator",
@@ -279,7 +279,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "UVM 驗證環境與覆蓋率導向閉環收斂架構",
-        "caption": "頂層 Test 透過 Virtual Sequence 與 RAL 驅動 UVM Agent，Monitor 收集交易送往 Scoreboard 與 Functional Coverage，再經由回歸覆蓋率分析回饋修正約束以達成收斂。",
+        "caption": "頂層 Test 透過虛擬序列器驅動 UVM Agent，Monitor 以分析埠將交易廣播給參考模型與 Scoreboard，再由覆蓋率結果回饋調整約束與定向補測以達成收斂。",
         "nodes": [
           "uvm_test & Virtual Sequence",
           "UVM RAL & Config DB",
@@ -428,8 +428,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "靜態檢查、形式證明與等價性簽核流程",
-        "caption": "RTL 先經 Lint 與 CDC/RDC 靜態清理，並行展開 SVA 形式模型檢查，後續每次合成、DFT 與實體繞線網表轉換皆須通過 LEC 數學等價性簽核。",
+        "title": "形式屬性驗證（FPV）與邏輯等價性檢查（LEC）",
+        "caption": "上半部以 RTL 與 SVA 屬性輸入證明引擎，得到證明通過或反例波形；下半部以黃金 RTL 比對修訂後閘級網表，判定等價或定位差異邏輯錐。",
         "nodes": [
           "RTL (.sv) & Constraints (.sdc / UPF)",
           "Static Lint & CDC / RDC Sign-Off",
@@ -576,8 +576,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "SoC DFT 整合架構與流片前硬體加速驗證",
-        "caption": "JTAG/IJTAG 統一控制片上 Scan 壓縮邏輯、OCC 實速時脈與 MBIST 控制器，確保量產測試可觀測性，並與流片前 Emulation/FPGA 原型共同構成完整品質防線。",
+        "title": "SoC DFT 掃描鏈與測試整合架構",
+        "caption": "上半部為解壓縮器、掃描鏈到回應壓縮器的移位與擷取路徑；下半部為 JTAG/IJTAG 存取埠、OCC 全速時脈與掃描控制，以及 MBIST 記憶體自測與修復。",
         "nodes": [
           "Emulation / FPGA SW-HW Bring-Up",
           "IEEE 1149.1 JTAG & 1687 IJTAG TAP",

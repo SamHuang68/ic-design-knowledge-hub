@@ -175,8 +175,9 @@
    */
   function renderCh14(isEn) {
     const p = 'be14';
-    const tSetup = isEn ? 'Setup Window' : '建立時間窗';
-    const tHold = isEn ? 'Hold Window' : '保持時間窗';
+    // The label boxes are 42px wide, so these stay short enough for 9px text
+    const tSetup = isEn ? 'Setup' : '建立時間';
+    const tHold = isEn ? 'Hold' : '保持時間';
     const tSlack = isEn ? 'Setup Slack > 0' : '建立裕度 > 0';
     const tSkew = isEn ? 'Clock Skew (+T_skew)' : '時脈偏斜 (+T_skew)';
     const tLaunch = isEn ? 'Launch Edge (t=0)' : '發射緣 (t=0)';

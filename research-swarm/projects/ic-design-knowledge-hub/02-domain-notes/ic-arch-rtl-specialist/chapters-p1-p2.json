@@ -126,8 +126,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Semiconductor Value Chain and Tape-Out Lifecycle",
-        "caption": "呈現 Fabless、IP/EDA、Foundry 與 OSAT 之間的核心交付檔案與單向成本鎖定節點。",
+        "title": "半導體價值鏈與設計定案交付流程",
+        "caption": "呈現 IP/EDA、Fabless、Foundry、OSAT 到系統廠的交付順序與主要交付物，以及良率與現場失效資料的回饋路徑。",
         "nodes": [
           "Product Spec & IP/EDA Setup",
           "Front-End RTL & Verification",
@@ -274,8 +274,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Top-Down and Bottom-Up PPA Convergence Loop",
-        "caption": "說明產品 KPI 如何拆解為子系統 PPA 預算，並透過 ESL 模型與早期實體估算形成收斂閉環。",
+        "title": "PPA 取捨三角與 Roofline 效能瓶頸模型",
+        "caption": "左圖呈現效能、功耗與面積的相互牽制及目標工作點；右圖以 Roofline 模型區分記憶體頻寬受限與算力受限區，轉折點 I* 為兩者交界。",
         "nodes": [
           "Product KPI & TDP Constraints",
           "Top-Down Subsystem PPA Budget",
@@ -422,7 +422,7 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Heterogeneous SoC Architecture with Coherent NoC and Memory Hierarchy",
+        "title": "異質 SoC 一致性互連與記憶體階層架構",
         "caption": "展示 CPU、GPU、NPU 經由 AMBA CHI/AXI 互連與系統級快取（SLC）存取多通道 DRAM 之資料與一致性路徑。",
         "nodes": [
           "CPU Cluster (L1/L2 Cache)",
@@ -561,8 +561,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Single-Source-of-Truth HW/SW Co-Design Flow",
-        "caption": "呈現由 SystemRDL 與 IP-XACT 統一驅動硬體 RTL、驗證環境與虛擬平台軟體開發的並行左移流程。",
+        "title": "軟硬體協同設計與 RISC-V IP 重用架構",
+        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，最後以 FPGA 原型與實體晶片驗證，並將效能剖析結果回饋至軟硬體切分。",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -705,8 +705,8 @@
       ],
       "diagramSpec": {
         "type": "circuit",
-        "title": "Synchronous Flip-Flop Timing Path and Registered FSM Architecture",
-        "caption": "標示發射／接收正反器間的 Setup/Hold 時序參數，以及次態邏輯、狀態暫存器與輸出暫存器的標準三段式結構。",
+        "title": "同步管線、有限狀態機與關鍵路徑架構",
+        "caption": "呈現次態邏輯、狀態暫存器與狀態回授、兩級暫存器之間的關鍵路徑與建立時間檢查，以及輸出解碼邏輯與時脈樹分配。",
         "nodes": [
           "Launch FF (t_cq)",
           "Next-State Combinational Logic (t_comb)",
@@ -853,8 +853,8 @@
       ],
       "diagramSpec": {
         "type": "timing",
-        "title": "Pipelined Datapath with Full-Registered Skid Buffer",
-        "caption": "呈現資料路徑管線級切分與雙槽 Skid Buffer 如何將 Valid/Data 與反向 Ready 路徑完全以正反器隔斷。",
+        "title": "五級 RTL 管線的資料前遞與危害停頓控制",
+        "caption": "呈現 IF、ID、EX、MEM、WB 五級管線，EX/MEM 與 MEM/WB 的資料前遞路徑，以及 Load-Use 危害時凍結 PC 與 IF/ID 並插入氣泡的停頓控制。",
         "nodes": [
           "Upstream Producer (Valid / Data)",
           "Skid Buffer (Main + Skid Reg)",
@@ -1001,8 +1001,8 @@
       ],
       "diagramSpec": {
         "type": "timing",
-        "title": "Asynchronous FIFO with Gray-Code Pointer Synchronization",
-        "caption": "展示寫入與讀取時脈域如何透過二進位轉格雷碼與 2-FF 同步器安全傳遞滿／空指標，避免多位元撕裂。",
+        "title": "CDC 雙級同步器與格雷碼非同步 FIFO",
+        "caption": "上半部為單一位元控制訊號的 2-FF 同步器；下半部展示寫入與讀取時脈域如何以格雷碼與 2-FF 同步器安全傳遞讀寫指標，用以判斷滿／空並避免多位元撕裂。",
         "nodes": [
           "Write Domain (Bin-to-Gray wptr)",
           "2-FF Sync Cell (wptr to rd_clk)",
@@ -1150,8 +1150,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Multi-Domain Low-Power Architecture Guided by IEEE 1801 UPF",
-        "caption": "呈現 Always-On 電源管理域與可斷電／可調壓運算域之間的 Power Switch、Isolation、Level Shifter、Retention 與 ICG 結構。",
+        "title": "IEEE 1801 UPF 多電源域低功耗架構",
+        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號。",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",

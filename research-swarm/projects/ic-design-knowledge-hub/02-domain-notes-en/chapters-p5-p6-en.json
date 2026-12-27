@@ -115,8 +115,8 @@
       ],
       "diagramSpec": {
         "type": "circuit",
-        "title": "Two-Stage Miller-Compensated Op-Amp and Bias Stabilization Architecture",
-        "caption": "Illustrates the signal and feedback paths across the differential input pair, active load, second-stage common-source output, Miller compensation network (Cc + Rz), and current-mirror bias loop.",
+        "title": "Differential-Pair Gain Stage and Charge-Pump PLL Loop",
+        "caption": "Left: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Right: analog blocks applied in a PLL loop, covered in Ch18.",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -241,8 +241,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Charge-Pump PLL Closed-Loop Architecture and Noise Transfer Characteristics",
-        "caption": "Shows the PFD, Charge Pump, second-order loop filter (R1, C1, C2; third-order loop), VCO, and feedback divider, highlighting low-pass reference noise transfer and high-pass VCO noise suppression.",
+        "title": "Bandgap Reference, LDO, and Charge-Pump PLL Architecture",
+        "caption": "Left: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Right: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider.",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -367,8 +367,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "High-Speed PAM4 SerDes Transceiver and Channel Equalization Signal Chain",
-        "caption": "Depicts the end-to-end signal flow through TX PRBS/FFE, lossy package/PCB channel, RX CTLE/VGA, TI-SAR ADC/slicer, DSP equalizer, and closed-loop CDR.",
+        "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
+        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram.",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -493,8 +493,8 @@
       ],
       "diagramSpec": {
         "type": "circuit",
-        "title": "6T SRAM Bitcell Structure and Peripheral Read/Write Control Architecture",
-        "caption": "Shows the cross-coupled 6T bitcell array coordinated with row decoders, bitline precharge, sense amplifiers, replica-bitline self-timed loop, and MBIST redundancy.",
+        "title": "6T SRAM Bitcell and Common-Centroid Matched Layout",
+        "caption": "Left: the 6T bitcell with cross-coupled inverters, access transistors, wordline, and bitlines. Right: matched devices A and B in a common-centroid arrangement that cancels linear process gradients, surrounded by a dummy ring that reduces edge effects.",
         "nodes": [
           "Row Decoder & Wordline Driver",
           "6T SRAM Bitcell Array",
@@ -745,8 +745,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Production Test Flow (CP to FT) and Closed-Loop Yield Feedback",
-        "caption": "Maps the end-to-end flow from wafer sort and trimming through memory repair, packaging, final test speed binning, STDF yield analytics, and process/design feedback.",
+        "title": "Production Test Flow (CP to FT), Binning, and Wafer Map",
+        "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning. Below are the yield split by bin and the wafer map used for spatial defect diagnosis and outlier screening.",
         "nodes": [
           "Wafer Sort (CP) & Trimming",
           "Memory Repair & KGD Map",
@@ -865,8 +865,8 @@
       ],
       "diagramSpec": {
         "type": "chart",
-        "title": "Shmoo Plot (VDD vs. Frequency) Operating Envelopes and Failure Signatures",
-        "caption": "Contrasts a healthy monotonic setup-limited boundary against a horizontal low-VDD Vmin wall (SRAM/analog limit) and a high-VDD failing hole (hold violation or PDN resonance).",
+        "title": "Shmoo Plot (VDD vs. Frequency), Wafer Map, and Post-Silicon Feedback",
+        "caption": "Left: the setup boundary moves to higher frequency as VDD rises, while a hold violation fails the entire highest-VDD row regardless of frequency. Right: a wafer yield map and the flow that feeds measured data into the next design revision.",
         "nodes": [
           "X-Axis: Operating Frequency (MHz/GHz)",
           "Y-Axis: Core Supply Voltage (VDD)",
@@ -985,8 +985,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Modern IC Design EDA Toolchain, AI-EDA Enablement Layer, and Engineer Competency Map",
-        "caption": "Integrates all six IC design pillars (Architecture, Front-End/DV, Back-End/Signoff, Analog/Memory, Packaging/ATE, Post-Silicon) with AI exploration acceleration and deterministic golden signoff.",
+        "title": "AI-EDA Optimization Loop and IC Engineer Role Map",
+        "caption": "Left: the optimization loop of graph features, reinforcement-learning decisions, EDA engines, and PPA reward. Right: how front-end, back-end, analog, and silicon roles divide the work around SoC tape-out, with their handoff interfaces.",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",

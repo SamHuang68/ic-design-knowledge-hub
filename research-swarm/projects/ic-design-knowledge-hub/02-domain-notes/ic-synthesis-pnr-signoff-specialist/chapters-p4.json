@@ -131,8 +131,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Logic Synthesis and Constraint-Driven Optimization Flow",
-        "caption": "呈現 RTL、Liberty (.lib) 與 SDC 如何匯入合成引擎，經由 Elaboration、Generic Optimization、Physical-Aware Mapping 與 DFT 插入，最終輸出經 LEC 驗證之 Gate-Level Netlist。",
+        "title": "邏輯合成與約束驅動最佳化流程",
+        "caption": "呈現 RTL、SDC 與 Liberty (.lib) 匯入合成引擎後，依序經過語意展開、製程庫映射與 PPA 最佳化，並以時序／面積／功耗迴圈收斂，輸出閘級網表與 QoR 報告。",
         "nodes": [
           "RTL (.sv) & UPF",
           "Liberty (.lib) & SDC",
@@ -282,8 +282,8 @@
       ],
       "diagramSpec": {
         "type": "timing",
-        "title": "Setup and Hold Timing Window with OCV/POCV and CPPR",
-        "caption": "對比 Launch Clock 與 Capture Clock 在共通路徑（CPPR 區段）與分歧路徑下的時序關係，標示 Data Arrival Window、Setup Check 與 Hold Check 邊界。",
+        "title": "發射與擷取時脈的建立／保持時間窗",
+        "caption": "對照發射時脈、資料路徑與帶有偏斜的擷取時脈，標示 T_cq、T_comb、建立時間窗、保持時間窗與建立裕度；圖中公式未含 OCV 降額與 CPPR 修正。",
         "nodes": [
           "Common Clock Path (CPPR)",
           "Launch Clock & T_cq + T_comb",
@@ -433,8 +433,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "End-to-End Physical Design (P&R) Implementation Pipeline",
-        "caption": "展示從 Floorplan、Power Grid、Placement、CTS、Routing 到最終 Post-Route 最佳化與 GDSII 輸出的實體實作流與迭代回饋迴路。",
+        "title": "平面規劃、電源網格與平衡時脈樹",
+        "caption": "以晶片俯視圖呈現 I/O 焊墊環、電源環與網格、硬體巨集與禁佈緩衝區、標準元件擺放區，以及由時脈根節點展開的 H-Tree。",
         "nodes": [
           "Floorplan & Macro Place",
           "Power Grid (PDN)",
@@ -586,8 +586,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Golden Signoff and Tape-out Verification Convergence",
-        "caption": "呈現合併版圖進入 DRC/LVS/Antenna、Signoff PEX、STA/SI、IR Drop/EM 與 DFM/Dummy Fill 五大簽核關卡，通過全數門禁後方可交付晶圓廠光罩製作。",
+        "title": "黃金簽核與設計定案收斂流程",
+        "caption": "呈現完成繞線的設計進入寄生萃取、STA/SI、DRC/LVS/PERC 與 IR Drop/EM 四類簽核引擎，未通過者經 ECO 迴圈修正，全數通過後才交付 GDSII/OASIS。",
         "nodes": [
           "Merged GDSII / OASIS",
           "DRC / LVS / Antenna",

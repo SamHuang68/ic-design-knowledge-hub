@@ -144,7 +144,15 @@
   function renderCh01ValueChain(isEn) {
     const stages = [
       {
-        tag: '01 · FABLESS',
+        tag: '01 · IP / EDA',
+        title: t(isEn, 'IP & EDA', 'IP 與 EDA 工具'),
+        sub1: t(isEn, 'StdCell / SerDes', '標準元件 / 介面 IP'),
+        sub2: t(isEn, 'Design & Signoff SW', '設計與簽核軟體'),
+        fill: PALETTE.subtle,
+        stroke: PALETTE.blue,
+      },
+      {
+        tag: '02 · FABLESS',
         title: t(isEn, 'Fabless IC', 'IC 設計公司'),
         sub1: t(isEn, 'Arch / RTL / P&R', '架構 / RTL / P&R'),
         sub2: t(isEn, 'PPA & Signoff', 'PPA 與簽核'),
@@ -152,18 +160,10 @@
         stroke: PALETTE.blue,
       },
       {
-        tag: '02 · IP / EDA',
-        title: t(isEn, 'IP & EDA', 'IP 與 EDA 工具'),
-        sub1: t(isEn, 'StdCell / SerDes', '標準元件 / 介面 IP'),
-        sub2: t(isEn, 'PDK / Signoff Kit', 'PDK / 驗證套件'),
-        fill: PALETTE.subtle,
-        stroke: PALETTE.blue,
-      },
-      {
         tag: '03 · FOUNDRY',
         title: t(isEn, 'Foundry', '晶圓代工廠'),
         sub1: t(isEn, 'OPC / EUV Mask', '光罩與微影製程'),
-        sub2: t(isEn, 'Wafer Fab / CP', '晶圓製造 / CP 測試'),
+        sub2: t(isEn, 'Wafer Fab / WAT', '晶圓製造 / WAT'),
         fill: PALETTE.greenSoft,
         stroke: PALETTE.green,
       },
@@ -171,7 +171,7 @@
         tag: '04 · OSAT',
         title: t(isEn, 'OSAT', '封測廠'),
         sub1: t(isEn, '2.5D / 3D Pkg', '先進封裝與凸塊'),
-        sub2: t(isEn, 'ATE Final Test', 'ATE 最終測試'),
+        sub2: t(isEn, 'ATE CP / FT', 'CP 針測 / FT 測試'),
         fill: PALETTE.copperSoft,
         stroke: PALETTE.copper,
       },
@@ -186,7 +186,7 @@
     ];
 
     const handoffs = [
-      { label: 'RTL / PDK', color: PALETTE.blue, bg: PALETTE.blueSoft },
+      { label: 'IP / EDA', color: PALETTE.blue, bg: PALETTE.blueSoft },
       { label: 'GDSII', color: PALETTE.green, bg: PALETTE.greenSoft },
       { label: 'Wafer', color: PALETTE.copper, bg: PALETTE.copperSoft },
       { label: 'Pkg IC', color: PALETTE.muted, bg: PALETTE.subtle },
@@ -228,10 +228,10 @@
       <line x1="18" y1="36" x2="762" y2="36" stroke="${PALETTE.border}" stroke-width="1"/>
       ${nodes}
       <!-- DTCO & Yield Feedback Loop -->
-      <path d="M545 152 V190 H79 V158" fill="none" stroke="${PALETTE.blue}" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <polygon points="75.5,160 79,153 82.5,160" fill="${PALETTE.blue}"/>
-      <rect x="206" y="178" width="224" height="22" rx="11" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
-      <text x="318" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'DTCO · PDK / Yield Feedback Loop', 'DTCO · 製程良率與 PDK 協同回饋')}</text>
+      <path d="M545 152 V190 H234 V158" fill="none" stroke="${PALETTE.blue}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <polygon points="230.5,160 234,153 237.5,160" fill="${PALETTE.blue}"/>
+      <rect x="278" y="178" width="224" height="22" rx="11" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
+      <text x="390" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'DTCO · PDK / Yield Feedback Loop', 'DTCO · 製程良率與 PDK 協同回饋')}</text>
       <!-- Reliability / RMA loop -->
       <path d="M701 152 V190 H560" fill="none" stroke="${PALETTE.copper}" stroke-width="1.2" stroke-dasharray="3 3"/>
       <text x="632" y="205" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">${t(isEn, 'Field Telemetry / RMA', '場域遙測 / 失效分析')}</text>

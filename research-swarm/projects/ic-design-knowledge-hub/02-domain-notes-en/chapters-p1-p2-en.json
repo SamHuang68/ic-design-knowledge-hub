@@ -122,7 +122,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Semiconductor Value Chain and Tape-Out Lifecycle",
-        "caption": "Illustrates core deliverable formats and irreversible cost-commitment gates across Fabless, IP/EDA, Foundry, and OSAT stages.",
+        "caption": "Shows the handoff order and main deliverables from IP/EDA through Fabless, Foundry, and OSAT to the system OEM, plus the feedback paths for yield and field-failure data.",
         "nodes": [
           "Product Spec & IP/EDA Setup",
           "Front-End RTL & Verification",
@@ -251,8 +251,8 @@
       ],
       "diagramSpec": {
         "type": "architecture",
-        "title": "Top-Down and Bottom-Up PPA Convergence Loop",
-        "caption": "Shows how product KPIs decompose into subsystem PPA budgets and converge with ESL modeling and early physical estimates.",
+        "title": "PPA Trade-Off Triangle and Roofline Bottleneck Model",
+        "caption": "Left: performance, power, and area pull against each other around a target operating point. Right: the Roofline model separates the memory-bound and compute-bound regions, which meet at the ridge point I*.",
         "nodes": [
           "Product KPI & TDP Constraints",
           "Top-Down Subsystem PPA Budget",
@@ -502,8 +502,8 @@
       ],
       "diagramSpec": {
         "type": "flow",
-        "title": "Single-Source-of-Truth HW/SW Co-Design Flow",
-        "caption": "Illustrates how SystemRDL and IP-XACT drive parallel RTL generation, verification models, and shift-left virtual-platform software development.",
+        "title": "HW/SW Co-Design and RISC-V IP Reuse Architecture",
+        "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, and finally on FPGA prototypes and silicon, with profiling results fed back into HW/SW partitioning.",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -628,8 +628,8 @@
       ],
       "diagramSpec": {
         "type": "circuit",
-        "title": "Synchronous Flip-Flop Timing Path and Registered FSM Architecture",
-        "caption": "Highlights launch-to-capture setup/hold parameters alongside the standard three-block next-state, state-register, and registered-output FSM structure.",
+        "title": "Synchronous Pipeline, FSM, and Critical Path Architecture",
+        "caption": "Shows next-state logic, the state register with its feedback, the register-to-register critical path with its setup check, and the output decode logic and clock tree distribution.",
         "nodes": [
           "Launch FF (t_cq)",
           "Next-State Combinational Logic (t_comb)",
@@ -758,8 +758,8 @@
       ],
       "diagramSpec": {
         "type": "timing",
-        "title": "Pipelined Datapath with Full-Registered Skid Buffer",
-        "caption": "Shows balanced datapath pipeline stages paired with a two-slot Skid Buffer that registers both forward Valid/Data and backward Ready paths.",
+        "title": "Five-Stage RTL Pipeline with Data Forwarding and Hazard Stall Control",
+        "caption": "Shows the IF, ID, EX, MEM, and WB stages, the EX/MEM and MEM/WB forwarding paths, and the stall control that holds the PC and IF/ID and inserts a bubble on a load-use hazard.",
         "nodes": [
           "Upstream Producer (Valid / Data)",
           "Skid Buffer (Main + Skid Reg)",
@@ -888,8 +888,8 @@
       ],
       "diagramSpec": {
         "type": "timing",
-        "title": "Asynchronous FIFO with Gray-Code Pointer Synchronization",
-        "caption": "Illustrates how write and read domains safely exchange full/empty pointers using binary-to-Gray conversion and 2-FF synchronizers to prevent multi-bit coherency errors.",
+        "title": "CDC 2-FF Synchronizer and Gray-Code Asynchronous FIFO",
+        "caption": "Top: a 2-FF synchronizer for a single-bit control signal. Bottom: write and read domains safely exchange pointers through Gray coding and 2-FF synchronizers to derive full/empty status without multi-bit coherency errors.",
         "nodes": [
           "Write Domain (Bin-to-Gray wptr)",
           "2-FF Sync Cell (wptr to rd_clk)",
@@ -1020,7 +1020,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Multi-Domain Low-Power Architecture Guided by IEEE 1801 UPF",
-        "caption": "Depicts power switches, isolation cells, level shifters, retention flip-flops, and ICG structures spanning Always-On PMU and switchable/DVFS compute domains.",
+        "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals.",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",

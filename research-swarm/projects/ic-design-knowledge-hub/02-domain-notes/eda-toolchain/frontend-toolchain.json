@@ -164,7 +164,7 @@
       "stageEn": "Hardware Emulation and FPGA Prototyping",
       "chapters": ["ch04", "ch12"],
       "goldenStandard": "Cadence Palladium Z Series + Protium; Synopsys ZeBu + HAPS; Siemens Veloce Strato",
-      "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium 擅長高速編譯除錯，Synopsys ZeBu/HAPS 裝機量領先，Siemens Veloce 具完整虛擬實驗室生態。",
+      "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium/Protium 以企業級編譯速度見長，Synopsys ZeBu/HAPS 主攻高吞吐硬體模擬與 FPGA 原型，另有 Siemens Veloce Strato/Primo。",
       "marketDominanceEn": "Hyperscale AI and SoC hardware-assisted verification is concentrated among three dual-tier platforms: Cadence Palladium/Protium for enterprise compile speed, Synopsys ZeBu/HAPS for high-throughput emulation and FPGA prototyping, and Siemens Veloce Strato/Primo.",
       "vendors": {
         "synopsys": "ZeBu Server / ZeBu EP, HAPS-100 Prototyping",
