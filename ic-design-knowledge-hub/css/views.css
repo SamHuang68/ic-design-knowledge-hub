@@ -844,9 +844,15 @@
   color: var(--text-primary);
   text-decoration: none;
   min-width: 180px;
-  max-width: 100%;
+  max-width: min(100%, 420px);
   transition: border-color var(--dur-fast) var(--ease-standard),
               background var(--dur-fast) var(--ease-standard);
+}
+
+/* Stays on the right even on Ch 01, which has no previous link */
+.pager-next {
+  margin-left: auto;
+  text-align: right;
 }
 
 .pager-link:hover {
@@ -1585,6 +1591,7 @@
 
   .pager-link {
     width: 100%;
+    max-width: 100%;
   }
 }
 

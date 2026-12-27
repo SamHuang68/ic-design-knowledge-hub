@@ -397,7 +397,7 @@
           "bestUseCase": "Clock Mesh 適用於極高頻 CPU/GPU 核心；一般 SoC 子系統與低功耗行動晶片則採 H-Tree Spine 搭配局部 Balanced Tree 或純 CTS。"
         },
         {
-          "option": "高 Core Utilization（>75%）vs 保守 Utilization（60%–65%）",
+          "option": "高 Core Utilization（70%–75%）vs 保守 Utilization（60%–65%）",
           "performance": "高密度初期縮短平均線長，但一旦觸發繞線擁塞反而因繞道（Detour）使時序大幅惡化",
           "power": "擁塞迫使工具插入更多 Buffer 並拉長導線，導致動態功耗上升",
           "area": "高 Utilization 可直接縮小裸晶面積（Die Size），降低單顆晶片製造成本",
@@ -574,7 +574,7 @@
         {
           "title": "未徹底解決 Process Antenna 違規導致晶圓良率驟降或早期失效",
           "symptom": "LVS 與功能模擬完全正確，但量產晶圓出現大量漏電異常或隨機邏輯錯誤，良率遠低於預期。",
-          "rootCause": "在電漿蝕刻與剝離製程中，連接至電晶體閘極的長條上層金屬天線收集大量游離電荷，在尚未連接至擴散區（Diffusion）前直接貫穿超薄閘極氧化層造成潛在損傷（TDDB）。",
+          "rootCause": "在電漿蝕刻與剝離製程中，連接至電晶體閘極的長條較低層金屬天線收集大量游離電荷，此時通往驅動端擴散區（Diffusion）的上層金屬尚未形成，電荷無處洩放而直接貫穿超薄閘極氧化層造成潛在損傷（TDDB）。",
           "prevention": "禁止任意對 Antenna 違規簽發豁免（Waiver）；所有違規皆須透過 Metal Layer Hopping（跳線至高層金屬切斷累積面積）或於接近接收端閘極處插入逆偏保護二極體（Antenna Diode）徹底清除。"
         },
         {
@@ -604,7 +604,7 @@
         },
         {
           "tier": "E2",
-          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022 (Ch. 8 Specialized Routing & DFM; Ch. 9 Verification & Signoff)."
+          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022 (Ch. 7 Specialized Routing; Ch. 8 Timing Closure)."
         },
         {
           "tier": "E3",

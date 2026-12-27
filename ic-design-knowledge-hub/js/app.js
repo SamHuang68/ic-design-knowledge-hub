@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.21.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.22.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -108,7 +108,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.21.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.22.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -695,8 +695,8 @@
               </section>
 
               <footer class="chapter-pager">
-                ${prevCh ? `<a href="#${esc(prevCh.id)}" class="btn-outline">&larr; ${esc(dict.prev_ch)}: Ch ${esc(prevCh.number)}</a>` : '<span></span>'}
-                ${nextCh ? `<a href="#${esc(nextCh.id)}" class="btn-outline">${esc(dict.next_ch)}: Ch ${esc(nextCh.number)} &rarr;</a>` : '<span></span>'}
+                ${prevCh ? `<a href="#${esc(prevCh.id)}" class="pager-link" rel="prev"><span class="pager-label">&larr; ${esc(dict.prev_ch)} · Ch ${esc(prevCh.number)}</span><span class="pager-title">${esc(lang === 'en' ? prevCh.titleEn : prevCh.titleZh)}</span></a>` : ''}
+                ${nextCh ? `<a href="#${esc(nextCh.id)}" class="pager-link pager-next" rel="next"><span class="pager-label">${esc(dict.next_ch)} · Ch ${esc(nextCh.number)} &rarr;</span><span class="pager-title">${esc(lang === 'en' ? nextCh.titleEn : nextCh.titleZh)}</span></a>` : ''}
               </footer>
             </article>
 
@@ -951,7 +951,7 @@
       const gs = document.getElementById('glossary-search');
       if (gs) gs.value = '';
       if (global.history && typeof global.history.replaceState === 'function' && currentRoute === 'glossary') {
-        global.history.replaceState(null, '', '#glossary');
+        global.history.replaceState(global.history.state, '', '#glossary');
       }
       renderGlossaryView();
       restoreFocus('[data-gpillar="all"]'); // The reset button itself is gone after re-render
@@ -964,7 +964,7 @@
         pillar: glossPillar !== 'all' ? glossPillar : '',
         tier: glossTier !== 'all' ? glossTier : '',
       });
-      global.history.replaceState(null, '', nextHash);
+      global.history.replaceState(global.history.state, '', nextHash);
     }
 
     function buildHash(route, meta) {
@@ -1030,7 +1030,62 @@
     function replaceHashQuery(route, key, val) {
       if (!global.history || typeof global.history.replaceState !== 'function') return;
       const qs = val ? `?${key}=${encodeURIComponent(val)}` : '';
-      global.history.replaceState(null, '', `#${route}${qs}`);
+      global.history.replaceState(global.history.state, '', `#${route}${qs}`);
+    }
+
+    const SCROLL_STORE_KEY = 'ic_hub_scroll_positions';
+    const SCROLL_STORE_MAX = 80;
+    let scrollPositions = new Map(); // History entry key -> scrollY
+    let currentEntryKey = '';
+    try {
+      const savedScroll = JSON.parse(global.sessionStorage.getItem(SCROLL_STORE_KEY) || '[]');
+      if (Array.isArray(savedScroll)) scrollPositions = new Map(savedScroll);
+    } catch (e) {
+      // Ignore storage restrictions or malformed data
+    }
+
+    function persistScrollPositions() {
+      const recent = Array.from(scrollPositions).slice(-SCROLL_STORE_MAX);
+      try { global.sessionStorage.setItem(SCROLL_STORE_KEY, JSON.stringify(recent)); } catch (e) {}
+    }
+
+    /**
+     * Tags the current history entry. Returns the saved scroll offset when the entry
+     * was reached by Back / Forward / reload, or null for a fresh navigation.
+     */
+    function enterHistoryEntry() {
+      const state = global.history.state;
+      const key = state && typeof state.icEntry === 'string' ? state.icEntry : '';
+      if (key) {
+        const isRevisit = key !== currentEntryKey;
+        currentEntryKey = key;
+        const savedY = isRevisit ? scrollPositions.get(key) : null;
+        return typeof savedY === 'number' ? savedY : null;
+      }
+      currentEntryKey = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      // No URL argument: an empty string would resolve to the page URL without its hash
+      try { global.history.replaceState({ icEntry: currentEntryKey }, ''); } catch (e) {}
+      return null;
+    }
+
+    function recordScrollPosition() {
+      if (!currentEntryKey) return;
+      scrollPositions.delete(currentEntryKey); // Re-insert so the newest entries stay last
+      scrollPositions.set(currentEntryKey, Math.round(global.scrollY));
+    }
+
+    /** Scrolls the chapter directory only when the current chapter is out of sight. */
+    function revealActiveSidebarLink() {
+      const panel = document.getElementById('app-sidebar');
+      const link = sidebarTree.querySelector('.side-ch-link.is-active');
+      if (!panel || !link) return;
+      const panelRect = panel.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      const head = panel.querySelector('.sidebar-top');
+      const visibleTop = panelRect.top + (head ? head.offsetHeight : 0);
+      if (linkRect.top < visibleTop || linkRect.bottom > panelRect.bottom) {
+        panel.scrollTop += linkRect.top - (visibleTop + panelRect.bottom) / 2;
+      }
     }
 
     function navigate(route, meta) {
@@ -1097,6 +1152,8 @@
         }
         return;
       }
+
+      const revisitScrollY = enterHistoryEntry();
 
       let viewKey = 'home';
       if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(rawHash)) {
@@ -1258,12 +1315,18 @@
           restoreReadingAnchor(pendingReadingAnchor);
           updateReadingProgress();
         } else {
-          global.scrollTo({ top: 0, behavior: 'auto' });
+          if (revisitScrollY !== null) {
+            global.scrollTo({ top: revisitScrollY, behavior: 'instant' });
+            updateReadingProgress();
+          } else {
+            global.scrollTo({ top: 0, behavior: 'auto' });
+          }
           if (hasRenderedOnce && appMain && typeof appMain.focus === 'function') {
             appMain.focus({ preventScroll: true });
           }
         }
       }
+      if (viewKey === 'chapter') revealActiveSidebarLink();
       hasRenderedOnce = true;
     }
 
@@ -1392,7 +1455,14 @@
       }
     });
 
-    global.addEventListener('scroll', updateReadingProgress, { passive: true });
+    global.addEventListener('scroll', () => {
+      updateReadingProgress();
+      recordScrollPosition();
+    }, { passive: true });
+
+    // Views render after the hash changes, so the browser cannot restore the offset itself
+    if ('scrollRestoration' in global.history) global.history.scrollRestoration = 'manual';
+    global.addEventListener('pagehide', persistScrollPositions);
 
     global.addEventListener('hashchange', renderRoute);
 

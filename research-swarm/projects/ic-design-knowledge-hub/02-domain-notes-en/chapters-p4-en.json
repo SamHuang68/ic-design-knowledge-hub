@@ -354,7 +354,7 @@
           "bestUseCase": "Clock meshes fit ultra-high-frequency CPU/GPU cores; mainstream SoC subsystems and low-power mobile chips favor H-tree spines with local balanced trees or pure CTS."
         },
         {
-          "option": "High Core Utilization (>75%) vs Conservative Utilization (60%-65%)",
+          "option": "High Core Utilization (70%-75%) vs Conservative Utilization (60%-65%)",
           "performance": "Higher density initially shortens average wirelength, but once routing congestion triggers detours, timing degrades sharply",
           "power": "Congestion forces extra buffers and longer detoured wires, elevating dynamic power",
           "area": "High utilization directly shrinks die size and lowers per-die manufacturing cost",
@@ -513,7 +513,7 @@
         {
           "title": "Unresolved Process Antenna Violations Degrading Wafer Yield and Early Reliability",
           "symptom": "LVS and functional verification pass, yet production wafers show elevated leakage currents or random logic failures with severe yield loss.",
-          "rootCause": "During plasma etching and stripping, long upper-metal wires connected to transistor gates accumulate free charge before diffusion paths are linked, punching through thin gate oxides and causing latent TDDB damage.",
+          "rootCause": "During plasma etching and stripping, long lower-metal wires connected to transistor gates accumulate free charge before the upper-metal link to the driver diffusion exists, punching through thin gate oxides and causing latent TDDB damage.",
           "prevention": "Prohibit arbitrary waivers on antenna violations; eliminate every violation cleanly via metal-layer hopping (breaking accumulated area on higher layers) or inserting reverse-biased antenna diodes near receiver gates."
         },
         {

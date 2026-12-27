@@ -539,7 +539,7 @@
         },
         {
           "title": "Self-Timed 追蹤迴路與真實陣列在極端 Corner 失配",
-          "symptom": "TT Corner 讀取正常，但 SS 低溫高壓或低壓 Corner 時感測放大器過早觸發而讀出錯誤資料。",
+          "symptom": "TT Corner 讀取正常，但 SS 低溫或低壓 Corner 時感測放大器過早觸發而讀出錯誤資料。",
           "rootCause": "Replica Bitline 僅模擬單一單元放電，未充分涵蓋真實大陣列中 6-sigma 最慢 Bitcell 的放電延遲與金屬線電阻變異。",
           "prevention": "在追蹤迴路中設計可程式化延遲微調（EMA / Extra Margin Adjustment）暫存器，並以最慢 6-sigma Bitcell 延遲作為自定時裕度基準。"
         },
@@ -1130,7 +1130,7 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "Kahng, A. B., et al., The OpenROAD Project: Toward Autonomous No-Human-in-the-Loop Hardware Design, IEEE Design & Test / DAC Proceedings."
+          "citation": "Ajayi, T., et al., Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project, Proc. 56th Annual Design Automation Conference (DAC), 2019."
         },
         {
           "tier": "E2",
