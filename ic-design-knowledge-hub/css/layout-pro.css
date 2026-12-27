@@ -1,0 +1,797 @@
+/* ==========================================================================
+ * IC Design Knowledge Hub v2.5.0 — Professional Layout Layer
+ * Loaded last. Root-cause fix for style drift: several markup classes emitted
+ * by home-view.js / app.js (hero, section headers, pillar cards, chapter head,
+ * sidebar rows) had no CSS rules, and nested containers doubled the gutters.
+ * This layer unifies one content edge, one type scale, and flat surfaces.
+ * ========================================================================== */
+
+:root {
+  --view-max: 1200px;
+  --gutter: 40px;
+  --toc-width: 220px;
+  --fs-body: 15px;
+  --fs-small: 13px;
+  --fs-h2: 21px;
+  --fs-h3: 16px;
+  --section-gap: 48px;
+}
+
+/* ---------- Shell: flat white reading surface, tinted navigation rail ---------- */
+.app-main {
+  background: var(--bg-surface);
+}
+
+.app-sidebar {
+  background: var(--bg-canvas);
+}
+
+.sidebar-top {
+  background: var(--bg-canvas);
+}
+
+.app-shell.is-sidebar-collapsed .app-sidebar {
+  width: 0;
+  overflow: hidden;
+}
+
+/* Sidebar rows: single-line, number column + ellipsis title */
+.side-pillar-group {
+  gap: 1px;
+}
+
+.side-pillar-head {
+  padding: 10px 10px 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.side-ch-link {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.side-ch-link:hover {
+  background: var(--bg-surface);
+}
+
+.side-ch-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.side-ch-link.is-active .side-ch-num {
+  color: var(--accent-primary);
+}
+
+.side-ch-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-ch-link.is-read::after {
+  display: none;
+}
+
+.side-ch-link.is-read .side-ch-num {
+  color: var(--accent-pass);
+}
+
+/* ---------- One content edge: container owns the gutter, children do not ---------- */
+.view-container {
+  max-width: var(--view-max);
+  padding: 32px var(--gutter) 64px;
+}
+
+.view-container .home-hero,
+.view-container .atlas-section,
+.view-container .pillar-directory-section,
+.view-container .chapter-page-grid {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.view-header {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+}
+
+/* Quiet meta label (kept for information, no longer shouted in caps) */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.view-title {
+  font-size: clamp(24px, 2.4vw, 30px);
+  letter-spacing: -0.015em;
+}
+
+.view-lead {
+  font-size: var(--fs-body);
+  max-width: 68ch;
+}
+
+/* Cards: border only, no shadow stacks */
+.flow-map-card,
+.atlas-card,
+.pillar-card,
+.tc-card,
+.calc-card,
+.stage-fig-card,
+.role-track-card,
+.snippet-card {
+  box-shadow: none;
+}
+
+/* ---------- Home: compact content-first opening ---------- */
+.home-atlas-container > section + section {
+  margin-top: var(--section-gap);
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 40px;
+  padding-top: 8px;
+  padding-bottom: 36px;
+  background: none;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: visible;
+}
+
+.home-hero::before,
+.home-hero::after {
+  display: none;
+}
+
+.home-hero-copy {
+  min-width: 0;
+}
+
+.home-hero-title {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 2.8vw, 34px);
+  line-height: 1.2;
+  max-width: 22ch;
+}
+
+.home-hero-subtitle {
+  margin: 0 0 22px;
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.home-hero-actions {
+  margin-bottom: 20px;
+}
+
+.home-hero-art {
+  min-width: 0;
+  max-width: 400px;
+  justify-self: end;
+  width: 100%;
+}
+
+.home-hero-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Coverage figures as quiet inline links, not boxed KPI chips */
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+}
+
+.kpi-pill {
+  border: 0;
+  background: none;
+  padding: 0 14px 0 0;
+  margin-right: 14px;
+  border-right: 1px solid var(--border-subtle);
+  font-family: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.kpi-pill:last-child {
+  border-right: 0;
+  margin-right: 0;
+}
+
+.kpi-pill:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Section headers shared by home bands */
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.section-title,
+.atlas-section-head h2,
+.stage-fig-section h2 {
+  margin: 0;
+  font-size: var(--fs-h2);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.section-subtitle,
+.stage-fig-sub {
+  margin: 6px 0 0;
+  max-width: 68ch;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.atlas-hint {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.atlas-section {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.flow-map-card {
+  padding: 16px;
+}
+
+/* Atlas toolbar: one tidy row of grouped controls */
+.atlas-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.atlas-inspector-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.atlas-inspector-label {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.atlas-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.atlas-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.atlas-pill:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.atlas-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.atlas-inspector-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.atlas-progress-text {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.atlas-progress-track {
+  width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.atlas-progress-fill {
+  height: 100%;
+  background: var(--accent-pass);
+}
+
+/* Stage strip: single scrollable row instead of a 3-row button wall */
+.stage-pill-strip {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.stage-pill-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Pillar directory: vertical chapter rows */
+.pillar-directory-section {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.pillar-directory-grid {
+  gap: 16px;
+}
+
+.pillar-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  gap: 14px;
+}
+
+.pillar-accent-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.pillar-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.pillar-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pillar-code-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+}
+
+.pillar-read-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pillar-card-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.pillar-card-sub {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.pillar-eda-badge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+.pillar-eda-label {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pillar-eda-tools {
+  color: var(--text-secondary);
+}
+
+.pillar-ch-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.pillar-ch-link {
+  display: grid;
+  grid-template-columns: 8px 44px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.pillar-ch-link:hover {
+  background: var(--bg-canvas);
+  color: var(--accent-primary);
+}
+
+.pillar-ch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  align-self: center;
+}
+
+.pillar-ch-dot.is-read {
+  background: var(--accent-pass);
+  border-color: var(--accent-pass);
+}
+
+.pillar-ch-num {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pillar-ch-title {
+  min-width: 0;
+}
+
+/* ---------- Chapter page: flat article, aligned header, quiet link row ---------- */
+.chapter-breadcrumb {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  margin-bottom: 16px;
+}
+
+.chapter-page-grid {
+  grid-template-columns: minmax(0, 1fr) var(--toc-width);
+  gap: 48px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.chapter-article {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.chapter-hero-head {
+  padding-bottom: 20px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chapter-head-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chapter-hero-head h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.chapter-sub-en {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.chapter-tagline {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  max-width: 68ch;
+}
+
+/* Cross-view links: text links separated by dividers, not a button wall */
+.chapter-cross-bar {
+  gap: 4px 0;
+  margin-top: 14px;
+}
+
+.chapter-cross-bar .btn-outline {
+  border: 0;
+  background: none;
+  padding: 0 14px 0 0;
+  margin-right: 14px;
+  border-right: 1px solid var(--border-subtle);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.chapter-cross-bar .btn-outline:last-child {
+  border-right: 0;
+  margin-right: 0;
+  color: var(--text-muted);
+}
+
+.chapter-cross-bar .btn-outline:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+}
+
+.chapter-section {
+  margin-top: 40px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.chapter-section h2,
+.chapter-section h3 {
+  margin: 0 0 16px;
+  padding-left: 0;
+  border-left: 0;
+  font-size: var(--fs-h2);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.chapter-article p,
+.chapter-article li {
+  font-size: var(--fs-body);
+}
+
+.flow-ol {
+  list-style: none;
+  padding-left: 0;
+  font-size: var(--fs-body);
+}
+
+.flow-ol li {
+  padding-left: 14px;
+  border-left: 2px solid var(--border-subtle);
+}
+
+.diagram-box {
+  border-radius: var(--radius-md);
+}
+
+.chapter-toc {
+  top: calc(var(--header-height) + 24px);
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--border-subtle);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.chapter-toc .toc-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.chapter-toc .toc-link {
+  display: block;
+  padding: 5px 0;
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.chapter-toc .toc-link:hover {
+  color: var(--accent-primary);
+}
+
+/* ---------- Toolchain & Calculators: cleaner visual hierarchy ---------- */
+.tc-card {
+  padding: 20px 22px;
+  border-color: var(--border-subtle);
+}
+
+.tc-card h3,
+.tc-card h4 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tc-golden-box {
+  background: var(--bg-canvas);
+  border-color: var(--border-subtle);
+  border-left: 3px solid var(--accent-pass);
+}
+
+.tc-vendor-cell {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.calc-card {
+  padding: 20px 22px;
+}
+
+.calc-grid {
+  gap: 20px;
+  align-items: start;
+}
+
+.calc-chart-box {
+  padding: 12px 14px;
+}
+
+/* ---------- Header: one compact line on desktop ---------- */
+.nav-route-link {
+  font-size: 14px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1200px) {
+  :root {
+    --gutter: 28px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .chapter-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-sidebar {
+    transform: translateX(-105%);
+    visibility: hidden;
+    background: var(--bg-surface);
+  }
+
+  .app-shell.is-drawer-open .app-sidebar {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .app-header {
+    padding: 8px 14px;
+  }
+
+  .header-nav {
+    padding-top: 4px;
+  }
+
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .home-hero-art {
+    justify-self: start;
+    max-width: 360px;
+  }
+
+  .atlas-inspector-progress {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+    --fs-h2: 19px;
+  }
+
+  .view-container {
+    padding-top: 20px;
+  }
+
+  .brand-mark {
+    display: none;
+  }
+
+  .brand-name {
+    max-width: 120px;
+  }
+
+  .header-controls {
+    gap: 6px;
+  }
+
+  .home-hero-art {
+    display: none;
+  }
+
+  .home-hero-title {
+    font-size: 26px;
+  }
+
+  .atlas-inspector-group {
+    flex-wrap: wrap;
+  }
+
+  .chapter-cross-bar .btn-outline {
+    font-size: var(--fs-small);
+  }
+}

@@ -340,7 +340,7 @@
           <rect x="${x}" y="${startY}" width="${boxW}" height="${boxH}" rx="7" fill="#FFFFFF" stroke="${accent}" stroke-width="1.3" />
           <path d="M ${x + 7} ${startY} H ${x + boxW - 7} Q ${x + boxW} ${startY} ${x + boxW} ${startY + 7} V ${startY + 20} H ${x} V ${startY + 7} Q ${x} ${startY} ${x + 7} ${startY} Z" fill="${accentSoft}" />
           <text x="${x + 8}" y="${startY + 13.5}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="${accent}">${esc(code)}</text>
-          <text x="${x + boxW - 8}" y="${startY + 13.5}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="600" fill="#526071">${isLast ? (isEn ? 'TO BE' : '交接後端') : ''}</text>
+          <text x="${x + boxW - 8}" y="${startY + 13.5}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="700" fill="#165B3E">${isLast ? '→ BE' : ''}</text>
           <text x="${x + 8}" y="${startY + 36}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">${esc(lines[0])}</text>
           ${lines[1] ? `<text x="${x + 8}" y="${startY + 50}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">${esc(lines[1])}</text>` : ''}
           <line x1="${x + 7}" y1="${startY + 59}" x2="${x + boxW - 7}" y2="${startY + 59}" stroke="#D8E0EA" stroke-width="1" />
@@ -352,13 +352,13 @@
 
     return `
       <div class="tc-visual-banner">
-        <svg viewBox="0 0 1012 138" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
+        <svg viewBox="0 0 1012 148" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
           <defs>
             <marker id="tc-fe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81" />
             </marker>
           </defs>
-          <rect x="0" y="0" width="1012" height="138" rx="8" fill="#FFFFFF" />
+          <rect x="0" y="0" width="1012" height="148" rx="8" fill="#FFFFFF" />
           <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
           <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#0F4C81">${esc(headerMeta)}</text>
           ${nodesSvg}
