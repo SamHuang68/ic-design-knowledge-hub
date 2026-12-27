@@ -95,7 +95,7 @@
       presets: [
         {
           id: 'sta-3nm-mobile',
-          label: { zh: '3nm 旗艦手機 3.2GHz（緊繃）', en: '3nm Mobile 3.2GHz (Tight)' },
+          label: { zh: '3nm 旗艦手機 3.2GHz（緊繃）', en: '3nm Flagship Mobile 3.2GHz (Tight)' },
           values: { tClk: 0.312, tCq: 0.032, tComb: 0.235, tSetup: 0.022, tHold: 0.012, tSkew: 0.01, tUncert: 0.025 },
         },
         {
@@ -172,8 +172,8 @@
         const arrLabel = isEn ? 'Arrival' : '到達時間';
         const holdLabel = isEn ? 'Hold Margin' : 'Hold 裕度';
         const badgeText = setupPass
-          ? (isEn ? `Slack +${setupSlack.toFixed(3)} ns` : `Setup 裕度 +${setupSlack.toFixed(3)} ns`)
-          : (isEn ? `Violation ${setupSlack.toFixed(3)} ns` : `Setup 違規 ${setupSlack.toFixed(3)} ns`);
+          ? (isEn ? `Setup Slack +${setupSlack.toFixed(3)} ns` : `Setup 裕度 +${setupSlack.toFixed(3)} ns`)
+          : (isEn ? `Setup Slack ${setupSlack.toFixed(3)} ns` : `Setup 違規 ${setupSlack.toFixed(3)} ns`);
         const holdBadgeText = `${holdPass ? '+' : ''}${holdSlack.toFixed(3)} ns ${holdPass ? 'PASS' : 'FAIL'}`;
 
         // Slack / violation visual region on Arrival row
@@ -264,7 +264,7 @@
         },
         {
           id: 'pwr-7nm-npu',
-          label: { zh: '7nm 邊緣 AI NPU (0.85V)', en: '7nm Edge NPU (0.85V)' },
+          label: { zh: '7nm 邊緣 AI NPU (0.85V)', en: '7nm Edge AI NPU (0.85V)' },
           values: { alpha: 0.35, capNf: 16.0, vdd: 0.85, freqGhz: 1.5, ileakMa: 420 },
         },
         {
@@ -545,8 +545,8 @@
       relatedChapters: ['ch19'],
       name: { zh: 'ADC ENOB 與動態範圍', en: 'ADC ENOB & Dynamic Range' },
       desc: {
-        zh: '依理想量化雜訊 SNR = 6.02N + 1.76 dB 與實測 SINAD 換算有效位元數（ENOB）及最小可解析電壓（LSB）。',
-        en: 'Convert ideal quantization SNR = 6.02N + 1.76 dB and measured SINAD into Effective Number of Bits (ENOB) and 1 LSB voltage.',
+        zh: '由實測 SINAD 換算有效位元數 ENOB = (SINAD − 1.76) / 6.02，與理想量化 SNR = 6.02N + 1.76 dB 對照，並以 V_FS / 2^N 計算 1 LSB 電壓。',
+        en: 'Convert measured SINAD into Effective Number of Bits, ENOB = (SINAD − 1.76) / 6.02, compare it with the ideal quantization SNR = 6.02N + 1.76 dB, and compute the 1 LSB voltage as V_FS / 2^N.',
       },
       fields: [
         { key: 'bits', label: { zh: '標稱解析度 N (Bits)', en: 'Nominal Resolution N (Bits)' }, value: 12, step: 1, min: 1, max: 32, integer: true },
@@ -566,7 +566,7 @@
         },
         {
           id: 'adc-8b-flash',
-          label: { zh: '8-bit 高速 Flash ADC', en: '8-bit High-Speed Flash' },
+          label: { zh: '8-bit 高速 Flash ADC', en: '8-bit High-Speed Flash ADC' },
           values: { bits: 8, sinad: 44.5, vref: 0.9 },
         },
       ],
@@ -710,12 +710,12 @@
         },
         {
           id: 'yield-mobile-soc',
-          label: { zh: '旗艦手機 SoC (120mm²)', en: 'Mobile SoC (120mm²)' },
+          label: { zh: '旗艦手機 SoC (120mm²)', en: 'Flagship Mobile SoC (120mm²)' },
           values: { waferMm: 300, dieAreaMm2: 120, d0: 0.12 },
         },
         {
           id: 'yield-pmic-sensor',
-          label: { zh: 'PMIC／感測器小晶粒 (12mm²)', en: 'PMIC / Sensor Die (12mm²)' },
+          label: { zh: 'PMIC／感測器小晶粒 (12mm²)', en: 'PMIC / Sensor Small Die (12mm²)' },
           values: { waferMm: 200, dieAreaMm2: 12, d0: 0.18 },
         },
       ],

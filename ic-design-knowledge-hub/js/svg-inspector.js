@@ -36,6 +36,7 @@
       scrollTable: '表格',
       scrollHint: '（可用左右方向鍵捲動）',
       inspectBtn: '放大檢視',
+      nameSep: '：',
       inspectTitle: '全螢幕檢視並縮放此工程圖解',
       defaultTitle: '工程圖解檢視器',
       zoomIn: '放大 (+)',
@@ -49,6 +50,7 @@
       scrollTable: 'Table',
       scrollHint: ' (scroll with the Left and Right arrow keys)',
       inspectBtn: 'Inspect',
+      nameSep: ': ',
       inspectTitle: 'Open full-screen zoomable diagram inspector',
       defaultTitle: 'Engineering Diagram Inspector',
       zoomIn: 'Zoom in (+)',
@@ -474,10 +476,13 @@
         });
         wrap.insertBefore(btn, wrap.firstChild);
       }
+      // Starts with the visible text, so voice control finds it, then says which diagram opens
+      const diagramName = (svg.getAttribute('aria-label') || '').trim();
+      const btnName = diagramName ? `${labels.inspectBtn}${labels.nameSep}${diagramName}` : labels.inspectBtn;
       // Rewriting an unchanged button would trigger the page observer again on every frame
-      if (btn.title === labels.inspectTitle) return;
+      if (btn.title === labels.inspectTitle && btn.getAttribute('aria-label') === btnName) return;
       btn.title = labels.inspectTitle;
-      btn.setAttribute('aria-label', labels.inspectTitle);
+      btn.setAttribute('aria-label', btnName);
       btn.innerHTML =
         '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
         '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>' +
