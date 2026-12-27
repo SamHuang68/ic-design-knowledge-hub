@@ -556,7 +556,7 @@
       el.classList.remove('is-highlighted');
     });
     card.classList.add('is-highlighted');
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
     global.setTimeout(() => {
       card.classList.remove('is-highlighted');
     }, 1800);

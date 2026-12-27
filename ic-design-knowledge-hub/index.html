@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.14.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.15.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IC Design Knowledge Hub | 積體電路設計工程知識中心</title>
-  <meta name="description" content="IC Design Knowledge Hub v2.14.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform with 24 unique zoomable SVGs, 24 aligned industry EDA snippets, 12 silicon debug case studies, 10 stage example figures, 18-gate Tape-Out Signoff Checklist, EDA Tool Chain with vendor and node filters, 5 preset calculators, and 72 glossary terms.">
+  <meta name="description" content="IC Design Knowledge Hub v2.15.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform with 24 unique zoomable SVGs, 24 aligned industry EDA snippets, 12 silicon debug case studies, 10 stage example figures, 18-gate Tape-Out Signoff Checklist, EDA Tool Chain with vendor and node filters, 5 preset calculators, and 72 glossary terms.">
   <link rel="stylesheet" href="./css/design-system.css">
   <link rel="stylesheet" href="./css/views.css">
   <link rel="stylesheet" href="./css/layout-pro.css">
@@ -17,7 +17,7 @@
 
   <header class="app-header">
     <div class="header-left">
-      <button type="button" class="icon-btn" id="sidebar-toggle-btn" aria-label="Toggle chapter directory" aria-expanded="true" aria-controls="app-sidebar">
+      <button type="button" class="icon-btn" id="sidebar-toggle-btn" aria-label="切換章節目錄" data-i18n-aria="aria_sidebar_toggle" aria-expanded="true" aria-controls="app-sidebar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <a href="#home" class="brand-link" data-route="home">
@@ -29,11 +29,11 @@
           </svg>
         </span>
         <span class="brand-name">IC Design Knowledge Hub</span>
-        <span class="version-pill tabular-nums">v2.13</span>
+        <span class="version-pill tabular-nums">v2.15</span>
       </a>
     </div>
 
-    <nav class="header-nav" aria-label="Primary navigation">
+    <nav class="header-nav" aria-label="主要導覽" data-i18n-aria="aria_primary_nav">
       <a href="#home" class="nav-route-link" data-nav-route="home" data-i18n="nav_home">全景首頁</a>
       <a href="#figures" class="nav-route-link" data-nav-route="figures" data-i18n="nav_figures">階段範例圖</a>
       <a href="#ch01" class="nav-route-link" data-nav-route="chapter" data-i18n="nav_chapters">24 章圖譜</a>
@@ -43,18 +43,18 @@
     </nav>
 
     <div class="header-controls">
-      <button type="button" class="search-trigger" id="global-search-btn" aria-label="Open global search">
+      <button type="button" class="search-trigger" id="global-search-btn" aria-label="開啟全域搜尋" data-i18n-aria="aria_search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         <span data-i18n="search_btn">搜尋</span>
         <kbd>Ctrl K</kbd>
       </button>
 
-      <div class="segmented-toggle" role="group" aria-label="Theme switch">
+      <div class="segmented-toggle" role="group" aria-label="主題切換" data-i18n-aria="aria_theme">
         <button type="button" class="seg-btn" data-theme-btn="light" aria-pressed="true" data-i18n="theme_light">亮色</button>
         <button type="button" class="seg-btn" data-theme-btn="litho-amber" aria-pressed="false" data-i18n="theme_amber">黃光</button>
       </div>
 
-      <div class="segmented-toggle" role="group" aria-label="Language switch">
+      <div class="segmented-toggle" role="group" aria-label="語言切換" data-i18n-aria="aria_lang">
         <button type="button" class="seg-btn" data-lang-btn="zh" aria-pressed="true">繁中</button>
         <button type="button" class="seg-btn" data-lang-btn="en" aria-pressed="false">EN</button>
       </div>
@@ -63,7 +63,7 @@
 
   <div class="app-shell" id="app-shell">
     <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
-    <aside class="app-sidebar" id="app-sidebar" aria-label="Chapter directory">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="章節目錄" data-i18n-aria="aria_sidebar">
       <div class="sidebar-top">
         <span class="sidebar-title" data-i18n="sidebar_title">6 大支柱 · 24 章目錄</span>
         <span class="badge badge-e1 tabular-nums" id="sidebar-progress">0 / 24</span>
@@ -127,12 +127,12 @@
             <p class="view-lead" data-i18n="glossary_lead">統一跨支柱中英術語口徑並標註 E1–E3 證據等級；工程自檢題庫預設收合於下方。</p>
           </div>
           <div class="glossary-toolbar">
-            <div id="glossary-pillar-filter" class="filter-bar" role="group"></div>
-            <input id="glossary-search" class="search-inline-input" type="search" placeholder="搜尋中英術語、縮寫或定義...">
+            <div id="glossary-pillar-filter" class="filter-bar" role="group" aria-label="依支柱與證據等級篩選術語" data-i18n-aria="aria_gloss_filter"></div>
+            <input id="glossary-search" class="search-inline-input" type="search" aria-label="搜尋術語表" data-i18n-aria="aria_gloss_search" placeholder="搜尋中英術語、縮寫或定義...">
           </div>
           <div id="glossary-status-bar" class="glossary-status-bar" aria-live="polite"></div>
           <div class="table-wrap">
-            <table class="data-table" aria-label="IC Design bilingual glossary">
+            <table class="data-table" aria-label="IC 設計雙語術語表" data-i18n-aria="aria_gloss_table">
               <thead>
                 <tr>
                   <th data-i18n="th_term">英文術語 / 縮寫</th>
@@ -163,7 +163,7 @@
       </section>
 
       <footer class="app-footer">
-        <span data-i18n="footer_left">IC Design Knowledge Hub v2.14.0 · Silicon Engineering Knowledge Platform</span>
+        <span data-i18n="footer_left">IC Design Knowledge Hub v2.15.0 · Silicon Engineering Knowledge Platform</span>
         <span data-i18n="footer_right">Cleanroom Light &amp; 500nm Litho Amber · Bilingual ZH/EN · 100% Offline</span>
       </footer>
     </main>

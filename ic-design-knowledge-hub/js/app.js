@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.14.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.15.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -66,6 +66,16 @@
       next_ch: '下一章',
       correct_prefix: '正確：',
       explain_prefix: '答錯，解析：',
+      aria_sidebar_toggle: '切換章節目錄',
+      aria_primary_nav: '主要導覽',
+      aria_search: '開啟全域搜尋',
+      aria_theme: '主題切換',
+      aria_lang: '語言切換',
+      aria_sidebar: '章節目錄',
+      aria_gloss_search: '搜尋術語表',
+      aria_gloss_filter: '依支柱與證據等級篩選術語',
+      aria_gloss_table: 'IC 設計雙語術語表',
+      aria_breadcrumb: '頁面路徑',
     },
     en: {
       page_title: 'IC Design Knowledge Hub | Silicon Engineering Knowledge Platform',
@@ -98,7 +108,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.14.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.15.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -122,6 +132,16 @@
       next_ch: 'Next Chapter',
       correct_prefix: 'Correct: ',
       explain_prefix: 'Incorrect. Explanation: ',
+      aria_sidebar_toggle: 'Toggle chapter directory',
+      aria_primary_nav: 'Primary navigation',
+      aria_search: 'Open global search',
+      aria_theme: 'Theme switch',
+      aria_lang: 'Language switch',
+      aria_sidebar: 'Chapter directory',
+      aria_gloss_search: 'Search glossary',
+      aria_gloss_filter: 'Filter terms by pillar and evidence tier',
+      aria_gloss_table: 'IC Design bilingual glossary',
+      aria_breadcrumb: 'Breadcrumb',
     },
   };
 
@@ -261,6 +281,16 @@
       glossary: document.getElementById('view-glossary'),
     };
 
+    /** Smooth scrolling unless the user prefers reduced motion. */
+    function scrollBehaviorPref() {
+      return global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    }
+
+    /** Must match the `max-width: 1024px` drawer breakpoint in the stylesheets. */
+    function isDrawerLayout() {
+      return global.matchMedia('(max-width: 1024px)').matches;
+    }
+
     function persistRead() {
       try { global.localStorage.setItem('ic_hub_read_chapters', JSON.stringify(Array.from(readSet))); } catch (e) {}
     }
@@ -284,6 +314,10 @@
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-aria');
+        if (dict[key]) el.setAttribute('aria-label', dict[key]);
       });
       document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
@@ -546,7 +580,7 @@
 
       views.chapter.innerHTML = `
         <div class="view-container">
-          <nav class="chapter-breadcrumb" aria-label="Breadcrumb">
+          <nav class="chapter-breadcrumb" aria-label="${esc(dict.aria_breadcrumb)}">
             <a href="#home">${esc(dict.bc_home)}</a>
             <span>/</span>
             <a href="#home?pillar=${esc(ch.pillar)}">${esc(pillarName)}</a>
@@ -634,7 +668,7 @@
               </footer>
             </article>
 
-            <aside class="chapter-toc" aria-label="On this page">
+            <aside class="chapter-toc" aria-label="${esc(dict.toc_title)}">
               <div class="toc-title">${esc(dict.toc_title)}</div>
               <a href="#ch-sec-diagram" class="toc-link">${esc(dict.sec_diagram)}</a>
               <a href="#ch-sec-ipo" class="toc-link">${esc(dict.sec_ipo)}</a>
@@ -692,7 +726,7 @@
         link.addEventListener('click', (ev) => {
           ev.preventDefault();
           const target = document.getElementById(link.getAttribute('href').slice(1));
-          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (target) target.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
         });
       });
 
@@ -870,6 +904,7 @@
         global.history.replaceState(null, '', '#glossary');
       }
       renderGlossaryView();
+      restoreFocus('[data-gpillar="all"]'); // The reset button itself is gone after re-render
     }
 
     function syncGlossaryHash() {
@@ -960,7 +995,7 @@
       if (meta && meta.scrollToId && route !== 'toolchain' && route !== 'figures' && meta.scrollToId !== 'signoff-checklist-drawer' && !isChapterSec) {
         setTimeout(() => {
           const el = document.getElementById(meta.scrollToId);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (el) el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
         }, 70);
       }
     }
@@ -1073,7 +1108,7 @@
                 && global.IcSignoffChecklist && typeof global.IcSignoffChecklist.focusChapterGates === 'function') {
                 global.IcSignoffChecklist.focusChapterGates(chParam);
               } else {
-                drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                drawer.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
               }
             }
           }, 60);
@@ -1103,7 +1138,7 @@
               global.IcStageFigures.focusStage(stageParam);
             } else {
               const el = document.getElementById(`stage-fig-card-${stageParam}`);
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              if (el) el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
             }
           }, 60);
         }
@@ -1115,7 +1150,7 @@
           const targetId = secParam === 'snippet' ? 'ch-sec-snippet' : 'ch-sec-case';
           setTimeout(() => {
             const el = document.getElementById(targetId);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (el) el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
           }, 60);
         }
       } else if (viewKey === 'toolchain' && global.IcToolchain) {
@@ -1163,7 +1198,7 @@
         renderQuiz();
       }
 
-      if (global.innerWidth < 1024) {
+      if (isDrawerLayout()) {
         appShell.classList.remove('is-drawer-open');
         sidebarBtn.setAttribute('aria-expanded', 'false');
       }
@@ -1193,7 +1228,7 @@
     }
 
     sidebarBtn.addEventListener('click', () => {
-      if (global.innerWidth < 1024) {
+      if (isDrawerLayout()) {
         const opened = appShell.classList.toggle('is-drawer-open');
         sidebarBtn.setAttribute('aria-expanded', String(opened));
       } else {
@@ -1298,6 +1333,8 @@
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
       if (document.querySelector('dialog[open]')) return;
+      // Leave browser shortcuts such as Cmd+[ alone; Ctrl+Alt is AltGr, which types brackets
+      if (ev.metaKey || (ev.ctrlKey && !ev.altKey)) return;
       if (currentRoute.startsWith('ch')) {
         const idx = chapters.findIndex((c) => c.id === currentRoute);
         if (ev.key === '[' && idx > 0) navigate(chapters[idx - 1].id);
@@ -1309,7 +1346,7 @@
 
     global.addEventListener('hashchange', renderRoute);
 
-    if (global.innerWidth < 1024) {
+    if (isDrawerLayout()) {
       sidebarBtn.setAttribute('aria-expanded', 'false');
     }
     applyTheme();

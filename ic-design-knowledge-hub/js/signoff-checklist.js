@@ -28,11 +28,11 @@
     { id: 'sg-10', phase: 'phys', ch: 'ch15', tool: 'Fusion Compiler / Innovus', zh: 'P&R 繞線零 Open / Short，Antenna Ratio 與 Double-Via 覆蓋達標', en: 'Post-Route Zero Opens/Shorts, Antenna Clean & Redundant Via Rate Met' },
     { id: 'sg-11', phase: 'phys', ch: 'ch16', tool: 'Siemens Calibre DRC', zh: 'Foundry Golden Calibre DRC / DFM / Metal Density 規則簽核通過', en: 'Foundry Golden Calibre DRC / DFM / CMP Metal Density Signoff Clean' },
     { id: 'sg-12', phase: 'phys', ch: 'ch16', tool: 'Siemens Calibre LVS', zh: 'Calibre LVS 網表與佈局 100% 匹配（含 ERC 與 Soft-Connect 檢查）', en: 'Calibre LVS Schematic-vs-Layout 100% Match (ERC & Soft-Connect Clean)' },
-    { id: 'sg-13', phase: 'phys', ch: 'ch16', tool: 'RedHawk-SC / Voltus', zh: '靜態與動態 IR Drop 低於簽核上限（典型 <3–5% VDD）且 EM 零違規', en: 'Static & Dynamic IR Drop Within Budget (<3-5% VDD) & Zero EM Violations' },
+    { id: 'sg-13', phase: 'phys', ch: 'ch16', tool: 'RedHawk-SC / Voltus', zh: '靜態（典型 <3–5% VDD）與動態（典型 <10% VDD）IR Drop 低於專案簽核上限且 EM 零違規', en: 'Static (typ. <3-5% VDD) & Dynamic (typ. <10% VDD) IR Drop Within Project Budget & Zero EM Violations' },
     { id: 'sg-14', phase: 'phys', ch: 'ch15', tool: 'Conformal LEC (Post-ECO)', zh: 'Post-Route / Metal-Only ECO 變更完成 Gate-to-Gate LEC 與 STA 重簽', en: 'Post-Route / Metal-Only ECO Verified by Gate-to-Gate LEC & STA Re-Signoff' },
     // Analog, Memory, Packaging & Test
-    { id: 'sg-15', phase: 'pkg', ch: 'ch17', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT + Monte Carlo Corners' },
-    { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Calibre / SRAM Compiler', zh: 'SRAM 陣列 MBIST 修復（BIRA）與 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST/BIRA Redundancy & Read/Write Corner Margins Verified' },
+    { id: 'sg-15', phase: 'pkg', ch: 'ch17', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT Corners + Monte Carlo Variation (±3σ/6σ)' },
+    { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Calibre / SRAM Compiler', zh: 'SRAM 陣列 MBIST 冗餘分析與修復（BIRA／BISR）及 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST Redundancy Analysis & Repair (BIRA/BISR) and Read/Write Corner Margins Verified' },
     { id: 'sg-17', phase: 'pkg', ch: 'ch21', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號完整性、Die-to-Die Skew 與電熱翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew & Electro-Thermal Signoff Clean' },
     { id: 'sg-18', phase: 'pkg', ch: 'ch22', tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors Delivered' },
   ];
@@ -47,6 +47,7 @@
       phasePhys: '實體與電源 (PV/EM)',
       phasePkg: '類比／封裝／量產',
       doneLabel: '已通過',
+      openChapter: '開啟對應章節',
     },
     en: {
       summaryTitle: 'Tape-Out Signoff Readiness Checklist (18 Mandatory Industry Gates — Click to Expand)',
@@ -57,6 +58,7 @@
       phasePhys: 'Physical & Power',
       phasePkg: 'AMS / Package / ATE',
       doneLabel: 'Cleared',
+      openChapter: 'open chapter guide',
     },
   };
 
@@ -122,13 +124,13 @@
       const pm = phaseMeta[g.phase] || phaseMeta.fe;
       return `
         <label class="sg-item ${isChecked ? 'is-checked' : ''}" data-sg-row="${esc(g.id)}" data-gate-ch="${esc(g.ch)}">
-          <input type="checkbox" class="sg-checkbox" data-sg-id="${esc(g.id)}" ${isChecked ? 'checked' : ''}>
+          <input type="checkbox" class="sg-checkbox" data-sg-id="${esc(g.id)}" aria-labelledby="sg-text-${esc(g.id)}" ${isChecked ? 'checked' : ''}>
           <span class="sg-body">
-            <span class="sg-text">${esc(isEn ? g.en : g.zh)}</span>
+            <span class="sg-text" id="sg-text-${esc(g.id)}">${esc(isEn ? g.en : g.zh)}</span>
             <span class="sg-meta">
               <span class="badge ${pm.cls}">${esc(pm.label)}</span>
               <span class="sg-tool">${esc(g.tool)}</span>
-              <button type="button" class="sg-ch-link" data-sg-ch="${esc(g.ch)}">${esc(g.ch.toUpperCase())}</button>
+              <button type="button" class="sg-ch-link" data-sg-ch="${esc(g.ch)}" aria-label="${esc(`${g.ch.toUpperCase()} ${t.openChapter}`)}">${esc(g.ch.toUpperCase())}</button>
             </span>
           </span>
         </label>
@@ -186,6 +188,9 @@
       resetBtn.addEventListener('click', () => {
         saveChecked(new Set());
         mount(container, lang, onOpenChapter);
+        // Re-mounting replaces this button; hand keyboard focus to its successor
+        const nextReset = container.querySelector('#sg-reset-btn');
+        if (nextReset) nextReset.focus({ preventScroll: true });
       });
     }
   }
@@ -220,11 +225,11 @@
     });
     const matches = Array.from(document.querySelectorAll(`.sg-item[data-gate-ch="${chId}"]`));
     if (!matches.length) {
-      if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (drawer) drawer.scrollIntoView({ behavior: (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
       return;
     }
     matches.forEach((row) => row.classList.add('is-highlighted'));
-    matches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    matches[0].scrollIntoView({ behavior: (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
     global.setTimeout(() => {
       matches.forEach((row) => row.classList.remove('is-highlighted'));
     }, 2600);

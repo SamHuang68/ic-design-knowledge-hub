@@ -473,7 +473,7 @@
       if (shouldScrollPill) {
         const activePill = container.querySelector('.stage-pill-btn[aria-selected="true"]');
         if (activePill && typeof activePill.scrollIntoView === 'function') {
-          activePill.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+          activePill.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), inline: 'nearest', block: 'nearest' });
         }
       }
 
@@ -655,7 +655,7 @@
       card.classList.remove('is-highlighted');
     });
     el.classList.add('is-highlighted');
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
     global.setTimeout(() => {
       el.classList.remove('is-highlighted');
     }, 1800);

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.14.0",
+  "version": "2.15.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T09:12:18.215Z",
+  "generatedUtc": "2026-12-27T09:20:16.467Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -1570,7 +1570,7 @@
         {
           "title": "違反 AXI 通道依賴規則導致系統死結（Deadlock）",
           "symptom": "系統在低負載測試正常，但在多 Master 併發背壓時隨機卡死，匯流排 Valid 拉高但 Ready 永久不回應。",
-          "rootCause": "Master 端將 ARVALID 或 AWVALID 的輸出依賴於對端 RREADY/WREADY，或 Slave 端在收到 WVALID 前拒絕回覆 AWREADY，構成跨通道循環等待，違反 AMBA AXI 協議依賴規範。",
+          "rootCause": "Master 端等待 Slave 的 ARREADY/AWREADY/WREADY 後才拉高對應的 VALID，或等 AWREADY 後才送出 WVALID，違反 AMBA AXI 協議依賴規範；而規範允許 Slave 先等到 AWVALID 與 WVALID 才拉高 AWREADY，兩者相遇即構成循環等待。",
           "prevention": "嚴格遵守 AMBA 規範（Master 不可等待 READY 才拉高 VALID；寫入回應 BVALID 必須於 AW 與最後一筆 W 皆完成後才發出），並於驗證環境掛載標準 Protocol Checker 與 Formal Assertion。"
         },
         {
@@ -1713,7 +1713,7 @@
           {
             "title": "Violating AXI Channel Dependency Rules Causing System Deadlock",
             "symptom": "Light-load tests pass, but concurrent multi-master backpressure causes random hangs where VALID stays asserted while READY never responds.",
-            "rootCause": "An initiator gates ARVALID or AWVALID on downstream RREADY/WREADY, or a subordinate waits for WVALID before asserting AWREADY, creating a cyclic cross-channel dependency forbidden by AMBA AXI.",
+            "rootCause": "An initiator waits for the subordinate's ARREADY/AWREADY/WREADY before asserting the corresponding VALID, or withholds WVALID until AWREADY arrives, which AMBA AXI forbids. Because a subordinate is allowed to wait for both AWVALID and WVALID before asserting AWREADY, the two sides then wait on each other forever.",
             "prevention": "Strictly obey AMBA dependency rules (initiators must never wait for READY to assert VALID; write response BVALID must wait until both AW and WLAST complete) and bind standard protocol checkers and formal assertions in verification."
           },
           {
@@ -2866,7 +2866,7 @@
         },
         {
           "heading": "多層次低功耗技術協同：ICG、DVFS 與 MTCMOS Power Gating",
-          "explanation": "面對動態與靜態功耗需採取分層治理：對於短暫閒置（數個至數十個週期），使用積體時脈閘控單元（ICG，內建負緣鎖存器防毛刺）切斷正反器時脈，幾乎無喚醒延遲且可省去大量時脈樹動態功耗；對於中長期不同負載需求，透過 DVFS 同步調降工作電壓與頻率，利用電壓平方與頻率乘積的近立方律大幅節能；對於長時間休眠（毫秒級以上），則須啟用 MTCMOS 電源閘控（Header/Footer Power Switch）徹底切斷區塊供電以消除漏電，並於跨電源域邊界插入隔離單元（Isolation Cell）、電位轉換器（Level Shifter）與狀態保留正反器（Retention FF）。"
+          "explanation": "面對動態與靜態功耗需採取分層治理：對於短暫閒置（數個至數十個週期），使用積體時脈閘控單元（ICG，內建低準位透通鎖存器防毛刺）切斷正反器時脈，幾乎無喚醒延遲且可省去大量時脈樹動態功耗；對於中長期不同負載需求，透過 DVFS 同步調降工作電壓與頻率，利用電壓平方與頻率乘積的近立方律大幅節能；對於長時間休眠（毫秒級以上），則須啟用 MTCMOS 電源閘控（Header/Footer Power Switch）徹底切斷區塊供電以消除漏電，並於跨電源域邊界插入隔離單元（Isolation Cell）、電位轉換器（Level Shifter）與狀態保留正反器（Retention FF）。"
         },
         {
           "heading": "IEEE 1801 UPF 電源意圖驅動之全流程一致性",
@@ -3009,7 +3009,7 @@
           },
           {
             "heading": "Layered Low-Power Synergy: ICG, DVFS, and MTCMOS Power Gating",
-            "explanation": "Effective power management deploys techniques matched to idle duration: for brief idle intervals (cycles to tens of cycles), Integrated Clock Gating (ICG) cells with built-in negative-edge latches cleanly gate flop clocks with near-zero wake latency; for medium-to-long workload shifts, DVFS scales voltage and frequency jointly to capture cubic dynamic-power savings; for extended sleep (milliseconds and beyond), MTCMOS power gating (header/footer switches) disconnects supply rails to eliminate leakage, protected by boundary isolation cells, level shifters, and state-retention flip-flops."
+            "explanation": "Effective power management deploys techniques matched to idle duration: for brief idle intervals (cycles to tens of cycles), Integrated Clock Gating (ICG) cells with built-in active-low (transparent-low) latches cleanly gate flop clocks with near-zero wake latency; for medium-to-long workload shifts, DVFS scales voltage and frequency jointly to capture cubic dynamic-power savings; for extended sleep (milliseconds and beyond), MTCMOS power gating (header/footer switches) disconnects supply rails to eliminate leakage, protected by boundary isolation cells, level shifters, and state-retention flip-flops."
           },
           {
             "heading": "IEEE 1801 UPF Power-Intent Consistency Across the Full Flow",
@@ -4640,7 +4640,7 @@
         {
           "title": "漏設異步時脈群組或誤設 Clock Uncertainty 造成假性違規與漏檢",
           "symptom": "不同異步時脈域之間報出成千上萬條無意義的極小週期 Setup 違規，或者在正式 Signoff 遺漏 PLL Jitter 與電源壓降導致的時脈不確定度。",
-          "rootCause": "未透過 set_clock_groups -asynchronous 正確區隔異步時脈（並針對 CDC 路徑施加 set_max_delay -datapath_only），或於 Post-CTS 階段忘記將 Pre-CTS 的 Skew 估計量自 Uncertainty 中移除，僅保留 Jitter 與 Margin。",
+          "rootCause": "未替異步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -datapath_only，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段忘記將 Pre-CTS 的 Skew 估計量自 Uncertainty 中移除，僅保留 Jitter 與 Margin。",
           "prevention": "建立標準化的 Pre-CTS 與 Post-CTS SDC 切換檢查清單，將 PLL Jitter、SI/IR Drop Margin 與異步 CDC Datapath 約束分別參數化管理並納入自動化審查。"
         }
       ],
@@ -4785,7 +4785,7 @@
           {
             "title": "Missing Asynchronous Clock Groups or Stale Clock Uncertainty Settings",
             "symptom": "Thousands of false, ultra-tight setup violations appear between asynchronous clock domains, or official signoff misses PLL jitter and IR-drop-induced clock uncertainty.",
-            "rootCause": "Omitting set_clock_groups -asynchronous (paired with set_max_delay -datapath_only on CDC paths), or forgetting to strip pre-CTS skew estimates from uncertainty after CTS while retaining jitter and margin.",
+            "rootCause": "Missing the right asynchronous exception (set_clock_groups -asynchronous where skew needs no bound, or set_max_delay -datapath_only on Gray-code/MCP CDC paths; never stack both on the same clock pair, because clock groups take precedence and void the max-delay bound), or forgetting to strip pre-CTS skew estimates from uncertainty after CTS while retaining jitter and margin.",
             "prevention": "Maintain standardized pre-CTS and post-CTS SDC transition checklists, parameterizing PLL jitter, SI/IR-drop margins, and asynchronous CDC datapath constraints under automated constraint audits."
           }
         ],
@@ -6568,7 +6568,7 @@
         },
         {
           "heading": "UCIe 開放標準與跨晶片系統級協同設計",
-          "explanation": "為避免各家小晶片互連協議碎片化，UCIe（Universal Chiplet Interconnect Express）定義了標準化的 Die-to-Die 分層架構：最底層實體層（PHY）區分對應有機基板的 Standard Package 與對應矽中介層/矽橋的 Advanced Package，提供明確的海岸線頻寬密度（Shoreline Bandwidth Density，單位 GB/s/mm）與能效指標（pJ/bit）；中層 Die-to-Die Adapter 負責鏈結訓練、錯誤重傳與 CRC 保護；頂層則原生映射 PCIe、CXL 與串流協議，實現跨供應商小晶片生態互通。"
+          "explanation": "為避免各家小晶片互連協議碎片化，UCIe（Universal Chiplet Interconnect Express）定義了標準化的 Die-to-Die 分層架構：最底層實體層（PHY）區分對應有機基板的 Standard Package 與對應矽中介層/矽橋的 Advanced Package，提供明確的海岸線頻寬密度（Shoreline Bandwidth Density，單位 GB/s/mm）與能效指標（pJ/bit）；PHY 並負責鏈結初始化與訓練；中層 Die-to-Die Adapter 負責鏈結狀態管理、參數協商、CRC 保護與錯誤重傳；頂層則原生映射 PCIe、CXL 與串流協議，實現跨供應商小晶片生態互通。"
         }
       ],
       "equations": [
@@ -6714,7 +6714,7 @@
           },
           {
             "heading": "The Open UCIe Standard and Cross-Die System Co-Design",
-            "explanation": "To prevent fragmented proprietary die-to-die links, UCIe (Universal Chiplet Interconnect Express) standardizes a layered stack: the physical layer (PHY) defines both Standard Package (organic substrate) and Advanced Package (silicon interposer/bridge) profiles with clear shoreline bandwidth density (GB/s/mm) and energy (pJ/bit) targets; the Die-to-Die Adapter handles link training, retry, and CRC protection; and the protocol layer natively maps PCIe, CXL, and streaming protocols to enable multi-vendor chiplet interoperability."
+            "explanation": "To prevent fragmented proprietary die-to-die links, UCIe (Universal Chiplet Interconnect Express) standardizes a layered stack: the physical layer (PHY) defines both Standard Package (organic substrate) and Advanced Package (silicon interposer/bridge) profiles with clear shoreline bandwidth density (GB/s/mm) and energy (pJ/bit) targets, and also performs link initialization and training; the Die-to-Die Adapter handles link state management, parameter negotiation, CRC protection, and retry; and the protocol layer natively maps PCIe, CXL, and streaming protocols to enable multi-vendor chiplet interoperability."
           }
         ],
         "equations": [
@@ -7128,7 +7128,7 @@
       "corePrinciples": [
         {
           "heading": "Shmoo Plot 診斷學：從電壓-頻率二維圖形反推物理根因",
-          "explanation": "Shmoo Plot 透過系統化掃描兩個參數（最常見為供電電壓 VDD 與時脈頻率 Freq，或溫度與輸入偏斜）繪製 Pass/Fail 二維邊界，是矽後除錯最具資訊密度的診斷工具。正常的 Setup Time 限制會呈現平滑的單調遞增曲線（電壓越高、可跑頻率越高）；若在任意頻率下皆出現垂直低壓牆，多指向 SRAM Vmin 或類比基準失鎖；若出現與頻率無關的「高壓反而失效（Reverse Shmoo）」或「缺口（Hole）」，則高度指向 Hold Time 違規、時脈樹偏斜、電源共振（PDN Anti-Resonance）或雜訊耦合。"
+          "explanation": "Shmoo Plot 透過系統化掃描兩個參數（最常見為供電電壓 VDD 與時脈頻率 Freq，或溫度與輸入偏斜）繪製 Pass/Fail 二維邊界，是矽後除錯最具資訊密度的診斷工具。正常的 Setup Time 限制會呈現平滑的單調遞增曲線（電壓越高、可跑頻率越高）；若在任意頻率下皆於同一低電壓失效，形成水平低壓牆（X 軸為頻率、Y 軸為 VDD 時），多指向 SRAM Vmin 或類比基準失鎖；若出現與頻率無關的「高壓反而失效（Reverse Shmoo）」或「缺口（Hole）」，則高度指向 Hold Time 違規、時脈樹偏斜、電源共振（PDN Anti-Resonance）或雜訊耦合。"
         },
         {
           "heading": "跨 Split Lots 特性量測（Silicon-to-SPICE Correlation）",
@@ -7215,13 +7215,13 @@
       "diagramSpec": {
         "type": "chart",
         "title": "Shmoo Plot（VDD vs. Frequency）典型操作牆與失效特徵診斷",
-        "caption": "對比正常 Setup 單調邊界、低壓 Vmin 垂直牆（SRAM/類比限制）以及異常高壓缺口（Hold 違規或 PDN 共振）的二維判讀特徵。",
+        "caption": "對比正常 Setup 單調邊界、低壓 Vmin 水平牆（SRAM/類比限制）以及異常高壓缺口（Hold 違規或 PDN 共振）的二維判讀特徵。",
         "nodes": [
           "X-Axis: Operating Frequency (MHz/GHz)",
           "Y-Axis: Core Supply Voltage (VDD)",
           "Pass Region (Safe Operating Envelope)",
           "Setup-Limited Monotonic Wall",
-          "Vertical Vmin Wall (SRAM / Analog)",
+          "Horizontal Vmin Wall (SRAM / Analog)",
           "High-VDD Hole (Hold / PDN Resonance)"
         ]
       },
@@ -7268,7 +7268,7 @@
         "corePrinciples": [
           {
             "heading": "Shmoo Plot Diagnostics: Decoding Physical Root Causes from 2D Voltage-Frequency Walls",
-            "explanation": "A Shmoo plot sweeps two parameters—most commonly core supply voltage (VDD) versus clock frequency (Freq), or temperature versus input skew—to map the 2D pass/fail envelope. A healthy setup-time-limited boundary forms a smooth monotonic curve (higher VDD supports higher frequency). A frequency-independent vertical low-VDD wall typically points to SRAM Vmin or analog reference unlock. A reverse Shmoo (failing at higher VDD) or an isolated failing hole strongly indicates hold-time violations, clock-tree skew, PDN anti-resonance, or noise coupling."
+            "explanation": "A Shmoo plot sweeps two parameters—most commonly core supply voltage (VDD) versus clock frequency (Freq), or temperature versus input skew—to map the 2D pass/fail envelope. A healthy setup-time-limited boundary forms a smooth monotonic curve (higher VDD supports higher frequency). A frequency-independent low-VDD wall (horizontal when frequency is on the X-axis and VDD on the Y-axis) typically points to SRAM Vmin or analog reference unlock. A reverse Shmoo (failing at higher VDD) or an isolated failing hole strongly indicates hold-time violations, clock-tree skew, PDN anti-resonance, or noise coupling."
           },
           {
             "heading": "Cross-Split-Lot Characterization and Silicon-to-SPICE Correlation",
@@ -7355,13 +7355,13 @@
         "diagramSpec": {
           "type": "chart",
           "title": "Shmoo Plot (VDD vs. Frequency) Operating Envelopes and Failure Signatures",
-          "caption": "Contrasts a healthy monotonic setup-limited boundary against a vertical low-VDD Vmin wall (SRAM/analog limit) and a high-VDD failing hole (hold violation or PDN resonance).",
+          "caption": "Contrasts a healthy monotonic setup-limited boundary against a horizontal low-VDD Vmin wall (SRAM/analog limit) and a high-VDD failing hole (hold violation or PDN resonance).",
           "nodes": [
             "X-Axis: Operating Frequency (MHz/GHz)",
             "Y-Axis: Core Supply Voltage (VDD)",
             "Pass Region (Safe Operating Envelope)",
             "Setup-Limited Monotonic Wall",
-            "Vertical Vmin Wall (SRAM / Analog)",
+            "Horizontal Vmin Wall (SRAM / Analog)",
             "High-VDD Hole (Hold / PDN Resonance)"
           ]
         }
@@ -7682,7 +7682,7 @@
       "abbr": "AXI5",
       "zh": "進階可擴充介面協定",
       "pillar": "P1",
-      "definition": "AMBA 家族中廣泛用於高效能模組間的非對稱、多通道（AW/W/B/AR/R）晶片內匯流排協定，支援 Burst 傳輸、亂序回應與多筆未完成交易（Outstanding Transactions）。",
+      "definition": "AMBA 家族中廣泛用於高效能模組間的通道解耦式五通道（AW/W/B/AR/R）晶片內匯流排協定，支援 Burst 傳輸、亂序回應與多筆未完成交易（Outstanding Transactions）。",
       "tier": "E1",
       "definitionEn": "A high-performance, decoupled, five-channel (AW/W/B/AR/R) on-chip bus protocol in the AMBA family supporting burst transfers, out-of-order responses, and multiple outstanding transactions between SoC blocks."
     },
@@ -7787,7 +7787,7 @@
     },
     {
       "term": "Metastability",
-      "abbr": "MTBF",
+      "abbr": "Metastability",
       "zh": "亞穩態",
       "pillar": "P2",
       "definition": "當正反器輸入違反 Setup/Hold 時間窗口時，輸出電壓滯留於邏輯 0 與 1 之間不穩定平衡點的物理現象，系統可靠度常以平均無故障時間（MTBF）量化。",
@@ -7943,9 +7943,9 @@
       "abbr": "MBIST",
       "zh": "記憶體內建自我測試",
       "pillar": "P3",
-      "definition": "內嵌於晶片中的專用測試控制器，以全速執行 March 等記憶體測試演算法來偵測 SRAM/ROM 位元胞之固定、耦合與位址解碼故障，並常結合冗餘修復（BISR）提升良率。",
+      "definition": "內嵌於晶片中的專用測試控制器，以全速對 SRAM 執行 March 等讀寫測試演算法來偵測位元胞之固定、耦合與位址解碼故障（唯讀的 ROM 則改以讀出內容壓縮成特徵值比對），並常結合冗餘修復（BISR）提升 SRAM 良率。",
       "tier": "E2",
-      "definitionEn": "An embedded on-chip test controller that executes memory test algorithms (such as March tests) at-speed to detect stuck-at, coupling, and address decoder faults in SRAM/ROM arrays, often paired with Built-In Self-Repair (BISR) to improve yield."
+      "definitionEn": "An embedded on-chip test controller that executes read/write test algorithms (such as March tests) at-speed on SRAM arrays to detect stuck-at, coupling, and address decoder faults (read-only ROM is instead checked by compressing its contents into a signature), often paired with Built-In Self-Repair (BISR) to improve SRAM yield."
     },
     {
       "term": "Joint Test Action Group",
@@ -8015,9 +8015,9 @@
       "abbr": "CTS",
       "zh": "時脈樹合成",
       "pillar": "P4",
-      "definition": "在實體擺放（Placement）完成後建構時脈緩衝器網路（如 H-Tree 或魚骨架構）的步驟，旨在最小化時脈偏移（Clock Skew）、控制插入延遲（Insertion Delay）並降低時脈樹功耗。",
+      "definition": "在實體擺放（Placement）完成後建構時脈緩衝器網路（如 H-Tree、魚骨或 Clock Mesh 架構）的步驟，旨在最小化時脈偏移（Clock Skew）、控制插入延遲（Insertion Delay）並降低時脈樹功耗。",
       "tier": "E2",
-      "definitionEn": "The physical implementation stage following placement that constructs a buffered clock distribution network (such as an H-tree or clock mesh) to minimize clock skew, control insertion delay, and limit clock tree power."
+      "definitionEn": "The physical implementation stage following placement that constructs a buffered clock distribution network (such as an H-tree, fishbone, or clock mesh) to minimize clock skew, control insertion delay, and limit clock tree power."
     },
     {
       "term": "On-Chip Variation",
@@ -8132,9 +8132,9 @@
       "abbr": "SerDes",
       "zh": "序列器／解序列器",
       "pillar": "P5",
-      "definition": "用於超高速點對點互連（如 PCIe、Ethernet、UCIe）的收發器實體層，將晶片內多條低速並行資料轉換為高速串列差動訊號，並整合等化器（CTLE/FFE/DFE）與 CDR 克服通道衰減。",
+      "definition": "用於超高速點對點互連（如 PCIe、Ethernet、USB）的收發器實體層，將晶片內多條低速並行資料轉換為高速串列差動訊號，並整合等化器（CTLE/FFE/DFE）與 CDR 克服通道衰減。",
       "tier": "E2",
-      "definitionEn": "A high-speed point-to-point transceiver physical layer (used in PCIe, Ethernet, and UCIe) that converts wide, low-speed on-chip parallel buses into high-speed differential serial lanes, integrating equalization (CTLE/FFE/DFE) and Clock and Data Recovery (CDR) to compensate for channel loss."
+      "definitionEn": "A high-speed point-to-point transceiver physical layer (used in PCIe, Ethernet, and USB) that converts wide, low-speed on-chip parallel buses into high-speed differential serial lanes, integrating equalization (CTLE/FFE/DFE) and Clock and Data Recovery (CDR) to compensate for channel loss."
     },
     {
       "term": "Static Random-Access Memory",
@@ -8231,7 +8231,7 @@
       "abbr": "CP / Wafer Sort",
       "zh": "晶圓針測",
       "pillar": "P6",
-      "definition": "在晶圓切割與封裝前，透過探針卡（Probe Card）直接接觸裸晶焊墊（Pad）進行電氣與結構篩檢的測試站點，旨在提早剔除不良裸晶（Known Good Die, KGD）以節省封裝成本。",
+      "definition": "在晶圓切割與封裝前，透過探針卡（Probe Card）直接接觸裸晶焊墊（Pad）進行電氣與結構篩檢的測試站點，旨在提早剔除不良裸晶、確保進入封裝的是已知良品裸晶（Known Good Die, KGD），以節省封裝成本。",
       "tier": "E2",
       "definitionEn": "The wafer-level electrical and structural screening stage performed prior to dicing and packaging by landing a probe card onto die bond pads, filtering out defective dies early to ensure Known Good Die (KGD) and avoid wasting packaging cost."
     },

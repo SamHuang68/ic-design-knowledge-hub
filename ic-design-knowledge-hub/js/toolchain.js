@@ -964,7 +964,7 @@
     if (!target) {
       return;
     }
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
     target.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
     target.style.boxShadow = '0 0 0 3px var(--accent-primary-soft)';
     target.style.borderColor = 'var(--accent-primary)';

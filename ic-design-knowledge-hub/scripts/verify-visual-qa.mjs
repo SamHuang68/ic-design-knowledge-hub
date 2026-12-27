@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.14.0.
+ * for IC Design Knowledge Hub v2.15.0.
  */
 
 import fs from 'node:fs';
@@ -151,7 +151,10 @@ function main() {
   ).length;
   const htmlVerMatch = html.match(/data-version="([^"]+)"/);
   const htmlVersion = htmlVerMatch ? htmlVerMatch[1] : '';
-  const versionParityOk = Boolean(htmlVersion && hubData.version && htmlVersion === hubData.version);
+  const pillMatch = html.match(/class="version-pill[^"]*">v([\d.]+)</);
+  const pillVersion = pillMatch ? pillMatch[1] : '';
+  const versionParityOk = Boolean(htmlVersion && hubData.version && htmlVersion === hubData.version
+    && pillVersion === htmlVersion.split('.').slice(0, 2).join('.'));
 
   // 3e. v2.10.0 Theme token fidelity & @media print clipping guard
   const stageViewSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-view.js'), 'utf8');
@@ -200,6 +203,7 @@ function main() {
     beSvgUsesTokens,
     htmlVersion,
     dataVersion: hubData.version,
+    pillVersion,
     versionParityOk,
     stagePaletteUsesTokens,
     printResetsSvgAndTable,

@@ -612,7 +612,7 @@
         },
         {
           "heading": "UCIe 開放標準與跨晶片系統級協同設計",
-          "explanation": "為避免各家小晶片互連協議碎片化，UCIe（Universal Chiplet Interconnect Express）定義了標準化的 Die-to-Die 分層架構：最底層實體層（PHY）區分對應有機基板的 Standard Package 與對應矽中介層/矽橋的 Advanced Package，提供明確的海岸線頻寬密度（Shoreline Bandwidth Density，單位 GB/s/mm）與能效指標（pJ/bit）；中層 Die-to-Die Adapter 負責鏈結訓練、錯誤重傳與 CRC 保護；頂層則原生映射 PCIe、CXL 與串流協議，實現跨供應商小晶片生態互通。"
+          "explanation": "為避免各家小晶片互連協議碎片化，UCIe（Universal Chiplet Interconnect Express）定義了標準化的 Die-to-Die 分層架構：最底層實體層（PHY）區分對應有機基板的 Standard Package 與對應矽中介層/矽橋的 Advanced Package，提供明確的海岸線頻寬密度（Shoreline Bandwidth Density，單位 GB/s/mm）與能效指標（pJ/bit）；PHY 並負責鏈結初始化與訓練；中層 Die-to-Die Adapter 負責鏈結狀態管理、參數協商、CRC 保護與錯誤重傳；頂層則原生映射 PCIe、CXL 與串流協議，實現跨供應商小晶片生態互通。"
         }
       ],
       "equations": [
@@ -892,7 +892,7 @@
       "corePrinciples": [
         {
           "heading": "Shmoo Plot 診斷學：從電壓-頻率二維圖形反推物理根因",
-          "explanation": "Shmoo Plot 透過系統化掃描兩個參數（最常見為供電電壓 VDD 與時脈頻率 Freq，或溫度與輸入偏斜）繪製 Pass/Fail 二維邊界，是矽後除錯最具資訊密度的診斷工具。正常的 Setup Time 限制會呈現平滑的單調遞增曲線（電壓越高、可跑頻率越高）；若在任意頻率下皆出現垂直低壓牆，多指向 SRAM Vmin 或類比基準失鎖；若出現與頻率無關的「高壓反而失效（Reverse Shmoo）」或「缺口（Hole）」，則高度指向 Hold Time 違規、時脈樹偏斜、電源共振（PDN Anti-Resonance）或雜訊耦合。"
+          "explanation": "Shmoo Plot 透過系統化掃描兩個參數（最常見為供電電壓 VDD 與時脈頻率 Freq，或溫度與輸入偏斜）繪製 Pass/Fail 二維邊界，是矽後除錯最具資訊密度的診斷工具。正常的 Setup Time 限制會呈現平滑的單調遞增曲線（電壓越高、可跑頻率越高）；若在任意頻率下皆於同一低電壓失效，形成水平低壓牆（X 軸為頻率、Y 軸為 VDD 時），多指向 SRAM Vmin 或類比基準失鎖；若出現與頻率無關的「高壓反而失效（Reverse Shmoo）」或「缺口（Hole）」，則高度指向 Hold Time 違規、時脈樹偏斜、電源共振（PDN Anti-Resonance）或雜訊耦合。"
         },
         {
           "heading": "跨 Split Lots 特性量測（Silicon-to-SPICE Correlation）",
@@ -979,13 +979,13 @@
       "diagramSpec": {
         "type": "chart",
         "title": "Shmoo Plot（VDD vs. Frequency）典型操作牆與失效特徵診斷",
-        "caption": "對比正常 Setup 單調邊界、低壓 Vmin 垂直牆（SRAM/類比限制）以及異常高壓缺口（Hold 違規或 PDN 共振）的二維判讀特徵。",
+        "caption": "對比正常 Setup 單調邊界、低壓 Vmin 水平牆（SRAM/類比限制）以及異常高壓缺口（Hold 違規或 PDN 共振）的二維判讀特徵。",
         "nodes": [
           "X-Axis: Operating Frequency (MHz/GHz)",
           "Y-Axis: Core Supply Voltage (VDD)",
           "Pass Region (Safe Operating Envelope)",
           "Setup-Limited Monotonic Wall",
-          "Vertical Vmin Wall (SRAM / Analog)",
+          "Horizontal Vmin Wall (SRAM / Analog)",
           "High-VDD Hole (Hold / PDN Resonance)"
         ]
       },

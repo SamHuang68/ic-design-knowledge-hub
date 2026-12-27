@@ -535,7 +535,7 @@
         },
         {
           "heading": "The Open UCIe Standard and Cross-Die System Co-Design",
-          "explanation": "To prevent fragmented proprietary die-to-die links, UCIe (Universal Chiplet Interconnect Express) standardizes a layered stack: the physical layer (PHY) defines both Standard Package (organic substrate) and Advanced Package (silicon interposer/bridge) profiles with clear shoreline bandwidth density (GB/s/mm) and energy (pJ/bit) targets; the Die-to-Die Adapter handles link training, retry, and CRC protection; and the protocol layer natively maps PCIe, CXL, and streaming protocols to enable multi-vendor chiplet interoperability."
+          "explanation": "To prevent fragmented proprietary die-to-die links, UCIe (Universal Chiplet Interconnect Express) standardizes a layered stack: the physical layer (PHY) defines both Standard Package (organic substrate) and Advanced Package (silicon interposer/bridge) profiles with clear shoreline bandwidth density (GB/s/mm) and energy (pJ/bit) targets, and also performs link initialization and training; the Die-to-Die Adapter handles link state management, parameter negotiation, CRC protection, and retry; and the protocol layer natively maps PCIe, CXL, and streaming protocols to enable multi-vendor chiplet interoperability."
         }
       ],
       "equations": [
@@ -779,7 +779,7 @@
       "corePrinciples": [
         {
           "heading": "Shmoo Plot Diagnostics: Decoding Physical Root Causes from 2D Voltage-Frequency Walls",
-          "explanation": "A Shmoo plot sweeps two parameters—most commonly core supply voltage (VDD) versus clock frequency (Freq), or temperature versus input skew—to map the 2D pass/fail envelope. A healthy setup-time-limited boundary forms a smooth monotonic curve (higher VDD supports higher frequency). A frequency-independent vertical low-VDD wall typically points to SRAM Vmin or analog reference unlock. A reverse Shmoo (failing at higher VDD) or an isolated failing hole strongly indicates hold-time violations, clock-tree skew, PDN anti-resonance, or noise coupling."
+          "explanation": "A Shmoo plot sweeps two parameters—most commonly core supply voltage (VDD) versus clock frequency (Freq), or temperature versus input skew—to map the 2D pass/fail envelope. A healthy setup-time-limited boundary forms a smooth monotonic curve (higher VDD supports higher frequency). A frequency-independent low-VDD wall (horizontal when frequency is on the X-axis and VDD on the Y-axis) typically points to SRAM Vmin or analog reference unlock. A reverse Shmoo (failing at higher VDD) or an isolated failing hole strongly indicates hold-time violations, clock-tree skew, PDN anti-resonance, or noise coupling."
         },
         {
           "heading": "Cross-Split-Lot Characterization and Silicon-to-SPICE Correlation",
@@ -866,13 +866,13 @@
       "diagramSpec": {
         "type": "chart",
         "title": "Shmoo Plot (VDD vs. Frequency) Operating Envelopes and Failure Signatures",
-        "caption": "Contrasts a healthy monotonic setup-limited boundary against a vertical low-VDD Vmin wall (SRAM/analog limit) and a high-VDD failing hole (hold violation or PDN resonance).",
+        "caption": "Contrasts a healthy monotonic setup-limited boundary against a horizontal low-VDD Vmin wall (SRAM/analog limit) and a high-VDD failing hole (hold violation or PDN resonance).",
         "nodes": [
           "X-Axis: Operating Frequency (MHz/GHz)",
           "Y-Axis: Core Supply Voltage (VDD)",
           "Pass Region (Safe Operating Envelope)",
           "Setup-Limited Monotonic Wall",
-          "Vertical Vmin Wall (SRAM / Analog)",
+          "Horizontal Vmin Wall (SRAM / Analog)",
           "High-VDD Hole (Hold / PDN Resonance)"
         ]
       }

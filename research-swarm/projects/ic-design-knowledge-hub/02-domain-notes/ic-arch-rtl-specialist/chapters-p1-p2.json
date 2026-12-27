@@ -404,7 +404,7 @@
         {
           "title": "違反 AXI 通道依賴規則導致系統死結（Deadlock）",
           "symptom": "系統在低負載測試正常，但在多 Master 併發背壓時隨機卡死，匯流排 Valid 拉高但 Ready 永久不回應。",
-          "rootCause": "Master 端將 ARVALID 或 AWVALID 的輸出依賴於對端 RREADY/WREADY，或 Slave 端在收到 WVALID 前拒絕回覆 AWREADY，構成跨通道循環等待，違反 AMBA AXI 協議依賴規範。",
+          "rootCause": "Master 端等待 Slave 的 ARREADY/AWREADY/WREADY 後才拉高對應的 VALID，或等 AWREADY 後才送出 WVALID，違反 AMBA AXI 協議依賴規範；而規範允許 Slave 先等到 AWVALID 與 WVALID 才拉高 AWREADY，兩者相遇即構成循環等待。",
           "prevention": "嚴格遵守 AMBA 規範（Master 不可等待 READY 才拉高 VALID；寫入回應 BVALID 必須於 AW 與最後一筆 W 皆完成後才發出），並於驗證環境掛載標準 Protocol Checker 與 Formal Assertion。"
         },
         {
@@ -1062,7 +1062,7 @@
         },
         {
           "heading": "多層次低功耗技術協同：ICG、DVFS 與 MTCMOS Power Gating",
-          "explanation": "面對動態與靜態功耗需採取分層治理：對於短暫閒置（數個至數十個週期），使用積體時脈閘控單元（ICG，內建負緣鎖存器防毛刺）切斷正反器時脈，幾乎無喚醒延遲且可省去大量時脈樹動態功耗；對於中長期不同負載需求，透過 DVFS 同步調降工作電壓與頻率，利用電壓平方與頻率乘積的近立方律大幅節能；對於長時間休眠（毫秒級以上），則須啟用 MTCMOS 電源閘控（Header/Footer Power Switch）徹底切斷區塊供電以消除漏電，並於跨電源域邊界插入隔離單元（Isolation Cell）、電位轉換器（Level Shifter）與狀態保留正反器（Retention FF）。"
+          "explanation": "面對動態與靜態功耗需採取分層治理：對於短暫閒置（數個至數十個週期），使用積體時脈閘控單元（ICG，內建低準位透通鎖存器防毛刺）切斷正反器時脈，幾乎無喚醒延遲且可省去大量時脈樹動態功耗；對於中長期不同負載需求，透過 DVFS 同步調降工作電壓與頻率，利用電壓平方與頻率乘積的近立方律大幅節能；對於長時間休眠（毫秒級以上），則須啟用 MTCMOS 電源閘控（Header/Footer Power Switch）徹底切斷區塊供電以消除漏電，並於跨電源域邊界插入隔離單元（Isolation Cell）、電位轉換器（Level Shifter）與狀態保留正反器（Retention FF）。"
         },
         {
           "heading": "IEEE 1801 UPF 電源意圖驅動之全流程一致性",

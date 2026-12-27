@@ -363,7 +363,7 @@
         {
           "title": "Violating AXI Channel Dependency Rules Causing System Deadlock",
           "symptom": "Light-load tests pass, but concurrent multi-master backpressure causes random hangs where VALID stays asserted while READY never responds.",
-          "rootCause": "An initiator gates ARVALID or AWVALID on downstream RREADY/WREADY, or a subordinate waits for WVALID before asserting AWREADY, creating a cyclic cross-channel dependency forbidden by AMBA AXI.",
+          "rootCause": "An initiator waits for the subordinate's ARREADY/AWREADY/WREADY before asserting the corresponding VALID, or withholds WVALID until AWREADY arrives, which AMBA AXI forbids. Because a subordinate is allowed to wait for both AWVALID and WVALID before asserting AWREADY, the two sides then wait on each other forever.",
           "prevention": "Strictly obey AMBA dependency rules (initiators must never wait for READY to assert VALID; write response BVALID must wait until both AW and WLAST complete) and bind standard protocol checkers and formal assertions in verification."
         },
         {
@@ -931,7 +931,7 @@
         },
         {
           "heading": "Layered Low-Power Synergy: ICG, DVFS, and MTCMOS Power Gating",
-          "explanation": "Effective power management deploys techniques matched to idle duration: for brief idle intervals (cycles to tens of cycles), Integrated Clock Gating (ICG) cells with built-in negative-edge latches cleanly gate flop clocks with near-zero wake latency; for medium-to-long workload shifts, DVFS scales voltage and frequency jointly to capture cubic dynamic-power savings; for extended sleep (milliseconds and beyond), MTCMOS power gating (header/footer switches) disconnects supply rails to eliminate leakage, protected by boundary isolation cells, level shifters, and state-retention flip-flops."
+          "explanation": "Effective power management deploys techniques matched to idle duration: for brief idle intervals (cycles to tens of cycles), Integrated Clock Gating (ICG) cells with built-in active-low (transparent-low) latches cleanly gate flop clocks with near-zero wake latency; for medium-to-long workload shifts, DVFS scales voltage and frequency jointly to capture cubic dynamic-power savings; for extended sleep (milliseconds and beyond), MTCMOS power gating (header/footer switches) disconnects supply rails to eliminate leakage, protected by boundary isolation cells, level shifters, and state-retention flip-flops."
         },
         {
           "heading": "IEEE 1801 UPF Power-Intent Consistency Across the Full Flow",
