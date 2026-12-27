@@ -985,8 +985,7 @@
   border-color: var(--border-subtle);
 }
 
-.tc-card h3,
-.tc-card h4 {
+.tc-card h2 {
   font-size: 18px;
   font-weight: 700;
   color: var(--text-primary);

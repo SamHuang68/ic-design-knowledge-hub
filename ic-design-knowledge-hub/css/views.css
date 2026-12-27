@@ -1066,8 +1066,7 @@
   margin-bottom: 6px;
 }
 
-.tc-card h3,
-.tc-card h4 {
+.tc-card h2 {
   margin: 0 0 3px;
   font-size: 17.5px;
   color: var(--text-primary);

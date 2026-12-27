@@ -189,7 +189,7 @@
         <g class="flow-node" data-pillar="P5" role="button" tabindex="0">
           <rect x="8" y="292" width="466" height="84" rx="10" fill="${P.secondarySoft}" stroke="${P.secondary}" stroke-width="1.6"/>
           <text x="22" y="315" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="${P.secondary}">P5 · Ch 17–20 · ${isEn ? 'PARALLEL ANALOG, AMS &amp; MEMORY' : '平行類比、混合訊號與記憶體'}</text>
-          <text x="22" y="337" font-size="13" font-weight="700" fill="${P.text}">${isEn ? 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / Custom Layout' : 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM 客製佈局'}</text>
+          <text x="22" y="337" font-size="13" font-weight="700" fill="${P.text}">${isEn ? 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / Custom Layout' : 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / 客製佈局'}</text>
           <text x="22" y="358" font-family="Consolas, monospace" font-size="10" fill="${P.muted}">Virtuoso · Spectre X · PrimeSim HSPICE · Calibre xACT</text>
         </g>
 

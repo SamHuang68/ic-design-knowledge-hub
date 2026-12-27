@@ -898,7 +898,7 @@
       ` : '';
 
       panelEl.innerHTML = `
-        <h3 style="margin:0 0 6px;font-size:18px;color:var(--text-primary);">${calc.name[L]}</h3>
+        <h2 style="margin:0 0 6px;font-size:18px;color:var(--text-primary);">${calc.name[L]}</h2>
         <p style="margin:0 0 14px;font-size:14px;color:var(--text-secondary);">${calc.desc[L]}</p>
         ${relatedMarkup}
         ${presetsMarkup}

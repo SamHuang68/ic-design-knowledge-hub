@@ -27,7 +27,7 @@
       tc_title: 'EDA 工具鏈矩陣：Front-End、Back-End 與先進製程門禁',
       fig_title: 'IC 設計十階段範例圖解（看圖秒懂每個 Stage 在做什麼）',
       fig_lead: '以具體工程實例圖解每個階段的實際輸入、轉換動作與產出——從 RTL 程式碼變硬體電路、UVM 波形抓蟲、DFT 掃描鏈、STA 違規修復到 P&R、Calibre DRC/LVS、Common-Centroid 佈局與 CoWoS 封裝測試。',
-      tc_lead: '依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選上方流程節點即可直達對應項目。',
+      tc_lead: '依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選下方圖中的節點即可直達對應項目。',
       calc_title: '五大 IC 設計即時圖表計算器',
       calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW），圖表隨輸入同步重繪。',
       glossary_title: 'IC 設計雙語權威術語表（72 詞條）',
@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.51.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.52.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -114,7 +114,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.51.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.52.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -171,7 +171,7 @@
       P2: 'P2 Digital RTL & UPF',
       P3: 'P3 Verification & DFT',
       P4: 'P4 Synth, STA & P&R',
-      P5: 'P5 Analog & Memory',
+      P5: 'P5 Analog, Memory & Layout',
       P6: 'P6 Pkg, ATE & Bring-Up',
     },
   };
@@ -667,9 +667,9 @@
         { id: 'P1', leadCh: 'ch01', zh: '規格與架構', en: 'Spec & Arch' },
         { id: 'P2', leadCh: 'ch05', zh: 'RTL 與低功耗', en: 'RTL & UPF' },
         { id: 'P3', leadCh: 'ch09', zh: '驗證與 DFT', en: 'Verif & DFT' },
-        { id: 'P4', leadCh: 'ch13', zh: '合成 STA P&R', en: 'Synth & P&R' },
+        { id: 'P4', leadCh: 'ch13', zh: '合成 STA P&R', en: 'Synth, STA & P&R' },
         { id: 'P5', leadCh: 'ch17', zh: '類比與記憶體', en: 'Analog & Mem' },
-        { id: 'P6', leadCh: 'ch21', zh: '封裝與矽驗證', en: 'Pkg & ATE' },
+        { id: 'P6', leadCh: 'ch21', zh: '封裝與矽驗證', en: 'Pkg & Bring-Up' },
       ];
       const curPillarIdx = PILLAR_FLOW_STEPS.findIndex((p) => p.id === ch.pillar);
       const flowRibbonHtml = `

@@ -569,7 +569,7 @@
       w: 188,
       h: 54,
       code: `BE-0${pv.order || 4}`,
-      title: isEn ? 'DRC / LVS / PERC / DFM' : '實體驗證 DRC / LVS / PERC',
+      title: 'DRC / LVS / PERC / DFM',
       sub: '.gds / .cdl',
       accent: 'var(--accent-hold, #992323)',
       accentSoft: 'var(--accent-hold-soft, #FBEAEA)',
@@ -595,7 +595,7 @@
         <rect x="756" y="34" width="212" height="126" rx="8" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.5" />
         <path d="M 764 34 H 960 Q 968 34 968 42 V 56 H 756 V 42 Q 756 34 764 34 Z" fill="var(--accent-pass-soft, #E6F4EC)" />
         <text x="766" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">BE-0${esc(pkg.order || 7)}</text>
-        <text x="958" y="49" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'TAPE-OUT' : '封裝與下線'}</text>
+        <text x="958" y="49" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'PKG &amp; TAPE-OUT' : '封裝與下線'}</text>
         <text x="766" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'Pkg & 2.5D / 3D-IC' : '封裝與 2.5D / 3D-IC'}</text>
         <text x="766" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="var(--text-muted, #526071)">${isEn ? 'Heterogeneous Co-Design' : '異質整合協同設計與簽核'}</text>
         <line x1="766" y1="104" x2="958" y2="104" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
@@ -661,7 +661,7 @@
         tiers: [
           { lv: 'basic', en: 'Basic DRC', zh: '基礎 DRC' },
           { lv: 'mandatory', en: 'DPT Coloring', zh: '雙重曝光著色' },
-          { lv: 'mandatory', en: 'EUV / OPC / LFD', zh: 'EUV / OPC 門禁' },
+          { lv: 'mandatory', en: 'EUV / OPC / LFD', zh: 'EUV / OPC / LFD' },
           { lv: 'mandatory', en: 'LFD + SmartFill', zh: '強制 LFD / 填金屬' },
         ],
       },
@@ -671,7 +671,7 @@
         tool: 'PrimeTime POCV/LVF',
         tiers: [
           { lv: 'basic', en: 'Flat OCV', zh: '固定 OCV' },
-          { lv: 'triggered', en: 'AOCV / POCV', zh: '導入 POCV' },
+          { lv: 'triggered', en: 'AOCV / POCV', zh: 'AOCV / POCV' },
           { lv: 'mandatory', en: 'LVF + Aging', zh: '強制 LVF + 老化' },
           { lv: 'mandatory', en: 'GAA SHE + LVF', zh: 'GAA 自熱強制簽核' },
         ],
@@ -684,7 +684,7 @@
           { lv: 'basic', en: 'Static IR', zh: '靜態 IR' },
           { lv: 'triggered', en: 'Dynamic IR', zh: '動態 IR 分析' },
           { lv: 'mandatory', en: 'IR-STA / Fin EM', zh: 'IR 時序 / Fin EM' },
-          { lv: 'mandatory', en: 'BSPDN + Gate EM', zh: 'BSPDN 強制門禁' },
+          { lv: 'mandatory', en: 'BSPDN + Gate EM', zh: 'BSPDN + 閘極 EM' },
         ],
       },
       'adv-esd-latchup-perc': {
@@ -695,7 +695,7 @@
           { lv: 'basic', en: 'Rule DRC', zh: '幾何規則檢查' },
           { lv: 'mandatory', en: 'CDM / PERC', zh: 'CDM / PERC 檢查' },
           { lv: 'mandatory', en: 'Full-Chip PERC', zh: '全晶片 PERC 門禁' },
-          { lv: 'mandatory', en: 'Multi-Domain ESD', zh: '多電源域強制簽核' },
+          { lv: 'mandatory', en: 'Multi-Domain ESD', zh: '多電源域 ESD' },
         ],
       },
       'adv-upf-formal-lp': {
@@ -741,7 +741,7 @@
 
     const headerTitle = isEn
       ? 'Process-Node Signoff Escalation Matrix (Click Row to Jump)'
-      : '先進製程簽核門禁升級矩陣（點擊任一列跳至對應卡片）';
+      : '製程節點簽核門禁升級矩陣（點擊任一列跳至對應卡片）';
 
     const colHeadersSvg = cols.map((c) => `
       <rect x="${c.x}" y="28" width="${c.w}" height="24" rx="4" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
@@ -868,7 +868,7 @@
                     <span class="badge badge-core">${prefix}-0${esc(st.order)}</span>
                     <span class="badge badge-e1">${isEn ? 'Golden:' : '業界標準：'} ${esc(st.goldenStandard)}</span>
                   </div>
-                  <h4>${esc(title)}</h4>
+                  <h2>${esc(title)}</h2>
                 </div>
                 <div class="tc-chapters">${chChips}</div>
               </div>
@@ -930,7 +930,7 @@
                     <span class="badge badge-specialist">${esc(ck.nodeThreshold)}</span>
                     <span class="badge badge-core">${esc(ck.domainSide)}</span>
                   </div>
-                  <h4>${esc(ck.order)}. ${esc(title)}</h4>
+                  <h2>${esc(ck.order)}. ${esc(title)}</h2>
                 </div>
                 ${chChips ? `<div class="tc-chapters">${chChips}</div>` : ''}
               </div>
