@@ -48,20 +48,20 @@
    */
   function shortGoldenTool(raw, id) {
     const map = {
-      'fe-esl-vp': 'Platform Arch / Catapult',
-      'fe-lint-cdc': 'VC SpyGlass / Jasper',
-      'fe-sim-debug': 'VCS + Verdi / Xcelium',
+      'fe-esl-vp': 'Platform / Catapult',
+      'fe-lint-cdc': 'SpyGlass / Jasper',
+      'fe-sim-debug': 'VCS + Verdi',
       'fe-formal-lec': 'Jasper / Conformal',
       'fe-emulation-fpga': 'Palladium / ZeBu',
       'fe-dft': 'Siemens Tessent',
       'fe-synthesis': 'DC NXT / Genus',
-      'be-pnr': 'Fusion Compiler / Innovus',
+      'be-pnr': 'Fusion / Innovus',
       'be-sta': 'PrimeTime / SI',
-      'be-pex': 'StarRC / Calibre xACT',
+      'be-pex': 'StarRC / xACT',
       'be-pv': 'Siemens Calibre',
       'be-pi-em': 'RedHawk-SC / Totem',
-      'be-analog-custom': 'Virtuoso + Spectre X',
-      'be-pkg-3dic': '3DIC Compiler / Integrity',
+      'be-analog-custom': 'Virtuoso + Spectre',
+      'be-pkg-3dic': '3DIC / Integrity',
     };
     if (map[id]) {
       return map[id];
@@ -115,9 +115,9 @@
       },
     };
 
-    const boxW = 114;
-    const boxH = 80;
-    const gap = 27;
+    const boxW = 122;
+    const boxH = 82;
+    const gap = 22;
     const startX = 10;
     const startY = 28;
     const headerTitle = isEn
@@ -136,7 +136,7 @@
       const lines = isEn ? meta.en : meta.zh;
       const accent = isLast ? '#165B3E' : '#0F4C81';
       const accentSoft = isLast ? '#E6F4EC' : '#E8F1F8';
-      const toolLabel = clampText(shortGoldenTool(st.goldenStandard, st.id), 18);
+      const toolLabel = clampText(shortGoldenTool(st.goldenStandard, st.id), 21);
       const code = `FE-0${st.order || idx + 1}`;
 
       let arrowSvg = '';
@@ -177,15 +177,15 @@
 
     return `
       <div class="tc-visual-banner">
-        <svg viewBox="0 0 980 136" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
+        <svg viewBox="0 0 1012 138" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
           <defs>
             <marker id="tc-fe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81" />
             </marker>
           </defs>
-          <rect x="0" y="0" width="980" height="136" rx="8" fill="#FFFFFF" />
+          <rect x="0" y="0" width="1012" height="138" rx="8" fill="#FFFFFF" />
           <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
-          <text x="970" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#0F4C81">${esc(headerMeta)}</text>
+          <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#0F4C81">${esc(headerMeta)}</text>
           ${nodesSvg}
         </svg>
       </div>

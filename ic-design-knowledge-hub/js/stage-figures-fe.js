@@ -399,7 +399,7 @@
       '" font-size="10.5" font-weight="700" fill="' +
       PALETTE.text +
       '">' +
-      t(isEn, 'DMA &amp; MIPI CSI', 'DMA 與 MIPI CSI') +
+      t(isEn, 'DMA & MIPI CSI', 'DMA 與 MIPI CSI') +
       '</text>' +
       '<text x="583" y="238" text-anchor="middle" font-family="' +
       FONT_MONO +
@@ -921,7 +921,7 @@
       '" font-size="11.5" font-weight="700" fill="' +
       PALETTE.text +
       '">' +
-      t(isEn, 'UVM Waveform &amp; SVA Catch', 'UVM 模擬波形與 SVA 斷言抓錯') +
+      t(isEn, 'UVM Waveform & SVA Catch', 'UVM 模擬波形與 SVA 斷言抓錯') +
       '</text>' +
       // Cycle grid
       gridLines +
@@ -1128,7 +1128,7 @@
       '" font-size="9.5" fill="' +
       PALETTE.muted +
       '">' +
-      t(isEn, 'Fix arbiter RTL &amp; re-run UVM', '修復仲裁器 RTL 並重跑 UVM') +
+      t(isEn, 'Fix arbiter RTL & re-run UVM', '修復仲裁器 RTL 並重跑 UVM') +
       '</text>';
 
     return svgWrap(

@@ -3,14 +3,15 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v2.2.0`（2026-12-27）
+- **版本**：`v2.3.0`（2026-12-27）
 
 ## 專案結構
 
-- [`ic-design-knowledge-hub/`](./ic-design-knowledge-hub/) — 多視圖專業工程知識平台（Hash Router：`#home` / `#ch01`–`#ch24` / `#toolchain` / `#calculators` / `#glossary`）
-  - **App-Shell 專業架構**：可收合 6 大支柱側邊導覽欄、頂部閱讀進度條、全域 `Ctrl+K` / `/` 即時搜尋（橫跨 24 章、20 項 EDA 工具鏈與 72 詞條）、Cleanroom Light 與 500nm 黃光雙淺色主題切換、全站繁中／英文即時切換
-  - **全景首頁（`#home`）**：編輯式矽工程主視覺、Command Atlas 閉環主流程圖與 6 大支柱 24 章目錄網格
-  - **獨立全寬章節頁（`#ch01`–`#ch24`）**：麵包屑導覽、右側黏性「本章目錄」、21 套專屬工程 SVG 圖解（支援放大）、視覺化 IPO 交接管線帶、公式範例、PPA 視覺條與 3 欄因果地雷卡（支援 `[` / `]` 鍵盤換章）
+- [`ic-design-knowledge-hub/`](./ic-design-knowledge-hub/) — 多視圖專業工程知識平台（Hash Router：`#home` / `#figures` / `#ch01`–`#ch24` / `#toolchain` / `#calculators` / `#glossary`）
+  - **App-Shell 專業架構**：可收合 6 大支柱側邊導覽欄、頂部閱讀進度條、全域 `Ctrl+K` / `/` 即時搜尋（橫跨 142 筆項目：24 章、10 階段範例圖、16 份 EDA 語法範本、20 項 EDA 工具鏈與 72 詞條）、Cleanroom Light 與 500nm 黃光雙淺色主題切換、全站繁中／英文即時切換
+  - **全站互動式 SVG 圖解檢視器**（`js/svg-inspector.js`）：全站 38+ 張工程圖表皆內建「放大檢視」工具列，支援滾輪縮放（50%–300%）、滑鼠拖曳平移、一鍵重設與獨立 `.svg` 檔案匯出
+  - **全景首頁（`#home`）與十階段範例圖（`#figures`）**：編輯式矽工程主視覺、Command Atlas 閉環主流程圖、10 張具體雙語階段範例 SVG 圖解與 6 大支柱 24 章目錄網格
+  - **獨立全寬章節頁（`#ch01`–`#ch24`）**：麵包屑導覽、右側黏性「本章目錄」、24/24 套獨立專屬工程 SVG 圖解、16 章可一鍵複製 L1 業界標準 EDA 語法範本、視覺化 IPO 交接管線帶、公式範例、PPA 視覺條與 3 欄因果地雷卡（支援 `[` / `]` 鍵盤換章）
   - **EDA 工具鏈專頁（`#toolchain`）**：Front-End 7 站管線 SVG、Back-End 匯聚簽核 SVG、先進製程（28nm+ → 2nm GAA/BSPDN/3D-IC）6 門禁演進矩陣 SVG 與四廠牌對照
   - **即時圖表計算器專頁（`#calculators`）** 與 **術語／預設收合自檢專頁（`#glossary`）**
   - 5 款互動式 IC 設計工程計算器（STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連 Elmore 延遲、ADC ENOB、晶圓良率 GDPW/Poisson）

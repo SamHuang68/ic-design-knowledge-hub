@@ -27,6 +27,35 @@
 
   /** @const {!Object<string, !RawSnippetEntry>} */
   const SNIPPET_CATALOG = {
+    ch05: {
+      format: 'SystemVerilog Interface (.sv)',
+      title: {
+        zh: 'AMBA AXI4-Lite 寫入通道握手介面與 Valid/Ready 規則',
+        en: 'AMBA AXI4-Lite Write Channel Handshake Interface & Valid/Ready Rule',
+      },
+      caption: {
+        zh: '以 SystemVerilog interface 封裝 AXI4-Lite 寫入位址與資料通道，並以 modport 明確區分 Manager / Subordinate 方向與握手完成條件。',
+        en: 'Encapsulates AXI4-Lite write address/data channels in a SystemVerilog interface with modports separating Manager and Subordinate handshake directions.',
+      },
+      code: [
+        'interface axi4lite_wr_if #(parameter int AW = 32, DW = 32) (input logic aclk, aresetn);',
+        '  logic [AW-1:0] awaddr;  logic awvalid, awready;',
+        '  logic [DW-1:0] wdata;   logic [DW/8-1:0] wstrb;  logic wvalid, wready;',
+        '  logic [1:0]    bresp;   logic bvalid, bready;',
+        '',
+        '  // Handshake fires strictly on rising aclk when VALID && READY == 1',
+        '  modport manager (',
+        '    output awaddr, awvalid, wdata, wstrb, wvalid, bready,',
+        '    input  awready, wready, bresp, bvalid',
+        '  );',
+        '  modport subordinate (',
+        '    input  awaddr, awvalid, wdata, wstrb, wvalid, bready,',
+        '    output awready, wready, bresp, bvalid',
+        '  );',
+        'endinterface',
+      ].join('\n'),
+    },
+
     ch06: {
       format: 'SystemVerilog (.sv)',
       title: {
@@ -330,6 +359,140 @@
         '.end',
       ].join('\n'),
     },
+
+    ch11: {
+      format: 'Formal LEC Script (.tcl)',
+      title: {
+        zh: 'RTL-to-Gate 邏輯等價驗證 (LEC) 黃金與實作比對流程',
+        en: 'RTL-to-Gate Logic Equivalence Checking (LEC) Golden vs Revised Flow',
+      },
+      caption: {
+        zh: '載入標準元件庫、RTL 黃金設計與合成後閘級網表，套用掃描測試約束並執行 Compare Point 映射與非等價點檢查。',
+        en: 'Loads cell libraries, Golden RTL, and Revised gate netlist, constrains test/scan pins, maps compare points, and proves functional equivalence.',
+      },
+      code: [
+        '# Formal Logic Equivalence Checking (Conceptual Conformal/Formality Flow)',
+        'read_library -both generic_stdcell.lib',
+        'read_design -golden  -sv  rtl/alu_top.sv',
+        'read_design -revised -v   netlist/alu_top_synth.v',
+        'set_top alu_top',
+        '',
+        '# Constrain DFT scan mode off during functional equivalence proof',
+        'add_pin_constraints 0 scan_en -revised',
+        'add_ignored_outputs scan_out  -revised',
+        '',
+        'set_system_mode lec',
+        'map_key_points',
+        'add_compared_points -all',
+        'compare',
+        'report_verification -summary   ;# Target: 0 Non-Equivalent, 0 Abort',
+      ].join('\n'),
+    },
+
+    ch15: {
+      format: 'P&R Flow Script (.tcl)',
+      title: {
+        zh: '數位後端 P&R 佈局規劃、時脈樹合成與繞線核心指令',
+        en: 'Digital Back-End P&R Floorplan, CTS, and Detailed Routing Flow',
+      },
+      caption: {
+        zh: '串接晶片利用率與電源環規劃、時脈樹緩衝器建立、全域／細部繞線與 post-route 時序優化，最後輸出 DEF 與 GDSII。',
+        en: 'Chains floorplan utilization, power mesh, clock tree synthesis, routing, and post-route optimization before streaming out DEF and GDSII.',
+      },
+      code: [
+        '# Digital P&R Core Flow (Conceptual Innovus / Fusion Compiler Style)',
+        'initialize_floorplan -core_utilization 0.68 -core_offset {20 20 20 20}',
+        'create_pg_mesh -layers {M7 M8} -nets {VDD VSS} -pitch 12.0',
+        '',
+        'place_opt   -effort high            ;# Timing- & congestion-driven placement',
+        'clock_opt   -target_skew 25ps       ;# Balanced H-tree / mesh CTS',
+        'route_auto  -max_detail_route_iter 20',
+        'route_opt   -hold_fix true          ;# Post-route setup/hold & SI closure',
+        '',
+        'write_def   out/soc_core.def',
+        'write_gds   out/soc_core.gds -merge_stdcell_gds true',
+      ].join('\n'),
+    },
+
+    ch17: {
+      format: 'Power / EM Signoff (.tcl)',
+      title: {
+        zh: '靜態／動態 IR Drop 與電遷移 (EM) 簽核分析流程',
+        en: 'Static/Dynamic IR Drop & Electromigration (EM) Signoff Flow',
+      },
+      caption: {
+        zh: '匯入實體繞線 DEF、封裝 RLC 模型與開關活動率 (VCD/SAIF)，驗證最壞瞬間壓降與金屬線電流密度是否低於簽核上限。',
+        en: 'Imports routed DEF, package RLC model, and switching activity (VCD/SAIF) to verify peak dynamic voltage drop and metal EM limits.',
+      },
+      code: [
+        '# Power Integrity (IR Drop) & EM Signoff (Conceptual RedHawk/Voltus Flow)',
+        'read_def      out/soc_core.def',
+        'read_spef     out/soc_core_rcworst.spef',
+        'read_vcd      sim/peak_power_burst.vcd -strip_path tb/u_dut',
+        'set_power_net VDD -voltage 0.80 -ground_net VSS',
+        '',
+        'analyze_power_grid -mode dynamic -time_step 10ps',
+        'report_ir_drop     -threshold 5.0pct  ;# Flag instances > 40mV drop',
+        'report_em          -mode rms_and_peak ;# Verify M1..M9 & via current limits',
+      ].join('\n'),
+    },
+
+    ch19: {
+      format: 'Liberty Timing (.lib)',
+      title: {
+        zh: '標準元件 Liberty (.lib) 非線性延遲模型 (NLDM) 查表結構',
+        en: 'Standard Cell Liberty (.lib) Non-Linear Delay Model (NLDM) LUT',
+      },
+      caption: {
+        zh: '以輸入轉換時間 (index_1) 與輸出負載電容 (index_2) 構成二維查表，提供合成與 STA 工具內插計算 cell_rise 延遲。',
+        en: 'Defines a 2D lookup table indexed by input slew (index_1) and output capacitive load (index_2) for synthesis and STA delay interpolation.',
+      },
+      code: [
+        '/* Standard Liberty (.lib) Conceptual NLDM Arc Example */',
+        'cell (NAND2_X2) {',
+        '  area : 1.44;',
+        '  pin (ZN) {',
+        '    direction : output;',
+        '    function  : "!(A & B)";',
+        '    timing () {',
+        '      related_pin  : "A";',
+        '      timing_sense : negative_unate;',
+        '      cell_rise (delay_template_3x3) {',
+        '        index_1 ("0.010, 0.040, 0.120");  /* Input transition (ns) */',
+        '        index_2 ("0.002, 0.015, 0.060");  /* Output load (pF)      */',
+        '        values ("0.018, 0.032, 0.075",',
+        '                "0.029, 0.046, 0.091",',
+        '                "0.052, 0.074, 0.128");',
+        '      }',
+        '    }',
+        '  }',
+        '}',
+      ].join('\n'),
+    },
+
+    ch23: {
+      format: 'IEEE 1838 / 3D-IC (.tcl)',
+      title: {
+        zh: '2.5D/3D-IC CoWoS 晶片堆疊熱阻與 Die-to-Die 測試約束',
+        en: '2.5D/3D-IC CoWoS Die-Stack Thermal & Die-to-Die Test Constraints',
+      },
+      caption: {
+        zh: '在 UCIe / CoWoS 多晶粒系統中定義晶粒間微凸塊 (uBump) 測試存取埠、功耗熱圖與翹曲邊界條件。',
+        en: 'Defines die-to-die micro-bump test access wrappers (IEEE 1838), per-die power density maps, and thermal signoff targets for 2.5D/3D-IC packages.',
+      },
+      code: [
+        '# 2.5D/3D-IC CoWoS & IEEE 1838 Conceptual Signoff Setup',
+        'define_die_stack -interposer si_interposer_65nm {',
+        '  {die_soc  -power_map soc_tile.pmap  -tj_max 105C}',
+        '  {die_hbm0 -power_map hbm3e_0.pmap   -tj_max  95C}',
+        '}',
+        '',
+        '# IEEE 1838 Primary/Secondary Test Access Port (PTAP/STAP) for D2D',
+        'set_3d_test_wrapper -die die_soc -protocol ieee1838_fpp -lanes 64',
+        'check_d2d_timing    -interface ucie_x64 -lane_skew_max 15ps',
+        'run_thermal_signoff -ambient 45C -report out/3dic_hotspot.rpt',
+      ].join('\n'),
+    },
   };
 
   /**
@@ -357,7 +520,32 @@
     };
   }
 
+  /**
+   * Returns all registered EDA snippets in chapter order for search indexing.
+   * @param {string=} lang Optional language code ('en' or 'zh').
+   * @return {!Array<!Object>} Array of snippet metadata objects.
+   */
+  function listSnippets(lang) {
+    const locale = lang === 'en' ? 'en' : 'zh';
+    return Object.keys(SNIPPET_CATALOG)
+      .sort()
+      .map((chapterId) => {
+        const entry = SNIPPET_CATALOG[chapterId];
+        return {
+          chapterId: chapterId,
+          format: entry.format,
+          titleZh: entry.title.zh,
+          titleEn: entry.title.en,
+          captionZh: entry.caption.zh,
+          captionEn: entry.caption.en,
+          title: entry.title[locale],
+          caption: entry.caption[locale],
+        };
+      });
+  }
+
   global.IcEdaSnippets = {
     getSnippet: getSnippet,
+    listSnippets: listSnippets,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

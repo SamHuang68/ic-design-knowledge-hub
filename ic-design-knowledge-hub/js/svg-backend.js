@@ -249,10 +249,12 @@
       <text x="490" y="137" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" font-weight="700" fill="#165B3E">${tSlack}</text>
 
       <!-- Setup & Hold Window labels -->
-      <text x="543" y="53" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="#9A4A1C">T_su</text>
-      <text x="543" y="64" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.8" fill="#9A4A1C">${tSetup}</text>
-      <text x="586" y="53" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="#0F4C81">T_hd</text>
-      <text x="586" y="64" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.8" fill="#0F4C81">${tHold}</text>
+      <rect x="520" y="43" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#9A4A1C" stroke-opacity="0.35" stroke-width="0.8"/>
+      <text x="541" y="53" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#9A4A1C">T_su</text>
+      <text x="541" y="63" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#9A4A1C">${tSetup}</text>
+      <rect x="572" y="43" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#0F4C81" stroke-opacity="0.35" stroke-width="0.8"/>
+      <text x="593" y="53" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#0F4C81">T_hd</text>
+      <text x="593" y="63" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#0F4C81">${tHold}</text>
 
       <!-- Track 3: CLK_CAPTURE (shifted right by +32px skew: 212, 568) -->
       <polyline points="140,172 212,172 212,148 390,148 390,172 568,172 568,148 746,148 746,172 754,172"

@@ -12,7 +12,7 @@
   /** @const {!Object<string, !Object<string, string>>} */
   const COPY = {
     zh: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.2.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.3.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
@@ -41,7 +41,7 @@
       rolesTitle: '依工程師角色快速切入',
     },
     en: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.2.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.3.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',

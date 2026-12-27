@@ -98,8 +98,8 @@
       '<rect x="686" y="42" width="46" height="206" fill="#F6F8FA" stroke="none"/>' +
       '<line x1="686" y1="42" x2="686" y2="250" stroke="#0F4C81" stroke-width="1.5" stroke-dasharray="4 3"/>' +
       '<line x1="732" y1="42" x2="732" y2="250" stroke="#526071" stroke-width="1.2" stroke-dasharray="3 3"/>' +
-      '<text x="709" y="54" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="8.5" font-weight="600" fill="#526071">' + tMargin + '</text>' +
-      '<text x="709" y="65" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="8.5" fill="#526071">80 ps</text>' +
+      '<text x="709" y="51" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="8.2" font-weight="600" fill="#526071">' + tMargin + '</text>' +
+      '<text x="709" y="62" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="8.2" fill="#526071">80 ps</text>' +
 
       // BEFORE ECO panel
       '<rect x="14" y="58" width="124" height="66" rx="6" fill="#FBEAEA" stroke="#992323" stroke-width="1.2"/>' +
@@ -108,17 +108,17 @@
       '<text x="76" y="116" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9.5" fill="#992323">Arrival = 965 ps</text>' +
 
       // Before bars
-      '<rect x="152" y="72" width="64" height="38" rx="4" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.2"/>' +
-      '<text x="184" y="89" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="10" font-weight="700" fill="#0F4C81">T_cq</text>' +
+      '<rect x="152" y="74" width="64" height="36" rx="4" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.2"/>' +
+      '<text x="184" y="90" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="10" font-weight="700" fill="#0F4C81">T_cq</text>' +
       '<text x="184" y="103" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9.5" fill="#0F172A">110 ps</text>' +
 
-      '<rect x="218" y="72" width="468" height="38" rx="4" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.2"/>' +
-      '<text x="452" y="89" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="10.5" font-weight="700" fill="#9A4A1C">T_comb = 855 ps (RVT Critical Path)</text>' +
+      '<rect x="218" y="74" width="468" height="36" rx="4" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.2"/>' +
+      '<text x="452" y="90" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="10.5" font-weight="700" fill="#9A4A1C">T_comb = 855 ps (RVT Critical Path)</text>' +
       '<text x="452" y="103" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9.5" fill="#526071">FF1 -> NAND4 -> AOI22 -> MUX4 -> BUF_X2 -> FF2</text>' +
 
-      // Red overshoot bar (686..712)
-      '<rect x="686" y="72" width="26" height="38" rx="2" fill="#FBEAEA" stroke="#992323" stroke-width="1.5"/>' +
-      '<text x="699" y="95" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" font-weight="700" fill="#992323">-45</text>' +
+      // Red overshoot bar (686..718)
+      '<rect x="686" y="74" width="32" height="36" rx="2" fill="#FBEAEA" stroke="#992323" stroke-width="1.5"/>' +
+      '<text x="702" y="96" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="8.8" font-weight="700" fill="#992323">-45</text>' +
 
       // Before FAIL badge
       '<rect x="744" y="66" width="102" height="50" rx="6" fill="#FBEAEA" stroke="#992323" stroke-width="1.5"/>' +

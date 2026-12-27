@@ -41,7 +41,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.2.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.3.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -96,7 +96,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.2.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.3.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -595,6 +595,11 @@
           const el = document.getElementById(`tc-card-${meta.cardId}`);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 60);
+      } else if (meta && meta.scrollToId) {
+        setTimeout(() => {
+          const el = document.getElementById(meta.scrollToId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 70);
       }
     }
 
@@ -721,10 +726,13 @@
       renderQuiz();
     });
 
-    // Global Search Palette
+    // Global Search Palette & SVG Diagram Zoom/Pan Inspector
     if (global.IcSearchPalette) {
       global.IcSearchPalette.init(data, () => lang, (route, meta) => navigate(route, meta));
       document.getElementById('global-search-btn').addEventListener('click', () => global.IcSearchPalette.open());
+    }
+    if (global.IcSvgInspector) {
+      global.IcSvgInspector.init(() => lang);
     }
 
     // Keyboard chapter navigation '[' / ']' and reading progress scroll bar

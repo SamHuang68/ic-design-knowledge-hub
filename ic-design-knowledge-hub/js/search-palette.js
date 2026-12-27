@@ -15,25 +15,29 @@
 
   const DOMAIN_ORDER = {
     chapter: 0,
-    'eda-fe': 1,
-    'eda-be': 2,
-    'adv-gate': 3,
-    glossary: 4,
+    figure: 1,
+    snippet: 2,
+    'eda-fe': 3,
+    'eda-be': 4,
+    'adv-gate': 5,
+    glossary: 6,
   };
 
-  const GROUP_ORDER = ['chapters', 'toolchain', 'glossary'];
+  const GROUP_ORDER = ['chapters', 'figures', 'snippets', 'toolchain', 'glossary'];
 
   const UI_TEXT = {
     zh: {
       dialogLabel: '全域知識檢索',
-      placeholder: '搜尋 24 章節、EDA 工具（如 Calibre / PrimeTime / SpyGlass）或 72 術語...',
+      placeholder: '搜尋 24 章節、10 階段範例圖、16 EDA 語法、工具鏈或 72 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 20 EDA 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 16 EDA 語法 · 20 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆）',
-      statusEmpty: '查無與「{query}」相符的章節、EDA 工具或術語',
-      emptyHint: '建議嘗試關鍵字：STA、CDC、Calibre、PrimeTime、BSPDN、FinFET、UVM、ch14',
+      statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、工具或術語',
+      emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、UVM、ch14',
       groupChapters: '核心章節',
+      groupFigures: '十階段範例圖解',
+      groupSnippets: '業界標準 EDA 語法範本',
       groupToolchain: 'EDA 工具鏈與先進製程門禁',
       groupGlossary: '雙語權威術語',
       hintNav: '選擇項目',
@@ -42,14 +46,16 @@
     },
     en: {
       dialogLabel: 'Global Knowledge Search',
-      placeholder: 'Search 24 chapters, EDA tools (Calibre, PrimeTime, SpyGlass), or 72 glossary terms...',
+      placeholder: 'Search 24 chapters, 10 stage figures, 16 EDA snippets, tools, or 72 glossary terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 20 EDA toolchain stages, 72 glossary terms) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 stage figures, 16 EDA snippets, 20 toolchain, 72 glossary) - showing {shown} quick jumps',
       statusFound: 'Found {matched} matching items (showing top {shown})',
-      statusEmpty: 'No chapters, EDA tools, or glossary terms matched "{query}"',
-      emptyHint: 'Try keywords such as STA, CDC, Calibre, PrimeTime, BSPDN, FinFET, UVM, or ch14',
+      statusEmpty: 'No chapters, figures, EDA snippets, tools, or glossary terms matched "{query}"',
+      emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, UVM, or ch14',
       groupChapters: 'Core Chapters',
+      groupFigures: '10-Stage Visual Example Figures',
+      groupSnippets: 'Industry Standard EDA Snippets',
       groupToolchain: 'EDA Tool Chain & Advanced-Node Gates',
       groupGlossary: 'Bilingual Glossary',
       hintNav: 'select',
@@ -192,6 +198,8 @@
       ':where(.search-modal-badge[data-kind="eda-be"]){color:#9A4A1C;background:#FDF1E8;}',
       ':where(.search-modal-badge[data-kind="adv-gate"]){color:#992323;background:#FBEAEA;}',
       ':where(.search-modal-badge[data-kind="glossary"]){color:#165B3E;background:#E6F4EC;}',
+      ':where(.search-modal-badge[data-kind="figure"]){color:#0F4C81;background:#E8F1F8;}',
+      ':where(.search-modal-badge[data-kind="snippet"]){color:#7C3AED;background:#F3E8FF;}',
       ':where(.search-modal-body){flex:1 1 auto;min-width:0;}',
       ':where(.search-modal-title){font-size:14px;font-weight:600;line-height:1.35;color:var(--text-primary,#0F172A);}',
       ':where(.search-modal-sub){font-size:12px;line-height:1.45;color:var(--text-secondary,#334155);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
@@ -380,6 +388,64 @@
       });
     });
 
+    // 5. Index 10 Stage Example SVG Figures (#figures)
+    const stageFeZh = (global.IcStageFiguresFE && global.IcStageFiguresFE.getStages)
+      ? global.IcStageFiguresFE.getStages('zh') : [];
+    const stageBeZh = (global.IcStageFiguresBE && global.IcStageFiguresBE.getStages)
+      ? global.IcStageFiguresBE.getStages('zh') : [];
+    const stageFeEn = (global.IcStageFiguresFE && global.IcStageFiguresFE.getStages)
+      ? global.IcStageFiguresFE.getStages('en') : [];
+    const stageBeEn = (global.IcStageFiguresBE && global.IcStageFiguresBE.getStages)
+      ? global.IcStageFiguresBE.getStages('en') : [];
+    const allStagesZh = stageFeZh.concat(stageBeZh);
+    const allStagesEn = stageFeEn.concat(stageBeEn);
+
+    allStagesZh.forEach((stZh, idx) => {
+      const stEn = allStagesEn[idx] || stZh;
+      const num = String(stZh.num || String(idx + 1).padStart(2, '0'));
+      entries.push({
+        uid: `figure:${stZh.id || num}`,
+        group: 'figures',
+        kind: 'figure',
+        order: idx,
+        badge: `FIG ${num}`,
+        titleZh: stZh.title || `Stage ${num}`,
+        titleEn: stEn.title || `Stage ${num}`,
+        subZh: stZh.oneLiner || stZh.input || '',
+        subEn: stEn.oneLiner || stEn.input || '',
+        exactKeys: [String(stZh.id || '').toLowerCase(), `stage ${num}`, `fig ${num}`].filter(Boolean),
+        primaryText: normalizeText([stZh.id, `stage ${num}`, stZh.title, stEn.title]),
+        secondaryText: normalizeText([stZh.domain, stZh.tool, stEn.tool]),
+        detailText: normalizeText([stZh.oneLiner, stEn.oneLiner, stZh.input, stZh.output, stEn.input, stEn.output]),
+        route: 'figures',
+        meta: { route: 'figures', scrollToId: `stage-fig-card-${stZh.id || num}` },
+      });
+    });
+
+    // 6. Index Industry Standard EDA Snippets (#chXX -> #ch-sec-snippet)
+    const snippets = (global.IcEdaSnippets && typeof global.IcEdaSnippets.listSnippets === 'function')
+      ? global.IcEdaSnippets.listSnippets('zh')
+      : [];
+    snippets.forEach((sn, idx) => {
+      entries.push({
+        uid: `snippet:${sn.chapterId}`,
+        group: 'snippets',
+        kind: 'snippet',
+        order: idx,
+        badge: 'CODE',
+        titleZh: `${sn.titleZh} (${sn.chapterId.toUpperCase()})`,
+        titleEn: `${sn.titleEn} (${sn.chapterId.toUpperCase()})`,
+        subZh: `${sn.format} — ${sn.captionZh}`,
+        subEn: `${sn.format} — ${sn.captionEn}`,
+        exactKeys: [sn.chapterId.toLowerCase(), sn.format.toLowerCase()],
+        primaryText: normalizeText([sn.chapterId, sn.format, sn.titleZh, sn.titleEn]),
+        secondaryText: normalizeText(['code', 'snippet', 'eda', 'syntax', sn.format]),
+        detailText: normalizeText([sn.captionZh, sn.captionEn]),
+        route: sn.chapterId,
+        meta: { route: sn.chapterId, scrollToId: 'ch-sec-snippet' },
+      });
+    });
+
     return entries;
   }
 
@@ -515,10 +581,11 @@
       searchIndex.filter((item) => item.kind === kind).slice(0, count);
 
     return []
-      .concat(pick('chapter', 6))
+      .concat(pick('chapter', 4))
+      .concat(pick('figure', 2))
+      .concat(pick('snippet', 2))
       .concat(pick('eda-fe', 2))
       .concat(pick('eda-be', 2))
-      .concat(pick('adv-gate', 2))
       .concat(pick('glossary', 2))
       .slice(0, MAX_RESULTS);
   }
@@ -603,6 +670,12 @@
     if (groupKey === 'chapters') {
       return dict.groupChapters;
     }
+    if (groupKey === 'figures') {
+      return dict.groupFigures;
+    }
+    if (groupKey === 'snippets') {
+      return dict.groupSnippets;
+    }
     if (groupKey === 'toolchain') {
       return dict.groupToolchain;
     }
@@ -683,7 +756,7 @@
     const result = queryIndex(rawQuery);
 
     // Group the top results while maintaining deterministic group order.
-    const grouped = { chapters: [], toolchain: [], glossary: [] };
+    const grouped = { chapters: [], figures: [], snippets: [], toolchain: [], glossary: [] };
     result.items.forEach((item) => {
       if (grouped[item.group]) {
         grouped[item.group].push(item);

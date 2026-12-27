@@ -1,5 +1,21 @@
 # 修訂歷史（Revision History）
 
+## v2.3.0 · 2026-12-27 · 全站 SVG 縮放平移檢視器、16 章 EDA 語法範本、142 筆全域檢索與 SVG 排版精修
+
+- **修改原因與內容**：
+  1. **全站互動式 SVG 圖解檢視器（`js/svg-inspector.js`）**：為全站所有工程圖表容器（`#home` Command Atlas、`#figures` 10 階段範例圖、`#ch01`–`#ch24` 24 章架構圖、`#toolchain` 3 張工具鏈流程圖、`#calculators` 5 款即時曲線圖）加上無遮擋頂部「放大檢視 / Inspect」按鈕，開啟原生 `<dialog>` 全螢幕檢視器，支援滾輪縮放（50%–300%）、滑鼠拖曳平移、重設與 `.svg` 檔案匯出。
+  2. **擴充 L1 業界標準 EDA 語法範本至 16 章（`js/eda-snippets.js`）**：新增 `ch05`（AMBA AXI4-Lite SV Interface）、`ch11`（RTL-to-Gate Formal LEC TCL）、`ch15`（P&R Floorplan/CTS/Route TCL）、`ch17`（Dynamic IR Drop & EM Signoff TCL）、`ch19`（Liberty `.lib` NLDM 查表）與 `ch23`（2.5D/3D-IC CoWoS & IEEE 1838 測試與熱約束）。
+  3. **升級全域 `Ctrl+K` 指令搜尋至 142 筆索引（`js/search-palette.js`）**：除既有 24 章、20 項工具鏈與 72 術語外，納入 10 張階段範例圖（`FIG 01`–`10`）與 16 份 EDA 語法範本（`CODE`），點選後直接跳轉並平滑捲動至對應語法區或階段圖卡。
+  4. **實機瀏覽器 QA 發現之 SVG 排版與跳脫字元精修**：
+     - 修復 `stage-figures-be.js` Stage 06 STA `80 ps / -45` 間距與 `svg-backend.js` `ch14` `T_su`/`T_hd` 白底標籤。
+     - 調整 `toolchain.js` Front-End 管線卡片寬度與工具精簡名稱，消除底部省略號截斷。
+     - 修復 `stage-figures-fe.js` 中 3 處 `t(isEn, ...)` 雙重跳脫 `&amp;` 字元問題（Surface Scan 全數清零），並將「放大檢視」按鈕改為圖表上方右對齊靜態列以避免遮擋圖內標題。
+- **實際驗證結果**：
+  - 全部 14 支 JS 模組通過 `node --check`；`node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 全項通過（`uniqueSvgCount: 24`, `stageFigZh/En: 10/10`, `snippetZh/En: 16/16`, `inspectorReady: true`, `enHan: 0`, `quizCollapsed: true`, `hasEmoji: false`, `cdnCount: 0`）。
+  - 實機 Chromium 瀏覽器（1440×900）驗證 `#ch15`、`#toolchain`、`#figures`、`Ctrl+K` 142 筆搜尋跳轉至 `#ch05`、SVG 縮放檢視器（100% → 125%）與 EN 切換皆通過且零 Console 錯誤、零水平溢位；針對瀏覽器回報之按鈕重疊與 `&amp;` 問題已採根因修復並完成 Surface Scan。
+- **已知限制**：
+  - 本機提交完成，尚未推送至遠端或重新部署 GitHub Pages（待使用者確認後推送）。
+
 ## v2.2.0 · 2026-12-27 · 達成 24/24 全章獨立 SVG、10 章業界語法範例與實機瀏覽器 QA 缺陷修復
 
 - **修改原因與內容**：
