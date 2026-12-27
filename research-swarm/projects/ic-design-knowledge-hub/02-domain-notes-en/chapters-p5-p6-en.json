@@ -31,7 +31,7 @@
         },
         {
           "heading": "Multi-Stage Op-Amp Frequency Compensation and Feedback Stability",
-          "explanation": "Because intrinsic transistor gain (gm*ro) degrades in scaled CMOS nodes, single-stage amplifiers often require two-stage or folded-cascode topologies to meet high DC gain targets. Multiple stages introduce multiple low-frequency poles that can accumulate over 180 degrees of phase shift in negative feedback, causing oscillation. Miller compensation capacitance Cc induces pole splitting—pushing the dominant pole lower and the non-dominant pole higher—while a nulling resistor Rz cancels or relocates the right-half-plane (RHP) zero created by the feedforward path, ensuring Phase Margin remains above 60 degrees across all PVT corners."
+          "explanation": "Because intrinsic transistor gain (gm*ro) degrades in scaled CMOS nodes, simple single-stage amplifiers often fall short of high DC gain targets, so designers turn to folded-cascode topologies (still single-stage, gaining from higher output impedance) or two-stage topologies. Multiple stages, however, introduce multiple low-frequency poles that can accumulate over 180 degrees of phase shift in negative feedback, causing oscillation. Miller compensation capacitance Cc induces pole splitting—pushing the dominant pole lower and the non-dominant pole higher—while a nulling resistor Rz cancels or relocates the right-half-plane (RHP) zero created by the feedforward path, ensuring Phase Margin remains above 60 degrees across all PVT corners."
         }
       ],
       "equations": [

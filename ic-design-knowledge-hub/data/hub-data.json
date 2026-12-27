@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.44.0",
+  "version": "2.45.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:49:58.634Z",
+  "generatedUtc": "2026-12-27T12:54:29.140Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -4847,7 +4847,7 @@
         },
         {
           "heading": "時脈樹合成（CTS）與多層金屬繞線（Global / Detailed Routing）",
-          "explanation": "CTS 在 Placement 完成後，自 Clock Root 出發建構對稱的緩衝器拓樸（如 Balanced Buffer Tree、H-Tree 或 Hybrid Clock Mesh），目標是在控制 Clock Insertion Delay 與時脈功耗的前提下，將各正反器間的 Clock Skew 壓縮至最小；高頻時脈網路常採用 NDR（Non-Default Rule，如雙倍線寬與雙倍間距）並置於高層低阻值金屬。接著 Global Routing 將金屬軌道分配至各 GCell 並執行 Layer Assignment 與 Via 最佳化；Detailed Routing 則在嚴格遵守 DRC 間距、線寬與色域（Multi-Patterning）規則下完成實體繞線，最後插入 Decap/Filler Cell 並執行 Post-Route 增量時序與 SI 修補。"
+          "explanation": "CTS 在 Placement 完成後，自 Clock Root 出發建構對稱的緩衝器拓樸（如 Balanced Buffer Tree、H-Tree 或 Hybrid Clock Mesh），目標是在控制 Clock Insertion Delay 與時脈功耗的前提下，將各正反器間的 Clock Skew 壓縮至最小；高頻時脈網路常採用 NDR（Non-Default Rule，如雙倍線寬與雙倍間距）並置於高層低阻值金屬。接著 Global Routing 將金屬軌道分配至各 GCell 並執行 Layer Assignment 與 Via 最佳化；Detailed Routing 則在嚴格遵守 DRC 間距、線寬與多重曝光著色（Multi-Patterning Coloring）規則下完成實體繞線，最後插入 Decap/Filler Cell 並執行 Post-Route 增量時序與 SI 修補。"
         }
       ],
       "equations": [
@@ -5422,7 +5422,7 @@
         },
         {
           "heading": "多級 Op-Amp 頻率補償與回授穩定度",
-          "explanation": "單級放大器受限於先進製程本徵增益 gm·ro 下降，常需採用兩級或折疊串接（Folded Cascode）架構以達到高直流增益。然而多級結構引入多個低頻極點，在負回授閉迴路中累積超過 180 度相移而導致震盪。透過 Miller 補償電容 Cc 產生極點分離（Pole Splitting），將主極點推向低頻並將次極點推向高頻，同時搭配零點電阻 Rz 消除前饋路徑產生的右半平面零點（RHP Zero），確保在所有 PVT Corner 下相位邊限（Phase Margin）維持大於 60 度。"
+          "explanation": "先進製程本徵增益 gm·ro 下降，簡單單級放大器的直流增益往往不足，常需改用折疊串接（Folded Cascode，仍屬單級，靠提高輸出阻抗增加增益）或兩級架構。然而多級結構引入多個低頻極點，在負回授閉迴路中累積超過 180 度相移而導致震盪。透過 Miller 補償電容 Cc 產生極點分離（Pole Splitting），將主極點推向低頻並將次極點推向高頻，同時搭配零點電阻 Rz 消除前饋路徑產生的右半平面零點（RHP Zero），確保在所有 PVT Corner 下相位邊限（Phase Margin）維持大於 60 度。"
         }
       ],
       "equations": [
@@ -5570,7 +5570,7 @@
           },
           {
             "heading": "Multi-Stage Op-Amp Frequency Compensation and Feedback Stability",
-            "explanation": "Because intrinsic transistor gain (gm*ro) degrades in scaled CMOS nodes, single-stage amplifiers often require two-stage or folded-cascode topologies to meet high DC gain targets. Multiple stages introduce multiple low-frequency poles that can accumulate over 180 degrees of phase shift in negative feedback, causing oscillation. Miller compensation capacitance Cc induces pole splitting—pushing the dominant pole lower and the non-dominant pole higher—while a nulling resistor Rz cancels or relocates the right-half-plane (RHP) zero created by the feedforward path, ensuring Phase Margin remains above 60 degrees across all PVT corners."
+            "explanation": "Because intrinsic transistor gain (gm*ro) degrades in scaled CMOS nodes, simple single-stage amplifiers often fall short of high DC gain targets, so designers turn to folded-cascode topologies (still single-stage, gaining from higher output impedance) or two-stage topologies. Multiple stages, however, introduce multiple low-frequency poles that can accumulate over 180 degrees of phase shift in negative feedback, causing oscillation. Miller compensation capacitance Cc induces pole splitting—pushing the dominant pole lower and the non-dominant pole higher—while a nulling resistor Rz cancels or relocates the right-half-plane (RHP) zero created by the feedforward path, ensuring Phase Margin remains above 60 degrees across all PVT corners."
           }
         ],
         "equations": [
@@ -6577,7 +6577,7 @@
         {
           "name": "Poisson / Negative Binomial 晶片良率模型（Chiplet 拆分效益）",
           "formula": "Y_Poisson = exp(-D_0 * A),   Y_NB = (1 + D_0 * A / alpha)^(-alpha)",
-          "variables": "Y 為晶圓良率；D_0 為單位面積致命缺陷密度（defects/cm^2，依製程成熟度而定）；A 為單顆晶片面積（cm^2）；alpha 為缺陷群聚係數（典型值 2–4，alpha 趨近無窮大時退化為 Poisson 模型）。",
+          "variables": "Y 為單顆裸晶良率；D_0 為單位面積致命缺陷密度（defects/cm^2，依製程成熟度而定）；A 為單顆晶片面積（cm^2）；alpha 為缺陷群聚係數（典型值 2–4，alpha 趨近無窮大時退化為 Poisson 模型）。",
           "workedExample": "設某先進節點缺陷密度 D_0 = 0.15 defects/cm^2、alpha = 3。若製造單顆巨型晶片 A = 8.0 cm^2（800 mm^2），則良率 Y_NB = (1 + 0.15 * 8.0 / 3)^(-3) = (1.4)^(-3) ≈ 36.4%。若拆分為四顆各 2.0 cm^2 的 Chiplet，單顆良率躍升至 (1 + 0.15 * 2.0 / 3)^(-3) = (1.1)^(-3) ≈ 75.1%，大幅減少報廢矽面積（實務尚需扣除 D2D 介面面積與封裝組裝良率）。"
         },
         {

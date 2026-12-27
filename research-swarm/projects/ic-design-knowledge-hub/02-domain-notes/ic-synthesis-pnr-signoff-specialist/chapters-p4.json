@@ -349,7 +349,7 @@
         },
         {
           "heading": "時脈樹合成（CTS）與多層金屬繞線（Global / Detailed Routing）",
-          "explanation": "CTS 在 Placement 完成後，自 Clock Root 出發建構對稱的緩衝器拓樸（如 Balanced Buffer Tree、H-Tree 或 Hybrid Clock Mesh），目標是在控制 Clock Insertion Delay 與時脈功耗的前提下，將各正反器間的 Clock Skew 壓縮至最小；高頻時脈網路常採用 NDR（Non-Default Rule，如雙倍線寬與雙倍間距）並置於高層低阻值金屬。接著 Global Routing 將金屬軌道分配至各 GCell 並執行 Layer Assignment 與 Via 最佳化；Detailed Routing 則在嚴格遵守 DRC 間距、線寬與色域（Multi-Patterning）規則下完成實體繞線，最後插入 Decap/Filler Cell 並執行 Post-Route 增量時序與 SI 修補。"
+          "explanation": "CTS 在 Placement 完成後，自 Clock Root 出發建構對稱的緩衝器拓樸（如 Balanced Buffer Tree、H-Tree 或 Hybrid Clock Mesh），目標是在控制 Clock Insertion Delay 與時脈功耗的前提下，將各正反器間的 Clock Skew 壓縮至最小；高頻時脈網路常採用 NDR（Non-Default Rule，如雙倍線寬與雙倍間距）並置於高層低阻值金屬。接著 Global Routing 將金屬軌道分配至各 GCell 並執行 Layer Assignment 與 Via 最佳化；Detailed Routing 則在嚴格遵守 DRC 間距、線寬與多重曝光著色（Multi-Patterning Coloring）規則下完成實體繞線，最後插入 Decap/Filler Cell 並執行 Post-Route 增量時序與 SI 修補。"
         }
       ],
       "equations": [

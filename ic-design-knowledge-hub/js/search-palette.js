@@ -244,6 +244,43 @@
   }
 
   /**
+   * Lists the headings inside a chapter: principles, equations, flow steps and pitfalls.
+   * @param {!Object} content Chapter content in one language.
+   * @return {!Array<string>} Non-empty headings in page order.
+   */
+  function listChapterTopics(content) {
+    return []
+      .concat((content.corePrinciples || []).map((item) => item.heading))
+      .concat((content.equations || []).map((item) => item.name))
+      .concat((content.flowSteps || []).map((item) => item.step))
+      .concat((content.pitfalls || []).map((item) => item.title))
+      .filter(Boolean);
+  }
+
+  /**
+   * Picks the second line of a result. When a chapter matched through a heading that its
+   * title and tagline do not show, that heading is returned so the reader sees why.
+   * @param {!Object} item Search index entry.
+   * @param {string} lang Active language ('zh' | 'en').
+   * @param {string} rawQuery Current search query.
+   * @return {string} Plain subtitle text.
+   */
+  function pickSubtitle(item, lang, rawQuery) {
+    const isEn = lang === 'en';
+    const sub = isEn ? item.subEn : item.subZh;
+    const topics = (isEn ? item.topicsEn : item.topicsZh) || [];
+    const fold = (text) => dropHyphens(normalizeText(text));
+    const shown = fold([isEn ? item.titleEn : item.titleZh, sub]);
+    const hidden = fold(rawQuery)
+      .split(/\s+/)
+      .filter((token) => token.length >= 2 && shown.indexOf(token) < 0);
+    return topics.find((topic) => {
+      const text = fold(topic);
+      return hidden.some((token) => text.indexOf(token) >= 0);
+    }) || sub;
+  }
+
+  /**
    * Builds the unified search index across chapters, EDA toolchain, and glossary.
    * @param {!Object} data Hub dataset loaded from hub-data.json.
    * @return {!Array<!Object>} Normalized searchable entries.
@@ -263,6 +300,8 @@
         .concat((ch.handoff && ch.handoff.keyFormats) || [])
         .concat((en.handoff && en.handoff.keyFormats) || [])
         .concat(ch.keyFormats || []);
+      const topicsZh = listChapterTopics(ch);
+      const topicsEn = listChapterTopics(en);
 
       entries.push({
         uid: `chapter:${id}`,
@@ -274,6 +313,8 @@
         titleEn: ch.titleEn || `Chapter ${numStr}`,
         subZh: ch.tagline || ch.summary || '',
         subEn: en.tagline || en.summary || '',
+        topicsZh: topicsZh,
+        topicsEn: topicsEn,
         exactKeys: [
           id.toLowerCase(),
           numStr,
@@ -297,7 +338,7 @@
           ch.summary,
           en.tagline,
           en.summary,
-        ]),
+        ].concat(topicsZh, topicsEn)),
         route: id,
         meta: { route: id },
       });
@@ -1089,7 +1130,7 @@
       items.forEach((item) => {
         const idx = flatIdx++;
         const title = lang === 'en' ? item.titleEn : item.titleZh;
-        const sub = clampText(lang === 'en' ? item.subEn : item.subZh, 128);
+        const sub = clampText(pickSubtitle(item, lang, rawQuery), 128);
         htmlParts.push(
           `<button type="button" class="search-modal-item" id="search-opt-${idx}" role="option" tabindex="-1" aria-selected="false" data-idx="${idx}">` +
             `<span class="search-modal-badge" data-kind="${escapeHtml(item.kind)}">${escapeHtml(item.badge)}</span>` +
