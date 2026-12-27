@@ -872,7 +872,7 @@
           ? 'Analog Full-Custom & Common-Centroid Layout'
           : '類比全客製電路與共質心對稱佈局',
         subtitle: isEn
-          ? 'Differential Pair (M1/M2) Mapped to ABBA Common-Centroid Matrix + Dummy Ring'
+          ? 'Differential Pair (M1/M2) Mapped to ABBA Common-Centroid Matrix (Cancels Linear Gradients) + Dummy Ring'
           : '差動輸入對 (M1/M2) 轉為 ABBA 共質心陣列（抵銷線性梯度），外圍加虛設元件環',
         goldenTool: 'Cadence Virtuoso / Spectre / Calibre PEX',
         inputLabel: isEn

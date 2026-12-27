@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.52.0",
+  "version": "2.53.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T13:35:58.235Z",
+  "generatedUtc": "2026-12-27T13:43:50.545Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -5232,7 +5232,7 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "JEDEC JEP122H, Failure Mechanisms and Models for Semiconductor Devices (Electromigration Black's Equation & TDDB); IEEE Std 1481-2019 (Integrated Circuit Delay and Power Calculation / SPEF)."
+          "citation": "JEDEC JEP122H, Failure Mechanisms and Models for Semiconductor Devices (Electromigration Black's Equation & TDDB); IEEE Std 1481-2019, IEEE Standard for Integrated Circuit (IC) Open Library Architecture (OLA) (includes SPEF)."
         },
         {
           "tier": "E2",

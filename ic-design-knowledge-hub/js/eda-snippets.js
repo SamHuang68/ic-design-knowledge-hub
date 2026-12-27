@@ -30,8 +30,8 @@
     ch01: {
       format: 'YAML (.yaml)',
       title: {
-        zh: '半導體晶片全生命週期里程碑與晶圓成本 (GDPW) 清單 (YAML)',
-        en: 'Semiconductor Chip Lifecycle Milestones & Wafer Cost (GDPW) Manifest (YAML)',
+        zh: '半導體晶片全生命週期里程碑與晶圓良率目標清單 (YAML)',
+        en: 'Semiconductor Chip Lifecycle Milestones & Wafer Yield Target Manifest (YAML)',
       },
       caption: {
         zh: '串聯 Fabless 設計、Foundry 300mm 晶圓代工、OSAT 封測與量產良率里程碑（Spec Freeze → RTL Freeze → Tape-Out → Bring-Up → MP）。',
@@ -392,7 +392,7 @@
       format: 'SDC Timing Constraints (.sdc)',
       title: {
         zh: 'SDC 時序約束檔 (時脈、I/O 延遲與非同步時脈群組)',
-        en: 'SDC Timing Constraints for Clocks and I/O Delays',
+        en: 'SDC Timing Constraints (Clocks, I/O Delays & Asynchronous Clock Groups)',
       },
       caption: {
         zh: '定義主時脈與周邊時脈週期、時脈不確定度、輸入輸出介面延遲，並宣告非同步時脈群組以防止跨時脈偽路徑誤報。',

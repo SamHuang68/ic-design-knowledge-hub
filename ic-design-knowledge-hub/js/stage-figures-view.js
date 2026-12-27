@@ -59,7 +59,7 @@
       sideFrontend: 'Front-End',
       sideBackend: 'Back-End',
       sideAnalog: 'Analog',
-      sideSilicon: 'Silicon',
+      sideSilicon: 'Pkg & Silicon',
       showingPrefix: 'Showing',
       showingSuffix: 'stage figures',
       emptyState: 'No stage example figures are currently available.',
@@ -292,11 +292,15 @@
    * @param {!Object} stage Normalized stage view model.
    * @param {!Object<string, string>} copy Active copy dictionary.
    * @param {!Object} options Rendering options:
-   *   {showNav: boolean, index: number, total: number, midLabel: string}.
+   *   {showNav: boolean, index: number, total: number, midLabel: string,
+   *   idPrefix: string, headingTag: string}. The home view stays in the DOM while
+   *   hidden, so each view needs its own idPrefix or #figures links hit the home card.
    * @return {string} HTML string for the stage figure card.
    */
   function renderStageCardHtml(stage, copy, options) {
     const p = stage.palette;
+    const cardId = `${options.idPrefix}${escapeHtml(stage.id)}`;
+    const headingTag = options.headingTag;
     const sideLabel = getSideLabel(stage.sideKey, copy);
     const hasPrev = options.index > 0;
     const hasNext = options.index < options.total - 1;
@@ -323,7 +327,7 @@
       : '';
 
     return `
-      <article class="stage-fig-card" id="stage-fig-card-${escapeHtml(stage.id)}" data-stage-card="${escapeHtml(stage.id)}" style="${cardBorderStyle}">
+      <article class="stage-fig-card" id="${cardId}" aria-labelledby="${cardId}-title" data-stage-card="${escapeHtml(stage.id)}" style="${cardBorderStyle}">
         <header class="stage-fig-head">
           <div style="min-width:0;flex:1;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;">
@@ -331,7 +335,7 @@
               <span class="badge" style="${sideBadgeStyle}">${escapeHtml(sideLabel)}</span>
               ${edaBadgeHtml}
             </div>
-            <h3>${escapeHtml(stage.title)}</h3>
+            <${headingTag} id="${cardId}-title">${escapeHtml(stage.title)}</${headingTag}>
             <p class="stage-fig-sub">${escapeHtml(stage.subtitle)}</p>
           </div>
           <div class="stage-fig-actions">
@@ -449,6 +453,8 @@
               index: activeStageIndex,
               total: stages.length,
               midLabel: copy.transformLabel,
+              idPrefix: 'home-stage-fig-card-',
+              headingTag: 'h3',
             })}
           </div>
         </section>
@@ -586,6 +592,8 @@
         index: idx,
         total: visible.length,
         midLabel: copy.actionLabel,
+        idPrefix: 'stage-fig-card-',
+        headingTag: 'h2',
       })).join('');
 
       const layoutLabel = safeLang === 'en'
