@@ -476,7 +476,7 @@
         ],
         "downstreamOutputs": [
           "全項目零違規（或經晶圓廠書面豁免 Waiver）之 Signoff 簽核報告（DRC/LVS/ERC/Antenna/STA/SI/IR/EM）",
-          "完成 Dummy Metal/OD Fill 與 OPC/DFM 修復之最終版圖檔（Final Tape-out GDSII / OASIS）",
+          "完成 Dummy Metal/OD Fill 與 DFM 熱點修復之最終版圖檔（Final Tape-out GDSII / OASIS）",
           "交付晶圓廠光罩製作之 Mask Data Preparation（MDP）表單、Layer Map 與 MD5/SHA256 校驗碼",
           "封存歸檔之完整 Tape-out 資料庫與矽後除錯參考套件（Post-Silicon Debug Collateral）"
         ],

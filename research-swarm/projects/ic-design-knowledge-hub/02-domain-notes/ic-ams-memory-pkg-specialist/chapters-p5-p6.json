@@ -44,7 +44,7 @@
           "name": "兩級 Miller 補償 Op-Amp 單位增益頻寬與次極點條件",
           "formula": "GBW = gm1 / (2 * pi * Cc),   f_p2 ≈ gm2 / (2 * pi * CL),   Rz = 1 / gm2",
           "variables": "GBW 為單位增益頻寬（Hz）；gm1、gm2 分別為第一級與第二級轉導（S）；Cc 為 Miller 補償電容（F）；CL 為負載電容（F）；f_p2 為非主極點頻率（Hz）；Rz 為消除 RHP Zero 所需補償電阻（Ohm）。",
-          "workedExample": "設目標 GBW = 50 MHz、CL = 2 pF、Cc = 0.5 pF。欲達 GBW 需 gm1 = 2 * pi * 50e6 * 0.5e-12 ≈ 157 uS。若要求 Phase Margin >= 60 度（且已用 Rz 抵銷 RHP Zero），通常需 f_p2 >= 2.2 * GBW = 110 MHz，故 gm2 >= 2 * pi * 110e6 * 2e-12 ≈ 1.38 mS，並選取 Rz ≈ 1 / 1.38e-3 ≈ 725 Ohm（實際數值需依 PDK 寄生電容微調）。"
+          "workedExample": "設目標 GBW = 50 MHz、CL = 2 pF、Cc = 0.5 pF。欲達 GBW 需 gm1 = 2 * pi * 50e6 * 0.5e-12 ≈ 157 uS。若要求 Phase Margin >= 60 度（且已用 Rz 抵銷 RHP Zero），兩極點模型的下限為 f_p2 >= tan(60°) * GBW ≈ 1.73 * GBW；此處取 2.2 * GBW = 110 MHz 預留餘裕（PM ≈ 65.6 度），故 gm2 >= 2 * pi * 110e6 * 2e-12 ≈ 1.38 mS，並選取 Rz ≈ 1 / 1.38e-3 ≈ 725 Ohm（實際數值需依 PDK 寄生電容微調）。"
         },
         {
           "name": "MOSFET 熱雜訊與閃爍雜訊（1/f Noise）輸入等效模型",
@@ -332,7 +332,7 @@
           "name": "有效位元數（ENOB）與孔徑抖動限制之最大訊噪比",
           "formula": "ENOB = (SINAD - 1.76) / 6.02,   SNR_jitter = -20 * log10(2 * pi * f_in * sigma_tj)",
           "variables": "ENOB 為有效位元數（bits）；SINAD（或 SNDR）為訊號與雜訊加失真比（dB）；f_in 為輸入正弦波頻率（Hz）；sigma_tj 為取樣時脈 RMS 孔徑抖動（s）。",
-          "workedExample": "某 12-bit ADC 實測 SINAD = 68.0 dB，則 ENOB = (68.0 - 1.76) / 6.02 ≈ 11.00 bits。若該 ADC 需在 f_in = 100 MHz 時使抖動雜訊 SNR_jitter >= 74 dB（低於 12-bit 量化雜訊），則要求 sigma_tj <= 10^(-74/20) / (2 * pi * 100e6) ≈ 318 fs；可見高速高解析 ADC 對時脈抖動極度敏感。"
+          "workedExample": "某 12-bit ADC 實測 SINAD = 68.0 dB，則 ENOB = (68.0 - 1.76) / 6.02 ≈ 11.00 bits。若該 ADC 需在 f_in = 100 MHz 時使抖動雜訊 SNR_jitter >= 74 dB（使抖動雜訊不高於 12-bit 理想量化雜訊，6.02 * 12 + 1.76 ≈ 74.0 dB），則要求 sigma_tj <= 10^(-74/20) / (2 * pi * 100e6) ≈ 318 fs；在此上限兩者功率相等，合計 SNR 約 71 dB，可見高速高解析 ADC 對時脈抖動極度敏感。"
         },
         {
           "name": "Walden 與 Schreier 轉換器效能優值（FOM）",
@@ -604,7 +604,7 @@
       "corePrinciples": [
         {
           "heading": "從光罩極限到 Chiplet 良率經濟學與異質整合",
-          "explanation": "依據負二項良率模型，晶片面積越大，單顆晶片落入致命缺陷的機率呈指數上升，且極紫外光（EUV）光罩場面積存在約 858 mm² 的物理上限。將大型單晶片拆分為多個較小 Chiplet，不僅大幅拉升單顆裸晶良率，更能實現異質製程混搭——例如以最先進節點製造高速運算核心，搭配成熟低成本節點製造類比 IO、SerDes 與電源管理晶片，再透過高密度封裝整合，顯著優化總體系統成本與上市時間。"
+          "explanation": "依據負二項良率模型，晶片面積越大，單顆晶片含致命缺陷的機率越高、良率越低，且極紫外光（EUV）光罩場面積存在約 858 mm² 的物理上限。將大型單晶片拆分為多個較小 Chiplet，不僅大幅拉升單顆裸晶良率，更能實現異質製程混搭——例如以最先進節點製造高速運算核心，搭配成熟低成本節點製造類比 IO、SerDes 與電源管理晶片，再透過高密度封裝整合，顯著優化總體系統成本與上市時間。"
         },
         {
           "heading": "2.5D 矽中介層（CoWoS）與 3D Hybrid Bonding 互連密度演進",
@@ -764,7 +764,7 @@
           "name": "測試逃逸率（Test Escape / DPPM）與故障覆蓋率關係（Williams-Brown 模型）",
           "formula": "DL = 1 - Y^(1 - T),   DPPM = DL * 10^6",
           "variables": "DL 為缺陷水準（Defect Level，即通過測試卻實為不良品的機率）；Y 為真實製造良率（0 到 1）；T 為測試故障覆蓋率（Fault Coverage，0 到 1）；DPPM 為每百萬顆不良品數。",
-          "workedExample": "設某晶片製造良率 Y = 80%（0.80）。若數位測試覆蓋率 T = 95%（0.95），則 DL = 1 - 0.80^0.05 ≈ 0.0111，對應 DPPM ≈ 11,100（遠高於量產標準）。若將覆蓋率提升至 T = 99.5%（0.995），則 DL = 1 - 0.80^0.005 ≈ 0.001115，DPPM 驟降至 1,115；對於要求 < 10 DPPM 的車規晶片，必須結合更高覆蓋率（> 99.9%）、高良率與老化篩檢（Burn-in）。"
+          "workedExample": "設某晶片製造良率 Y = 80%（0.80）。若數位測試覆蓋率 T = 95%（0.95），則 DL = 1 - 0.80^0.05 ≈ 0.0111，對應 DPPM ≈ 11,100（遠高於量產標準）。若將覆蓋率提升至 T = 99.5%（0.995），則 DL = 1 - 0.80^0.005 ≈ 0.001115，DPPM 驟降至 1,115；對於要求 < 10 DPPM 的車規晶片，依本模型在 Y = 0.80 下覆蓋率須達約 99.996%（T = 99.9% 時仍約 223 DPPM），實務上須結合極高覆蓋率、高良率與老化篩檢（Burn-in）。"
         },
         {
           "name": "多工位並行測試（Multi-Site Testing）與單顆測試成本估算",

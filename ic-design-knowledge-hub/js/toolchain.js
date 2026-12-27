@@ -637,8 +637,8 @@
           ${piemSvg}
 
           <line x1="704" y1="96" x2="752" y2="96" stroke="var(--accent-pass, #165B3E)" stroke-width="2" marker-end="url(#tc-be-arrow-green)" />
-          <text x="729" y="87" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">GDS / OAS</text>
-          <text x="729" y="111" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">CTM / CPM</text>
+          <text x="729" y="87" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">GDS/OAS</text>
+          <text x="729" y="111" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">CTM/CPM</text>
 
           ${pkgSvg}
         </svg>
@@ -966,7 +966,13 @@
     // Move keyboard focus too, so the next Tab continues from the card
     target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
-    target.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
+    // Centering a card taller than the visible area would push its title off-screen
+    const headerEl = document.querySelector('.app-header');
+    const visibleHeight = global.innerHeight - (headerEl ? headerEl.offsetHeight : 0) * 2;
+    target.scrollIntoView({
+      behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'),
+      block: target.offsetHeight > visibleHeight ? 'start' : 'center',
+    });
     target.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
     target.style.boxShadow = '0 0 0 3px var(--accent-primary-soft)';
     target.style.borderColor = 'var(--accent-primary)';
@@ -1152,6 +1158,21 @@
       }
     }
   }
+
+  // Paper cannot expand <details>: open the collapsed card notes for printing, then restore them
+  let printOpened = [];
+  global.addEventListener('beforeprint', () => {
+    document.querySelectorAll('#toolchain-panel .tc-details:not([open])').forEach((el) => {
+      el.open = true;
+      printOpened.push(el);
+    });
+  });
+  global.addEventListener('afterprint', () => {
+    printOpened.forEach((el) => {
+      el.open = false;
+    });
+    printOpened = [];
+  });
 
   global.IcToolchain = {
     mountToolchain: mountToolchain,

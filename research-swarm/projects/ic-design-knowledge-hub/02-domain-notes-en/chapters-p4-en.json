@@ -415,7 +415,7 @@
         ],
         "downstreamOutputs": [
           "Clean signoff reports with zero unwaived violations across DRC, LVS, ERC, Antenna, STA, SI, IR Drop, and EM",
-          "Final tape-out layout (GDSII / OASIS) complete with Dummy Metal/OD Fill and OPC/DFM fixes",
+          "Final tape-out layout (GDSII / OASIS) complete with Dummy Metal/OD Fill and DFM hotspot fixes",
           "Mask Data Preparation (MDP) release forms, layer maps, and MD5/SHA256 checksums for foundry mask generation",
           "Archived golden tape-out database and post-silicon debug collateral package"
         ],

@@ -39,7 +39,7 @@
           "name": "Two-Stage Miller-Compensated Op-Amp GBW and Non-Dominant Pole Conditions",
           "formula": "GBW = gm1 / (2 * pi * Cc),   f_p2 ≈ gm2 / (2 * pi * CL),   Rz = 1 / gm2",
           "variables": "GBW is unity-gain bandwidth (Hz); gm1 and gm2 are first- and second-stage transconductances (S); Cc is the Miller compensation capacitance (F); CL is the load capacitance (F); f_p2 is the non-dominant pole frequency (Hz); Rz is the nulling resistor required to cancel the RHP zero (Ohm).",
-          "workedExample": "Suppose target GBW = 50 MHz, CL = 2 pF, and Cc = 0.5 pF. Achieving the target GBW requires gm1 = 2 * pi * 50e6 * 0.5e-12 ≈ 157 uS. For Phase Margin >= 60 degrees (assuming Rz cancels the RHP zero), f_p2 should typically satisfy f_p2 >= 2.2 * GBW = 110 MHz, yielding gm2 >= 2 * pi * 110e6 * 2e-12 ≈ 1.38 mS and Rz ≈ 1 / 1.38e-3 ≈ 725 Ohm (fine-tuned in practice for PDK parasitic capacitances)."
+          "workedExample": "Suppose target GBW = 50 MHz, CL = 2 pF, and Cc = 0.5 pF. Achieving the target GBW requires gm1 = 2 * pi * 50e6 * 0.5e-12 ≈ 157 uS. For Phase Margin >= 60 degrees (assuming Rz cancels the RHP zero), the two-pole model requires f_p2 >= tan(60 deg) * GBW ≈ 1.73 * GBW; choosing 2.2 * GBW = 110 MHz adds margin (PM ≈ 65.6 degrees), yielding gm2 >= 2 * pi * 110e6 * 2e-12 ≈ 1.38 mS and Rz ≈ 1 / 1.38e-3 ≈ 725 Ohm (fine-tuned in practice for PDK parasitic capacitances)."
         },
         {
           "name": "MOSFET Input-Referred Thermal and Flicker (1/f) Noise Model",
@@ -291,7 +291,7 @@
           "name": "Effective Number of Bits (ENOB) and Aperture-Jitter-Limited SNR",
           "formula": "ENOB = (SINAD - 1.76) / 6.02,   SNR_jitter = -20 * log10(2 * pi * f_in * sigma_tj)",
           "variables": "ENOB is Effective Number of Bits (bits); SINAD (or SNDR) is Signal-to-Noise-and-Distortion Ratio (dB); f_in is input sine-wave frequency (Hz); sigma_tj is RMS clock aperture jitter (s).",
-          "workedExample": "A 12-bit ADC measuring SINAD = 68.0 dB achieves ENOB = (68.0 - 1.76) / 6.02 ≈ 11.00 bits. To keep jitter-induced noise below 12-bit quantization noise at f_in = 100 MHz (requiring SNR_jitter >= 74 dB), clock jitter must satisfy sigma_tj <= 10^(-74/20) / (2 * pi * 100e6) ≈ 318 fs, demonstrating extreme clock-jitter sensitivity in high-speed ADCs."
+          "workedExample": "A 12-bit ADC measuring SINAD = 68.0 dB achieves ENOB = (68.0 - 1.76) / 6.02 ≈ 11.00 bits. To keep jitter-induced noise no higher than ideal 12-bit quantization noise (6.02 * 12 + 1.76 ≈ 74.0 dB) at f_in = 100 MHz, SNR_jitter >= 74 dB requires sigma_tj <= 10^(-74/20) / (2 * pi * 100e6) ≈ 318 fs. At that limit the two noise powers are equal and the combined SNR is about 71 dB, demonstrating extreme clock-jitter sensitivity in high-speed ADCs."
         },
         {
           "name": "Walden and Schreier Data Converter Figures of Merit (FOM)",
@@ -669,7 +669,7 @@
           "name": "Test Escape Rate (DPPM) vs. Fault Coverage (Williams-Brown Model)",
           "formula": "DL = 1 - Y^(1 - T),   DPPM = DL * 10^6",
           "variables": "DL is Defect Level (probability a passing unit is actually defective); Y is true manufacturing yield (0 to 1); T is test fault coverage (0 to 1); DPPM is Defective Parts Per Million.",
-          "workedExample": "At manufacturing yield Y = 80% (0.80), a digital fault coverage of T = 95% (0.95) gives DL = 1 - 0.80^0.05 ≈ 0.0111, or ~11,100 DPPM—far too high for production. Raising coverage to T = 99.5% (0.995) cuts DL to 1 - 0.80^0.005 ≈ 0.001115 (1,115 DPPM). Achieving automotive < 10 DPPM requires combining > 99.9% fault coverage with high native yield and burn-in screening."
+          "workedExample": "At manufacturing yield Y = 80% (0.80), a digital fault coverage of T = 95% (0.95) gives DL = 1 - 0.80^0.05 ≈ 0.0111, or ~11,100 DPPM—far too high for production. Raising coverage to T = 99.5% (0.995) cuts DL to 1 - 0.80^0.005 ≈ 0.001115 (1,115 DPPM). For automotive < 10 DPPM, this model requires about 99.996% coverage at Y = 0.80 (T = 99.9% still leaves ~223 DPPM), so in practice very high coverage is combined with high native yield and burn-in screening."
         },
         {
           "name": "Multi-Site Parallel Testing and Per-Unit Test Cost",

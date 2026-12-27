@@ -16,7 +16,7 @@
         "siemens": "Aprisa (hierarchical and block-level digital P&R)",
         "otherOpen": "OpenROAD (OpenLane / OpenROAD-flow-scripts)"
       },
-      "keyArtifacts": [".v", ".sdc", ".upf", ".lef", ".def", ".lib", ".gds", ".oasis"],
+      "keyArtifacts": [".v", ".sdc", ".upf", ".scandef", ".lef", ".def", ".lib", ".gds", ".oasis"],
       "confidence": "高",
       "sources": [
         {
