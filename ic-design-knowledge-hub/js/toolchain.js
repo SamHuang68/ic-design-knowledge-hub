@@ -693,7 +693,7 @@
         tool: 'Calibre PERC',
         tiers: [
           { lv: 'basic', en: 'Rule DRC', zh: '幾何規則檢查' },
-          { lv: 'triggered', en: 'CDM / PERC', zh: '導入 PERC 檢查' },
+          { lv: 'mandatory', en: 'CDM / PERC', zh: 'CDM / PERC 檢查' },
           { lv: 'mandatory', en: 'Full-Chip PERC', zh: '全晶片 PERC 門禁' },
           { lv: 'mandatory', en: 'Multi-Domain ESD', zh: '多電源域強制簽核' },
         ],
@@ -735,6 +735,10 @@
       { x: 632, w: 148, label: '2nm GAA / A16 / 3D-IC' },
     ];
 
+    const levelNames = isEn
+      ? { basic: 'Basic / Opt', triggered: 'Triggered', mandatory: 'Mandatory Gate' }
+      : { basic: '基礎 / 選配', triggered: '觸發導入', mandatory: '強制簽核門禁' };
+
     const headerTitle = isEn
       ? 'Process-Node Signoff Escalation Matrix (Click Row to Jump)'
       : '先進製程簽核門禁升級矩陣（點擊任一列跳至對應卡片）';
@@ -770,9 +774,17 @@
         `;
       }).join('');
 
+      // The cells show their level by color only, so the row name and tooltip spell it out
+      const levelLines = cols.map((c, cIdx) => {
+        const cell = meta.tiers[cIdx] || { lv: 'basic', en: 'Opt', zh: '選配' };
+        const level = levelNames[cell.lv] || levelNames.basic;
+        return isEn ? `${c.label}: ${cell.en} (${level})` : `${c.label}：${cell.zh}（${level}）`;
+      });
+      const rowTitle = [`${ck.order}. ${isEn ? ck.titleEn : ck.titleZh}`, ...levelLines].join(isEn ? ';\n' : '；\n');
+
       return `
         <g class="tc-svg-node tc-svg-row" role="button" tabindex="0" data-tc-scroll="${esc(ck.id)}" style="cursor:pointer;">
-          <title>${esc(`${ck.order}. ${isEn ? ck.titleEn : ck.titleZh}`)}</title>
+          <title>${esc(rowTitle)}</title>
           <rect x="10" y="${y}" width="248" height="28" rx="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
           <text x="18" y="${y + 17.5}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(rowLabel)}</text>
           ${cellsSvg}
