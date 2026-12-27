@@ -1,5 +1,27 @@
 # 修訂歷史（Revision History）
 
+## v2.30.0 · 2026-12-27 · 第二十三輪蜂群精修（EDA 範本指令歸屬、搜尋連字號與全形、對話框換頁、段落焦點）
+
+- **修改原因與內容**：
+  1. **EDA 範本校正**：
+     - Ch11：標題寫 Conformal／Formality 通用，但內容是 Conformal 指令，只有 `set_top` 屬於 Formality。改標為 Conformal，並改用 `set_root_module alu_top -both`；讀取 `.lib` 補上 `-liberty`，網表改用 `-verilog`，並移除無法確認的 `report_verification -summary` 選項。
+     - Ch12：掃描鏈插入與 ATPG 是兩套工具，原範本連續執行，且缺少讀入網表、建立模型與 `run_drc`，無法進入可加入故障的 TEST 模式。現分段標示工具並補齊步驟。
+     - Ch15：標題寫 Innovus／Fusion Compiler 通用，但內容採 Synopsys 指令，並含 `create_pg_mesh`、`clock_opt -target_skew`、`route_opt -hold_fix` 等不屬於該工具的寫法。改為 ICC II／Fusion Compiler 的指令，並註明 Innovus 的對應指令名稱。
+  2. **Ch07 CDC 約束**（中英文同步）：Vivado 的 `-datapath_only` 會一併關閉 hold 檢查，與 `-ignore_clock_latency` 並不等價。改稱「最接近的寫法」，並註明 ASIC 流程需另外處理 hold，例如 `set_false_path -hold`。
+  3. **搜尋**：
+     - 全域搜尋與術語表忽略連字號及全形／半形差異，例如 `sign-off` 可找到 signoff，`tapeout` 可找到 Tape-Out。
+     - 全域搜尋結果支援 Page Up／Page Down，一次移動 7 筆，到頭尾即停。
+  4. **對話框與焦點**：
+     - 開著搜尋或圖解檢視器時按瀏覽器上一頁，或在檢視器上用 Ctrl+K 跳頁，對話框原本會繼續蓋住新頁面，現於換頁時關閉。
+     - 從站內開啟章節段落（如搜尋結果的語法或案例）時，鍵盤焦點移到該段落，不再留在頁首。
+  5. **版本同步**：版本號與頁首版本標籤同步至 `v2.30.0`／`v2.30`。
+- **實際驗證結果**：
+  - 資料重建（BUILD OK v2.30.0）、`node --check` 19/19、`verify-visual-qa.mjs` exit 0、research-swarm Validate PASSED。
+- **已知限制**：
+  - EDA 指令依既有知識核對，未連線查證，也未以實際工具執行；範本仍為概念示意。
+  - 各章常見陷阱與術語定義只檢查英文版，未發現其他確定錯誤；首頁三軌學習路徑與角色卡未檢查。
+  - 本輪未以瀏覽器或螢幕閱讀器實測。
+
 ## v2.29.0 · 2026-12-27 · 第二十二輪蜂群精修（搜尋分類筆數、平板目錄焦點、列印按鈕、CDC 約束與晶圓圖格式校正）
 
 - **修改原因與內容**：

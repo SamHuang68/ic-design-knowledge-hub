@@ -12,6 +12,7 @@
   const DIALOG_ID = 'globalSearchModal';
   const STYLE_ID = 'ic-search-palette-fallback-style';
   const MAX_RESULTS = 14;
+  const PAGE_STEP = 7; // Rows moved by Page Up / Page Down
 
   const DOMAIN_ORDER = {
     chapter: 0,
@@ -150,15 +151,22 @@
   }
 
   /**
-   * Normalizes text for case-insensitive matching.
+   * Normalizes text for matching: ignores case and full-width / half-width differences.
    * @param {*} text Raw text or array of strings.
    * @return {string} Lowercased normalized string.
    */
   function normalizeText(text) {
-    if (Array.isArray(text)) {
-      return text.join(' ').toLowerCase();
-    }
-    return String(text == null ? '' : text).toLowerCase();
+    const raw = Array.isArray(text) ? text.join(' ') : String(text == null ? '' : text);
+    return raw.normalize('NFKC').toLowerCase();
+  }
+
+  /**
+   * Drops hyphens, so "sign-off" finds "signoff" and "tapeout" finds "tape-out".
+   * @param {string} text Normalized text.
+   * @return {string} Text without hyphens.
+   */
+  function dropHyphens(text) {
+    return text.replace(/[-\u2010-\u2015]/g, '');
   }
 
   /**
@@ -676,6 +684,18 @@
   }
 
   /**
+   * Scores a token against the title, keyword and body fields; the first field that matches wins.
+   * @param {!Array<string>} fields Primary, secondary and detail text.
+   * @param {string} token Normalized, non-empty search token.
+   * @return {number} Best score (0 if not found).
+   */
+  function scoreFields(fields, token) {
+    return matchFieldScore(fields[0], token, 96, 78, 52)
+      || matchFieldScore(fields[1], token, 54, 42, 30)
+      || matchFieldScore(fields[2], token, 32, 22, 14);
+  }
+
+  /**
    * Scores a single index entry against tokenized query terms.
    * @param {!Object} entry Search index entry.
    * @param {string} fullQuery Normalized full query string.
@@ -699,12 +719,10 @@
       if (entry.exactKeys.indexOf(token) >= 0) {
         tokenScore = 120;
       } else {
-        tokenScore = matchFieldScore(entry.primaryText, token, 96, 78, 52);
-        if (tokenScore <= 0) {
-          tokenScore = matchFieldScore(entry.secondaryText, token, 54, 42, 30);
-        }
-        if (tokenScore <= 0) {
-          tokenScore = matchFieldScore(entry.detailText, token, 32, 22, 14);
+        tokenScore = scoreFields([entry.primaryText, entry.secondaryText, entry.detailText], token);
+        const plainToken = dropHyphens(token);
+        if (tokenScore <= 0 && plainToken) {
+          tokenScore = scoreFields(entry.plainFields, plainToken);
         }
         if (tokenScore <= 0 && allowFuzzy) {
           tokenScore = fuzzySubsequenceScore(entry.primaryText, token);
@@ -760,7 +778,7 @@
    * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean, counts: !Object<string, number>}} Search result payload.
    */
   function queryIndex(rawQuery) {
-    const trimmed = String(rawQuery || '').trim().toLowerCase();
+    const trimmed = normalizeText(rawQuery).trim();
     const isAll = activeCategoryFilter === 'all';
     const inCategory = (item) => isAll || item.group === activeCategoryFilter;
 
@@ -816,7 +834,7 @@
    */
   function highlightText(text, rawQuery) {
     const cleanText = String(text || '');
-    const tokens = String(rawQuery || '')
+    const tokens = normalizeText(rawQuery)
       .trim()
       .split(/\s+/)
       .filter((t) => t.length >= 2)
@@ -1209,6 +1227,14 @@
           inputEl.focus();
         }
         setActiveIndex(activeIndex + (ev.key === 'ArrowDown' ? 1 : -1), true);
+      } else if ((ev.key === 'PageDown' || ev.key === 'PageUp') && currentMatches.length) {
+        // A category can list 72 rows; paging stops at the ends instead of wrapping around
+        ev.preventDefault();
+        if (inputEl && ev.target !== inputEl) {
+          inputEl.focus();
+        }
+        const paged = activeIndex + (ev.key === 'PageDown' ? PAGE_STEP : -PAGE_STEP);
+        setActiveIndex(Math.min(currentMatches.length - 1, Math.max(0, paged)), true);
       } else if (ev.key === 'Enter') {
         if (ev.target !== inputEl && ev.target.closest('button')) {
           return;
@@ -1262,6 +1288,9 @@
       onNavigateFn = onNavigate;
     }
     searchIndex = buildSearchIndex(data || {});
+    searchIndex.forEach((entry) => {
+      entry.plainFields = [entry.primaryText, entry.secondaryText, entry.detailText].map(dropHyphens);
+    });
     ensureDialogDom();
     syncChromeLanguage();
 

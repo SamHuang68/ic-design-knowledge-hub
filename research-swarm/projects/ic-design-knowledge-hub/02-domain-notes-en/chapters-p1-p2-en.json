@@ -832,7 +832,7 @@
         },
         {
           "step": "3. Apply Dedicated CDC/RDC Timing Constraints (SDC Constraints)",
-          "detail": "Constrain Gray-code pointers and MCP data paths with `set_max_delay -ignore_clock_latency` (bounded below one clock period; the FPGA counterpart in Vivado XDC is `-datapath_only`) instead of unbounded `set_false_path` to prevent multi-bit skew from exceeding one cycle."
+          "detail": "Constrain Gray-code pointers and MCP data paths with `set_max_delay -ignore_clock_latency` (bounded below one clock period) instead of unbounded `set_false_path` to prevent multi-bit skew from exceeding one cycle. The closest FPGA form in Vivado XDC is `-datapath_only`, but it also disables the hold check on the path, so the two are not equivalent; ASIC flows must handle hold separately, for example with `set_false_path -hold` on the same path."
         },
         {
           "step": "4. Static CDC/RDC Structural Signoff and Waiver Audit (Static CDC/RDC Signoff)",

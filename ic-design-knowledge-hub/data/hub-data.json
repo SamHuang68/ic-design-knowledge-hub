@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.29.0",
+  "version": "2.30.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T11:02:46.016Z",
+  "generatedUtc": "2026-12-27T11:07:51.011Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -2620,7 +2620,7 @@
         },
         {
           "step": "3. 撰寫 CDC/RDC 專責時序約束（SDC Constraints）",
-          "detail": "針對格雷碼匯流排與 MCP 資料路徑施加 `set_max_delay -ignore_clock_latency`（上限小於發射或接收端單一週期；FPGA 的 Vivado XDC 對應選項為 `-datapath_only`），取代危險的無上限 `set_false_path`，防止多位元偏斜超過一拍。"
+          "detail": "針對格雷碼匯流排與 MCP 資料路徑施加 `set_max_delay -ignore_clock_latency`（上限小於發射或接收端單一週期），取代危險的無上限 `set_false_path`，防止多位元偏斜超過一拍。FPGA 的 Vivado XDC 中最接近的寫法是 `-datapath_only`，但它還會關閉該路徑的 hold 檢查，兩者並不等價；ASIC 流程需另外處理 hold，例如對同一路徑設定 `set_false_path -hold`。"
         },
         {
           "step": "4. 靜態 CDC/RDC 結構驗證與豁免審查（Static CDC/RDC Signoff）",
@@ -2764,7 +2764,7 @@
           },
           {
             "step": "3. Apply Dedicated CDC/RDC Timing Constraints (SDC Constraints)",
-            "detail": "Constrain Gray-code pointers and MCP data paths with `set_max_delay -ignore_clock_latency` (bounded below one clock period; the FPGA counterpart in Vivado XDC is `-datapath_only`) instead of unbounded `set_false_path` to prevent multi-bit skew from exceeding one cycle."
+            "detail": "Constrain Gray-code pointers and MCP data paths with `set_max_delay -ignore_clock_latency` (bounded below one clock period) instead of unbounded `set_false_path` to prevent multi-bit skew from exceeding one cycle. The closest FPGA form in Vivado XDC is `-datapath_only`, but it also disables the hold check on the path, so the two are not equivalent; ASIC flows must handle hold separately, for example with `set_false_path -hold` on the same path."
           },
           {
             "step": "4. Static CDC/RDC Structural Signoff and Waiver Audit (Static CDC/RDC Signoff)",

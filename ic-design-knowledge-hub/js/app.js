@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.29.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.30.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -111,7 +111,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.29.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.30.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -941,13 +941,15 @@
         </button>
       `).join('');
 
-      const q = glossQuery.trim().toLowerCase();
+      // Same matching rules as the global search: ignore case, full-width forms and hyphens
+      const foldText = (text) => text.normalize('NFKC').toLowerCase().replace(/[-\u2010-\u2015]/g, '');
+      const q = foldText(glossQuery.trim());
       const filtered = glossary.filter((t) => {
         if (glossPillar !== 'all' && t.pillar !== glossPillar) return false;
         if (glossTier !== 'all' && t.tier !== glossTier) return false;
         if (!q) return true;
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
-        return [t.term, t.abbr, t.zh, defText].join(' ').toLowerCase().indexOf(q) >= 0;
+        return foldText([t.term, t.abbr, t.zh, defText].join(' ')).indexOf(q) >= 0;
       });
 
       const statusEl = document.getElementById('glossary-status-bar');
@@ -1283,6 +1285,10 @@
         return;
       }
 
+      // Back / Forward, or a search opened on top of the diagram inspector, can change the page
+      // under an open dialog; close it so it does not cover the new page
+      document.querySelectorAll('dialog[open]').forEach((dlg) => dlg.close());
+
       const revisitScrollY = enterHistoryEntry();
       // Language switches, Back / Forward and reloads keep the reader's place, so the URL's
       // in-page target is only followed the first time an entry is opened
@@ -1392,9 +1398,16 @@
         // Not every chapter has a case study; unknown sections open the chapter at the top
         if (secParam && document.getElementById(targetId)) {
           hasInPageTarget = true;
+          const takesFocus = hasRenderedOnce; // Leave focus alone on the initial page load
           setTimeout(() => {
             const el = document.getElementById(targetId);
-            if (el) el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
+            if (!el) return;
+            if (takesFocus) {
+              // Otherwise focus stays in the header and the next Tab misses the section
+              el.setAttribute('tabindex', '-1');
+              el.focus({ preventScroll: true });
+            }
+            el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
           }, 60);
         }
       } else if (viewKey === 'toolchain' && global.IcToolchain) {
