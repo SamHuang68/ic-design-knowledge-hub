@@ -1215,7 +1215,15 @@
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--text-secondary);
-  flex: 1 1 auto;
+}
+
+.role-entry-head .pillar-code-row {
+  margin-bottom: 8px;
+}
+
+/* The card itself uses the canvas colour, so the shared link hover needs a contrasting fill */
+.role-entry-card .pillar-ch-link:hover {
+  background: var(--bg-surface);
 }
 
 .calc-related-chapters {

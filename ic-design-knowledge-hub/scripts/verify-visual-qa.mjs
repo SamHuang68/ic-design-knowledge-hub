@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.39.0.
+ * for IC Design Knowledge Hub v2.40.0.
  */
 
 import fs from 'node:fs';

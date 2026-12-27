@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.39.0",
+  "version": "2.40.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T12:22:35.599Z",
+  "generatedUtc": "2026-12-27T12:27:54.786Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -2922,7 +2922,7 @@
         {
           "option": "動態電壓頻率調整與多臨界電壓（DVFS + Multi-Vt）",
           "performance": "可在峰值效能與長續航模式間平滑切換，需承擔電壓穩壓器（PMIC）切換時間（微秒級）",
-          "power": "以電壓平方律大幅壓低動態功耗與中度漏電，高效率覆蓋寬負載區間",
+          "power": "以電壓平方律大幅壓低動態功耗，並適度降低漏電，高效率覆蓋寬負載區間",
           "area": "跨電壓域需插入 Level Shifter 並增加多組電源網格與時序簽核角成本",
           "bestUseCase": "行動裝置與伺服器之 CPU/GPU/NPU 等負載波動劇烈之主運算叢集"
         },
@@ -5766,7 +5766,7 @@
         },
         {
           "option": "Capless（On-Chip）LDO vs. External-Cap LDO",
-          "performance": "Capless 節省封裝腳位與 BOM 成本，但高頻 PSRR 與大電流階躍瞬態壓降較弱",
+          "performance": "Capless 節省封裝腳位與 BOM 成本，但高頻 PSRR 較弱，大電流階躍時的瞬態壓降也較大",
           "power": "Capless 常需較高靜態電流以維持高速響應",
           "area": "Capless 需消耗較大片上 MIM/MOS 去耦電容面積",
           "bestUseCase": "Capless 適合 SoC 內部多電源域局部供電；External-Cap 適合高電流與高 PSRR 類比供電軌"
@@ -6898,7 +6898,7 @@
           "option": "精簡 CP + 完整 FT（偏向後段測試）",
           "performance": "CP 測試時間極短，降低探針卡磨耗與晶圓站點瓶頸",
           "power": "晶圓探針大電流承受限制較容易規避",
-          "area": "封裝失敗風險與無效封裝成本較高",
+          "area": "不良裸晶流入封裝的風險較高，浪費封裝成本",
           "bestUseCase": "封裝成本極低、晶圓良率已高度穩定的成熟消費性晶片"
         },
         {

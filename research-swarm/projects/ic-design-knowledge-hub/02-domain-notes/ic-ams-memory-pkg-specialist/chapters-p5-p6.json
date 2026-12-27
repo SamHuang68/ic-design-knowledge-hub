@@ -236,7 +236,7 @@
         },
         {
           "option": "Capless（On-Chip）LDO vs. External-Cap LDO",
-          "performance": "Capless 節省封裝腳位與 BOM 成本，但高頻 PSRR 與大電流階躍瞬態壓降較弱",
+          "performance": "Capless 節省封裝腳位與 BOM 成本，但高頻 PSRR 較弱，大電流階躍時的瞬態壓降也較大",
           "power": "Capless 常需較高靜態電流以維持高速響應",
           "area": "Capless 需消耗較大片上 MIM/MOS 去耦電容面積",
           "bestUseCase": "Capless 適合 SoC 內部多電源域局部供電；External-Cap 適合高電流與高 PSRR 類比供電軌"
@@ -800,7 +800,7 @@
           "option": "精簡 CP + 完整 FT（偏向後段測試）",
           "performance": "CP 測試時間極短，降低探針卡磨耗與晶圓站點瓶頸",
           "power": "晶圓探針大電流承受限制較容易規避",
-          "area": "封裝失敗風險與無效封裝成本較高",
+          "area": "不良裸晶流入封裝的風險較高，浪費封裝成本",
           "bestUseCase": "封裝成本極低、晶圓良率已高度穩定的成熟消費性晶片"
         },
         {

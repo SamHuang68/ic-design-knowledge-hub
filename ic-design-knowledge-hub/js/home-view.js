@@ -305,6 +305,29 @@
   }
 
   /**
+   * Renders chapter links (read mark, number, title) shared by pillar and role cards.
+   * @param {!Array<!Object>} list Chapters to list, in display order.
+   * @param {!Object<string, string>} copy Localized UI strings.
+   * @param {string} lang Active language ('zh'|'en').
+   * @param {!Set<string>} readSet Set of read chapter IDs.
+   * @return {string} Chapter link HTML.
+   */
+  function renderChapterLinks(list, copy, lang, readSet) {
+    return list.map((ch) => {
+      const isRead = readSet.has(ch.id);
+      const title = getChapterTitle(ch, lang);
+      const statusAria = isRead ? copy.readDoneAria : copy.readUnreadAria;
+      return `
+        <a href="#${esc(ch.id)}" class="pillar-ch-link ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(ch.id)}">
+          <span class="pillar-ch-dot ${isRead ? 'is-read' : ''}" role="img" title="${esc(statusAria)}" aria-label="${esc(statusAria)}"></span>
+          <span class="pillar-ch-num tabular-nums">Ch ${esc(ch.number)}</span>
+          <span class="pillar-ch-title">${esc(title)}</span>
+        </a>
+      `;
+    }).join('');
+  }
+
+  /**
    * Builds a single Pillar card inside a Master Domain group.
    * @param {!Object} meta Pillar metadata entry.
    * @param {!Object<string, string>} copy Localized UI strings.
@@ -320,18 +343,7 @@
     const primaryTitle = isEn ? meta.titleEn : meta.titleZh;
     const secondaryTitle = isEn ? meta.range : meta.titleEn;
 
-    const chLinksHtml = list.map((ch) => {
-      const isRead = readSet.has(ch.id);
-      const title = getChapterTitle(ch, lang);
-      const statusAria = isRead ? copy.readDoneAria : copy.readUnreadAria;
-      return `
-        <a href="#${esc(ch.id)}" class="pillar-ch-link ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(ch.id)}">
-          <span class="pillar-ch-dot ${isRead ? 'is-read' : ''}" role="img" title="${esc(statusAria)}" aria-label="${esc(statusAria)}"></span>
-          <span class="pillar-ch-num tabular-nums">Ch ${esc(ch.number)}</span>
-          <span class="pillar-ch-title">${esc(title)}</span>
-        </a>
-      `;
-    }).join('');
+    const chLinksHtml = renderChapterLinks(list, copy, lang, readSet);
 
     return `
       <article class="pillar-card" id="pillar-card-${esc(meta.id)}" data-pillar-card="${esc(meta.id)}" style="--pillar-accent:${esc(meta.accent)};--pillar-accent-soft:${esc(meta.accentSoft)};">
@@ -514,25 +526,31 @@
   /**
    * Renders the compact 3-Track Role-Based Engineering Entry Strip.
    * @param {!Object<string, string>} copy Localized UI strings.
+   * @param {!Array<!Object>} chapters Full chapter list.
    * @param {string} lang Active language ('zh'|'en').
+   * @param {!Set<string>} readSet Set of read chapter IDs.
    * @return {string} Role-entry strip HTML.
    */
-  function renderRoleEntryStrip(copy, lang) {
+  function renderRoleEntryStrip(copy, chapters, lang, readSet) {
     const isEn = lang === 'en';
     const cards = ROLE_ENTRIES.map((role) => {
       const title = isEn ? role.titleEn : role.titleZh;
       const desc = isEn ? role.descEn : role.descZh;
-      const chips = role.chapters.map((chId) => (
-        `<button type="button" class="tc-ch-chip" data-home-open-ch="${esc(chId)}">${esc(chId.toUpperCase())}</button>`
-      )).join('');
+      const list = role.chapters
+        .map((chId) => chapters.find((c) => c.id === chId))
+        .filter(Boolean);
+      const readInRole = list.filter((c) => readSet.has(c.id)).length;
       return `
         <article class="role-entry-card" style="--role-accent:${esc(role.accent)};">
           <div class="role-entry-head">
-            <span class="badge badge-core">${esc(role.tag)}</span>
+            <div class="pillar-code-row">
+              <span class="badge badge-core">${esc(role.tag)}</span>
+              <span class="pillar-read-count tabular-nums">${readInRole} / ${list.length}</span>
+            </div>
             <h3 class="role-entry-title">${esc(title)}</h3>
           </div>
           <p class="role-entry-desc">${esc(desc)}</p>
-          <div class="role-entry-chips">${chips}</div>
+          <div class="pillar-ch-list">${renderChapterLinks(list, copy, lang, readSet)}</div>
         </article>
       `;
     }).join('');
@@ -647,7 +665,7 @@
         ${renderHeroBand(copy, counts, (data && data.version) || '')}
         ${renderAtlasBand(copy, readCount, chapters.length || 24, safeLang)}
         ${renderDomainGroupsBand(copy, chapters, safeLang, safeReadSet)}
-        ${renderRoleEntryStrip(copy, safeLang)}
+        ${renderRoleEntryStrip(copy, chapters, safeLang, safeReadSet)}
         ${stageSectionHead}
         ${signoffMountHtml}
       </div>
