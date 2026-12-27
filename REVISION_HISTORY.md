@@ -1,5 +1,27 @@
 # 修訂歷史（Revision History）
 
+## v2.11.0 · 2026-12-27 · 第四輪蜂群精修（技術公式與 UPF 2.1 校正、狀態化子區段路由與跨頁階段延續、黃光主題 SVG 色票同步與最小字級提升）
+
+- **修改原因與內容**：
+  1. **技術公式與 EDA 語法校正（`chapters-p5-p6.json`、`chapters-p5-p6-en.json`、`chapters-p3.json`、`js/eda-snippets.js`）**：
+     - 修正 Ch21 Die-to-Die 海岸線頻寬密度公式漏 `/ 8` 換算（`(N_lanes * DataRate) / (8 * L_edge)`），與 `workedExample` 一致，並補齊 `P_link (mW)` 與 `BW_total (Gbps)` 變數單位（中英同步）。
+     - 修正 Ch12 中文版 `T_test`（整組測試向量集之總 ATE 執行時間）與 `N_pat`（測試向量筆數）變數定義，對齊公式與英文版。
+     - 改寫 Ch08 `js/eda-snippets.js` 為標準 IEEE 1801 UPF 2.1 語法（使用 `create_supply_set`、`set_isolation` / `set_retention` 內嵌控制參數，移除棄用之 UPF 1.0 指令）。
+  2. **資訊架構、狀態化路由與導覽連續性（`js/app.js`、`js/search-palette.js`、`js/stage-figures-view.js`）**：
+     - 修正 `#glossary?q=...` 深層連結未重設殘留 `glossPillar` / `glossTier` 篩選導致空表的缺陷。
+     - 支援狀態化章節子區段路由 `#chXX?sec=snippet|case`，解決 `Ctrl+K` 跳轉語法範例與除錯案例之捲動競態，以及切換雙語或重整時遺失定位的問題。
+     - 首頁 10 階段圖卡「檢視全部 10 張圖」按鈕（`data-stage-view-all`）改帶 `#figures?stage=<activeStageId>`，銜接既有 `focusStage()` 保留階段脈絡。
+  3. **500nm 黃光主題 SVG 色票同步、字級易讀性與 CSS Token 收斂（`js/svg-frontend.js`、`js/stage-figures-fe.js`、`js/diagrams.js`、`js/toolchain.js`、`css/design-system.css`、`css/layout-pro.css`、`css/views.css`、`index.html`、`scripts/build-hub-data.mjs`）**：
+     - 將 `svg-frontend.js`、`stage-figures-fe.js` 的 `PALETTE` 以及 `diagrams.js`、`toolchain.js` 的 SVG 色票改用 CSS 變數搭配原淺色 hex fallback，淺色模式不變且切換 500nm 黃光主題時圖表同步。
+     - 將 `diagrams.js` 與 `toolchain.js` 內次級 SVG 標註字級統一提升至 `>= 10px`，並為 `.tc-visual-banner` 與 `.ipo-strip-box` 加入純 CSS 橫向捲動陰影提示。
+     - 於 `design-system.css` 新增 `--text-on-accent: #FFFFFF` 統一取代按鈕白字硬編碼；於 `layout-pro.css` `@media print` 以 `var(--border-subtle)` 取代硬編碼 `#CBD5E1`；版本號同步更新至 `v2.11.0`。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 重建通過（`v2.11.0`，24 章雙語、72 術語、7 FE / 7 BE / 6 Adv）。
+  - 全站 18 支 JS／MJS 模組通過 `node --check`（18/18 通過，0 失敗）。
+  - `node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` EXIT 0 全項通過（`okZh/En: 24/24`、`enHan: 0`、`stageFigZh/En: 10/10`、`snippetZh/En: 24/24`、`caseZh/En: 12/12`、`undefinedCssVarCount: 0`、`sub8SvgFontCount: 0`、`hasEmoji: false`、`cdnCount: 0`、`versionParityOk: true (2.11.0)`、`stagePaletteUsesTokens: true`、`printResetsSvgAndTable: true`）。
+- **已知限制**：
+  - 本機變更尚未提交或推送至遠端（待使用者確認）。
+
 ## v2.10.0 · 2026-12-27 · 第三輪蜂群精修（深層連結與無障礙修復、章節流程定位與精準工具卡跳轉、黃光主題與列印修復、EDA 語法技術校正）
 
 - **修改原因與內容**：

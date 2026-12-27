@@ -1141,7 +1141,7 @@
 .chapter-sibling-chip[aria-current="page"] {
   border-color: var(--accent-primary);
   background: var(--accent-primary);
-  color: #ffffff;
+  color: var(--text-on-accent);
 }
 
 .role-entry-strip {
@@ -1227,7 +1227,7 @@
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   background: var(--accent-primary);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
   font-size: var(--fs-small);
   font-weight: 700;
   text-decoration: none;
@@ -1279,7 +1279,7 @@
 
 .search-empty-reset:hover {
   background: var(--accent-primary);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
 }
 
 /* ---------- v2.10.0 Chapter 6-Pillar Spec-to-Silicon Flow Ribbon ---------- */
@@ -1329,7 +1329,7 @@
 .flow-ribbon-step.is-current {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
 }
 
 .flow-ribbon-id {
@@ -1351,6 +1351,6 @@
     overflow: visible;
     flex-wrap: wrap;
     background: transparent;
-    border-color: #CBD5E1;
+    border-color: var(--border-subtle);
   }
 }

@@ -47,7 +47,7 @@
       '.tc-vendor-chip{appearance:none;border:1px solid var(--border-subtle,#D8E1EB);background:var(--bg-canvas,#F5F7FA);color:var(--text-secondary,#334155);border-radius:999px;padding:5px 11px;font-family:var(--font-sans,system-ui,sans-serif);font-size:12.5px;font-weight:600;line-height:1.25;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;}',
       '.tc-vendor-chip:hover{background:var(--bg-surface-subtle,#EDF2F7);border-color:var(--accent-primary-border,#B3CEE5);color:var(--text-primary,#0F172A);}',
       '.tc-vendor-chip:focus-visible{outline:2px solid var(--border-focus,#0B4A7E);outline-offset:2px;}',
-      '.tc-vendor-chip.is-active,.tc-vendor-chip[aria-pressed="true"]{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:#FFFFFF;}',
+      '.tc-vendor-chip.is-active,.tc-vendor-chip[aria-pressed="true"]{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:var(--text-on-accent,#FFFFFF);}',
       '.tc-vendor-summary-pill{font-family:var(--font-mono,monospace);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg-surface-subtle,#EDF2F7);border:1px solid var(--border-subtle,#D8E1EB);color:var(--text-secondary,#334155);white-space:nowrap;}',
       '.tc-vendor-summary-pill.is-filtered{background:var(--accent-primary-soft,#E6F0F8);border-color:var(--accent-primary-border,#B3CEE5);color:var(--accent-primary,#0B4A7E);}',
       '.tc-vendor-cell{transition:opacity 160ms ease,border-color 160ms ease,background-color 160ms ease,box-shadow 160ms ease;}',
@@ -55,7 +55,7 @@
       '.tc-vendor-cell.is-vendor-focus .tc-v-name{color:var(--accent-primary,#0B4A7E);}',
       '.tc-vendor-cell.is-vendor-dim{opacity:0.45;}',
       '.tc-tools-pills .badge{transition:opacity 160ms ease,background-color 160ms ease,border-color 160ms ease,color 160ms ease;}',
-      '.tc-tools-pills .badge.is-vendor-focus{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:#FFFFFF;}',
+      '.tc-tools-pills .badge.is-vendor-focus{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:var(--text-on-accent,#FFFFFF);}',
       '.tc-tools-pills .badge.is-vendor-dim{opacity:0.42;}',
       '.tc-node-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 14px;margin:0 0 14px;background:var(--bg-surface,#FFFFFF);border:1px solid var(--border-subtle,#D8E1EB);border-radius:var(--radius-md,10px);box-shadow:var(--shadow-sm,none);}',
       '.tc-node-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
@@ -63,7 +63,7 @@
       '.tc-node-chip{appearance:none;border:1px solid var(--border-subtle,#D8E1EB);background:var(--bg-canvas,#F5F7FA);color:var(--text-secondary,#334155);border-radius:999px;padding:5px 11px;font-family:var(--font-sans,system-ui,sans-serif);font-size:12.5px;font-weight:600;line-height:1.25;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;}',
       '.tc-node-chip:hover{background:var(--bg-surface-subtle,#EDF2F7);border-color:var(--accent-primary-border,#B3CEE5);color:var(--text-primary,#0F172A);}',
       '.tc-node-chip:focus-visible{outline:2px solid var(--border-focus,#0B4A7E);outline-offset:2px;}',
-      '.tc-node-chip.is-active,.tc-node-chip[aria-pressed="true"]{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:#FFFFFF;}',
+      '.tc-node-chip.is-active,.tc-node-chip[aria-pressed="true"]{background:var(--accent-primary,#0B4A7E);border-color:var(--accent-primary,#0B4A7E);color:var(--text-on-accent,#FFFFFF);}',
       '.tc-node-count-pill{font-family:var(--font-mono,monospace);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg-surface-subtle,#EDF2F7);border:1px solid var(--border-subtle,#D8E1EB);color:var(--text-secondary,#334155);white-space:nowrap;}',
       '.tc-node-count-pill.is-filtered{background:var(--accent-primary-soft,#E6F0F8);border-color:var(--accent-primary-border,#B3CEE5);color:var(--accent-primary,#0B4A7E);}',
     ].join('');
@@ -407,9 +407,9 @@
         handoff: clampText((st.keyArtifacts && st.keyArtifacts[0]) || '', 12),
       };
       const lines = isEn ? meta.en : meta.zh;
-      const accent = isLast ? '#165B3E' : '#0F4C81';
-      const accentSoft = isLast ? '#E6F4EC' : '#E8F1F8';
-      const toolLabel = clampText(shortGoldenTool(st.goldenStandard, st.id), 21);
+      const accent = isLast ? 'var(--accent-pass, #165B3E)' : 'var(--accent-primary, #0F4C81)';
+      const accentSoft = isLast ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-primary-soft, #E8F1F8)';
+      const toolLabel = clampText(shortGoldenTool(st.goldenStandard, st.id), 19);
       const code = `FE-0${st.order || idx + 1}`;
 
       let arrowSvg = '';
@@ -419,30 +419,30 @@
         const ay = startY + Math.round(boxH / 2);
         const midX = x + boxW + gap / 2;
         arrowSvg = `
-          <line x1="${ax1}" y1="${ay}" x2="${ax2}" y2="${ay}" stroke="#0F4C81" stroke-width="1.6" marker-end="url(#tc-fe-arrow)" />
-          <line x1="${midX}" y1="${ay + 4}" x2="${midX}" y2="${startY + boxH + 8}" stroke="#D8E0EA" stroke-width="1" stroke-dasharray="2 2" />
-          <rect x="${midX - 38}" y="${startY + boxH + 8}" width="76" height="16" rx="4" fill="#F6F8FA" stroke="#D8E0EA" stroke-width="1" />
-          <text x="${midX}" y="${startY + boxH + 19}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#526071">${esc(meta.handoff)}</text>
+          <line x1="${ax1}" y1="${ay}" x2="${ax2}" y2="${ay}" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.6" marker-end="url(#tc-fe-arrow)" />
+          <line x1="${midX}" y1="${ay + 4}" x2="${midX}" y2="${startY + boxH + 8}" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" stroke-dasharray="2 2" />
+          <rect x="${midX - 42}" y="${startY + boxH + 8}" width="84" height="17" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+          <text x="${midX}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(meta.handoff)}</text>
         `;
       } else {
         const endCenter = x + boxW / 2;
         arrowSvg = `
-          <rect x="${endCenter - 44}" y="${startY + boxH + 8}" width="88" height="16" rx="4" fill="#E6F4EC" stroke="#165B3E" stroke-opacity="0.35" stroke-width="1" />
-          <text x="${endCenter}" y="${startY + boxH + 19}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="700" fill="#165B3E">${esc(meta.handoff)}</text>
+          <rect x="${endCenter - 48}" y="${startY + boxH + 8}" width="96" height="17" rx="4" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-opacity="0.35" stroke-width="1" />
+          <text x="${endCenter}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(meta.handoff)}</text>
         `;
       }
 
       return `
         <g class="tc-svg-node" role="button" tabindex="0" data-tc-scroll="${esc(st.id)}" style="cursor:pointer;">
           <title>${esc(`${code}: ${isEn ? st.stageEn : st.stageZh}`)}</title>
-          <rect x="${x}" y="${startY}" width="${boxW}" height="${boxH}" rx="7" fill="#FFFFFF" stroke="${accent}" stroke-width="1.3" />
+          <rect x="${x}" y="${startY}" width="${boxW}" height="${boxH}" rx="7" fill="var(--bg-surface, #FFFFFF)" stroke="${accent}" stroke-width="1.3" />
           <path d="M ${x + 7} ${startY} H ${x + boxW - 7} Q ${x + boxW} ${startY} ${x + boxW} ${startY + 7} V ${startY + 20} H ${x} V ${startY + 7} Q ${x} ${startY} ${x + 7} ${startY} Z" fill="${accentSoft}" />
-          <text x="${x + 8}" y="${startY + 13.5}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="${accent}">${esc(code)}</text>
-          <text x="${x + boxW - 8}" y="${startY + 13.5}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="700" fill="#165B3E">${isLast ? '→ BE' : ''}</text>
-          <text x="${x + 8}" y="${startY + 36}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">${esc(lines[0])}</text>
-          ${lines[1] ? `<text x="${x + 8}" y="${startY + 50}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">${esc(lines[1])}</text>` : ''}
-          <line x1="${x + 7}" y1="${startY + 59}" x2="${x + boxW - 7}" y2="${startY + 59}" stroke="#D8E0EA" stroke-width="1" />
-          <text x="${x + 8}" y="${startY + 72}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="${accent}">${esc(toolLabel)}</text>
+          <text x="${x + 8}" y="${startY + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
+          <text x="${x + boxW - 8}" y="${startY + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isLast ? '→ BE' : ''}</text>
+          <text x="${x + 8}" y="${startY + 36}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[0])}</text>
+          ${lines[1] ? `<text x="${x + 8}" y="${startY + 50}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[1])}</text>` : ''}
+          <line x1="${x + 7}" y1="${startY + 59}" x2="${x + boxW - 7}" y2="${startY + 59}" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+          <text x="${x + 8}" y="${startY + 73}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(toolLabel)}</text>
         </g>
         ${arrowSvg}
       `;
@@ -453,12 +453,12 @@
         <svg viewBox="0 0 1012 148" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
           <defs>
             <marker id="tc-fe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary, #0F4C81)" />
             </marker>
           </defs>
           <rect x="0" y="0" width="1012" height="148" rx="8" fill="transparent" />
-          <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
-          <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#0F4C81">${esc(headerMeta)}</text>
+          <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
+          <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
           ${nodesSvg}
         </svg>
       </div>
@@ -501,12 +501,12 @@
       return `
         <g class="tc-svg-node" role="button" tabindex="0" data-tc-scroll="${esc(item.id)}" style="cursor:pointer;">
           <title>${esc(`${code}: ${isEn ? item.stageEn : item.stageZh}`)}</title>
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#FFFFFF" stroke="${accent}" stroke-width="1.35" />
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--bg-surface, #FFFFFF)" stroke="${accent}" stroke-width="1.35" />
           <path d="M ${x + 7} ${y} H ${x + w - 7} Q ${x + w} ${y} ${x + w} ${y + 7} V ${y + 20} H ${x} V ${y + 7} Q ${x} ${y} ${x + 7} ${y} Z" fill="${accentSoft}" />
-          <text x="${x + 9}" y="${y + 13.5}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="${accent}">${esc(code)}</text>
-          ${sub ? `<text x="${x + w - 9}" y="${y + 13.5}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#526071">${esc(sub)}</text>` : ''}
-          <text x="${x + 9}" y="${y + 35}" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${esc(title)}</text>
-          <text x="${x + 9}" y="${y + h - 8}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" fill="${accent}">${esc(tool)}</text>
+          <text x="${x + 9}" y="${y + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
+          ${sub ? `<text x="${x + w - 9}" y="${y + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(sub)}</text>` : ''}
+          <text x="${x + 9}" y="${y + 35}" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(title)}</text>
+          <text x="${x + 9}" y="${y + h - 7}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(tool)}</text>
         </g>
       `;
     };
@@ -520,8 +520,8 @@
       code: `BE-0${pnr.order || 1}`,
       title: isEn ? 'Digital Place & Route (P&R)' : '數位實體設計與繞線 (P&R)',
       sub: isEn ? 'Digital Track' : '數位主線',
-      accent: '#0F4C81',
-      accentSoft: '#E8F1F8',
+      accent: 'var(--accent-primary, #0F4C81)',
+      accentSoft: 'var(--accent-primary-soft, #E8F1F8)',
     });
 
     const analogSvg = renderBlock({
@@ -533,8 +533,8 @@
       code: `BE-0${analog.order || 6}`,
       title: isEn ? 'Analog / Custom Macro' : '類比與客製電路 / SPICE',
       sub: isEn ? 'Parallel Macro' : '平行巨集軌道',
-      accent: '#9A4A1C',
-      accentSoft: '#FDF1E8',
+      accent: 'var(--accent-secondary, #9A4A1C)',
+      accentSoft: 'var(--accent-secondary-soft, #FDF1E8)',
     });
 
     const staSvg = renderBlock({
@@ -546,8 +546,8 @@
       code: `BE-0${sta.order || 2}`,
       title: isEn ? 'STA & Crosstalk SI' : '靜態時序與 SI 簽核',
       sub: '.sdc / .spef',
-      accent: '#0F4C81',
-      accentSoft: '#E8F1F8',
+      accent: 'var(--accent-primary, #0F4C81)',
+      accentSoft: 'var(--accent-primary-soft, #E8F1F8)',
     });
 
     const pexSvg = renderBlock({
@@ -559,8 +559,8 @@
       code: `BE-0${pex.order || 3}`,
       title: isEn ? 'Parasitic Extraction (PEX)' : '寄生參數萃取 (PEX)',
       sub: '.spef / .dspf',
-      accent: '#0F4C81',
-      accentSoft: '#E8F1F8',
+      accent: 'var(--accent-primary, #0F4C81)',
+      accentSoft: 'var(--accent-primary-soft, #E8F1F8)',
     });
 
     const pvSvg = renderBlock({
@@ -572,8 +572,8 @@
       code: `BE-0${pv.order || 4}`,
       title: isEn ? 'DRC / LVS / PERC / DFM' : '實體驗證 DRC / LVS / PERC',
       sub: '.gds / .cdl',
-      accent: '#992323',
-      accentSoft: '#FBEAEA',
+      accent: 'var(--accent-hold, #992323)',
+      accentSoft: 'var(--accent-hold-soft, #FBEAEA)',
     });
 
     const piemSvg = renderBlock({
@@ -585,24 +585,24 @@
       code: `BE-0${piem.order || 5}`,
       title: isEn ? 'Dynamic IR Drop & EM' : '動態壓降 IR 與 EM 簽核',
       sub: '.fsdb / .ctm',
-      accent: '#9A4A1C',
-      accentSoft: '#FDF1E8',
+      accent: 'var(--accent-secondary, #9A4A1C)',
+      accentSoft: 'var(--accent-secondary-soft, #FDF1E8)',
     });
 
     const pkgTool = shortGoldenTool(pkg.goldenStandard, pkg.id);
     const pkgSvg = `
       <g class="tc-svg-node" role="button" tabindex="0" data-tc-scroll="${esc(pkg.id)}" style="cursor:pointer;">
         <title>${esc(`BE-0${pkg.order || 7}: ${isEn ? pkg.stageEn : pkg.stageZh}`)}</title>
-        <rect x="756" y="34" width="212" height="126" rx="8" fill="#FFFFFF" stroke="#165B3E" stroke-width="1.5" />
-        <path d="M 764 34 H 960 Q 968 34 968 42 V 56 H 756 V 42 Q 756 34 764 34 Z" fill="#E6F4EC" />
-        <text x="766" y="48.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#165B3E">BE-0${esc(pkg.order || 7)}</text>
-        <text x="958" y="48.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="700" fill="#165B3E">${isEn ? 'TAPE-OUT' : '封裝與下線'}</text>
-        <text x="766" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0F172A">${isEn ? 'Pkg & 2.5D / 3D-IC' : '封裝與 2.5D / 3D-IC'}</text>
-        <text x="766" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#526071">${isEn ? 'Heterogeneous Co-Design' : '異質整合協同設計與簽核'}</text>
-        <line x1="766" y1="104" x2="958" y2="104" stroke="#D8E0EA" stroke-width="1" />
-        <text x="766" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#165B3E">${esc(pkgTool)}</text>
-        <rect x="766" y="131" width="192" height="18" rx="4" fill="#F6F8FA" stroke="#D8E0EA" stroke-width="1" />
-        <text x="862" y="143" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#526071">.3dblox · .gds · .oasis · CTM/CPM</text>
+        <rect x="756" y="34" width="212" height="126" rx="8" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.5" />
+        <path d="M 764 34 H 960 Q 968 34 968 42 V 56 H 756 V 42 Q 756 34 764 34 Z" fill="var(--accent-pass-soft, #E6F4EC)" />
+        <text x="766" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">BE-0${esc(pkg.order || 7)}</text>
+        <text x="958" y="49" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'TAPE-OUT' : '封裝與下線'}</text>
+        <text x="766" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'Pkg & 2.5D / 3D-IC' : '封裝與 2.5D / 3D-IC'}</text>
+        <text x="766" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="var(--text-muted, #526071)">${isEn ? 'Heterogeneous Co-Design' : '異質整合協同設計與簽核'}</text>
+        <line x1="766" y1="104" x2="958" y2="104" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+        <text x="766" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(pkgTool)}</text>
+        <rect x="766" y="131" width="192" height="19" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+        <text x="862" y="144" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.3dblox · .gds · .oasis · CTM</text>
       </g>
     `;
 
@@ -611,35 +611,35 @@
         <svg viewBox="0 0 980 176" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
           <defs>
             <marker id="tc-be-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary, #0F4C81)" />
             </marker>
             <marker id="tc-be-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#165B3E" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-pass, #165B3E)" />
             </marker>
           </defs>
           <rect x="0" y="0" width="980" height="176" rx="8" fill="transparent" />
-          <text x="12" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
-          <text x="968" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${esc(headerMeta)}</text>
+          <text x="12" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
+          <text x="968" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
 
           ${pnrSvg}
           ${analogSvg}
 
-          <path d="M 226 59 H 262 V 133 H 226" fill="none" stroke="#0F4C81" stroke-width="1.6" />
-          <circle cx="262" cy="96" r="3" fill="#0F4C81" />
-          <line x1="262" y1="96" x2="293" y2="96" stroke="#0F4C81" stroke-width="1.8" marker-end="url(#tc-be-arrow-blue)" />
-          <text x="260" y="51" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#526071">.def / .gds</text>
-          <text x="260" y="147" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#9A4A1C">.oa / .cdl</text>
+          <path d="M 226 59 H 262 V 133 H 226" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.6" />
+          <circle cx="262" cy="96" r="3" fill="var(--accent-primary, #0F4C81)" />
+          <line x1="262" y1="96" x2="293" y2="96" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.8" marker-end="url(#tc-be-arrow-blue)" />
+          <text x="260" y="51" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.def / .gds</text>
+          <text x="260" y="148" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--accent-secondary, #9A4A1C)">.oa / .cdl</text>
 
-          <rect x="296" y="25" width="408" height="145" rx="8" fill="#F6F8FA" stroke="#0F4C81" stroke-width="1.2" stroke-dasharray="4 3" />
-          <text x="500" y="39" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${isEn ? '4-WAY CONVERGENT SIGNOFF CLUSTER' : '四維匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)'}</text>
+          <rect x="296" y="25" width="408" height="145" rx="8" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="500" y="39" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${isEn ? '4-WAY CONVERGENT SIGNOFF CLUSTER' : '四維匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)'}</text>
           ${staSvg}
           ${pexSvg}
           ${pvSvg}
           ${piemSvg}
 
-          <line x1="704" y1="96" x2="752" y2="96" stroke="#165B3E" stroke-width="2" marker-end="url(#tc-be-arrow-green)" />
-          <text x="729" y="87" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="700" fill="#165B3E">GDS / OAS</text>
-          <text x="729" y="110" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#526071">CTM / CPM</text>
+          <line x1="704" y1="96" x2="752" y2="96" stroke="var(--accent-pass, #165B3E)" stroke-width="2" marker-end="url(#tc-be-arrow-green)" />
+          <text x="729" y="87" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">GDS / OAS</text>
+          <text x="729" y="111" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">CTM / CPM</text>
 
           ${pkgSvg}
         </svg>
@@ -724,9 +724,9 @@
     };
 
     const tierPalette = {
-      basic: { fill: '#F6F8FA', stroke: '#D8E0EA', text: '#526071', weight: '600', op: '1' },
-      triggered: { fill: '#FDF1E8', stroke: '#9A4A1C', text: '#9A4A1C', weight: '700', op: '0.35' },
-      mandatory: { fill: '#FBEAEA', stroke: '#992323', text: '#992323', weight: '700', op: '0.4' },
+      basic: { fill: 'var(--bg-surface-subtle, #F6F8FA)', stroke: 'var(--border-subtle, #D8E0EA)', text: 'var(--text-muted, #526071)', weight: '600', op: '1' },
+      triggered: { fill: 'var(--accent-secondary-soft, #FDF1E8)', stroke: 'var(--accent-secondary, #9A4A1C)', text: 'var(--accent-secondary, #9A4A1C)', weight: '700', op: '0.35' },
+      mandatory: { fill: 'var(--accent-hold-soft, #FBEAEA)', stroke: 'var(--accent-hold, #992323)', text: 'var(--accent-hold, #992323)', weight: '700', op: '0.4' },
     };
 
     const cols = [
@@ -741,8 +741,8 @@
       : '先進製程簽核門禁升級矩陣（點擊任一列跳至對應卡片）';
 
     const colHeadersSvg = cols.map((c) => `
-      <rect x="${c.x}" y="28" width="${c.w}" height="24" rx="4" fill="#E8F1F8" stroke="#D8E0EA" stroke-width="1" />
-      <text x="${c.x + c.w / 2}" y="43.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${esc(c.label)}</text>
+      <rect x="${c.x}" y="28" width="${c.w}" height="24" rx="4" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+      <text x="${c.x + c.w / 2}" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(c.label)}</text>
     `).join('');
 
     const rowsSvg = adv.slice(0, 6).map((ck, idx) => {
@@ -767,18 +767,18 @@
         const txt = isEn ? cell.en : cell.zh;
         return `
           <rect x="${c.x}" y="${y}" width="${c.w}" height="28" rx="4" fill="${pal.fill}" stroke="${pal.stroke}" stroke-opacity="${pal.op}" stroke-width="1" />
-          <text x="${c.x + c.w / 2}" y="${y + 17.5}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="${pal.weight}" fill="${pal.text}">${esc(txt)}</text>
+          <text x="${c.x + c.w / 2}" y="${y + 18}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="${pal.weight}" fill="${pal.text}">${esc(txt)}</text>
         `;
       }).join('');
 
       return `
         <g class="tc-svg-node tc-svg-row" role="button" tabindex="0" data-tc-scroll="${esc(ck.id)}" style="cursor:pointer;">
           <title>${esc(`${ck.order}. ${isEn ? ck.titleEn : ck.titleZh}`)}</title>
-          <rect x="10" y="${y}" width="248" height="28" rx="4" fill="#FFFFFF" stroke="#D8E0EA" stroke-width="1" />
-          <text x="18" y="${y + 17.5}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">${esc(rowLabel)}</text>
+          <rect x="10" y="${y}" width="248" height="28" rx="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+          <text x="18" y="${y + 17.5}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(rowLabel)}</text>
           ${cellsSvg}
-          <rect x="782" y="${y + 2}" width="188" height="24" rx="12" fill="#E8F1F8" stroke="#0F4C81" stroke-opacity="0.3" stroke-width="1" />
-          <text x="876" y="${y + 17}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0F4C81">${esc(toolLabel)}</text>
+          <rect x="782" y="${y + 2}" width="188" height="24" rx="12" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-opacity="0.3" stroke-width="1" />
+          <text x="876" y="${y + 17.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(toolLabel)}</text>
         </g>
       `;
     }).join('');
@@ -787,20 +787,20 @@
       <div class="tc-visual-banner">
         <svg viewBox="0 0 980 264" width="100%" style="min-width:740px;display:block;" role="img" aria-label="${esc(headerTitle)}">
           <rect x="0" y="0" width="980" height="264" rx="8" fill="transparent" />
-          <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${esc(headerTitle)}</text>
+          <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
 
-          <rect x="614" y="6" width="12" height="12" rx="2" fill="#F6F8FA" stroke="#D8E0EA" stroke-width="1" />
-          <text x="630" y="15.5" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#526071">${isEn ? 'Basic / Opt' : '基礎 / 選配'}</text>
-          <rect x="716" y="6" width="12" height="12" rx="2" fill="#FDF1E8" stroke="#9A4A1C" stroke-opacity="0.4" stroke-width="1" />
-          <text x="732" y="15.5" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#9A4A1C">${isEn ? 'Triggered' : '觸發導入'}</text>
-          <rect x="816" y="6" width="12" height="12" rx="2" fill="#FBEAEA" stroke="#992323" stroke-opacity="0.45" stroke-width="1" />
-          <text x="832" y="15.5" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#992323">${isEn ? 'Mandatory Gate' : '強制簽核門禁'}</text>
+          <rect x="614" y="6" width="12" height="12" rx="2" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+          <text x="630" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${isEn ? 'Basic / Opt' : '基礎 / 選配'}</text>
+          <rect x="716" y="6" width="12" height="12" rx="2" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-opacity="0.4" stroke-width="1" />
+          <text x="732" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'Triggered' : '觸發導入'}</text>
+          <rect x="816" y="6" width="12" height="12" rx="2" fill="var(--accent-hold-soft, #FBEAEA)" stroke="var(--accent-hold, #992323)" stroke-opacity="0.45" stroke-width="1" />
+          <text x="832" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${isEn ? 'Mandatory Gate' : '強制簽核門禁'}</text>
 
-          <rect x="10" y="28" width="248" height="24" rx="4" fill="#F6F8FA" stroke="#D8E0EA" stroke-width="1" />
-          <text x="18" y="43.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0F172A">${isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目'}</text>
+          <rect x="10" y="28" width="248" height="24" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+          <text x="18" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目'}</text>
           ${colHeadersSvg}
-          <rect x="782" y="28" width="188" height="24" rx="4" fill="#F6F8FA" stroke="#D8E0EA" stroke-width="1" />
-          <text x="876" y="43.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0F172A">${isEn ? 'PRIMARY TOOL' : '主要簽核工具'}</text>
+          <rect x="782" y="28" width="188" height="24" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
+          <text x="876" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'PRIMARY TOOL' : '主要簽核工具'}</text>
 
           ${rowsSvg}
         </svg>

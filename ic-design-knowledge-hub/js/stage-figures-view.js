@@ -477,11 +477,14 @@
         }
       }
 
-      // Bind View All 10 Figures button (switches to #figures route)
+      // Bind View All 10 Figures button (switches to #figures route preserving active stage)
       const viewAllBtn = container.querySelector('[data-stage-view-all]');
       if (viewAllBtn) {
         viewAllBtn.addEventListener('click', () => {
-          global.location.hash = '#figures';
+          const activeStage = stages[activeStageIndex];
+          global.location.hash = activeStage && activeStage.id
+            ? `#figures?stage=${encodeURIComponent(activeStage.id)}`
+            : '#figures';
         });
       }
 

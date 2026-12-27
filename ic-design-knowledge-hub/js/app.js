@@ -886,6 +886,11 @@
           if (meta.pillar) {
             params.set('pillar', meta.pillar);
           }
+        } else if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(route)) {
+          const sec = meta.sec || (meta.scrollToId === 'ch-sec-snippet'
+            ? 'snippet'
+            : (meta.scrollToId === 'ch-sec-case' ? 'case' : ''));
+          if (sec) params.set('sec', sec);
         }
       }
       const qs = params.toString();
@@ -926,7 +931,9 @@
       } else {
         renderRoute();
       }
-      if (meta && meta.scrollToId && route !== 'toolchain' && route !== 'figures' && meta.scrollToId !== 'signoff-checklist-drawer') {
+      const isChapterSec = /^ch(?:0[1-9]|1\d|2[0-4])$/.test(route)
+        && Boolean(meta && (meta.sec || meta.scrollToId === 'ch-sec-snippet' || meta.scrollToId === 'ch-sec-case'));
+      if (meta && meta.scrollToId && route !== 'toolchain' && route !== 'figures' && meta.scrollToId !== 'signoff-checklist-drawer' && !isChapterSec) {
         setTimeout(() => {
           const el = document.getElementById(meta.scrollToId);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1038,6 +1045,15 @@
         }
       } else if (viewKey === 'chapter') {
         renderChapterPage(currentRoute);
+        const secParam = hashParams.get('sec');
+        if (secParam === 'snippet' || secParam === 'case') {
+          hasInPageTarget = true;
+          const targetId = secParam === 'snippet' ? 'ch-sec-snippet' : 'ch-sec-case';
+          setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
       } else if (viewKey === 'toolchain' && global.IcToolchain) {
         const tcTab = hashParams.get('tab');
         if (tcTab) global.IcToolchain.selectTab(tcTab, true);
@@ -1072,6 +1088,10 @@
         );
       } else if (viewKey === 'glossary') {
         const qParam = hashParams.get('q');
+        if (qParam) {
+          glossPillar = 'all';
+          glossTier = 'all';
+        }
         glossQuery = qParam || '';
         const gs = document.getElementById('glossary-search');
         if (gs) gs.value = glossQuery;

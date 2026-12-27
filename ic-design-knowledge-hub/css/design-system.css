@@ -16,6 +16,7 @@
   --text-primary: #0F172A;
   --text-secondary: #334155;
   --text-muted: #4B5B6E;
+  --text-on-accent: #FFFFFF;
 
   /* Silicon Engineering Semantic Accents */
   --accent-primary: #0B4A7E;
@@ -451,7 +452,7 @@ pre {
 
 .seg-btn[aria-pressed="true"] {
   background: var(--accent-primary);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
 }
 
 /* ==========================================================================
@@ -883,7 +884,7 @@ dialog.search-modal::backdrop {
   gap: 8px;
   background: var(--accent-primary);
   border: 1px solid var(--accent-primary);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
   padding: 9px 16px;
   border-radius: var(--radius-sm);
   font-family: inherit;
@@ -962,7 +963,7 @@ dialog.search-modal::backdrop {
 .filter-btn[aria-pressed="true"] {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
 }
 
 .search-inline-input {

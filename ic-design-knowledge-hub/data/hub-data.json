@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.10.0",
+  "version": "2.11.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T08:19:38.338Z",
+  "generatedUtc": "2026-12-27T08:30:57.108Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -4005,7 +4005,7 @@
         {
           "name": "掃描測試機台時間與測試壓縮效益估算（Scan Test Time）",
           "formula": "T_test = N_pat * (L_chain / f_shift + N_cap / f_cap) ;  L_chain = ceil(N_ff / (N_ch * R_comp))",
-          "variables": "T_test：單組測試向量之 ATE 執行時間（s）；N_pat：測試向量組數；L_chain：最長內部掃描鏈長度；f_shift：掃描移位頻率（Hz）；N_cap：擷取週期數；f_cap：實速擷取頻率（Hz）；N_ff：掃描正反器總數；N_ch：外部掃描通道數；R_comp：壓縮倍率。",
+          "variables": "T_test：整組測試向量集之總 ATE 執行時間（s）；N_pat：測試向量筆數；L_chain：最長內部掃描鏈長度；f_shift：掃描移位頻率（Hz）；N_cap：擷取週期數；f_cap：實速擷取頻率（Hz）；N_ff：掃描正反器總數；N_ch：外部掃描通道數；R_comp：壓縮倍率。",
           "workedExample": "假設晶片含 N_ff = 1,000,000 個掃描正反器、外部配置 N_ch = 20 組掃描輸入/輸出通道、N_pat = 5,000 組向量、移位頻率 f_shift = 50 MHz、實速擷取 N_cap = 2 週期於 f_cap = 1 GHz。未壓縮時（R_comp = 1），L_chain = 50,000，移位主導耗時 T_test ≈ 5,000 * (50,000 / 50e6) = 5.0 s。導入 R_comp = 50 倍壓縮後，內部拆為 1,000 條短鏈（L_chain = 1,000），測試時間大幅降至 T_test ≈ 0.10 s，直接降低 ATE 機台佔用與量產測試成本。"
         }
       ],
@@ -6580,8 +6580,8 @@
         },
         {
           "name": "Die-to-Die 海岸線頻寬密度與互連能效",
-          "formula": "BW_shoreline = (N_lanes * DataRate) / L_edge,   E_bit = P_link / BW_total",
-          "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）。",
+          "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
+          "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）；P_link 為鏈結總功耗（mW）；BW_total 為鏈結總頻寬（Gbps，即 N_lanes * DataRate）。",
           "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 1.0 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。其單向海岸線頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s/mm。若該模組總功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit，遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
         }
       ],
@@ -6726,8 +6726,8 @@
           },
           {
             "name": "Die-to-Die Shoreline Bandwidth Density and Interconnect Energy Efficiency",
-            "formula": "BW_shoreline = (N_lanes * DataRate) / L_edge,   E_bit = P_link / BW_total",
-            "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit).",
+            "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
+            "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit); P_link is total link power (mW); BW_total is total link bandwidth (Gbps, equal to N_lanes * DataRate).",
             "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 1.0 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional shoreline bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s/mm. At total link power P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
           }
         ],

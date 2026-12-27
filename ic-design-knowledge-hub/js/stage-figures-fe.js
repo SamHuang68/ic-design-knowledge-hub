@@ -9,21 +9,21 @@
 (function initStageFiguresFE(global) {
   'use strict';
 
-  /** @const {!Object<string, string>} Editorial Silicon-Light palette tokens. */
+  /** @const {!Object<string, string>} Theme-aware Editorial Silicon-Light palette tokens. */
   const PALETTE = {
-    canvas: '#FFFFFF',
-    subtle: '#F6F8FA',
-    blue: '#0F4C81',
-    blueSoft: '#E8F1F8',
-    green: '#165B3E',
-    greenSoft: '#E6F4EC',
-    copper: '#9A4A1C',
-    copperSoft: '#FDF1E8',
-    red: '#992323',
-    redSoft: '#FBEAEA',
-    text: '#0F172A',
-    muted: '#526071',
-    border: '#D8E0EA',
+    canvas: 'var(--bg-surface, #FFFFFF)',
+    subtle: 'var(--bg-surface-subtle, #F6F8FA)',
+    blue: 'var(--accent-primary, #0F4C81)',
+    blueSoft: 'var(--accent-primary-soft, #E8F1F8)',
+    green: 'var(--accent-pass, #165B3E)',
+    greenSoft: 'var(--accent-pass-soft, #E6F4EC)',
+    copper: 'var(--accent-secondary, #9A4A1C)',
+    copperSoft: 'var(--accent-secondary-soft, #FDF1E8)',
+    red: 'var(--accent-hold, #992323)',
+    redSoft: 'var(--accent-hold-soft, #FBEAEA)',
+    text: 'var(--text-primary, #0F172A)',
+    muted: 'var(--text-muted, #526071)',
+    border: 'var(--border-subtle, #D8E0EA)',
   };
 
   /** @const {string} Sans-serif font stack for SVG headings and labels. */

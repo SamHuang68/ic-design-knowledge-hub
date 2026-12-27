@@ -624,8 +624,8 @@
         },
         {
           "name": "Die-to-Die 海岸線頻寬密度與互連能效",
-          "formula": "BW_shoreline = (N_lanes * DataRate) / L_edge,   E_bit = P_link / BW_total",
-          "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）。",
+          "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
+          "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）；P_link 為鏈結總功耗（mW）；BW_total 為鏈結總頻寬（Gbps，即 N_lanes * DataRate）。",
           "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 1.0 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。其單向海岸線頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s/mm。若該模組總功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit，遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
         }
       ],

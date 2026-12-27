@@ -458,7 +458,7 @@
         secondaryText: normalizeText(['code', 'snippet', 'eda', 'syntax', sn.format]),
         detailText: normalizeText([sn.captionZh, sn.captionEn]),
         route: sn.chapterId,
-        meta: { route: sn.chapterId, scrollToId: 'ch-sec-snippet' },
+        meta: { route: sn.chapterId, sec: 'snippet', scrollToId: 'ch-sec-snippet' },
       });
     });
 
@@ -487,7 +487,7 @@
         secondaryText: normalizeText(['debug', 'case', 'bug', 'root cause', csZh.clue, csEn.clue]),
         detailText: normalizeText([csZh.symptom, csEn.symptom, csZh.rootCause, csEn.rootCause, csZh.fix, csEn.fix]),
         route: cid,
-        meta: { route: cid, scrollToId: 'ch-sec-case' },
+        meta: { route: cid, sec: 'case', scrollToId: 'ch-sec-case' },
       });
     });
 

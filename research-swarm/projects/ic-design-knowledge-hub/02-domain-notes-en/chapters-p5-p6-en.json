@@ -547,8 +547,8 @@
         },
         {
           "name": "Die-to-Die Shoreline Bandwidth Density and Interconnect Energy Efficiency",
-          "formula": "BW_shoreline = (N_lanes * DataRate) / L_edge,   E_bit = P_link / BW_total",
-          "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit).",
+          "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
+          "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit); P_link is total link power (mW); BW_total is total link bandwidth (Gbps, equal to N_lanes * DataRate).",
           "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 1.0 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional shoreline bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s/mm. At total link power P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
         }
       ],

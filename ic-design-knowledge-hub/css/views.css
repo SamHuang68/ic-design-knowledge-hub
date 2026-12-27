@@ -529,12 +529,23 @@
 
 /* IPO Strip Box */
 .ipo-strip-box {
-  background: var(--bg-canvas);
+  background:
+    linear-gradient(90deg, var(--bg-canvas) 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(270deg, var(--bg-canvas) 30%, rgba(255, 255, 255, 0)),
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0));
+  background-color: var(--bg-canvas);
+  background-position: 0 0, 100% 0, 0 0, 100% 0;
+  background-repeat: no-repeat;
+  background-size: 28px 100%, 28px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 12px 14px;
   margin-bottom: 22px;
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -889,13 +900,24 @@
  * ========================================================================== */
 
 .tc-visual-banner {
-  background: var(--bg-surface);
+  background:
+    linear-gradient(90deg, var(--bg-surface) 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(270deg, var(--bg-surface) 30%, rgba(255, 255, 255, 0)),
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0));
+  background-color: var(--bg-surface);
+  background-position: 0 0, 100% 0, 0 0, 100% 0;
+  background-repeat: no-repeat;
+  background-size: 28px 100%, 28px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 16px 18px;
   margin-bottom: 18px;
   box-shadow: var(--shadow-sm);
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -1534,7 +1556,7 @@
 .stage-pill-btn[aria-selected="true"] {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  color: #ffffff;
+  color: var(--text-on-accent);
 }
 
 .stage-fig-card {
@@ -1997,7 +2019,7 @@ dialog.svg-inspector-modal::backdrop {
 .search-cat-pill[aria-pressed="true"] {
   background: var(--accent-primary, #0f4c81);
   border-color: var(--accent-primary, #0f4c81);
-  color: #ffffff;
+  color: var(--text-on-accent, #ffffff);
 }
 
 /* v2.4.0 Glossary Tier Filter & Copy Button (R14) */
