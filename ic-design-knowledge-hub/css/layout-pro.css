@@ -221,17 +221,6 @@
   filter: sepia(0.14) saturate(0.95) brightness(0.98);
 }
 
-[data-theme="litho-amber"] .home-hero-svg,
-[data-theme="litho-amber"] .diagram-svg-wrap svg,
-[data-theme="litho-amber"] .stage-fig-canvas svg,
-[data-theme="litho-amber"] #home-flow-map-box svg,
-[data-theme="litho-amber"] .tc-visual-banner svg,
-[data-theme="litho-amber"] .calc-chart-box svg,
-[data-theme="litho-amber"] .ipo-strip-box svg,
-[data-theme="litho-amber"] .svg-inspector-canvas svg {
-  filter: sepia(0.16) saturate(0.92) brightness(0.985);
-}
-
 .home-hero-svg {
   display: block;
   width: 100%;

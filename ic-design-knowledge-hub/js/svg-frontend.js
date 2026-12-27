@@ -209,7 +209,7 @@
         conn = [
           arrowRight(ax1, ax2, startY + 46, ho.color),
           `<rect x="${midX - 24}" y="${startY + 18}" width="48" height="16" rx="4" fill="${ho.bg}" stroke="${ho.color}" stroke-width="0.9"/>`,
-          `<text x="${midX}" y="${startY + 29}" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${ho.color}">${esc(ho.label)}</text>`,
+          `<text x="${midX}" y="${startY + 29}" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${ho.color}">${esc(ho.label)}</text>`,
         ].join('');
       }
       return [
@@ -258,12 +258,12 @@
       <polygon points="157,66 64,174 250,174" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.8"/>
       <polygon points="157,94 102,158 212,158" fill="${PALETTE.blueSoft}" fill-opacity="0.55" stroke="${PALETTE.muted}" stroke-width="1" stroke-dasharray="3 3"/>
       <circle cx="157" cy="134" r="4.5" fill="${PALETTE.blue}"/>
-      <text x="157" y="150" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Target Operating Pt', '目標工作點')}</text>
+      <text x="157" y="150" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Target Operating Pt', '目標工作點')}</text>
 
       <!-- Edge Levers -->
-      <text x="96" y="114" text-anchor="end" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">DVFS / Vt</text>
-      <text x="218" y="114" text-anchor="start" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">Pipeline</text>
-      <text x="157" y="186" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">${t(isEn, 'Area vs. Leakage', '面積 vs. 漏電')}</text>
+      <text x="96" y="114" text-anchor="end" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">DVFS / Vt</text>
+      <text x="218" y="114" text-anchor="start" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Pipeline</text>
+      <text x="157" y="186" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Area vs. Leakage', '面積 vs. 漏電')}</text>
 
       <!-- Vertex Pills -->
       <rect x="92" y="45" width="130" height="24" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
@@ -271,11 +271,11 @@
 
       <rect x="22" y="168" width="110" height="36" rx="5" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.3"/>
       <text x="77" y="183" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Power', '功耗 Power')}</text>
-      <text x="77" y="197" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">Pdyn + Pstat</text>
+      <text x="77" y="197" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Pdyn + Pstat</text>
 
       <rect x="182" y="168" width="108" height="36" rx="5" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.3"/>
       <text x="236" y="183" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Area', '面積 Area')}</text>
-      <text x="236" y="197" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">mm^2 / Yield</text>
+      <text x="236" y="197" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">mm^2 / Yield</text>
 
       <!-- Right Panel: Roofline Model Plot -->
       <rect x="312" y="14" width="454" height="202" rx="7" fill="${PALETTE.canvas}" stroke="${PALETTE.border}" stroke-width="1"/>
@@ -316,16 +316,16 @@
 
       <!-- Region Annotations -->
       <text x="454" y="152" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Memory-Bound', '記憶體頻寬受限')}</text>
-      <text x="454" y="166" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">${t(isEn, 'Slope = Peak BW', '斜率 = 峰值頻寬')}</text>
+      <text x="454" y="166" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Slope = Peak BW', '斜率 = 峰值頻寬')}</text>
 
       <text x="646" y="64" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Compute-Bound Roof', '算力天花板受限')}</text>
-      <text x="646" y="148" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.blue}">${t(isEn, 'Peak Compute (TOPS)', '峰值算力 (TOPS)')}</text>
+      <text x="646" y="148" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">${t(isEn, 'Peak Compute (TOPS)', '峰值算力 (TOPS)')}</text>
 
       <!-- Kernel Points -->
       <circle cx="468" cy="122" r="4" fill="${PALETTE.copper}"/>
-      <text x="476" y="125" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.text}">GEMV</text>
+      <text x="476" y="125" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.text}">GEMV</text>
       <circle cx="642" cy="96" r="4" fill="${PALETTE.blue}"/>
-      <text x="650" y="99" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.text}">GEMM</text>
+      <text x="650" y="99" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.text}">GEMM</text>
     `;
 
     return wrapSvg(
@@ -359,9 +359,9 @@
       return [
         `<rect x="18" y="${y}" width="154" height="36" rx="6" fill="${m.fill}" stroke="${m.stroke}" stroke-width="1.4"/>`,
         `<text x="28" y="${y + 15}" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.text}">${esc(m.label)}</text>`,
-        `<text x="28" y="${y + 29}" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.muted}">${esc(m.sub)}</text>`,
+        `<text x="28" y="${y + 29}" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${esc(m.sub)}</text>`,
         arrowRight(172, 238, y + 18, m.stroke),
-        `<text x="204" y="${y + 13}" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${m.stroke}">${esc(m.proto)}</text>`,
+        `<text x="204" y="${y + 13}" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${m.stroke}">${esc(m.proto)}</text>`,
       ].join('\n');
     }).join('\n');
 
@@ -372,7 +372,7 @@
         `<text x="600" y="${y + 15}" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.text}">${esc(s.label)}</text>`,
         `<text x="600" y="${y + 29}" font-family="${FONT_SANS}" font-size="9.2" fill="${PALETTE.muted}">${s.sub}</text>`,
         arrowRight(524, 590, y + 18, s.stroke),
-        `<text x="556" y="${y + 13}" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${s.stroke}">${esc(s.proto)}</text>`,
+        `<text x="556" y="${y + 13}" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${s.stroke}">${esc(s.proto)}</text>`,
       ].join('\n');
     }).join('\n');
 
@@ -395,8 +395,8 @@
 
     const body = `
       <text x="18" y="24" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'SOC INTERCONNECT ARCHITECTURE (AMBA AXI / CHI)', 'SoC 匯流排互連架構（AMBA AXI / CHI）')}</text>
-      <text x="95" y="36" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.muted}">${t(isEn, 'INITIATORS (MASTERS)', '主控端 Masters')}</text>
-      <text x="676" y="36" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.muted}">${t(isEn, 'TARGETS (SLAVES)', '從屬端 Slaves')}</text>
+      <text x="95" y="36" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'INITIATORS (MASTERS)', '主控端 Masters')}</text>
+      <text x="676" y="36" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'TARGETS (SLAVES)', '從屬端 Slaves')}</text>
 
       ${masterSvg}
 
@@ -409,13 +409,13 @@
 
       <!-- Fabric Sub-Services -->
       <rect x="252" y="176" width="80" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1"/>
-      <text x="292" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'QoS Arbiter', 'QoS 仲裁')}</text>
+      <text x="292" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'QoS Arbiter', 'QoS 仲裁')}</text>
 
       <rect x="341" y="176" width="80" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
-      <text x="381" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Coherency', '快取一致性')}</text>
+      <text x="381" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Coherency', '快取一致性')}</text>
 
       <rect x="430" y="176" width="80" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1"/>
-      <text x="470" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'NIU / Bridge', '時脈橋接')}</text>
+      <text x="470" y="192.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'NIU / Bridge', '時脈橋接')}</text>
 
       ${slaveSvg}
     `;
@@ -439,7 +439,7 @@
 
       <!-- Tier 1: Software Stack / Firmware / HAL -->
       <rect x="18" y="40" width="146" height="124" rx="7" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
-      <text x="91" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">SW STACK / HAL</text>
+      <text x="91" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">SW STACK / HAL</text>
 
       <rect x="28" y="64" width="126" height="26" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1"/>
       <text x="91" y="80.5" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'OS / AI Runtime', '作業系統 / AI 執行期')}</text>
@@ -451,58 +451,58 @@
       <text x="91" y="144.5" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'BootROM / FW', '開機韌體 / BootROM')}</text>
 
       ${arrowRight(164, 194, 102, PALETTE.blue)}
-      <text x="179" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">ELF</text>
+      <text x="179" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">ELF</text>
 
       <!-- Tier 2: Virtual Platform / ISS -->
       <rect x="194" y="40" width="148" height="124" rx="7" fill="${PALETTE.subtle}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
-      <text x="268" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">VIRTUAL PLATFORM</text>
+      <text x="268" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">VIRTUAL PLATFORM</text>
 
       <rect x="204" y="64" width="128" height="42" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
       <text x="268" y="81" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">ISS / QEMU / Spike</text>
-      <text x="268" y="96" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" fill="${PALETTE.muted}">${t(isEn, 'Fast ISA Simulation', '高速指令集功能模擬')}</text>
+      <text x="268" y="96" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Fast ISA Simulation', '高速指令集功能模擬')}</text>
 
       <rect x="204" y="112" width="128" height="42" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.1"/>
       <text x="268" y="129" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.green}">SystemC TLM-2.0</text>
-      <text x="268" y="144" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.8" fill="${PALETTE.muted}">${t(isEn, 'Cycle-Approx Perf', '近似週期效能評估')}</text>
+      <text x="268" y="144" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Cycle-Approx Perf', '近似週期效能評估')}</text>
 
       ${arrowRight(342, 372, 102, PALETTE.green)}
-      <text x="357" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.green}">RTL</text>
+      <text x="357" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">RTL</text>
 
       <!-- Tier 3: RISC-V Core + Custom ISA + Reusable Verified IP -->
       <rect x="372" y="40" width="254" height="124" rx="7" fill="${PALETTE.greenSoft}" fill-opacity="0.4" stroke="${PALETTE.green}" stroke-width="1.6"/>
-      <text x="499" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'RISC-V CORE & VERIFIED IP REUSE', 'RISC-V 核心與可重用驗證 IP 子系統')}</text>
+      <text x="499" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'RISC-V CORE & VERIFIED IP REUSE', 'RISC-V 核心與可重用驗證 IP 子系統')}</text>
 
       <!-- RISC-V Core + Custom ISA -->
       <rect x="382" y="63" width="112" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
       <text x="438" y="80" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">RISC-V Core</text>
-      <text x="438" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">RV64GC + Vector</text>
+      <text x="438" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">RV64GC + Vector</text>
 
       <line x1="494" y1="84" x2="504" y2="84" stroke="${PALETTE.copper}" stroke-width="1.8"/>
 
       <rect x="504" y="63" width="112" height="42" rx="5" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.3"/>
       <text x="560" y="80" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Custom ISA Ext', '客製化指令擴充')}</text>
-      <text x="560" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">RoCC / X-IF Accel</text>
+      <text x="560" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">RoCC / X-IF Accel</text>
 
       <!-- AXI / TileLink Bus Bar -->
       <rect x="382" y="111" width="234" height="19" rx="4" fill="${PALETTE.green}"/>
-      <text x="499" y="123.8" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.canvas}">AXI4 / TileLink Coherent Interconnect</text>
+      <text x="499" y="123.8" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.canvas}">AXI4 / TileLink Coherent Interconnect</text>
 
       <!-- Reusable Verified IP Blocks -->
       <rect x="382" y="135" width="74" height="22" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
-      <text x="419" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.text}">DMA / SRAM</text>
+      <text x="419" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">DMA / SRAM</text>
 
       <rect x="462" y="135" width="74" height="22" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
-      <text x="499" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.text}">Crypto / RoT</text>
+      <text x="499" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">Crypto / RoT</text>
 
       <rect x="542" y="135" width="74" height="22" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1"/>
-      <text x="579" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.text}">PCIe / UART</text>
+      <text x="579" y="149.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">PCIe / UART</text>
 
       ${arrowRight(626, 656, 102, PALETTE.copper)}
-      <text x="641" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">GDSII</text>
+      <text x="641" y="93" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">GDSII</text>
 
       <!-- Tier 4: Target Silicon -->
       <rect x="656" y="40" width="106" height="124" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.6"/>
-      <text x="709" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.copper}">SILICON</text>
+      <text x="709" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">SILICON</text>
       <text x="709" y="79" text-anchor="middle" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'ASIC / SoC', '實體晶片')}</text>
 
       <rect x="666" y="90" width="86" height="28" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1"/>
@@ -515,7 +515,7 @@
       <path d="M709 164 V199 H91 V170" fill="none" stroke="${PALETTE.blue}" stroke-width="1.4" stroke-dasharray="4 3"/>
       <polygon points="87.5,172 91,165 94.5,172" fill="${PALETTE.blue}"/>
       <rect x="210" y="188" width="360" height="22" rx="11" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
-      <text x="390" y="202.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Shift-Left Co-Design: Perf Profiling & HW/SW Partitioning', '左移協同回饋：效能剖析、指令集調優與軟硬體切分')}</text>
+      <text x="390" y="202.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Shift-Left Co-Design: Perf Profiling & HW/SW Partitioning', '左移協同回饋：效能剖析、指令集調優與軟硬體切分')}</text>
     `;
 
     return wrapSvg(
@@ -558,7 +558,7 @@
       <!-- Comb Stage 1 (FSM Next-State) -->
       <rect x="62" y="60" width="118" height="56" rx="10" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="121" y="84" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Comb Stage 1', '組合邏輯 Stage 1')}</text>
-      <text x="121" y="100" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.blue}">${t(isEn, 'FSM Next-State', 'FSM 次態邏輯')}</text>
+      <text x="121" y="100" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">${t(isEn, 'FSM Next-State', 'FSM 次態邏輯')}</text>
       ${arrowRight(180, 206, 88, PALETTE.blue)}
 
       <!-- Reg 1 (State / Pipe Reg) -->
@@ -567,7 +567,7 @@
       <!-- FSM State Feedback Arc -->
       <path d="M268 88 V44 H121 V56" fill="none" stroke="${PALETTE.blue}" stroke-width="1.2" stroke-dasharray="3 2"/>
       <polygon points="118,54 121,60 124,54" fill="${PALETTE.blue}"/>
-      <text x="194" y="42" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.blue}">${t(isEn, 'State Feedback', '狀態回授')}</text>
+      <text x="194" y="42" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">${t(isEn, 'State Feedback', '狀態回授')}</text>
 
       <!-- Critical Path Arrow to Comb Stage 2 -->
       ${arrowRight(260, 290, 88, PALETTE.copper)}
@@ -576,7 +576,7 @@
       <rect x="286" y="54" width="174" height="68" rx="12" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="2" stroke-dasharray="5 3"/>
       <text x="373" y="79" text-anchor="middle" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Comb Stage 2', '組合邏輯 Stage 2')}</text>
       <text x="373" y="96" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'CRITICAL PATH (Tcomb,max)', '關鍵路徑 (Tcomb,max)')}</text>
-      <text x="373" y="111" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" fill="${PALETTE.muted}">${t(isEn, 'Logic Depth Bottleneck', '邏輯深度瓶頸')}</text>
+      <text x="373" y="111" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Logic Depth Bottleneck', '邏輯深度瓶頸')}</text>
       ${arrowRight(460, 492, 88, PALETTE.copper)}
 
       <!-- Reg 2 -->
@@ -586,19 +586,19 @@
       <!-- Comb Stage 3 -->
       <rect x="578" y="60" width="120" height="56" rx="10" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
       <text x="638" y="84" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Comb Stage 3', '組合邏輯 Stage 3')}</text>
-      <text x="638" y="100" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.green}">${t(isEn, 'Output / Decode', '輸出解碼邏輯')}</text>
+      <text x="638" y="100" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.green}">${t(isEn, 'Output / Decode', '輸出解碼邏輯')}</text>
       ${arrowRight(698, 738, 88, PALETTE.text)}
       <text x="742" y="91" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">OUT</text>
 
       <!-- Critical Path Span Bracket -->
       <path d="M233 130 V142 H519 V130" fill="none" stroke="${PALETTE.copper}" stroke-width="1.4"/>
       <rect x="302" y="133" width="148" height="17" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="0.9"/>
-      <text x="376" y="144.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Setup Window Check', '建立時間視窗檢查')}</text>
+      <text x="376" y="144.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Setup Window Check', '建立時間視窗檢查')}</text>
 
       <!-- Clock Distribution Tree -->
       <rect x="18" y="172" width="106" height="36" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
       <text x="71" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.green}">PLL / CLK</text>
-      <text x="71" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'Clock Root', '時脈源')}</text>
+      <text x="71" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Clock Root', '時脈源')}</text>
 
       <!-- Clock Spine & Buffers -->
       <line x1="124" y1="190" x2="519" y2="190" stroke="${PALETTE.green}" stroke-width="1.8"/>
@@ -613,7 +613,7 @@
 
       <rect x="556" y="172" width="204" height="36" rx="6" fill="${PALETTE.subtle}" stroke="${PALETTE.border}" stroke-width="1"/>
       <text x="658" y="187" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Clock Distribution (CTS)', '時脈樹分配網路 (CTS)')}</text>
-      <text x="658" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">${t(isEn, 'Balanced Skew & Low Jitter', '低偏斜 Skew 與低抖動控制')}</text>
+      <text x="658" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Balanced Skew & Low Jitter', '低偏斜 Skew 與低抖動控制')}</text>
     `;
 
     return wrapSvg(
@@ -637,32 +637,32 @@
     function drawPipeReg(x, label) {
       return [
         `<rect x="${x}" y="74" width="22" height="58" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>`,
-        `<text x="${x + 11}" y="103" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 ${x + 11} 103)" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">${esc(label)}</text>`,
+        `<text x="${x + 11}" y="103" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 ${x + 11} 103)" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">${esc(label)}</text>`,
       ].join('\n');
     }
 
     const body = `
       <text x="18" y="21" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, '5-STAGE RTL PIPELINE: DATA FORWARDING & HAZARD STALL', '五級可合成 RTL 管線：資料前遞與危害停頓控制')}</text>
-      <text x="762" y="21" text-anchor="end" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.copper}">${t(isEn, 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall', 'RAW 旁路前遞 + Load-Use 氣泡停頓')}</text>
+      <text x="762" y="21" text-anchor="end" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">${t(isEn, 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall', 'RAW 旁路前遞 + Load-Use 氣泡停頓')}</text>
       <line x1="18" y1="29" x2="762" y2="29" stroke="${PALETTE.border}" stroke-width="1"/>
 
       <!-- Forwarding Arc 2 (Outer): MEM/WB -> EX -->
       <path d="M645 103 V40 H322 V72" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <polygon points="318.5,70 322,76 325.5,70" fill="${PALETTE.blue}"/>
       <rect x="518" y="32" width="114" height="16" rx="4" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="0.9"/>
-      <text x="575" y="43" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">MEM/WB -&gt; EX Fwd</text>
+      <text x="575" y="43" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">MEM/WB -&gt; EX Fwd</text>
 
       <!-- Forwarding Arc 1 (Inner): EX/MEM -> EX -->
       <path d="M497 103 V57 H334 V72" fill="none" stroke="${PALETTE.green}" stroke-width="1.6"/>
       <polygon points="330.5,70 334,76 337.5,70" fill="${PALETTE.green}"/>
       <rect x="366" y="49" width="114" height="16" rx="4" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="0.9"/>
-      <text x="423" y="60" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.green}">EX/MEM -&gt; EX Fwd</text>
+      <text x="423" y="60" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">EX/MEM -&gt; EX Fwd</text>
 
       <!-- Stage 1: IF -->
       <rect x="18" y="76" width="98" height="54" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="67" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">IF</text>
       <text x="67" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Inst Fetch', '指令擷取')}</text>
-      <text x="67" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">PC / I-Cache</text>
+      <text x="67" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">PC / I-Cache</text>
       ${arrowRight(116, 128, 103, PALETTE.text)}
 
       <!-- IF/ID Pipe Reg -->
@@ -673,7 +673,7 @@
       <rect x="162" y="76" width="102" height="54" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="213" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">ID</text>
       <text x="213" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Decode / RF', '解碼 / 暫存器')}</text>
-      <text x="213" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">rs1, rs2, rd</text>
+      <text x="213" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">rs1, rs2, rd</text>
       ${arrowRight(264, 276, 103, PALETTE.text)}
 
       <!-- ID/EX Pipe Reg -->
@@ -682,15 +682,15 @@
 
       <!-- Forwarding MUX (3:1 Trapezoid) -->
       <polygon points="314,76 344,84 344,122 314,130" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.5"/>
-      <text x="329" y="101" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.green}">FWD</text>
-      <text x="329" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.text}">MUX</text>
+      <text x="329" y="101" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">FWD</text>
+      <text x="329" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">MUX</text>
       ${arrowRight(344, 360, 103, PALETTE.green)}
 
       <!-- Stage 3: EX -->
       <rect x="360" y="76" width="98" height="54" rx="6" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.6"/>
       <text x="409" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.copper}">EX</text>
       <text x="409" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'ALU / Branch', '運算 / 分支')}</text>
-      <text x="409" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">Addr / Zero</text>
+      <text x="409" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Addr / Zero</text>
       ${arrowRight(458, 470, 103, PALETTE.text)}
 
       <!-- EX/MEM Pipe Reg -->
@@ -701,7 +701,7 @@
       <rect x="504" y="76" width="102" height="54" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
       <text x="555" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.green}">MEM</text>
       <text x="555" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'D-Cache / LD', '資料快取存取')}</text>
-      <text x="555" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">Load / Store</text>
+      <text x="555" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Load / Store</text>
       ${arrowRight(606, 618, 103, PALETTE.text)}
 
       <!-- MEM/WB Pipe Reg -->
@@ -712,40 +712,40 @@
       <rect x="652" y="76" width="108" height="54" rx="6" fill="${PALETTE.subtle}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="706" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">WB</text>
       <text x="706" y="109" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Write-Back', '結果寫回')}</text>
-      <text x="706" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">rd -&gt; RegFile</text>
+      <text x="706" y="122" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">rd -&gt; RegFile</text>
 
       <!-- Hazard Detection Stall Arrows (Upward to IF, IF/ID, ID/EX) -->
       ${arrowUp(67, 158, 131, PALETTE.copper, '3 2')}
-      <text x="86" y="148" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">PC_Hold</text>
+      <text x="86" y="148" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">PC_Hold</text>
 
       ${arrowUp(139, 158, 133, PALETTE.copper, '3 2')}
-      <text x="158" y="148" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">Stall</text>
+      <text x="158" y="148" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">Stall</text>
 
       ${arrowUp(287, 158, 133, PALETTE.copper, '3 2')}
-      <text x="275" y="148" text-anchor="end" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">NOP</text>
+      <text x="275" y="148" text-anchor="end" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">NOP</text>
 
       <!-- Hazard Detection & Stall Unit -->
       <rect x="18" y="158" width="322" height="56" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.5"/>
       <text x="179" y="176" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.4" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Hazard Detection & Stall Unit', '資料危害偵測與停頓控制單元')}</text>
-      <text x="179" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.text}">${t(isEn, 'Load-Use RAW: PC_Hold + IF/ID.Hold + Bubble', 'Load-Use 危害：凍結 PC / IF/ID，插入 ID/EX 氣泡')}</text>
-      <text x="179" y="205" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Branch Mispredict -> Flush IF/ID & ID/EX', '分支預測失誤 -> 沖刷管線 (Flush)')}</text>
+      <text x="179" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.text}">${t(isEn, 'Load-Use RAW: PC_Hold + IF/ID.Hold + Bubble', 'Load-Use 危害：凍結 PC / IF/ID，插入 ID/EX 氣泡')}</text>
+      <text x="179" y="205" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Branch Mispredict -> Flush IF/ID & ID/EX', '分支預測失誤 -> 沖刷管線 (Flush)')}</text>
 
       <!-- Forwarding Control Unit Arrows -->
       <path d="M376 178 H329 V132" fill="none" stroke="${PALETTE.green}" stroke-width="1.5" stroke-dasharray="3 2"/>
       <polygon points="325.5,134 329,127 332.5,134" fill="${PALETTE.green}"/>
-      <text x="355" y="148" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.green}">FwdA/B</text>
+      <text x="355" y="148" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">FwdA/B</text>
 
       ${arrowDown(481, 132, 158, PALETTE.blue, '3 2')}
-      <text x="488" y="148" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.blue}">EX/MEM.rd</text>
+      <text x="488" y="148" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">EX/MEM.rd</text>
 
       ${arrowDown(629, 132, 158, PALETTE.blue, '3 2')}
-      <text x="636" y="148" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.blue}">MEM/WB.rd</text>
+      <text x="636" y="148" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">MEM/WB.rd</text>
 
       <!-- Forwarding Control Unit -->
       <rect x="376" y="158" width="384" height="56" rx="7" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="568" y="176" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.4" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Forwarding Unit (Bypass Mux Control)', '資料前遞控制單元（旁路多工器選擇）')}</text>
-      <text x="568" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.text}">${t(isEn, 'Compare ID/EX.(rs1,rs2) vs. EX/MEM.rd & MEM/WB.rd', '比對 ID/EX.(rs1,rs2) 與 EX/MEM.rd、MEM/WB.rd 暫存器')}</text>
-      <text x="568" y="205" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Zero-Cycle Penalty for ALU-to-ALU RAW Dependencies', '消除 ALU 至 ALU 相依停頓（零週期效能損失）')}</text>
+      <text x="568" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.text}">${t(isEn, 'Compare ID/EX.(rs1,rs2) vs. EX/MEM.rd & MEM/WB.rd', '比對 ID/EX.(rs1,rs2) 與 EX/MEM.rd、MEM/WB.rd 暫存器')}</text>
+      <text x="568" y="205" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Zero-Cycle Penalty for ALU-to-ALU RAW Dependencies', '消除 ALU 至 ALU 相依停頓（零週期效能損失）')}</text>
     `;
 
     return wrapSvg(
@@ -768,7 +768,7 @@
       <!-- Async Boundary Dashed Line -->
       <line x1="377" y1="10" x2="377" y2="220" stroke="${PALETTE.copper}" stroke-width="2" stroke-dasharray="6 4"/>
       <rect x="322" y="14" width="110" height="19" rx="4" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1"/>
-      <text x="377" y="26.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'ASYNC BOUNDARY', '非同步時脈邊界')}</text>
+      <text x="377" y="26.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'ASYNC BOUNDARY', '非同步時脈邊界')}</text>
 
       <!-- Domain Headers -->
       <text x="24" y="29" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">CLK_A ${t(isEn, 'DOMAIN (TX)', '時脈域（發送端）')}</text>
@@ -780,31 +780,31 @@
       <!-- Launch FF (CLK_A) -->
       <rect x="30" y="58" width="84" height="50" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="72" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.blue}">Launch FF</text>
-      <text x="72" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">CLK_A</text>
+      <text x="72" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">CLK_A</text>
 
       <!-- Async signal crossing -->
       ${arrowRight(114, 412, 83, PALETTE.copper, '4 2')}
       <rect x="174" y="65" width="126" height="16" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="0.9"/>
-      <text x="237" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Async Sig (No Comb)', '非同步訊號（禁組合邏輯）')}</text>
+      <text x="237" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Async Sig (No Comb)', '非同步訊號（禁組合邏輯）')}</text>
 
       <!-- Sync FF1 (CLK_B) -->
       <rect x="412" y="58" width="84" height="50" rx="5" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.6"/>
       <text x="454" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.copper}">Sync FF1</text>
-      <text x="454" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">CLK_B</text>
+      <text x="454" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">CLK_B</text>
 
       <!-- Metastability Resolution Window -->
       ${arrowRight(496, 616, 83, PALETTE.copper)}
       <path d="M512 73 Q520 63 528 73 T544 73 T560 71 L584 71" fill="none" stroke="${PALETTE.copper}" stroke-width="1.5"/>
       <rect x="504" y="88" width="104" height="24" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="0.9"/>
-      <text x="556" y="99" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Metastability', '亞穩態收斂視窗')}</text>
-      <text x="556" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">MTBF Resolution</text>
+      <text x="556" y="99" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Metastability', '亞穩態收斂視窗')}</text>
+      <text x="556" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">MTBF Resolution</text>
 
       <!-- Sync FF2 (CLK_B) -->
       <rect x="616" y="58" width="84" height="50" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.6"/>
       <text x="658" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.green}">Sync FF2</text>
-      <text x="658" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">CLK_B</text>
+      <text x="658" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">CLK_B</text>
       ${arrowRight(700, 756, 83, PALETTE.green)}
-      <text x="730" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${PALETTE.green}">Q_sync</text>
+      <text x="730" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">Q_sync</text>
 
       <!-- Lower Track: Gray-Code Async FIFO -->
       <line x1="24" y1="125" x2="756" y2="125" stroke="${PALETTE.border}" stroke-width="1"/>
@@ -819,13 +819,13 @@
 
       <rect x="176" y="152" width="124" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="238" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">Dual-Port RAM</text>
-      <text x="238" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" fill="${PALETTE.muted}">WData[N:0] / WAddr</text>
+      <text x="238" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">WData[N:0] / WAddr</text>
 
       <!-- Gray Pointer Crossing -->
       ${arrowRight(300, 444, 168, PALETTE.blue)}
-      <text x="377" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">Gray WrPtr</text>
+      <text x="377" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">Gray WrPtr</text>
       ${arrowLeft(444, 300, 190, PALETTE.green)}
-      <text x="377" y="203" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.green}">Gray RdPtr</text>
+      <text x="377" y="203" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">Gray RdPtr</text>
 
       <!-- Read Domain Controls -->
       <rect x="444" y="152" width="136" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.4"/>
@@ -836,7 +836,7 @@
 
       <rect x="616" y="152" width="138" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.4"/>
       <text x="685" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">Rd Ctrl / Flag</text>
-      <text x="685" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" fill="${PALETTE.muted}">EMPTY / FULL</text>
+      <text x="685" y="188" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">EMPTY / FULL</text>
     `;
 
     return wrapSvg(
@@ -862,7 +862,7 @@
       <!-- Power Switch Header -->
       <rect x="122" y="64" width="164" height="32" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1.6"/>
       <text x="204" y="79" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Power Switch (MTCMOS)', '電源開關 Power Switch')}</text>
-      <text x="204" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">VDD_AO -&gt; VVDD</text>
+      <text x="204" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">VDD_AO -&gt; VVDD</text>
 
       <!-- Virtual Rail down to Logic and Retention FF -->
       <line x1="204" y1="96" x2="204" y2="112" stroke="${PALETTE.copper}" stroke-width="1.6"/>
@@ -873,16 +873,16 @@
       <!-- Core Logic Block -->
       <rect x="32" y="128" width="124" height="58" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1.4"/>
       <text x="94" y="152" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Switched Logic', '可斷電運算邏輯')}</text>
-      <text x="94" y="169" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.muted}">VVDD = 0.75V / 0V</text>
+      <text x="94" y="169" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">VVDD = 0.75V / 0V</text>
 
       <!-- Retention FF -->
       <rect x="176" y="128" width="196" height="58" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="274" y="150" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Retention FF (RFF)', '資料保留正反器 (RFF)')}</text>
-      <text x="274" y="165" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.3" fill="${PALETTE.text}">${t(isEn, 'Balloon Latch on VDD_AO', '常開鎖存器由 VDD_AO 供電')}</text>
-      <text x="274" y="178" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">SAVE / RESTORE</text>
+      <text x="274" y="165" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.text}">${t(isEn, 'Balloon Latch on VDD_AO', '常開鎖存器由 VDD_AO 供電')}</text>
+      <text x="274" y="178" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">SAVE / RESTORE</text>
       ${arrowRight(156, 176, 157, PALETTE.text)}
 
-      <text x="30" y="206" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.copper}">${t(isEn, 'Sleep: Power Switch OFF -> Zero Static Leakage', '休眠模式：切斷 VVDD，消除靜態漏電')}</text>
+      <text x="30" y="206" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">${t(isEn, 'Sleep: Power Switch OFF -> Zero Static Leakage', '休眠模式：切斷 VVDD，消除靜態漏電')}</text>
 
       <!-- Boundary Cells (Isolation + Level Shifter) -->
       ${arrowRight(372, 412, 134, PALETTE.green)}
@@ -890,11 +890,11 @@
 
       <rect x="412" y="112" width="108" height="40" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.6"/>
       <text x="466" y="129" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Isolation Cell', '隔離單元 ISO')}</text>
-      <text x="466" y="143" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">Clamp 0 / 1</text>
+      <text x="466" y="143" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Clamp 0 / 1</text>
 
       <rect x="412" y="160" width="108" height="40" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.6"/>
       <text x="466" y="177" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Level Shifter', '電位轉換器 LS')}</text>
-      <text x="466" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">0.75V -&gt; 0.90V</text>
+      <text x="466" y="191" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">0.75V -&gt; 0.90V</text>
 
       ${arrowRight(520, 560, 132, PALETTE.green)}
       ${arrowRight(520, 560, 180, PALETTE.blue)}
@@ -906,19 +906,19 @@
       <!-- PMU Controller -->
       <rect x="560" y="64" width="188" height="40" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="654" y="81" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'PMU Power Controller', '電源管理控制器 PMU')}</text>
-      <text x="654" y="96" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">PWR_EN / ISO_EN / RET</text>
+      <text x="654" y="96" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">PWR_EN / ISO_EN / RET</text>
 
       <!-- Control bus from PMU back to Power Switch & ISO -->
       <path d="M560 80 H292" fill="none" stroke="${PALETTE.blue}" stroke-width="1.3" stroke-dasharray="4 2"/>
       <polygon points="294,76.5 287,80 294,83.5" fill="${PALETTE.blue}"/>
       <path d="M466 80 V107" fill="none" stroke="${PALETTE.green}" stroke-width="1.3" stroke-dasharray="3 2"/>
       <polygon points="462.5,105 466,112 469.5,105" fill="${PALETTE.green}"/>
-      <text x="424" y="75" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.blue}">PWR_EN / ISO_EN</text>
+      <text x="424" y="75" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">PWR_EN / ISO_EN</text>
 
       <!-- Always-On Receiver -->
       <rect x="560" y="118" width="188" height="82" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <text x="654" y="148" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Always-On Logic', '常開接收邏輯')}</text>
-      <text x="654" y="166" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" fill="${PALETTE.green}">VDD_AO = 0.90V</text>
+      <text x="654" y="166" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.green}">VDD_AO = 0.90V</text>
       <text x="654" y="184" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Protected from X-Prop', '防止浮接 X 態傳播')}</text>
     `;
 
@@ -944,37 +944,37 @@
       <!-- Sequencer -->
       <rect x="26" y="54" width="102" height="44" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="77" y="73" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.8" font-weight="700" fill="${PALETTE.blue}">Sequencer</text>
-      <text x="77" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'CRV Stimulus', '約束隨機激勵')}</text>
+      <text x="77" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'CRV Stimulus', '約束隨機激勵')}</text>
       ${arrowRight(128, 152, 76, PALETTE.blue)}
 
       <!-- Driver -->
       <rect x="152" y="54" width="82" height="44" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="193" y="73" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.8" font-weight="700" fill="${PALETTE.blue}">Driver</text>
-      <text x="193" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">TLM -&gt; Pin</text>
+      <text x="193" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">TLM -&gt; Pin</text>
       ${arrowRight(234, 258, 76, PALETTE.blue)}
 
       <!-- Virtual Interface -->
       <rect x="258" y="54" width="84" height="44" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.muted}" stroke-width="1.4"/>
       <text x="300" y="73" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.text}">Interface</text>
-      <text x="300" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">SVA / ClkBlk</text>
+      <text x="300" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">SVA / ClkBlk</text>
       ${arrowRight(342, 366, 76, PALETTE.copper)}
 
       <!-- DUT -->
       <rect x="366" y="48" width="106" height="56" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.9"/>
       <text x="419" y="72" text-anchor="middle" font-family="${FONT_MONO}" font-size="12" font-weight="700" fill="${PALETTE.copper}">DUT (RTL)</text>
-      <text x="419" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" fill="${PALETTE.text}">${t(isEn, 'Design Under Test', '待測設計')}</text>
+      <text x="419" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.text}">${t(isEn, 'Design Under Test', '待測設計')}</text>
       ${arrowRight(472, 496, 76, PALETTE.green)}
 
       <!-- Monitor -->
       <rect x="496" y="54" width="86" height="44" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
       <text x="539" y="73" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.8" font-weight="700" fill="${PALETTE.green}">Monitor</text>
-      <text x="539" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">Pin -&gt; TLM</text>
+      <text x="539" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Pin -&gt; TLM</text>
       ${arrowRight(582, 606, 76, PALETTE.green)}
 
       <!-- Scoreboard -->
       <rect x="606" y="54" width="146" height="44" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.4"/>
       <text x="679" y="73" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.6" font-weight="700" fill="${PALETTE.green}">Scoreboard</text>
-      <text x="679" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'Golden Ref Compare', '參考模型比對')}</text>
+      <text x="679" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Golden Ref Compare', '參考模型比對')}</text>
 
       <!-- Coverage Collector + Closed-Loop Feedback -->
       <rect x="496" y="110" width="256" height="32" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.3"/>
@@ -985,7 +985,7 @@
       <path d="M496 126 H77 V102" fill="none" stroke="${PALETTE.blue}" stroke-width="1.3" stroke-dasharray="4 3"/>
       <polygon points="73.5,104 77,98 80.5,104" fill="${PALETTE.blue}"/>
       <rect x="172" y="116" width="180" height="19" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="0.9"/>
-      <text x="262" y="128.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Coverage-Driven Feedback', '覆蓋率導向約束調整')}</text>
+      <text x="262" y="128.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Coverage-Driven Feedback', '覆蓋率導向約束調整')}</text>
 
       <!-- Formal & LEC Branch from DUT -->
       <line x1="419" y1="104" x2="419" y2="164" stroke="${PALETTE.copper}" stroke-width="1.5"/>
@@ -996,12 +996,12 @@
       <!-- Formal Verification Box -->
       <rect x="14" y="174" width="368" height="44" rx="7" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="28" y="193" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Formal Property Verification (FPV / SVA)', '形式驗證 (FPV / SVA 數學證明)')}</text>
-      <text x="28" y="209" font-family="${FONT_MONO}" font-size="8.6" fill="${PALETTE.muted}">${t(isEn, 'Exhaustive State-Space Proof · Deadlock & Security CEX', '窮舉狀態空間證明 · 死結與安全反例定位')}</text>
+      <text x="28" y="209" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Exhaustive State-Space Proof · Deadlock & Security CEX', '窮舉狀態空間證明 · 死結與安全反例定位')}</text>
 
       <!-- LEC Box -->
       <rect x="398" y="174" width="368" height="44" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.5"/>
       <text x="412" y="193" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Logic Equivalence Check (LEC)', '邏輯等價性驗證 (LEC)')}</text>
-      <text x="412" y="209" font-family="${FONT_MONO}" font-size="8.6" fill="${PALETTE.muted}">${t(isEn, 'Golden RTL vs. Synthesized / Post-P&R Gate Netlist', '黃金 RTL vs. 合成後 / 繞線後閘級網表等價檢查')}</text>
+      <text x="412" y="209" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Golden RTL vs. Synthesized / Post-P&R Gate Netlist', '黃金 RTL vs. 合成後 / 繞線後閘級網表等價檢查')}</text>
     `;
 
     return wrapSvg(
@@ -1018,7 +1018,7 @@
   function renderCh10UvmCoverage(isEn) {
     const body = `
       <text x="18" y="21" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'UVM VERIFICATION ENVIRONMENT & COVERAGE CLOSURE LOOP', 'UVM 驗證環境架構與覆蓋率收斂閉環')}</text>
-      <text x="762" y="21" text-anchor="end" font-family="${FONT_MONO}" font-size="8.8" fill="${PALETTE.muted}">IEEE 1800.2 · TLM-2.0 · CDV</text>
+      <text x="762" y="21" text-anchor="end" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">IEEE 1800.2 · TLM-2.0 · CDV</text>
       <line x1="18" y1="29" x2="762" y2="29" stroke="${PALETTE.border}" stroke-width="1"/>
 
       <!-- UVM Environment Container -->
@@ -1027,14 +1027,14 @@
       <!-- Col 1: UVM Test -> Virtual Sequencer -->
       <rect x="22" y="42" width="114" height="44" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="79" y="60" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">UVM Test</text>
-      <text x="79" y="75" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Config / Factory', '組態與工廠覆寫')}</text>
+      <text x="79" y="75" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Config / Factory', '組態與工廠覆寫')}</text>
 
       ${arrowDown(79, 86, 102, PALETTE.blue)}
 
       <rect x="22" y="102" width="114" height="62" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="79" y="121" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Virtual Seq', '虛擬序列器')}</text>
-      <text x="79" y="136" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.text}">v_sequencer</text>
-      <text x="79" y="151" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'CRV Sequences', '約束隨機序列')}</text>
+      <text x="79" y="136" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.text}">v_sequencer</text>
+      <text x="79" y="151" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'CRV Sequences', '約束隨機序列')}</text>
 
       <!-- Route Virtual Sequencer -> Agent Sequencer -->
       <path d="M136 126 H146 V81 H156" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
@@ -1042,21 +1042,21 @@
 
       <!-- Col 2: UVM Agent [Sequencer / Driver / Monitor] -->
       <rect x="154" y="42" width="192" height="122" rx="7" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.3" stroke-dasharray="4 2"/>
-      <text x="163" y="54" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="${PALETTE.blue}">uvm_agent (Active)</text>
+      <text x="163" y="54" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">uvm_agent (Active)</text>
 
       <rect x="162" y="60" width="82" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
       <text x="203" y="78" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">Sequencer</text>
-      <text x="203" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">seq_item</text>
+      <text x="203" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">seq_item</text>
 
       ${arrowRight(244, 256, 81, PALETTE.blue)}
 
       <rect x="256" y="60" width="82" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
       <text x="297" y="78" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">Driver</text>
-      <text x="297" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">TLM -&gt; Pin</text>
+      <text x="297" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">TLM -&gt; Pin</text>
 
       <rect x="162" y="114" width="176" height="42" rx="5" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.3"/>
       <text x="250" y="131" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.green}">Monitor</text>
-      <text x="250" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Pin -> TLM Analysis Port', '訊號取樣 -> 分析埠廣播')}</text>
+      <text x="250" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Pin -> TLM Analysis Port', '訊號取樣 -> 分析埠廣播')}</text>
 
       <!-- Driver -> Virtual Interface & Virtual Interface -> Monitor -->
       ${arrowRight(338, 364, 81, PALETTE.blue)}
@@ -1066,7 +1066,7 @@
       <rect x="364" y="60" width="80" height="86" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.muted}" stroke-width="1.5"/>
       <text x="404" y="88" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">Virtual</text>
       <text x="404" y="102" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">Interface</text>
-      <text x="404" y="120" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">SVA / ClkBlk</text>
+      <text x="404" y="120" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">SVA / ClkBlk</text>
 
       <!-- Virtual Interface <-> DUT -->
       ${arrowRight(444, 462, 90, PALETTE.copper)}
@@ -1075,26 +1075,26 @@
       <!-- Col 4: DUT -->
       <rect x="462" y="60" width="82" height="86" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.9"/>
       <text x="503" y="96" text-anchor="middle" font-family="${FONT_MONO}" font-size="11.5" font-weight="700" fill="${PALETTE.copper}">DUT</text>
-      <text x="503" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.5" font-weight="700" fill="${PALETTE.text}">(RTL)</text>
-      <text x="503" y="128" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'Under Test', '待測設計')}</text>
+      <text x="503" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">(RTL)</text>
+      <text x="503" y="128" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Under Test', '待測設計')}</text>
 
       <!-- TLM Analysis Port Bus from Monitor under Virtual IF & DUT -->
       <path d="M250 156 V164 H553 V67 H557" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <polygon points="555,63.5 562,67 555,70.5" fill="${PALETTE.green}"/>
       <path d="M553 138 H557" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <polygon points="555,134.5 562,138 555,141.5" fill="${PALETTE.green}"/>
-      <text x="448" y="160" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.green}">TLM uvm_analysis_port</text>
+      <text x="448" y="160" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">TLM uvm_analysis_port</text>
 
       <!-- Col 5: Reference Model + Scoreboard -->
       <rect x="562" y="42" width="194" height="50" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="659" y="61" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Reference Model (Golden)', '黃金參考模型 (C / SV)')}</text>
-      <text x="659" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Predict Expected Outputs', '運算預期交易輸出')}</text>
+      <text x="659" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Predict Expected Outputs', '運算預期交易輸出')}</text>
 
       ${arrowDown(659, 92, 112, PALETTE.blue)}
 
       <rect x="562" y="112" width="194" height="52" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <text x="659" y="132" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'UVM Scoreboard', 'UVM 記分板比對器')}</text>
-      <text x="659" y="148" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Actual vs. Expected Check', '實際 vs. 預期自動檢查')}</text>
+      <text x="659" y="148" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Actual vs. Expected Check', '實際 vs. 預期自動檢查')}</text>
 
       <!-- Down to Coverage Collector -->
       ${arrowDown(659, 164, 184, PALETTE.green)}
@@ -1102,13 +1102,13 @@
       <!-- Bottom Right: Functional & Code Coverage Collector -->
       <rect x="462" y="184" width="294" height="35" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.6"/>
       <text x="609" y="199" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'Functional & Code Coverage Closure', '功能覆蓋率與程式碼覆蓋率收斂')}</text>
-      <text x="609" y="213" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">Covergroup / Cross / Branch / Toggle &gt;= 99%</text>
+      <text x="609" y="213" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">Covergroup / Cross / Branch / Toggle &gt;= 99%</text>
 
       <!-- Closed-Loop CDV Feedback to Virtual Sequencer -->
       <path d="M462 201.5 H79 V170" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5" stroke-dasharray="4 3"/>
       <polygon points="75.5,172 79,165 82.5,172" fill="${PALETTE.blue}"/>
       <rect x="132" y="190" width="276" height="22" rx="11" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.1"/>
-      <text x="270" y="204.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'CDV Closure: Tune Constraints & Directed Tests', 'CDV 收斂閉環：調整約束權重與定向補測')}</text>
+      <text x="270" y="204.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'CDV Closure: Tune Constraints & Directed Tests', 'CDV 收斂閉環：調整約束權重與定向補測')}</text>
     `;
 
     return wrapSvg(
@@ -1129,7 +1129,7 @@
 
       <!-- Upper Lane: Formal Property Verification (FPV / SVA) -->
       <rect x="14" y="35" width="752" height="88" rx="7" fill="${PALETTE.subtle}" stroke="${PALETTE.border}" stroke-width="1.1"/>
-      <text x="24" y="49" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, '1) FORMAL PROPERTY VERIFICATION (FPV / SVA)', '1) 形式屬性驗證 (FPV / SVA)')}</text>
+      <text x="24" y="49" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">${t(isEn, '1) FORMAL PROPERTY VERIFICATION (FPV / SVA)', '1) 形式屬性驗證 (FPV / SVA)')}</text>
 
       <!-- FPV Inputs -->
       <rect x="26" y="55" width="144" height="27" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
@@ -1147,8 +1147,8 @@
       <!-- Formal Proof Engine -->
       <rect x="214" y="55" width="236" height="60" rx="7" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.7"/>
       <text x="332" y="73" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Formal Proof Engine', '形式數學證明引擎')}</text>
-      <text x="332" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.text}">SAT / SMT · BMC · k-Induction</text>
-      <text x="332" y="104" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" fill="${PALETTE.muted}">${t(isEn, 'Exhaustive State-Space Proof', '窮舉狀態空間證明（assert / assume / cover）')}</text>
+      <text x="332" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">SAT / SMT · BMC · k-Induction</text>
+      <text x="332" y="104" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Exhaustive State-Space Proof', '窮舉狀態空間證明（assert / assume / cover）')}</text>
 
       <!-- Branching Arrows to FPV Outcomes -->
       <path d="M450 76 H476 V68.5 H498" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
@@ -1165,7 +1165,7 @@
 
       <!-- Lower Lane: Logic Equivalence Checking (LEC) -->
       <rect x="14" y="130" width="752" height="88" rx="7" fill="${PALETTE.subtle}" stroke="${PALETTE.border}" stroke-width="1.1"/>
-      <text x="24" y="144" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.copper}">${t(isEn, '2) LOGIC EQUIVALENCE CHECKING (LEC)', '2) 邏輯等價性驗證 (LEC)')}</text>
+      <text x="24" y="144" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, '2) LOGIC EQUIVALENCE CHECKING (LEC)', '2) 邏輯等價性驗證 (LEC)')}</text>
 
       <!-- LEC Inputs -->
       <rect x="26" y="150" width="144" height="27" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
@@ -1183,8 +1183,8 @@
       <!-- Cone-of-Influence Equivalence Engine -->
       <rect x="214" y="150" width="236" height="60" rx="7" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="1.7"/>
       <text x="332" y="168" text-anchor="middle" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Cone-of-Influence Engine', '影響錐等價比對引擎 (COI)')}</text>
-      <text x="332" y="184" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.text}">Key-Point Map (DFF/PO) · BDD/SAT</text>
-      <text x="332" y="199" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" fill="${PALETTE.muted}">${t(isEn, 'Synthesis / P&R / ECO Equivalence', '合成 / 繞線 / ECO 邏輯等價驗證')}</text>
+      <text x="332" y="184" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">Key-Point Map (DFF/PO) · BDD/SAT</text>
+      <text x="332" y="199" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Synthesis / P&R / ECO Equivalence', '合成 / 繞線 / ECO 邏輯等價驗證')}</text>
 
       <!-- Branching Arrows to LEC Outcomes -->
       <path d="M450 171 H476 V163.5 H498" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
@@ -1223,13 +1223,13 @@
         `<rect x="${x}" y="54" width="76" height="62" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.6"/>`,
         // Internal 2:1 MUX trapezoid
         `<polygon points="${x + 6},64 ${x + 22},69 ${x + 22},99 ${x + 6},104" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1"/>`,
-        `<text x="${x + 13}" y="87" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.blue}">M</text>`,
+        `<text x="${x + 13}" y="87" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.blue}">M</text>`,
         // Internal FF box
         `<rect x="${x + 30}" y="66" width="38" height="36" rx="3" fill="${PALETTE.subtle}" stroke="${PALETTE.text}" stroke-width="1.1"/>`,
-        `<text x="${x + 49}" y="82" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.text}">${esc(name)}</text>`,
-        `<text x="${x + 49}" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">D/Q</text>`,
+        `<text x="${x + 49}" y="82" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">${esc(name)}</text>`,
+        `<text x="${x + 49}" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">D/Q</text>`,
         `<line x1="${x + 22}" y1="84" x2="${x + 30}" y2="84" stroke="${PALETTE.text}" stroke-width="1.2"/>`,
-        `<text x="${x + 38}" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.copper}">SE</text>`,
+        `<text x="${x + 38}" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">SE</text>`,
       ].join('\n');
     }
 
@@ -1245,7 +1245,7 @@
       <!-- ATPG Decompressor -->
       <rect x="62" y="54" width="106" height="62" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="115" y="79" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'ATPG', 'ATPG 測試')}</text>
-      <text x="115" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Decompressor', '解壓縮器')}</text>
+      <text x="115" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Decompressor', '解壓縮器')}</text>
 
       <!-- Scan Chain Path (Blue upper) & Comb Capture Path (Copper lower) -->
       ${arrowRight(168, 200, 72, PALETTE.blue)}
@@ -1253,7 +1253,7 @@
 
       <!-- Comb Cloud 1 -->
       <rect x="292" y="88" width="44" height="30" rx="8" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.2"/>
-      <text x="314" y="106" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">Comb</text>
+      <text x="314" y="106" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">Comb</text>
       <!-- Shift path SFF0 -> SFF1 -->
       <path d="M276 72 H346" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <polygon points="343,68.5 350,72 343,75.5" fill="${PALETTE.blue}"/>
@@ -1265,7 +1265,7 @@
 
       <!-- Comb Cloud 2 -->
       <rect x="442" y="88" width="44" height="30" rx="8" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.2"/>
-      <text x="464" y="106" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">Comb</text>
+      <text x="464" y="106" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">Comb</text>
       <!-- Shift path SFF1 -> SFF2 -->
       <path d="M426 72 H496" fill="none" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <polygon points="493,68.5 500,72 493,75.5" fill="${PALETTE.blue}"/>
@@ -1279,14 +1279,14 @@
       <!-- MISR / Compactor -->
       <rect x="610" y="54" width="108" height="62" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <text x="664" y="79" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'MISR /', '回應壓縮器')}</text>
-      <text x="664" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Compactor', 'MISR Compactor')}</text>
+      <text x="664" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'Compactor', 'MISR Compactor')}</text>
 
       <!-- Scan-Out -->
       ${arrowRight(718, 748, 78, PALETTE.green)}
       <text x="752" y="81" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.green}">SO</text>
 
       <!-- Legend Strip -->
-      <text x="388" y="46" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.3" fill="${PALETTE.blue}">${t(isEn, 'Blue: Scan-Shift Path (SE=1)   |   Copper: Functional Capture Cloud (SE=0)', '藍線：掃描移位路徑 (SE=1)   |   銅線：功能擷取組合邏輯 (SE=0)')}</text>
+      <text x="388" y="46" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.blue}">${t(isEn, 'Blue: Scan-Shift Path (SE=1)   |   Copper: Functional Capture Cloud (SE=0)', '藍線：掃描移位路徑 (SE=1)   |   銅線：功能擷取組合邏輯 (SE=0)')}</text>
 
       <!-- Scan Enable Control Bus -->
       <line x1="238" y1="138" x2="538" y2="138" stroke="${PALETTE.copper}" stroke-width="1.4" stroke-dasharray="4 2"/>
@@ -1298,19 +1298,19 @@
       <!-- Bottom Test Infrastructure -->
       <rect x="20" y="164" width="246" height="48" rx="6" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.5"/>
       <text x="143" y="184" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'JTAG TAP (IEEE 1149.1 / 1687)', 'JTAG TAP 測試存取埠')}</text>
-      <text x="143" y="200" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" fill="${PALETTE.muted}">TDI / TDO / TMS / TCK / IJTAG</text>
+      <text x="143" y="200" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">TDI / TDO / TMS / TCK / IJTAG</text>
 
       ${arrowRight(266, 294, 188, PALETTE.copper)}
 
       <rect x="294" y="164" width="194" height="48" rx="6" fill="${PALETTE.subtle}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
       <text x="391" y="184" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'OCC & Scan Ctrl', '片上時脈 OCC 與掃描控制')}</text>
-      <text x="391" y="200" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" fill="${PALETTE.muted}">${t(isEn, 'At-Speed Transition Test', '全速時序轉換測試')}</text>
+      <text x="391" y="200" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'At-Speed Transition Test', '全速時序轉換測試')}</text>
 
       ${arrowRight(488, 516, 188, PALETTE.green)}
 
       <rect x="516" y="164" width="244" height="48" rx="6" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <text x="638" y="184" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'MBIST Controller (SRAM)', 'MBIST 記憶體內建自測')}</text>
-      <text x="638" y="200" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" fill="${PALETTE.muted}">${t(isEn, 'March-C+ Algo · BISR Repair', 'March-C+ 演算法 · 冗餘修復')}</text>
+      <text x="638" y="200" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'March-C+ Algo · BISR Repair', 'March-C+ 演算法 · 冗餘修復')}</text>
     `;
 
     return wrapSvg(

@@ -508,12 +508,13 @@
    * @param {string} lang Active language ('zh' | 'en').
    * @param {function(string): void=} onJumpChapter Callback for chapter jumps.
    */
-  function renderFullGallery(container, lang, onJumpChapter) {
+  function renderFullGallery(container, lang, onJumpChapter, onSelectStage) {
     if (!container) return;
     const safeLang = lang === 'en' ? 'en' : 'zh';
     const copy = COPY[safeLang];
     const stages = collectAllStages(safeLang);
     const jumpFn = typeof onJumpChapter === 'function' ? onJumpChapter : () => {};
+    const selectStageFn = typeof onSelectStage === 'function' ? onSelectStage : null;
 
     if (!stages.length) {
       container.innerHTML = `<div class="stage-fig-card"><p class="stage-fig-sub">${escapeHtml(copy.emptyState)}</p></div>`;
@@ -554,8 +555,24 @@
         ? (compactMode ? '1-Col Detailed View' : '2-Col Compact Grid')
         : (compactMode ? '切換單欄詳圖' : '切換雙欄速覽');
 
+      const quickJumpPillsHtml = stages.map((st) => {
+        const p = st.palette;
+        const outsideFilter = activeGalleryFilter !== 'all' && st.group !== activeGalleryFilter;
+        const pillStyle = `border-left:3px solid ${p.accent};${outsideFilter ? 'opacity:0.55;' : ''}`;
+        return `
+          <button type="button"
+            class="stage-pill-btn"
+            data-gallery-jump="${escapeHtml(st.id)}"
+            style="${pillStyle}">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${p.accent};" aria-hidden="true"></span>
+            <span class="tabular-nums">${escapeHtml(st.numStr)}</span>
+            <span>${escapeHtml(st.shortTitle)}</span>
+          </button>
+        `;
+      }).join('');
+
       container.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:18px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px;">
           <div class="filter-bar" role="group" aria-label="${escapeHtml(copy.filterBarAria)}">
             ${filterButtonsHtml}
           </div>
@@ -566,10 +583,23 @@
             </span>
           </div>
         </div>
+        <div class="stage-pill-strip" role="navigation" aria-label="${escapeHtml(copy.pillStripAria)}" style="margin-bottom:16px;">
+          ${quickJumpPillsHtml}
+        </div>
         <div class="stage-gallery-list ${compactMode ? 'is-compact-grid' : ''}">
           ${cardsHtml}
         </div>
       `;
+
+      // Bind quick-jump pills
+      container.querySelectorAll('[data-gallery-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const stId = btn.getAttribute('data-gallery-jump');
+          if (!stId) return;
+          focusStage(stId);
+          if (selectStageFn) selectStageFn(stId);
+        });
+      });
 
       // Bind filter buttons
       container.querySelectorAll('[data-gallery-filter]').forEach((btn) => {

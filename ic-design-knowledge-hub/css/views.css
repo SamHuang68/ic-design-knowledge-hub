@@ -530,8 +530,8 @@
 /* IPO Strip Box */
 .ipo-strip-box {
   background:
-    linear-gradient(90deg, var(--bg-canvas) 30%, rgba(255, 255, 255, 0)),
-    linear-gradient(270deg, var(--bg-canvas) 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(90deg, var(--bg-canvas) 30%, color-mix(in srgb, var(--bg-canvas) 0%, transparent)),
+    linear-gradient(270deg, var(--bg-canvas) 30%, color-mix(in srgb, var(--bg-canvas) 0%, transparent)),
     radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0)),
     radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0));
   background-color: var(--bg-canvas);
@@ -901,8 +901,8 @@
 
 .tc-visual-banner {
   background:
-    linear-gradient(90deg, var(--bg-surface) 30%, rgba(255, 255, 255, 0)),
-    linear-gradient(270deg, var(--bg-surface) 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(90deg, var(--bg-surface) 30%, color-mix(in srgb, var(--bg-surface) 0%, transparent)),
+    linear-gradient(270deg, var(--bg-surface) 30%, color-mix(in srgb, var(--bg-surface) 0%, transparent)),
     radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0)),
     radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0));
   background-color: var(--bg-surface);
@@ -1926,6 +1926,11 @@ dialog.svg-inspector-modal::backdrop {
 .sg-item.is-checked {
   background: var(--accent-pass-soft);
   border-color: var(--accent-pass-border);
+}
+.sg-item.is-highlighted {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-soft);
+  background: var(--accent-primary-soft);
 }
 .sg-checkbox {
   margin-top: 3px;

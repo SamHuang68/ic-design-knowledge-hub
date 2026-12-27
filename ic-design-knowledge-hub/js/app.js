@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.10.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.12.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -98,7 +98,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.10.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.12.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -678,7 +678,7 @@
       }
       const signoffJumpBtn = document.getElementById('btn-ch-signoff');
       if (signoffJumpBtn) {
-        signoffJumpBtn.onclick = () => navigate('home', { open: 'signoff', scrollToId: 'signoff-checklist-drawer' });
+        signoffJumpBtn.onclick = () => navigate('home', { open: 'signoff', ch: rawCh.id, scrollToId: 'signoff-checklist-drawer' });
       }
       const printBtn = document.getElementById('btn-ch-print');
       if (printBtn) {
@@ -863,6 +863,16 @@
       renderGlossaryView();
     }
 
+    function syncGlossaryHash() {
+      if (!global.history || typeof global.history.replaceState !== 'function' || currentRoute !== 'glossary') return;
+      const nextHash = buildHash('glossary', {
+        query: glossQuery.trim(),
+        pillar: glossPillar !== 'all' ? glossPillar : '',
+        tier: glossTier !== 'all' ? glossTier : '',
+      });
+      global.history.replaceState(null, '', nextHash);
+    }
+
     function buildHash(route, meta) {
       const params = new URLSearchParams();
       if (meta) {
@@ -874,6 +884,8 @@
           if (cTab) params.set('tab', cTab);
         } else if (route === 'glossary') {
           if (meta.query) params.set('q', meta.query);
+          if (meta.pillar && /^P[1-6]$/.test(meta.pillar)) params.set('pillar', meta.pillar);
+          if (meta.tier && /^E[1-3]$/.test(meta.tier)) params.set('tier', meta.tier);
         } else if (route === 'figures') {
           const st = meta.stage || (meta.scrollToId && meta.scrollToId.startsWith('stage-fig-card-')
             ? meta.scrollToId.replace(/^stage-fig-card-/, '')
@@ -882,6 +894,9 @@
         } else if (route === 'home') {
           if (meta.open === 'signoff' || meta.scrollToId === 'signoff-checklist-drawer') {
             params.set('open', 'signoff');
+            if (meta.ch && /^ch(?:0[1-9]|1\d|2[0-4])$/.test(meta.ch)) {
+              params.set('ch', meta.ch);
+            }
           }
           if (meta.pillar) {
             params.set('pillar', meta.pillar);
@@ -1007,11 +1022,17 @@
         });
         if (hashParams.get('open') === 'signoff') {
           hasInPageTarget = true;
+          const chParam = hashParams.get('ch');
           setTimeout(() => {
             const drawer = document.getElementById('signoff-checklist-drawer');
             if (drawer) {
               drawer.open = true;
-              drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              if (chParam && /^ch(?:0[1-9]|1\d|2[0-4])$/.test(chParam)
+                && global.IcSignoffChecklist && typeof global.IcSignoffChecklist.focusChapterGates === 'function') {
+                global.IcSignoffChecklist.focusChapterGates(chParam);
+              } else {
+                drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
             }
           }, 60);
         } else {
@@ -1029,7 +1050,8 @@
         global.IcStageFigures.renderFullGallery(
           document.getElementById('figures-gallery-root'),
           lang,
-          (chId) => navigate(chId)
+          (chId) => navigate(chId),
+          (stId) => replaceHashQuery('figures', 'stage', stId)
         );
         const stageParam = hashParams.get('stage');
         if (stageParam) {
@@ -1088,10 +1110,10 @@
         );
       } else if (viewKey === 'glossary') {
         const qParam = hashParams.get('q');
-        if (qParam) {
-          glossPillar = 'all';
-          glossTier = 'all';
-        }
+        const pillarParam = hashParams.get('pillar');
+        const tierParam = hashParams.get('tier');
+        glossPillar = pillarParam && /^P[1-6]$/.test(pillarParam) ? pillarParam : 'all';
+        glossTier = tierParam && /^E[1-3]$/.test(tierParam) ? tierParam : 'all';
         glossQuery = qParam || '';
         const gs = document.getElementById('glossary-search');
         if (gs) gs.value = glossQuery;
@@ -1164,16 +1186,18 @@
       if (!btn) return;
       if (btn.dataset.gpillar) {
         glossPillar = btn.dataset.gpillar;
+        syncGlossaryHash();
         renderGlossaryView();
       } else if (btn.dataset.gtier) {
         glossTier = btn.dataset.gtier;
+        syncGlossaryHash();
         renderGlossaryView();
       }
     });
 
     document.getElementById('glossary-search').addEventListener('input', (ev) => {
       glossQuery = ev.target.value;
-      replaceHashQuery('glossary', 'q', glossQuery.trim());
+      syncGlossaryHash();
       renderGlossaryView();
     });
 

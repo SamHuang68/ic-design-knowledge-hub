@@ -163,60 +163,60 @@
           const gapW = Math.max(0, reqX - arrX);
           if (gapW > 1) {
             slackVisual = `
-              <rect x="${f1(arrX)}" y="74" width="${f1(gapW)}" height="24" rx="2" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.2" stroke-dasharray="3 2"></rect>
-              ${gapW >= 44 ? `<text x="${f1(arrX + gapW / 2)}" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="#165B3E">+${setupSlack.toFixed(2)}</text>` : ''}
+              <rect x="${f1(arrX)}" y="74" width="${f1(gapW)}" height="24" rx="2" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2" stroke-dasharray="3 2"></rect>
+              ${gapW >= 44 ? `<text x="${f1(arrX + gapW / 2)}" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">+${setupSlack.toFixed(2)}</text>` : ''}
             `;
           }
         } else {
           const overStart = Math.min(reqX, arrX);
           const overW = Math.max(2, arrX - overStart);
           slackVisual = `
-            <rect x="${f1(overStart)}" y="72" width="${f1(overW)}" height="28" rx="2" fill="#FBEAEA" fill-opacity="0.72" stroke="#992323" stroke-width="1.5"></rect>
-            ${overW >= 40 ? `<text x="${f1(overStart + overW / 2)}" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="#992323">${setupSlack.toFixed(2)}</text>` : ''}
+            <rect x="${f1(overStart)}" y="72" width="${f1(overW)}" height="28" rx="2" fill="var(--accent-hold-soft, #FBEAEA)" fill-opacity="0.72" stroke="var(--accent-hold, #992323)" stroke-width="1.5"></rect>
+            ${overW >= 40 ? `<text x="${f1(overStart + overW / 2)}" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${setupSlack.toFixed(2)}</text>` : ''}
           `;
         }
 
         const inner = `
-          <rect x="0" y="0" width="460" height="190" fill="#FFFFFF" rx="6"></rect>
-          <text x="12" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="#0F172A">${title}</text>
-          <rect x="304" y="5" width="144" height="19" rx="9.5" fill="${setupPass ? '#E6F4EC' : '#FBEAEA'}" stroke="${setupPass ? '#165B3E' : '#992323'}" stroke-width="0.9"></rect>
-          <text x="376" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${setupPass ? '#165B3E' : '#992323'}">${badgeText}</text>
+          <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
+          <text x="12" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
+          <rect x="304" y="5" width="144" height="19" rx="9.5" fill="${setupPass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${setupPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
+          <text x="376" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${setupPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${badgeText}</text>
 
-          <line x1="${f1(x0)}" y1="30" x2="${f1(x0)}" y2="108" stroke="#CBD5E1" stroke-width="1"></line>
-          <line x1="${f1(x0 + plotW * 0.5)}" y1="30" x2="${f1(x0 + plotW * 0.5)}" y2="108" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(x0 + plotW)}" y1="30" x2="${f1(x0 + plotW)}" y2="108" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="${f1(x0)}" y1="30" x2="${f1(x0)}" y2="108" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+          <line x1="${f1(x0 + plotW * 0.5)}" y1="30" x2="${f1(x0 + plotW * 0.5)}" y2="108" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="${f1(x0 + plotW)}" y1="30" x2="${f1(x0 + plotW)}" y2="108" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
 
-          <text x="72" y="50" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="#334155">${reqLabel}</text>
-          <rect x="${f1(x0)}" y="34" width="${f1(Math.max(0, reqX - x0))}" height="24" rx="3" fill="#E8F1F8" stroke="#AEBBCB" stroke-width="1"></rect>
-          ${(reqX - x0) >= 62 ? `<text x="${f1(x0 + (reqX - x0) / 2)}" y="50" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="#0F4C81">${reqSetup.toFixed(2)} ns</text>` : ''}
-          ${setupW > 0.5 ? `<rect x="${f1(reqX)}" y="34" width="${f1(setupW)}" height="24" fill="#9A4A1C"></rect>` : ''}
-          ${uncertW > 0.5 ? `<rect x="${f1(uncertX)}" y="34" width="${f1(uncertW)}" height="24" rx="2" fill="#64748B"></rect>` : ''}
+          <text x="72" y="50" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${reqLabel}</text>
+          <rect x="${f1(x0)}" y="34" width="${f1(Math.max(0, reqX - x0))}" height="24" rx="3" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="1"></rect>
+          ${(reqX - x0) >= 62 ? `<text x="${f1(x0 + (reqX - x0) / 2)}" y="50" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">${reqSetup.toFixed(2)} ns</text>` : ''}
+          ${setupW > 0.5 ? `<rect x="${f1(reqX)}" y="34" width="${f1(setupW)}" height="24" fill="var(--accent-secondary, #9A4A1C)"></rect>` : ''}
+          ${uncertW > 0.5 ? `<rect x="${f1(uncertX)}" y="34" width="${f1(uncertW)}" height="24" rx="2" fill="var(--text-muted, #64748B)"></rect>` : ''}
 
-          <text x="72" y="90" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="#334155">${arrLabel}</text>
-          ${cqW > 0.5 ? `<rect x="${f1(x0)}" y="74" width="${f1(cqW)}" height="24" rx="2" fill="#4A90C8"></rect>` : ''}
-          ${combW > 0.5 ? `<rect x="${f1(x0 + cqW)}" y="74" width="${f1(combW)}" height="24" rx="2" fill="#0F4C81"></rect>` : ''}
+          <text x="72" y="90" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${arrLabel}</text>
+          ${cqW > 0.5 ? `<rect x="${f1(x0)}" y="74" width="${f1(cqW)}" height="24" rx="2" fill="color-mix(in srgb, var(--accent-primary, #0F4C81) 62%, var(--bg-surface, #FFFFFF))"></rect>` : ''}
+          ${combW > 0.5 ? `<rect x="${f1(x0 + cqW)}" y="74" width="${f1(combW)}" height="24" rx="2" fill="var(--accent-primary, #0F4C81)"></rect>` : ''}
           ${slackVisual}
 
-          <line x1="${f1(reqX)}" y1="29" x2="${f1(reqX)}" y2="109" stroke="${setupPass ? '#165B3E' : '#992323'}" stroke-width="1.5" stroke-dasharray="4 2"></line>
+          <line x1="${f1(reqX)}" y1="29" x2="${f1(reqX)}" y2="109" stroke="${setupPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.5" stroke-dasharray="4 2"></line>
 
-          <text x="${f1(x0)}" y="121" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0 ns</text>
-          <text x="${f1(x0 + plotW * 0.5)}" y="121" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${(maxT * 0.5).toFixed(2)} ns</text>
-          <text x="${f1(x0 + plotW)}" y="121" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${maxT.toFixed(2)} ns</text>
+          <text x="${f1(x0)}" y="121" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 ns</text>
+          <text x="${f1(x0 + plotW * 0.5)}" y="121" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(maxT * 0.5).toFixed(2)} ns</text>
+          <text x="${f1(x0 + plotW)}" y="121" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${maxT.toFixed(2)} ns</text>
 
-          <rect x="78" y="131" width="9" height="9" rx="2" fill="#4A90C8"></rect>
-          <text x="91" y="139" font-family="${FONT_SANS}" font-size="10" fill="#334155">T_cq</text>
-          <rect x="132" y="131" width="9" height="9" rx="2" fill="#0F4C81"></rect>
-          <text x="145" y="139" font-family="${FONT_SANS}" font-size="10" fill="#334155">T_comb</text>
-          <rect x="204" y="131" width="9" height="9" rx="2" fill="#9A4A1C"></rect>
-          <text x="217" y="139" font-family="${FONT_SANS}" font-size="10" fill="#334155">T_setup</text>
-          <rect x="276" y="131" width="9" height="9" rx="2" fill="#64748B"></rect>
-          <text x="289" y="139" font-family="${FONT_SANS}" font-size="10" fill="#334155">T_uncert</text>
+          <rect x="78" y="131" width="9" height="9" rx="2" fill="color-mix(in srgb, var(--accent-primary, #0F4C81) 62%, var(--bg-surface, #FFFFFF))"></rect>
+          <text x="91" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_cq</text>
+          <rect x="132" y="131" width="9" height="9" rx="2" fill="var(--accent-primary, #0F4C81)"></rect>
+          <text x="145" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_comb</text>
+          <rect x="204" y="131" width="9" height="9" rx="2" fill="var(--accent-secondary, #9A4A1C)"></rect>
+          <text x="217" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_setup</text>
+          <rect x="276" y="131" width="9" height="9" rx="2" fill="var(--text-muted, #64748B)"></rect>
+          <text x="289" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_uncert</text>
 
-          <line x1="12" y1="150" x2="448" y2="150" stroke="#EEF2F6" stroke-width="1"></line>
-          <text x="72" y="171" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="#334155">${holdLabel}</text>
-          <rect x="${f1(holdTrackX)}" y="160" width="${f1(holdTrackW)}" height="14" rx="7" fill="#EEF2F6" stroke="#D8E0EA" stroke-width="1"></rect>
-          <rect x="${f1(holdTrackX)}" y="160" width="${f1(holdFillW)}" height="14" rx="7" fill="${holdPass ? '#165B3E' : '#992323'}"></rect>
-          <text x="336" y="171" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${holdPass ? '#165B3E' : '#992323'}">${holdBadgeText}</text>
+          <line x1="12" y1="150" x2="448" y2="150" stroke="var(--bg-surface-subtle, #EEF2F6)" stroke-width="1"></line>
+          <text x="72" y="171" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${holdLabel}</text>
+          <rect x="${f1(holdTrackX)}" y="160" width="${f1(holdTrackW)}" height="14" rx="7" fill="var(--bg-surface-subtle, #EEF2F6)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1"></rect>
+          <rect x="${f1(holdTrackX)}" y="160" width="${f1(holdFillW)}" height="14" rx="7" fill="${holdPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}"></rect>
+          <text x="336" y="171" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${holdPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${holdBadgeText}</text>
         `;
 
         return wrapSvg(title, inner);
@@ -330,49 +330,49 @@
           : `-10% V_DD (${vddLow.toFixed(2)}V): 省電 ${dvfsDropPct.toFixed(1)}%`;
 
         const inner = `
-          <rect x="0" y="0" width="460" height="190" fill="#FFFFFF" rx="6"></rect>
-          <text x="14" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="#0F172A">${title}</text>
-          <text x="446" y="16" text-anchor="end" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#0F4C81">${cur.pT.toFixed(3)} W</text>
+          <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
+          <text x="14" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
+          <text x="446" y="16" text-anchor="end" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--accent-primary, #0F4C81)">${cur.pT.toFixed(3)} W</text>
 
-          <rect x="${f1(barX)}" y="24" width="${f1(barW)}" height="18" rx="4" fill="#EEF2F6"></rect>
-          ${cur.pT > 0 && dynW > 0.5 ? `<rect x="${f1(barX)}" y="24" width="${f1(dynW)}" height="18" rx="3" fill="#0F4C81"></rect>` : ''}
-          ${cur.pT > 0 && statW > 0.5 ? `<rect x="${f1(barX + dynW)}" y="24" width="${f1(statW)}" height="18" rx="3" fill="#9A4A1C"></rect>` : ''}
-          ${dynW >= 62 ? `<text x="${f1(barX + dynW / 2)}" y="36.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="#FFFFFF">${dynPct.toFixed(1)}%</text>` : ''}
-          ${statW >= 54 ? `<text x="${f1(barX + dynW + statW / 2)}" y="36.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="#FFFFFF">${statPct.toFixed(1)}%</text>` : ''}
+          <rect x="${f1(barX)}" y="24" width="${f1(barW)}" height="18" rx="4" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
+          ${cur.pT > 0 && dynW > 0.5 ? `<rect x="${f1(barX)}" y="24" width="${f1(dynW)}" height="18" rx="3" fill="var(--accent-primary, #0F4C81)"></rect>` : ''}
+          ${cur.pT > 0 && statW > 0.5 ? `<rect x="${f1(barX + dynW)}" y="24" width="${f1(statW)}" height="18" rx="3" fill="var(--accent-secondary, #9A4A1C)"></rect>` : ''}
+          ${dynW >= 62 ? `<text x="${f1(barX + dynW / 2)}" y="36.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">${dynPct.toFixed(1)}%</text>` : ''}
+          ${statW >= 54 ? `<text x="${f1(barX + dynW + statW / 2)}" y="36.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">${statPct.toFixed(1)}%</text>` : ''}
 
-          <rect x="14" y="48" width="8" height="8" rx="2" fill="#0F4C81"></rect>
-          <text x="26" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="#334155">P_dyn ${dynPct.toFixed(1)}% (${cur.pD.toFixed(3)} W)</text>
-          <rect x="242" y="48" width="8" height="8" rx="2" fill="#9A4A1C"></rect>
-          <text x="254" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="#334155">P_stat ${statPct.toFixed(1)}% (${cur.pS.toFixed(3)} W)</text>
+          <rect x="14" y="48" width="8" height="8" rx="2" fill="var(--accent-primary, #0F4C81)"></rect>
+          <text x="26" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_dyn ${dynPct.toFixed(1)}% (${cur.pD.toFixed(3)} W)</text>
+          <rect x="242" y="48" width="8" height="8" rx="2" fill="var(--accent-secondary, #9A4A1C)"></rect>
+          <text x="254" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_stat ${statPct.toFixed(1)}% (${cur.pS.toFixed(3)} W)</text>
 
-          <line x1="14" y1="65" x2="446" y2="65" stroke="#EEF2F6" stroke-width="1"></line>
-          <text x="54" y="78" font-family="${FONT_SANS}" font-size="10.5" font-weight="600" fill="#334155">${curveSub}</text>
-          <rect x="240" y="67" width="202" height="16" rx="8" fill="#E6F4EC" stroke="#165B3E" stroke-width="0.8"></rect>
-          <text x="341" y="78.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#165B3E">${dvfsLabel}</text>
+          <line x1="14" y1="65" x2="446" y2="65" stroke="var(--bg-surface-subtle, #EEF2F6)" stroke-width="1"></line>
+          <text x="54" y="78" font-family="${FONT_SANS}" font-size="10.5" font-weight="600" fill="var(--text-secondary, #334155)">${curveSub}</text>
+          <rect x="240" y="67" width="202" height="16" rx="8" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="0.8"></rect>
+          <text x="341" y="78.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">${dvfsLabel}</text>
 
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px1)}" y2="${f1(py0)}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1((py0 + py1) / 2)}" x2="${f1(px1)}" y2="${f1((py0 + py1) / 2)}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="#CBD5E1" stroke-width="1"></line>
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="#CBD5E1" stroke-width="1"></line>
+          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px1)}" y2="${f1(py0)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="${f1(px0)}" y1="${f1((py0 + py1) / 2)}" x2="${f1(px1)}" y2="${f1((py0 + py1) / 2)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
 
-          <text x="48" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${maxCurveP.toFixed(1)}W</text>
-          <text x="48" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${(maxCurveP / 2).toFixed(1)}W</text>
-          <text x="48" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0W</text>
+          <text x="48" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${maxCurveP.toFixed(1)}W</text>
+          <text x="48" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(maxCurveP / 2).toFixed(1)}W</text>
+          <text x="48" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0W</text>
 
-          <path d="${areaPath}" fill="#E8F1F8" fill-opacity="0.7"></path>
-          <polyline points="${pts.join(' ')}" fill="none" stroke="#0F4C81" stroke-width="2.2" stroke-linejoin="round"></polyline>
+          <path d="${areaPath}" fill="var(--accent-primary-soft, #E8F1F8)" fill-opacity="0.7"></path>
+          <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.2" stroke-linejoin="round"></polyline>
 
-          <line x1="${f1(lowX)}" y1="${f1(lowY)}" x2="${f1(lowX)}" y2="${f1(py1)}" stroke="#165B3E" stroke-width="1.3" stroke-dasharray="3 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(lowY)}" x2="${f1(lowX)}" y2="${f1(lowY)}" stroke="#165B3E" stroke-width="1" stroke-dasharray="2 2" opacity="0.65"></line>
-          <circle cx="${f1(lowX)}" cy="${f1(lowY)}" r="4" fill="#FFFFFF" stroke="#165B3E" stroke-width="2"></circle>
+          <line x1="${f1(lowX)}" y1="${f1(lowY)}" x2="${f1(lowX)}" y2="${f1(py1)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.3" stroke-dasharray="3 2"></line>
+          <line x1="${f1(px0)}" y1="${f1(lowY)}" x2="${f1(lowX)}" y2="${f1(lowY)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1" stroke-dasharray="2 2" opacity="0.65"></line>
+          <circle cx="${f1(lowX)}" cy="${f1(lowY)}" r="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-pass, #165B3E)" stroke-width="2"></circle>
 
-          <line x1="${f1(curX)}" y1="${f1(curY)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="#0F4C81" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.6"></line>
-          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="6.5" fill="#0F4C81" fill-opacity="0.18"></circle>
-          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="4" fill="#0F4C81" stroke="#FFFFFF" stroke-width="1.5"></circle>
+          <line x1="${f1(curX)}" y1="${f1(curY)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.6"></line>
+          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="6.5" fill="var(--accent-primary, #0F4C81)" fill-opacity="0.18"></circle>
+          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="4" fill="var(--accent-primary, #0F4C81)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
 
           ${vTicks.map((vt, idx) => {
             const anchor = idx === 0 ? 'start' : (idx === vTicks.length - 1 ? 'end' : 'middle');
-            return `<text x="${f1(toX(vt))}" y="175" text-anchor="${anchor}" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${vt.toFixed(2)}V</text>`;
+            return `<text x="${f1(toX(vt))}" y="175" text-anchor="${anchor}" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${vt.toFixed(2)}V</text>`;
           }).join('')}
         `;
 
@@ -472,38 +472,38 @@
         const legRep = isEn ? `Repeater (N=${n})` : `分段 Repeater (N=${n})`;
 
         const inner = `
-          <rect x="0" y="0" width="460" height="190" fill="#FFFFFF" rx="6"></rect>
-          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="#0F172A">${title}</text>
-          <rect x="316" y="5" width="130" height="19" rx="9.5" fill="${n > 1 ? '#E6F4EC' : '#EEF2F6'}" stroke="${n > 1 ? '#165B3E' : '#AEBBCB'}" stroke-width="0.9"></rect>
-          <text x="381" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${n > 1 ? '#165B3E' : '#334155'}">${badgeText}</text>
+          <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
+          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
+          <rect x="316" y="5" width="130" height="19" rx="9.5" fill="${n > 1 ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--bg-surface-subtle, #EEF2F6)'}" stroke="${n > 1 ? 'var(--accent-pass, #165B3E)' : 'var(--border-strong, #AEBBCB)'}" stroke-width="0.9"></rect>
+          <text x="381" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${n > 1 ? 'var(--accent-pass, #165B3E)' : 'var(--text-secondary, #334155)'}">${badgeText}</text>
 
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px1)}" y2="${f1(py0)}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1((py0 + py1) / 2)}" x2="${f1(px1)}" y2="${f1((py0 + py1) / 2)}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="#CBD5E1" stroke-width="1"></line>
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="#CBD5E1" stroke-width="1"></line>
+          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px1)}" y2="${f1(py0)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="${f1(px0)}" y1="${f1((py0 + py1) / 2)}" x2="${f1(px1)}" y2="${f1((py0 + py1) / 2)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
 
-          <text x="50" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${yMax.toFixed(0)}ps</text>
-          <text x="50" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${(yMax / 2).toFixed(0)}ps</text>
-          <text x="50" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0ps</text>
+          <text x="50" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${yMax.toFixed(0)}ps</text>
+          <text x="50" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(yMax / 2).toFixed(0)}ps</text>
+          <text x="50" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0ps</text>
 
-          <path d="${repArea}" fill="#E6F4EC" fill-opacity="0.55"></path>
-          <polyline points="${unbufPts.join(' ')}" fill="none" stroke="#9A4A1C" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
-          <polyline points="${repPts.join(' ')}" fill="none" stroke="#165B3E" stroke-width="2.4" stroke-linejoin="round"></polyline>
+          <path d="${repArea}" fill="var(--accent-pass-soft, #E6F4EC)" fill-opacity="0.55"></path>
+          <polyline points="${unbufPts.join(' ')}" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
+          <polyline points="${repPts.join(' ')}" fill="none" stroke="var(--accent-pass, #165B3E)" stroke-width="2.4" stroke-linejoin="round"></polyline>
 
-          <line x1="${f1(curX)}" y1="${f1(py0)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="#526071" stroke-width="1.1" stroke-dasharray="3 3"></line>
-          ${n > 1 && Math.abs(curYRep - curYUnbuf) > 4 ? `<line x1="${f1(curX)}" y1="${f1(curYUnbuf)}" x2="${f1(curX)}" y2="${f1(curYRep)}" stroke="#165B3E" stroke-width="2"></line>` : ''}
-          <circle cx="${f1(curX)}" cy="${f1(curYUnbuf)}" r="4" fill="#FFFFFF" stroke="#9A4A1C" stroke-width="2"></circle>
-          <circle cx="${f1(curX)}" cy="${f1(curYRep)}" r="4.5" fill="#165B3E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+          <line x1="${f1(curX)}" y1="${f1(py0)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="var(--text-muted, #526071)" stroke-width="1.1" stroke-dasharray="3 3"></line>
+          ${n > 1 && Math.abs(curYRep - curYUnbuf) > 4 ? `<line x1="${f1(curX)}" y1="${f1(curYUnbuf)}" x2="${f1(curX)}" y2="${f1(curYRep)}" stroke="var(--accent-pass, #165B3E)" stroke-width="2"></line>` : ''}
+          <circle cx="${f1(curX)}" cy="${f1(curYUnbuf)}" r="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2"></circle>
+          <circle cx="${f1(curX)}" cy="${f1(curYRep)}" r="4.5" fill="var(--accent-pass, #165B3E)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
 
-          <text x="${f1(px0)}" y="162" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0 mm</text>
-          <text x="${f1(px0 + pw * 0.5)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${(xMax * 0.5).toFixed(1)} mm</text>
-          <text x="${f1(px1)}" y="162" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${xMax.toFixed(1)} mm</text>
+          <text x="${f1(px0)}" y="162" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 mm</text>
+          <text x="${f1(px0 + pw * 0.5)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(xMax * 0.5).toFixed(1)} mm</text>
+          <text x="${f1(px1)}" y="162" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${xMax.toFixed(1)} mm</text>
 
-          <line x1="56" y1="179" x2="76" y2="179" stroke="#9A4A1C" stroke-width="2" stroke-dasharray="4 2"></line>
-          <text x="81" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="#334155">${legUnbuf}</text>
-          <line x1="200" y1="179" x2="220" y2="179" stroke="#165B3E" stroke-width="2.4"></line>
-          <text x="225" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="#334155">${legRep}</text>
-          <text x="442" y="182.5" text-anchor="end" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="#0F4C81">L=${len.toFixed(1)} mm</text>
+          <line x1="56" y1="179" x2="76" y2="179" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2" stroke-dasharray="4 2"></line>
+          <text x="81" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legUnbuf}</text>
+          <line x1="200" y1="179" x2="220" y2="179" stroke="var(--accent-pass, #165B3E)" stroke-width="2.4"></line>
+          <text x="225" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legRep}</text>
+          <text x="442" y="182.5" text-anchor="end" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">L=${len.toFixed(1)} mm</text>
         `;
 
         return wrapSvg(title, inner);
@@ -606,49 +606,49 @@
         const inner = `
           <defs>
             <pattern id="adc-loss-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="6" height="6" fill="#FDF1E8"></rect>
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#9A4A1C" stroke-width="2"></line>
+              <rect width="6" height="6" fill="var(--accent-secondary-soft, #FDF1E8)"></rect>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2"></line>
             </pattern>
           </defs>
-          <rect x="0" y="0" width="460" height="190" fill="#FFFFFF" rx="6"></rect>
-          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="#0F172A">${title}</text>
-          <rect x="348" y="5" width="98" height="19" rx="9.5" fill="${pass ? '#E6F4EC' : '#FBEAEA'}" stroke="${pass ? '#165B3E' : '#992323'}" stroke-width="0.9"></rect>
-          <text x="397" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${pass ? '#165B3E' : '#992323'}">${statusText}</text>
+          <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
+          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
+          <rect x="348" y="5" width="98" height="19" rx="9.5" fill="${pass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
+          <text x="397" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${statusText}</text>
 
-          <rect x="${f1(gx0)}" y="38" width="${f1(gw)}" height="24" rx="4" fill="#EEF2F6"></rect>
-          <rect x="${f1(gx0)}" y="40" width="${f1(Math.max(0, nomX - gx0))}" height="20" rx="3" fill="#E8F1F8" stroke="#AEBBCB" stroke-width="1"></rect>
-          ${lossW > 0.5 ? `<rect x="${f1(lossStart)}" y="40" width="${f1(lossW)}" height="20" fill="url(#adc-loss-hatch)" stroke="#9A4A1C" stroke-width="1"></rect>` : ''}
-          <rect x="${f1(gx0)}" y="43" width="${f1(Math.max(0, enobX - gx0))}" height="14" rx="2.5" fill="${pass ? '#165B3E' : '#0F4C81'}"></rect>
+          <rect x="${f1(gx0)}" y="38" width="${f1(gw)}" height="24" rx="4" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
+          <rect x="${f1(gx0)}" y="40" width="${f1(Math.max(0, nomX - gx0))}" height="20" rx="3" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="1"></rect>
+          ${lossW > 0.5 ? `<rect x="${f1(lossStart)}" y="40" width="${f1(lossW)}" height="20" fill="url(#adc-loss-hatch)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1"></rect>` : ''}
+          <rect x="${f1(gx0)}" y="43" width="${f1(Math.max(0, enobX - gx0))}" height="14" rx="2.5" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-primary, #0F4C81)'}"></rect>
 
-          <line x1="${f1(threshX)}" y1="31" x2="${f1(threshX)}" y2="68" stroke="#992323" stroke-width="1.6" stroke-dasharray="3 2"></line>
-          <text x="${f1(clamp(threshX, gx0 + 18, gx1 - 18))}" y="30" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="#992323">N-2</text>
+          <line x1="${f1(threshX)}" y1="31" x2="${f1(threshX)}" y2="68" stroke="var(--accent-hold, #992323)" stroke-width="1.6" stroke-dasharray="3 2"></line>
+          <text x="${f1(clamp(threshX, gx0 + 18, gx1 - 18))}" y="30" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-hold, #992323)">N-2</text>
 
           ${ticks.map((t) => {
             const tx = toBX(t);
             const anchor = t === 0 ? 'start' : (t === maxBits ? 'end' : 'middle');
-            return `<line x1="${f1(tx)}" y1="62" x2="${f1(tx)}" y2="66" stroke="#94A3B8" stroke-width="1"></line><text x="${f1(tx)}" y="77" text-anchor="${anchor}" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${t}b</text>`;
+            return `<line x1="${f1(tx)}" y1="62" x2="${f1(tx)}" y2="66" stroke="var(--text-muted, #94A3B8)" stroke-width="1"></line><text x="${f1(tx)}" y="77" text-anchor="${anchor}" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${t}b</text>`;
           }).join('')}
 
-          <rect x="24" y="87" width="9" height="9" rx="2" fill="${pass ? '#165B3E' : '#0F4C81'}"></rect>
-          <text x="37" y="95" font-family="${FONT_SANS}" font-size="10" fill="#334155">${legEnob}</text>
-          <rect x="150" y="87" width="9" height="9" rx="2" fill="url(#adc-loss-hatch)" stroke="#9A4A1C" stroke-width="0.8"></rect>
-          <text x="163" y="95" font-family="${FONT_SANS}" font-size="10" fill="#334155">${legLoss}</text>
-          <rect x="278" y="87" width="9" height="9" rx="2" fill="#E8F1F8" stroke="#AEBBCB" stroke-width="0.8"></rect>
-          <text x="291" y="95" font-family="${FONT_SANS}" font-size="10" fill="#334155">${legNom}</text>
+          <rect x="24" y="87" width="9" height="9" rx="2" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-primary, #0F4C81)'}"></rect>
+          <text x="37" y="95" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legEnob}</text>
+          <rect x="150" y="87" width="9" height="9" rx="2" fill="url(#adc-loss-hatch)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="0.8"></rect>
+          <text x="163" y="95" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legLoss}</text>
+          <rect x="278" y="87" width="9" height="9" rx="2" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="0.8"></rect>
+          <text x="291" y="95" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legNom}</text>
 
-          <line x1="14" y1="108" x2="446" y2="108" stroke="#EEF2F6" stroke-width="1"></line>
+          <line x1="14" y1="108" x2="446" y2="108" stroke="var(--bg-surface-subtle, #EEF2F6)" stroke-width="1"></line>
 
-          <text x="88" y="133" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="#334155">${snrLabel}</text>
-          <rect x="${f1(bx0)}" y="121" width="${f1(bw)}" height="16" rx="3" fill="#EEF2F6"></rect>
-          <rect x="${f1(bx0)}" y="121" width="${f1(snrW)}" height="16" rx="3" fill="#0F4C81"></rect>
-          <text x="382" y="133" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#0F4C81">${idealSnr.toFixed(1)} dB</text>
+          <text x="88" y="133" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${snrLabel}</text>
+          <rect x="${f1(bx0)}" y="121" width="${f1(bw)}" height="16" rx="3" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
+          <rect x="${f1(bx0)}" y="121" width="${f1(snrW)}" height="16" rx="3" fill="var(--accent-primary, #0F4C81)"></rect>
+          <text x="382" y="133" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--accent-primary, #0F4C81)">${idealSnr.toFixed(1)} dB</text>
 
-          <text x="88" y="160" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="#334155">${sinadLabel}</text>
-          <rect x="${f1(bx0)}" y="148" width="${f1(bw)}" height="16" rx="3" fill="#EEF2F6"></rect>
-          <rect x="${f1(bx0)}" y="148" width="${f1(sinadW)}" height="16" rx="3" fill="${pass ? '#165B3E' : '#9A4A1C'}"></rect>
-          <text x="382" y="160" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${pass ? '#165B3E' : '#9A4A1C'}">${sinad.toFixed(1)} dB</text>
+          <text x="88" y="160" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${sinadLabel}</text>
+          <rect x="${f1(bx0)}" y="148" width="${f1(bw)}" height="16" rx="3" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
+          <rect x="${f1(bx0)}" y="148" width="${f1(sinadW)}" height="16" rx="3" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-secondary, #9A4A1C)'}"></rect>
+          <text x="382" y="160" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-secondary, #9A4A1C)'}">${sinad.toFixed(1)} dB</text>
 
-          <text x="444" y="181" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${isEn ? 'SNR - SINAD Gap' : 'SNR - SINAD 落差'}: ${(idealSnr - sinad).toFixed(2)} dB</text>
+          <text x="444" y="181" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${isEn ? 'SNR - SINAD Gap' : 'SNR - SINAD 落差'}: ${(idealSnr - sinad).toFixed(2)} dB</text>
         `;
 
         return wrapSvg(title, inner);
@@ -741,39 +741,39 @@
         const socLabel = isEn ? '400 (Large SoC)' : '400 (大型 SoC)';
 
         const inner = `
-          <rect x="0" y="0" width="460" height="190" fill="#FFFFFF" rx="6"></rect>
-          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="#0F172A">${title}</text>
-          <rect x="360" y="5" width="86" height="19" rx="9.5" fill="${pass ? '#E6F4EC' : '#FBEAEA'}" stroke="${pass ? '#165B3E' : '#992323'}" stroke-width="0.9"></rect>
-          <text x="403" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? '#165B3E' : '#992323'}">Y = ${curY.toFixed(1)}%</text>
+          <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
+          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
+          <rect x="360" y="5" width="86" height="19" rx="9.5" fill="${pass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
+          <text x="403" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">Y = ${curY.toFixed(1)}%</text>
 
-          <rect x="${f1(px0)}" y="${f1(py0)}" width="${f1(pw)}" height="${f1(Math.max(0, y70 - py0))}" fill="#E6F4EC" fill-opacity="0.72"></rect>
-          <line x1="${f1(px0)}" y1="${f1(y70)}" x2="${f1(px1)}" y2="${f1(y70)}" stroke="#165B3E" stroke-width="1.2" stroke-dasharray="4 3"></line>
-          <text x="${f1(px1 - 6)}" y="${f1(py0 + 13)}" text-anchor="end" font-family="${FONT_SANS}" font-size="9.5" font-weight="600" fill="#165B3E">${targetLabel}</text>
+          <rect x="${f1(px0)}" y="${f1(py0)}" width="${f1(pw)}" height="${f1(Math.max(0, y70 - py0))}" fill="var(--accent-pass-soft, #E6F4EC)" fill-opacity="0.72"></rect>
+          <line x1="${f1(px0)}" y1="${f1(y70)}" x2="${f1(px1)}" y2="${f1(y70)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2" stroke-dasharray="4 3"></line>
+          <text x="${f1(px1 - 6)}" y="${f1(py0 + 13)}" text-anchor="end" font-family="${FONT_SANS}" font-size="9.5" font-weight="600" fill="var(--accent-pass, #165B3E)">${targetLabel}</text>
 
-          <line x1="${f1(px0)}" y1="${f1(toY(50))}" x2="${f1(px1)}" y2="${f1(toY(50))}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="#CBD5E1" stroke-width="1"></line>
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="#CBD5E1" stroke-width="1"></line>
+          <line x1="${f1(px0)}" y1="${f1(toY(50))}" x2="${f1(px1)}" y2="${f1(toY(50))}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
 
-          <text x="44" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">100%</text>
-          <text x="44" y="${f1(y70 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="#165B3E">70%</text>
-          <text x="44" y="${f1(toY(50) + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">50%</text>
-          <text x="44" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0%</text>
+          <text x="44" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">100%</text>
+          <text x="44" y="${f1(y70 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">70%</text>
+          <text x="44" y="${f1(toY(50) + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">50%</text>
+          <text x="44" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0%</text>
 
-          <line x1="${f1(xChiplet)}" y1="${f1(py0)}" x2="${f1(xChiplet)}" y2="${f1(py1)}" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"></line>
-          <text x="${f1(xChiplet)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="#334155">${chipletLabel}</text>
+          <line x1="${f1(xChiplet)}" y1="${f1(py0)}" x2="${f1(xChiplet)}" y2="${f1(py1)}" stroke="var(--text-muted, #64748B)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <text x="${f1(xChiplet)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-secondary, #334155)">${chipletLabel}</text>
 
-          <line x1="${f1(xSoc)}" y1="${f1(py0)}" x2="${f1(xSoc)}" y2="${f1(py1)}" stroke="#9A4A1C" stroke-width="1" stroke-dasharray="3 3"></line>
-          <text x="${f1(Math.min(xSoc, px1 - 44))}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="#9A4A1C">${socLabel}</text>
+          <line x1="${f1(xSoc)}" y1="${f1(py0)}" x2="${f1(xSoc)}" y2="${f1(py1)}" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <text x="${f1(Math.min(xSoc, px1 - 44))}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">${socLabel}</text>
 
-          <polyline points="${pts.join(' ')}" fill="none" stroke="#0F4C81" stroke-width="2.4" stroke-linejoin="round"></polyline>
+          <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4" stroke-linejoin="round"></polyline>
 
-          <line x1="${f1(curX)}" y1="${f1(curPy)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="${pass ? '#165B3E' : '#992323'}" stroke-width="1.2" stroke-dasharray="2 2"></line>
-          <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="7" fill="${pass ? '#165B3E' : '#992323'}" fill-opacity="0.18"></circle>
-          <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="4.2" fill="${pass ? '#165B3E' : '#992323'}" stroke="#FFFFFF" stroke-width="1.5"></circle>
-          <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? '#165B3E' : '#992323'}">${area.toFixed(0)} mm², ${curY.toFixed(1)}%</text>
+          <line x1="${f1(curX)}" y1="${f1(curPy)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.2" stroke-dasharray="2 2"></line>
+          <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="7" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" fill-opacity="0.18"></circle>
+          <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="4.2" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
+          <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${area.toFixed(0)} mm², ${curY.toFixed(1)}%</text>
 
-          <text x="${f1(px0)}" y="179" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">0 mm²</text>
-          <text x="${f1(px1)}" y="179" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="#526071">${Math.round(xMax)} mm²</text>
+          <text x="${f1(px0)}" y="179" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 mm²</text>
+          <text x="${f1(px1)}" y="179" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax)} mm²</text>
         `;
 
         return wrapSvg(title, inner);

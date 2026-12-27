@@ -631,9 +631,9 @@
       "equations": [
         {
           "name": "同步電路 Setup 與 Hold 時序約束不等式",
-          "formula": "Setup: T_clk ≥ t_cq,max + t_comb,max + t_setup + T_skew_setup + T_jitter\nHold:  t_cq,min + t_comb,min ≥ t_hold + T_skew_hold",
-          "variables": "T_clk：時脈週期（ps）；t_cq：正反器時脈到輸出延遲；t_comb：組合邏輯與繞線延遲；t_setup、t_hold：接收端正反器建立與保持時間；T_skew：發射與接收時脈到達時間差；T_jitter：時脈週期抖動（實際數值依製程節點與 PDK 元件庫而異）。",
-          "workedExample": "假設某先進製程目標頻率 2 GHz（T_clk = 500 ps），在慢製程角下 t_cq,max = 45 ps、t_setup = 30 ps、時脈偏斜與抖動合計 55 ps，則留給組合邏輯與繞線的最大時間預算 t_comb,max ≤ 500 − 45 − 30 − 55 = 370 ps。若單級標準邏輯閘延遲（FO4）約 25 ps，則此級管線邏輯深度須控制在約 14 至 15 級 FO4 以內。反之於 Hold 檢查中，若快製程角下 t_cq,min = 18 ps、t_hold = 15 ps、T_skew_hold = 35 ps，則兩正反器直連（t_comb,min ≈ 0）將產生 18 < 50（違規 32 ps），必須插入延遲緩衝器修正。"
+          "formula": "Setup: T_clk + T_skew ≥ t_cq,max + t_comb,max + t_setup + T_jitter\nHold:  t_cq,min + t_comb,min ≥ t_hold + T_skew",
+          "variables": "T_clk：時脈週期（ps）；t_cq：正反器時脈到輸出延遲；t_comb：組合邏輯與繞線延遲；t_setup、t_hold：接收端正反器建立與保持時間；T_skew = T_capture − T_launch（接收端與發射端時脈到達時間差：負偏斜壓縮 Setup 裕度，正偏斜壓縮 Hold 裕度）；T_jitter：時脈週期抖動（實際數值依製程節點與 PDK 元件庫而異）。",
+          "workedExample": "假設某先進製程目標頻率 2 GHz（T_clk = 500 ps），在慢製程角下 t_cq,max = 45 ps、t_setup = 30 ps、不利負偏斜絕對值與抖動合計（|T_skew| + T_jitter）55 ps，則留給組合邏輯與繞線的最大時間預算 t_comb,max ≤ 500 − 45 − 30 − 55 = 370 ps。若單級標準邏輯閘延遲（FO4）約 25 ps，則此級管線邏輯深度須控制在約 14 至 15 級 FO4 以內。反之於 Hold 檢查中，若快製程角下 t_cq,min = 18 ps、t_hold = 15 ps、正偏斜 T_skew = +35 ps，則兩正反器直連（t_comb,min ≈ 0）將產生 18 < 50（違規 32 ps），必須插入延遲緩衝器修正。"
         },
         {
           "name": "Logical Effort 組合路徑最佳化延遲估算",

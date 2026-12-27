@@ -1,5 +1,26 @@
 # 修訂歷史（Revision History）
 
+## v2.12.0 · 2026-12-27 · 第五輪蜂群精修（Elmore RC 單位與 Setup/Hold 偏斜符號校正、SVA 斷言一致性、術語篩選與簽核門禁深層連結、後端與計算器 SVG 色票 Token 化與字級下限提升至 9px）
+
+- **修改原因與內容**：
+  1. **技術公式與 SVA 斷言校正（`chapters-p4.json`、`chapters-p4-en.json`、`chapters-p1-p2.json`、`chapters-p1-p2-en.json`、`js/eda-snippets.js`）**：
+     - 修正 Ch15 分散式 RC Elmore 延遲變數定義中 `tau_wire` 單位由 `s` 改為 `fs`（`10^-15 s`，並註明換算至 `F` 時為 `s`），與 `r (ohm/um)`、`c (fF/um)`、`C_load (fF)` 一致（中英同步）。
+     - 統一 Ch05 同步電路 Setup/Hold 公式為標準 STA 符號慣例 `T_skew = T_capture - T_launch`（`T_clk + T_skew >= ...` 與 `... >= t_hold + T_skew`），並同步更新中英文 `variables` 與 `workedExample`，與 Ch14 及 STA 計算器一致。
+     - 修正 Ch09 `js/eda-snippets.js` 之 `a_req_to_gnt` 引用 `p_req_to_gnt`，並將 `a_no_spurious_gnt` 回溯視窗擴展為 `$past(req, 1..4)` 以對齊 `##[1:4]`。
+  2. **資訊架構、狀態化深層連結與版本號對齊（`js/app.js`、`js/signoff-checklist.js`、`js/stage-figures-view.js`、`index.html`、`scripts/build-hub-data.mjs`）**：
+     - 術語表 `#glossary` 支援 `pillar`（`P1..P6`）與 `tier`（`E1..E3`）網址雜湊同步，切換繁中／英文或重整時保留篩選狀態，同時維持 `#glossary?q=...` 深層連結重設行為。
+     - 章節頁「Signoff Gates」跳轉改帶 `#home?open=signoff&ch=chXX`，於 `IcSignoffChecklist.focusChapterGates(chId)` 高亮該章節對應門禁並自動捲動至首筆項目。
+     - 於 `#figures` 階段圖集上方新增 `01 -> 10` 快速跳轉導覽條（`.stage-pill-strip`），點選時呼叫 `focusStage()` 並同步更新 `#figures?stage=stXX`。
+     - 同步頁尾 `footer_left`（`index.html`、`js/app.js`）、`data-version` 與 `build-hub-data.mjs` 版本至 `v2.12.0`。
+  3. **後端／計算器 SVG 色票 Token 化、9px 字級下限與黃光主題精修（`js/svg-backend.js`、`js/stage-figures-be.js`、`js/calculators.js`、`js/svg-frontend.js`、`js/stage-figures-fe.js`、`js/toolchain.js`、`css/layout-pro.css`、`css/views.css`、`scripts/verify-visual-qa.mjs`）**：
+     - 將 `svg-backend.js`、`stage-figures-be.js` 與 `calculators.js` 內 SVG 色票全面改為 CSS 變數搭配淺色 hex fallback，移除 `layout-pro.css` 在 `litho-amber` 主題對 SVG 的全域 `sepia()` 濾鏡（僅保留點陣圖），消除雙重染色。
+     - 將 4 支 SVG 產生器中 312 處 `< 9px` 次級標註字級統一提升至 `9px`，並於 `verify-visual-qa.mjs` 將門禁收緊為 `< 9.0` 且新增 `beSvgUsesTokens` 檢核。
+     - 修正 `toolchain.js` 卡片捲動高亮與 `views.css` 橫向捲動漸層遮罩在 `litho-amber` 主題的硬編碼色值，並補充 `.sg-item.is-highlighted` 樣式。
+- **實際驗證結果**：
+  - 待 `@qa-auditor` 執行 `build-hub-data.mjs`、全站 JS `node --check` 與 `verify-visual-qa.mjs` 完整驗證。
+- **已知限制**：
+  - 本機變更尚未提交或推送至遠端（待使用者確認）。
+
 ## v2.11.0 · 2026-12-27 · 第四輪蜂群精修（技術公式與 UPF 2.1 校正、狀態化子區段路由與跨頁階段延續、黃光主題 SVG 色票同步與最小字級提升）
 
 - **修改原因與內容**：

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.10.0.
+ * for IC Design Knowledge Hub v2.12.0.
  */
 
 import fs from 'node:fs';
@@ -111,19 +111,22 @@ function main() {
     }
   }
 
-  // 3c. Minimum SVG font-size >= 8.0 check across chapter & stage diagrams
-  let sub8SvgFontCount = 0;
-  const svgSources = [
-    fs.readFileSync(path.join(HUB_ROOT, 'js/svg-frontend.js'), 'utf8'),
-    fs.readFileSync(path.join(HUB_ROOT, 'js/svg-backend.js'), 'utf8'),
-    fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-fe.js'), 'utf8'),
-    fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-be.js'), 'utf8'),
-  ].join('\n');
+  // 3c. Minimum SVG font-size >= 9.0 check across chapter & stage diagrams
+  let sub9SvgFontCount = 0;
+  const svgFeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/svg-frontend.js'), 'utf8');
+  const svgBeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/svg-backend.js'), 'utf8');
+  const stageFeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-fe.js'), 'utf8');
+  const stageBeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-be.js'), 'utf8');
+  const calcSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/calculators.js'), 'utf8');
+  const svgSources = [svgFeSrc, svgBeSrc, stageFeSrc, stageBeSrc].join('\n');
   for (const m of svgSources.matchAll(/font-size="([0-9]+(?:\.[0-9]+)?)"/g)) {
-    if (parseFloat(m[1]) < 8.0) {
-      sub8SvgFontCount += 1;
+    if (parseFloat(m[1]) < 9.0) {
+      sub9SvgFontCount += 1;
     }
   }
+  const beSvgUsesTokens = [svgBeSrc, stageBeSrc, calcSrc].every((src) =>
+    src.includes('var(--accent-primary') && !/(?:fill|stroke)="#0F4C81"/i.test(src)
+  );
 
   // 3d. Chapter ID validity in signoff-checklist.js & toolchain.advancedNode + version parity
   const validChId = (id) => /^ch(?:0[1-9]|1\d|2[0-4])$/.test(String(id || ''));
@@ -181,7 +184,8 @@ function main() {
     cdnCount,
     undefinedCssVarCount: undefinedCssVars.size,
     undefinedCssVars: Array.from(undefinedCssVars),
-    sub8SvgFontCount,
+    sub9SvgFontCount,
+    beSvgUsesTokens,
     htmlVersion,
     dataVersion: hubData.version,
     versionParityOk,
@@ -219,7 +223,8 @@ function main() {
     hasEmoji ||
     cdnCount > 0 ||
     undefinedCssVars.size > 0 ||
-    sub8SvgFontCount > 0 ||
+    sub9SvgFontCount > 0 ||
+    !beSvgUsesTokens ||
     !versionParityOk ||
     !stagePaletteUsesTokens ||
     !printResetsSvgAndTable

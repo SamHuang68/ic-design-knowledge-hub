@@ -121,7 +121,7 @@
       const isChecked = checked.has(g.id);
       const pm = phaseMeta[g.phase] || phaseMeta.fe;
       return `
-        <label class="sg-item ${isChecked ? 'is-checked' : ''}" data-sg-row="${esc(g.id)}">
+        <label class="sg-item ${isChecked ? 'is-checked' : ''}" data-sg-row="${esc(g.id)}" data-gate-ch="${esc(g.ch)}">
           <input type="checkbox" class="sg-checkbox" data-sg-id="${esc(g.id)}" ${isChecked ? 'checked' : ''}>
           <span class="sg-body">
             <span class="sg-text">${esc(isEn ? g.en : g.zh)}</span>
@@ -206,8 +206,33 @@
     return SIGNOFF_GATES.map((g) => ({ id: g.id, phase: g.phase, ch: g.ch, tool: g.tool }));
   }
 
+  /**
+   * Highlights all signoff gate rows belonging to a specific chapter and
+   * scrolls the first matching row into view.
+   * @param {string} chId Chapter identifier (e.g. 'ch16').
+   */
+  function focusChapterGates(chId) {
+    if (!chId || typeof document === 'undefined') return;
+    const drawer = document.getElementById('signoff-checklist-drawer');
+    if (drawer) drawer.open = true;
+    document.querySelectorAll('.sg-item.is-highlighted').forEach((row) => {
+      row.classList.remove('is-highlighted');
+    });
+    const matches = Array.from(document.querySelectorAll(`.sg-item[data-gate-ch="${chId}"]`));
+    if (!matches.length) {
+      if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    matches.forEach((row) => row.classList.add('is-highlighted'));
+    matches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    global.setTimeout(() => {
+      matches.forEach((row) => row.classList.remove('is-highlighted'));
+    }, 2600);
+  }
+
   global.IcSignoffChecklist = {
     mount: mount,
+    focusChapterGates: focusChapterGates,
     getGateCount: getGateCount,
     listGates: listGates,
   };

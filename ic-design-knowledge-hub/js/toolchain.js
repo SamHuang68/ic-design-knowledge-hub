@@ -966,8 +966,8 @@
     }
     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     target.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
-    target.style.boxShadow = '0 0 0 3px #E8F1F8';
-    target.style.borderColor = '#0F4C81';
+    target.style.boxShadow = '0 0 0 3px var(--accent-primary-soft)';
+    target.style.borderColor = 'var(--accent-primary)';
     setTimeout(() => {
       target.style.boxShadow = '';
       target.style.borderColor = '';
@@ -1002,7 +1002,7 @@
    */
   function mountToolchain(tabsEl, panelEl, toolchainData, lang, onJumpChapter, onTabChange) {
     if (!toolchainData) {
-      panelEl.innerHTML = '<p style="color:#526071;">EDA Tool Chain dataset not loaded.</p>';
+      panelEl.innerHTML = '<p style="color:var(--text-muted);">EDA Tool Chain dataset not loaded.</p>';
       return;
     }
     ensureVendorFilterStyles();

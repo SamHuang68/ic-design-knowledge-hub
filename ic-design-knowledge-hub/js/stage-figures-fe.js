@@ -581,7 +581,7 @@
       '">* -&gt; MUL</text>' +
       '<text x="72" y="244" text-anchor="middle" font-family="' +
       FONT_SANS +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">' +
       t(isEn, 'Comb Logic', '組合邏輯') +
@@ -598,7 +598,7 @@
       '">+ -&gt; ADD</text>' +
       '<text x="174" y="244" text-anchor="middle" font-family="' +
       FONT_SANS +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">' +
       t(isEn, 'Comb Logic', '組合邏輯') +
@@ -615,7 +615,7 @@
       '">&lt;= -&gt; DFF</text>' +
       '<text x="279" y="244" text-anchor="middle" font-family="' +
       FONT_SANS +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">' +
       t(isEn, 'Clocked Reg', '時脈暫存器') +
@@ -975,7 +975,7 @@
       '" stroke-width="2"/>' +
       '<text x="538" y="146" text-anchor="middle" font-family="' +
       FONT_MONO +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.green +
       '">' +
       t(isEn, 'Late', '過晚') +
@@ -1190,7 +1190,7 @@
         (y + 20) +
         '" font-family="' +
         FONT_MONO +
-        '" font-size="8.5" fill="' +
+        '" font-size="9" fill="' +
         PALETTE.text +
         '">D</text>' +
         '<text x="' +
@@ -1199,7 +1199,7 @@
         (y + 44) +
         '" font-family="' +
         FONT_MONO +
-        '" font-size="8.5" font-weight="700" fill="' +
+        '" font-size="9" font-weight="700" fill="' +
         PALETTE.blue +
         '">SI</text>' +
         // MUX -> DFF link
@@ -1241,7 +1241,7 @@
         (y + 42) +
         '" text-anchor="middle" font-family="' +
         FONT_MONO +
-        '" font-size="8" fill="' +
+        '" font-size="9" fill="' +
         PALETTE.muted +
         '">ScanFF</text>' +
         // SE pin tick
@@ -1319,7 +1319,7 @@
       '">SA0 Fault</text>' +
       '<text x="138" y="155" text-anchor="middle" font-family="' +
       FONT_SANS +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.red +
       '">' +
       t(isEn, 'Unobservable', '不可觀測') +
@@ -1353,7 +1353,7 @@
       '</text>' +
       '<text x="139" y="243" text-anchor="middle" font-family="' +
       FONT_SANS +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">' +
       t(isEn, 'High DPPM Risk on ATE', 'ATE 漏測與高 DPPM 風險') +
@@ -1430,7 +1430,7 @@
       '" stroke-width="2" marker-end="url(#fe-st04-red)"/>' +
       '<text x="562" y="70" text-anchor="middle" font-family="' +
       FONT_SANS +
-      '" font-size="8.5" font-weight="700" fill="' +
+      '" font-size="9" font-weight="700" fill="' +
       PALETTE.red +
       '">' +
       t(isEn, 'Captured!', '成功捕捉') +
@@ -1593,7 +1593,7 @@
       '">NLDM Delay &amp; Power LUTs</text>' +
       '<text x="38" y="241" font-family="' +
       FONT_MONO +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">NAND2_X2 · INV_X1 · OR2_X2 · DFFR</text>' +
       // Center arrow
@@ -1654,7 +1654,7 @@
       '">NAND2_X2</text>' +
       '<text x="410" y="96" text-anchor="middle" font-family="' +
       FONT_MONO +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">~(a &amp; b)</text>' +
       '<circle cx="456" cy="83" r="4" fill="' +
@@ -1678,7 +1678,7 @@
       '">INV_X1</text>' +
       '<text x="522" y="95" text-anchor="middle" font-family="' +
       FONT_MONO +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">a &amp; b</text>' +
       '<circle cx="560" cy="83" r="3.5" fill="' +
@@ -1707,7 +1707,7 @@
       '">INV_X1</text>' +
       '<text x="522" y="164" text-anchor="middle" font-family="' +
       FONT_MONO +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">~c</text>' +
       '<circle cx="560" cy="152" r="3.5" fill="' +
@@ -1735,7 +1735,7 @@
       '">OR2_X2</text>' +
       '<text x="637" y="130" text-anchor="middle" font-family="' +
       FONT_MONO +
-      '" font-size="8.5" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">(a&amp;b)|~c</text>' +
       // OR2_X2 -> DFFR_X1
@@ -1773,7 +1773,7 @@
       '" stroke-width="1.4"/>' +
       '<text x="724" y="147" font-family="' +
       FONT_MONO +
-      '" font-size="8" fill="' +
+      '" font-size="9" fill="' +
       PALETTE.muted +
       '">CLK</text>' +
       // Output q

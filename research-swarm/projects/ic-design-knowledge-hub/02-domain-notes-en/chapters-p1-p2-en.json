@@ -554,9 +554,9 @@
       "equations": [
         {
           "name": "Synchronous Setup and Hold Timing Inequalities",
-          "formula": "Setup: T_clk ≥ t_cq,max + t_comb,max + t_setup + T_skew_setup + T_jitter\nHold:  t_cq,min + t_comb,min ≥ t_hold + T_skew_hold",
-          "variables": "T_clk: clock period (ps); t_cq: flip-flop clock-to-Q delay; t_comb: combinational logic and wire delay; t_setup, t_hold: capture flip-flop setup and hold times; T_skew: clock arrival difference between launch and capture flops; T_jitter: cycle-to-cycle clock jitter (exact values are process-node and PDK-dependent).",
-          "workedExample": "Assume a 2 GHz target (T_clk = 500 ps) in an advanced node where slow-corner parameters are t_cq,max = 45 ps, t_setup = 30 ps, and combined skew plus jitter equals 55 ps. Available combinational and wire budget is t_comb,max ≤ 500 − 45 − 30 − 55 = 370 ps. At ~25 ps per FO4 gate delay, pipeline depth must stay within ~14 to 15 FO4 levels. For hold at the fast corner, if t_cq,min = 18 ps, t_hold = 15 ps, and T_skew_hold = 35 ps, a back-to-back flop pair (t_comb,min ≈ 0) yields 18 < 50 (a 32 ps hold violation), requiring delay-buffer insertion."
+          "formula": "Setup: T_clk + T_skew ≥ t_cq,max + t_comb,max + t_setup + T_jitter\nHold:  t_cq,min + t_comb,min ≥ t_hold + T_skew",
+          "variables": "T_clk: clock period (ps); t_cq: flip-flop clock-to-Q delay; t_comb: combinational logic and wire delay; t_setup, t_hold: capture flip-flop setup and hold times; T_skew = T_capture − T_launch (clock arrival difference between capture and launch flops: negative skew tightens Setup, positive skew tightens Hold); T_jitter: cycle-to-cycle clock jitter (exact values are process-node and PDK-dependent).",
+          "workedExample": "Assume a 2 GHz target (T_clk = 500 ps) in an advanced node where slow-corner parameters are t_cq,max = 45 ps, t_setup = 30 ps, and combined adverse negative skew magnitude plus jitter (|T_skew| + T_jitter) equals 55 ps. Available combinational and wire budget is t_comb,max ≤ 500 − 45 − 30 − 55 = 370 ps. At ~25 ps per FO4 gate delay, pipeline depth must stay within ~14 to 15 FO4 levels. For hold at the fast corner, if t_cq,min = 18 ps, t_hold = 15 ps, and positive skew T_skew = +35 ps, a back-to-back flop pair (t_comb,min ≈ 0) yields 18 < 50 (a 32 ps hold violation), requiring delay-buffer insertion."
         },
         {
           "name": "Logical Effort Optimal Path Delay",
