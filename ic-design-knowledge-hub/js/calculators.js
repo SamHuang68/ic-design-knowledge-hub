@@ -433,7 +433,10 @@
         const delayUnbuf = (l) => 0.38 * r * (c * 1e-15) * l * l * 1e12;
         const delayRep = (l) => delayUnbuf(l) / n;
 
-        const xMax = Math.max(4, 1.4 * len);
+        // Pick the smallest axis that fits L so sub-millimeter nets stay readable
+        const xNeed = 1.4 * len;
+        const xMax = len > 0 ? ([0.5, 1, 2, 4].find((s) => s >= xNeed) || xNeed) : 4;
+        const fmtMm = (l) => l.toFixed(Math.abs(l * 10 - Math.round(l * 10)) < 1e-6 ? 1 : 2);
         const yMax = Math.max(10, delayUnbuf(xMax)) * 1.1;
 
         const px0 = 56;
@@ -496,14 +499,14 @@
           <circle cx="${f1(curX)}" cy="${f1(curYRep)}" r="4.5" fill="var(--accent-pass, #165B3E)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
 
           <text x="${f1(px0)}" y="162" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 mm</text>
-          <text x="${f1(px0 + pw * 0.5)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(xMax * 0.5).toFixed(1)} mm</text>
-          <text x="${f1(px1)}" y="162" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${xMax.toFixed(1)} mm</text>
+          <text x="${f1(px0 + pw * 0.5)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtMm(xMax * 0.5)} mm</text>
+          <text x="${f1(px1)}" y="162" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtMm(xMax)} mm</text>
 
           <line x1="56" y1="179" x2="76" y2="179" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2" stroke-dasharray="4 2"></line>
           <text x="81" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legUnbuf}</text>
           <line x1="200" y1="179" x2="220" y2="179" stroke="var(--accent-pass, #165B3E)" stroke-width="2.4"></line>
           <text x="225" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legRep}</text>
-          <text x="442" y="182.5" text-anchor="end" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">L=${len.toFixed(1)} mm</text>
+          <text x="442" y="182.5" text-anchor="end" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">L=${fmtMm(len)} mm</text>
         `;
 
         return wrapSvg(title, inner);
@@ -784,6 +787,12 @@
   let activeId = CALCULATORS[0].id;
 
   /**
+   * In-memory inputs per calculator, so tab and language switches keep user values.
+   * @const {!Object<string, {values: !Object<string, number>, presetId: ?string}>}
+   */
+  const sessionInputs = {};
+
+  /**
    * Mounts or re-renders the 5-calculator interactive workbench for the active language.
    * @param {!HTMLElement} tabsEl Tab list container.
    * @param {!HTMLElement} panelEl Active calculator panel container.
@@ -802,9 +811,10 @@
         btn.setAttribute('aria-selected', btn.dataset.calcId === activeId ? 'true' : 'false');
       });
 
+      const saved = sessionInputs[calc.id];
       const values = {};
       calc.fields.forEach((f) => {
-        values[f.key] = f.value;
+        values[f.key] = saved ? saved.values[f.key] : f.value;
       });
 
       const presets = Array.isArray(calc.presets) ? calc.presets : [];
@@ -816,6 +826,7 @@
               ${p.label[L]}
             </button>
           `).join('')}
+          <button type="button" class="btn-outline calc-reset-btn" style="padding:4px 11px;font-size:12px;">${isEn ? 'Reset to Defaults' : '還原預設值'}</button>
         </div>
       ` : '';
 
@@ -842,7 +853,7 @@
               return `
               <div class="calc-field">
                 <label for="calc-${calc.id}-${f.key}">${f.label[L]}</label>
-                <input id="calc-${calc.id}-${f.key}" type="number" step="${f.step}"${minAttr}${maxAttr} value="${f.value}" data-key="${f.key}">
+                <input id="calc-${calc.id}-${f.key}" type="number" step="${f.step}"${minAttr}${maxAttr} value="${values[f.key]}" data-key="${f.key}">
               </div>
               `;
             }).join('')}
@@ -877,6 +888,14 @@
         });
       }
 
+      /**
+       * Remembers the current inputs for this calculator.
+       * @param {?string} presetId Active preset ID, or null when customized.
+       */
+      function rememberInputs(presetId) {
+        sessionInputs[calc.id] = { values: Object.assign({}, values), presetId: presetId };
+      }
+
       function updateResults() {
         if (chartBox && typeof calc.renderChart === 'function') {
           chartBox.innerHTML = calc.renderChart(values, isEn);
@@ -908,9 +927,24 @@
             }
           });
           syncPresetButtons(preset.id);
+          rememberInputs(preset.id);
           updateResults();
         });
       });
+
+      const resetBtn = panelEl.querySelector('.calc-reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          calc.fields.forEach((f) => {
+            values[f.key] = f.value;
+            const inp = panelEl.querySelector(`input[data-key="${f.key}"]`);
+            if (inp) inp.value = String(f.value);
+          });
+          delete sessionInputs[calc.id];
+          syncPresetButtons(null);
+          updateResults();
+        });
+      }
 
       panelEl.querySelectorAll('input[data-key]').forEach((inp) => {
         inp.addEventListener('input', () => {
@@ -927,10 +961,12 @@
           }
           values[inp.dataset.key] = num;
           syncPresetButtons(null);
+          rememberInputs(null);
           updateResults();
         });
       });
 
+      syncPresetButtons(saved ? saved.presetId : null);
       updateResults();
     }
 

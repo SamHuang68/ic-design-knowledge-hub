@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.12.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.13.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -98,7 +98,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.12.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.13.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -370,9 +370,9 @@
         <div class="pitfall-card">
           <strong>${esc(p.title)}</strong>
           <div class="pitfall-chain">
-            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:#992323;">1. ${esc(dict.sym_label)}</span><div>${esc(p.symptom)}</div></div>
-            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:#9A4A1C;">2. ${esc(dict.rc_label)}</span><div>${esc(p.rootCause)}</div></div>
-            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:#165B3E;">3. ${esc(dict.prev_label)}</span><div>${esc(p.prevention)}</div></div>
+            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:var(--accent-hold);">1. ${esc(dict.sym_label)}</span><div>${esc(p.symptom)}</div></div>
+            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:var(--accent-secondary);">2. ${esc(dict.rc_label)}</span><div>${esc(p.rootCause)}</div></div>
+            <div class="pitfall-col"><span class="pitfall-col-tag" style="color:var(--accent-pass);">3. ${esc(dict.prev_label)}</span><div>${esc(p.prevention)}</div></div>
           </div>
         </div>
       `).join('');
@@ -1181,6 +1181,12 @@
       });
     });
 
+    // Re-rendered button groups drop focus to <body>; hand it back to the same control
+    const restoreFocus = (selector) => {
+      const el = document.querySelector(selector);
+      if (el) el.focus({ preventScroll: true });
+    };
+
     document.getElementById('glossary-pillar-filter').addEventListener('click', (ev) => {
       const btn = ev.target.closest('.filter-btn');
       if (!btn) return;
@@ -1188,10 +1194,12 @@
         glossPillar = btn.dataset.gpillar;
         syncGlossaryHash();
         renderGlossaryView();
+        restoreFocus(`[data-gpillar="${glossPillar}"]`);
       } else if (btn.dataset.gtier) {
         glossTier = btn.dataset.gtier;
         syncGlossaryHash();
         renderGlossaryView();
+        restoreFocus(`[data-gtier="${glossTier}"]`);
       }
     });
 
@@ -1207,6 +1215,7 @@
         quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
         persistQuiz();
         renderQuiz();
+        restoreFocus(`.quiz-opt-btn[data-q="${btn.dataset.q}"][data-o="${btn.dataset.o}"]`);
       }
     });
 

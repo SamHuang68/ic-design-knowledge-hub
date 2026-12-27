@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.12.0.
+ * for IC Design Knowledge Hub v2.13.0.
  */
 
 import fs from 'node:fs';
@@ -111,6 +111,17 @@ function main() {
     }
   }
 
+  // 3b-2. Badge / chip classes emitted by UI scripts must have a CSS rule
+  const uiJs = jsFiles
+    .filter((f) => !f.endsWith('hub-data-bundle.js'))
+    .map((f) => fs.readFileSync(path.join(HUB_ROOT, f), 'utf8'))
+    .join('\n');
+  const usedUiClasses = new Set(
+    Array.from(uiJs.matchAll(/(?<![\w-])(?:badge-[a-z][a-z0-9]*|tc-ch-chip|track-chip)(?![\w-])/g), (m) => m[0])
+  );
+  const unstyledUiClasses = Array.from(usedUiClasses)
+    .filter((cls) => !new RegExp(`\\.${cls}(?![\\w-])`).test(cssFiles));
+
   // 3c. Minimum SVG font-size >= 9.0 check across chapter & stage diagrams
   let sub9SvgFontCount = 0;
   const svgFeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/svg-frontend.js'), 'utf8');
@@ -184,6 +195,7 @@ function main() {
     cdnCount,
     undefinedCssVarCount: undefinedCssVars.size,
     undefinedCssVars: Array.from(undefinedCssVars),
+    unstyledUiClasses,
     sub9SvgFontCount,
     beSvgUsesTokens,
     htmlVersion,
@@ -223,6 +235,7 @@ function main() {
     hasEmoji ||
     cdnCount > 0 ||
     undefinedCssVars.size > 0 ||
+    unstyledUiClasses.length > 0 ||
     sub9SvgFontCount > 0 ||
     !beSvgUsesTokens ||
     !versionParityOk ||

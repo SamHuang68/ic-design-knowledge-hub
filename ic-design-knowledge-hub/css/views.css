@@ -1316,7 +1316,8 @@
   gap: 6px;
 }
 
-.track-chip {
+.track-chip,
+.tc-ch-chip {
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
   color: var(--accent-primary);
@@ -1329,7 +1330,8 @@
   text-decoration: none;
 }
 
-.track-chip:hover {
+.track-chip:hover,
+.tc-ch-chip:hover {
   background: var(--accent-primary-soft);
   border-color: var(--accent-primary);
 }
@@ -1450,6 +1452,23 @@
   .tc-compare-row,
   .tracks-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Long tool names wrap inside toolchain cards instead of being clipped (v2.13.0) */
+  .tc-card-head > div,
+  .tc-tools-pills {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tc-meta-row .badge,
+  .tc-tools-pills .badge,
+  .tc-vendor-filter-bar .tc-vendor-summary-pill,
+  .tc-node-filter-bar .tc-node-count-pill {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-radius: 12px;
   }
 }
 

@@ -871,7 +871,8 @@ dialog.search-modal::backdrop {
   border-color: var(--accent-pass-border);
 }
 
-.badge-e3 {
+.badge-e3,
+.badge-warn {
   color: var(--accent-warn);
   background: var(--accent-warn-soft);
   border-color: var(--accent-warn-border);

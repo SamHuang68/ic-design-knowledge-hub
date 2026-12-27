@@ -1017,6 +1017,18 @@
       { id: 'advanced', label: isEn ? `Advanced-Node Gates (${adv.length})` : `先進製程追加門禁（${adv.length}）` },
     ];
 
+    /**
+     * Returns keyboard focus to a filter chip after the panel markup is rebuilt.
+     * @param {string} attr Chip data attribute name.
+     * @param {string} val Chip data attribute value.
+     */
+    function restoreChipFocus(attr, val) {
+      const chip = panelEl.querySelector(`[${attr}="${val}"]`);
+      if (chip) {
+        chip.focus({ preventScroll: true });
+      }
+    }
+
     function renderActive() {
       tabsEl.querySelectorAll('.filter-btn').forEach((btn) => {
         btn.setAttribute('aria-selected', btn.dataset.tcTab === activeTab ? 'true' : 'false');
@@ -1044,6 +1056,7 @@
           if (nextVendor !== activeVendor) {
             activeVendor = nextVendor;
             renderActive();
+            restoreChipFocus('data-tc-vendor', nextVendor);
           }
         });
       });
@@ -1054,6 +1067,7 @@
           if (nextNode !== activeNode) {
             activeNode = nextNode;
             renderActive();
+            restoreChipFocus('data-tc-node', nextNode);
           }
         });
       });

@@ -1,5 +1,29 @@
 # 修訂歷史（Revision History）
 
+## v2.13.0 · 2026-12-27 · 第六輪蜂群精修（手機版工具鏈徽章換行、計算器輸入保留與短線座標軸、EDA 範本語法校正、缺漏樣式與鍵盤焦點修復）
+
+- **修改原因與內容**：
+  1. **手機版裁切與缺漏樣式修復（`css/views.css`、`css/design-system.css`、`js/app.js`）**：
+     - 修正 `#toolchain` 卡片「業界標準」長徽章因 `white-space: nowrap` 撐寬卡片並遭裁切的缺陷：於 `max-width: 960px` 內讓 `.tc-meta-row`、`.tc-tools-pills` 徽章與篩選列摘要膠囊可換行，桌面版與其他徽章維持單行。
+     - 補上 JS 已使用但 CSS 從未定義的 `.badge-warn`（除錯案例製程節點、簽核實體階段）與 `.tc-ch-chip`（先進門禁卡與首頁角色入口章節按鈕）樣式。
+     - 章節「實務地雷」三欄標籤由硬編碼色碼改為主題變數，黃光主題同步。
+  2. **計算器狀態與圖表修正（`js/calculators.js`）**：
+     - 切換計算器分頁、語言或路由時保留使用者輸入與所選情境（僅存於記憶體，重新整理即還原），並新增「還原預設值」按鈕。
+     - RC 延遲圖橫軸依線長選用 0.5／1／2／4 mm 刻度，修正 0.25 mm 短線情境擠在原點且線長誤標為 0.3 mm 的問題。
+  3. **EDA 範本語法校正（`js/eda-snippets.js`）**：
+     - Ch19 Verilog-AMS 補上 `constants.vams`（`` `M_PI `` 的定義來源）；Ch16 SVRF 改用 `INTERNAL`／`EXTERNAL` 尺寸檢查運算；Ch10 UVM driver 補上 `uvm_component_utils` 與建構子。
+  4. **鍵盤焦點與 QA 門禁（`js/toolchain.js`、`js/app.js`、`scripts/verify-visual-qa.mjs`）**：
+     - 工具鏈供應商／製程節點篩選、術語篩選與自檢選項重繪後，焦點回到原控制項，不再掉回頁面開頭。
+     - QA 新增 `unstyledUiClasses` 檢核，攔截 JS 使用但 CSS 未定義的徽章與章節按鈕類別。
+     - 版本號同步至 `v2.13.0`（含頁首版本標籤、`hub-data.json` 與 `hub-data-bundle.js`）。
+- **實際驗證結果**：
+  - 全站 JS／MJS `node --check` 18/18 通過。
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 重建通過（`v2.13.0`，24 章雙語、72 術語、7 FE / 7 BE / 6 Adv）。
+  - `node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs` 通過（exit 0，含新增 `unstyledUiClasses` 為空）；research-swarm Validate PASSED。
+  - Headless Chrome 瀏覽器複驗：360／390／414 px 繁中與英文 `#toolchain` 前端、後端、先進製程卡片徽章皆完整換行、無裁切；計算器切換分頁與語言後保留輸入 2.5，按「還原預設值」回到 1；RC 圖 0.25 mm 情境橫軸為 0.5 mm 並標示 `L=0.25 mm`。
+- **已知限制**：
+  - 本機變更尚未提交或推送至遠端（待使用者確認）。
+
 ## v2.12.0 · 2026-12-27 · 第五輪蜂群精修（Elmore RC 單位與 Setup/Hold 偏斜符號校正、SVA 斷言一致性、術語篩選與簽核門禁深層連結、後端與計算器 SVG 色票 Token 化與字級下限提升至 9px）
 
 - **修改原因與內容**：
