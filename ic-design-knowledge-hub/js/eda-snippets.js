@@ -450,7 +450,7 @@
       ].join('\n'),
     },
 
-    ch20: {
+    ch17: {
       format: 'SPICE Netlist (.sp)',
       title: {
         zh: '差動對放大器與 PVT 角落 SPICE 模擬網表',
@@ -481,37 +481,38 @@
       ].join('\n'),
     },
 
-    ch21: {
+    ch18: {
       format: 'SPICE Netlist (.sp)',
       title: {
-        zh: '6T SRAM 位元單元讀取／保持靜態雜訊邊限 (SNM) 蝴蝶曲線網表 (.sp)',
-        en: '6T SRAM Bitcell Read/Hold Static Noise Margin (SNM) Butterfly SPICE Deck',
+        zh: 'Brokaw 帶隙參考電壓源 (Bandgap) 溫度漂移掃描網表 (.sp)',
+        en: 'Brokaw Bandgap Reference Temperature-Coefficient SPICE Deck (.sp)',
       },
       caption: {
-        zh: '建立 6T SRAM 交叉耦合反相器與存取電晶體網表，設定讀取偏壓並進行 45 度旋轉軸直流掃描以萃取蝴蝶曲線 SNM。',
-        en: 'Models a 6T SRAM cross-coupled inverter pair with pass-gate access transistors under read bias and runs a rotated DC sweep to extract butterfly SNM.',
+        zh: '以 CTAT (V_BE) 與 PTAT (Delta-V_BE) 互補抵銷建構零溫漂帶隙參考，執行 -40C 至 125C 溫度掃描並量測 ppm/C 溫漂係數。',
+        en: 'Combines CTAT (V_BE) and PTAT (Delta-V_BE) branches to synthesize a temperature-compensated bandgap reference and measures ppm/C drift from -40C to 125C.',
       },
       code: [
-        '* 6T SRAM Bitcell Read SNM Butterfly Curve Deck (Conceptual SPICE)',
-        '.param vdd=0.80',
-        'VDD   vdd 0 DC \'vdd\'',
-        'VWL   wl  0 DC \'vdd\'',
-        'VBL   bl  0 DC \'vdd\'',
-        'VBLB  blb 0 DC \'vdd\'',
-        '* Cross-coupled inverter pair + pass-gate access transistors',
-        'MP1   q   qb vdd vdd pmos_sram W=60n L=20n',
-        'MN1   q   qb 0   0   nmos_sram W=90n L=20n',
-        'MP2   qb  q  vdd vdd pmos_sram W=60n L=20n',
-        'MN2   qb  q  0   0   nmos_sram W=90n L=20n',
-        'MPG1  bl  wl q   0   nmos_sram W=65n L=20n',
-        'MPG2  blb wl qb  0   nmos_sram W=65n L=20n',
-        '* 45-degree rotated axis DC sweep for butterfly SNM extraction',
-        '.dc VSWEEP -0.80 0.80 0.005',
+        '* Brokaw Bandgap Reference Temperature Sweep (Conceptual SPICE)',
+        '.lib \'generic_pdk.lib\' tt_corner',
+        '.param vdd_val=1.8 r1=10k r2=105k',
+        'VDD   vdd   0   DC \'vdd_val\'',
+        '* Op-Amp forces Vx = Vy; Q2 emitter area = 8x Q1 for PTAT Delta-Vbe',
+        'XAMP  vx    vy  vbg vdd 0 ideal_opamp',
+        'R_A   vbg   vx  \'r2\'',
+        'R_B   vbg   vy  \'r2\'',
+        'R_PT  vy    ve2 \'r1\'',
+        'Q1    vx    vx  0   pnp_1x  M=1',
+        'Q2    ve2   ve2 0   pnp_1x  M=8',
+        '* Sweep junction temperature across industrial range (-40C to 125C)',
+        '.dc temp -40 125 1',
+        '.meas dc vbg_nom FIND v(vbg) AT=27',
+        '.meas dc vbg_pp  PP   v(vbg) FROM=-40 TO=125',
+        '.meas dc tc_ppm  PARAM=\'1e6 * vbg_pp / (vbg_nom * 165)\'',
         '.end',
       ].join('\n'),
     },
 
-    ch22: {
+    ch19: {
       format: 'Verilog-AMS (.vams)',
       title: {
         zh: '高速 SerDes / PLL 壓控振盪器行為時脈與抖動模型 (.vams)',
@@ -538,6 +539,36 @@
         '    V(clk_out) <+ 0.4 * sin(phase + 2.0 * `M_PI * freq * jitter_s);',
         '  end',
         'endmodule',
+      ].join('\n'),
+    },
+
+    ch20: {
+      format: 'SPICE Netlist (.sp)',
+      title: {
+        zh: '6T SRAM 位元單元讀取／保持靜態雜訊邊限 (SNM) 蝴蝶曲線網表 (.sp)',
+        en: '6T SRAM Bitcell Read/Hold Static Noise Margin (SNM) Butterfly SPICE Deck',
+      },
+      caption: {
+        zh: '建立 6T SRAM 交叉耦合反相器與存取電晶體網表，設定讀取偏壓並進行 45 度旋轉軸直流掃描以萃取蝴蝶曲線 SNM。',
+        en: 'Models a 6T SRAM cross-coupled inverter pair with pass-gate access transistors under read bias and runs a rotated DC sweep to extract butterfly SNM.',
+      },
+      code: [
+        '* 6T SRAM Bitcell Read SNM Butterfly Curve Deck (Conceptual SPICE)',
+        '.param vdd=0.80',
+        'VDD   vdd 0 DC \'vdd\'',
+        'VWL   wl  0 DC \'vdd\'',
+        'VBL   bl  0 DC \'vdd\'',
+        'VBLB  blb 0 DC \'vdd\'',
+        '* Cross-coupled inverter pair + pass-gate access transistors',
+        'MP1   q   qb vdd vdd pmos_sram W=60n L=20n',
+        'MN1   q   qb 0   0   nmos_sram W=90n L=20n',
+        'MP2   qb  q  vdd vdd pmos_sram W=60n L=20n',
+        'MN2   qb  q  0   0   nmos_sram W=90n L=20n',
+        'MPG1  bl  wl q   0   nmos_sram W=65n L=20n',
+        'MPG2  blb wl qb  0   nmos_sram W=65n L=20n',
+        '* 45-degree rotated axis DC sweep for butterfly SNM extraction',
+        '.dc VSWEEP -0.80 0.80 0.005',
+        '.end',
       ].join('\n'),
     },
 
@@ -595,92 +626,7 @@
       ].join('\n'),
     },
 
-    ch17: {
-      format: 'Power / EM Signoff (.tcl)',
-      title: {
-        zh: '靜態／動態 IR Drop 與電遷移 (EM) 簽核分析流程',
-        en: 'Static/Dynamic IR Drop & Electromigration (EM) Signoff Flow',
-      },
-      caption: {
-        zh: '匯入實體繞線 DEF、封裝 RLC 模型與開關活動率 (VCD/SAIF)，驗證最壞瞬間壓降與金屬線電流密度是否低於簽核上限。',
-        en: 'Imports routed DEF, package RLC model, and switching activity (VCD/SAIF) to verify peak dynamic voltage drop and metal EM limits.',
-      },
-      code: [
-        '# Power Integrity (IR Drop) & EM Signoff (Conceptual RedHawk/Voltus Flow)',
-        'read_def      out/soc_core.def',
-        'read_spef     out/soc_core_rcworst.spef',
-        'read_vcd      sim/peak_power_burst.vcd -strip_path tb/u_dut',
-        'set_power_net VDD -voltage 0.80 -ground_net VSS',
-        '',
-        'analyze_power_grid -mode dynamic -time_step 10ps',
-        'report_ir_drop     -threshold 5.0pct  ;# Flag instances > 40mV drop',
-        'report_em          -mode rms_and_peak ;# Verify M1..M9 & via current limits',
-      ].join('\n'),
-    },
-
-    ch18: {
-      format: 'EDA ECO Tcl (.tcl)',
-      title: {
-        zh: '僅改金屬層凍結矽晶 ECO 備用單元修補腳本 (.tcl)',
-        en: 'Metal-Only Freeze-Silicon ECO Spare-Cell Patch Script (.tcl)',
-      },
-      caption: {
-        zh: '在凍結基底層 (freeze_silicon) 模式下，將邏輯修補對應至鄰近預置備用單元、重新接線並僅於金屬層進行繞線合法化與連線檢查。',
-        en: 'Maps a logic patch onto a pre-placed spare cell under freeze-silicon mode, rewires nets, legalizes metal-only routing, and verifies connectivity.',
-      },
-      code: [
-        '# Metal-Only Freeze-Silicon ECO Using Pre-Placed Spare Cells',
-        'set_eco_mode -freeze_silicon true',
-        '',
-        '# Map logical patch gate to nearest unused spare cell',
-        'map_spare_cell -new_cell u_eco_inv0 -spare_cell u_spare_blk0/SPARE_INV_X2',
-        '',
-        '# Disconnect broken net and rewire through spare inverter',
-        'disconnect_net n_irq_raw  [get_pins u_ctrl/u_sync/D]',
-        'connect_net    n_irq_raw  [get_pins u_eco_inv0/A]',
-        'create_net     n_irq_fix',
-        'connect_net    n_irq_fix  [get_pins {u_eco_inv0/ZN u_ctrl/u_sync/D}]',
-        '',
-        '# Legalize metal-only ECO routing & verify connectivity',
-        'eco_route -metal_layers {M2 M3 M4}',
-        'verify_connectivity -type regular -error 100',
-      ].join('\n'),
-    },
-
-    ch19: {
-      format: 'Liberty Timing (.lib)',
-      title: {
-        zh: '標準元件 Liberty (.lib) 非線性延遲模型 (NLDM) 查表結構',
-        en: 'Standard Cell Liberty (.lib) Non-Linear Delay Model (NLDM) LUT',
-      },
-      caption: {
-        zh: '以輸入轉換時間 (index_1) 與輸出負載電容 (index_2) 構成二維查表，提供合成與 STA 工具內插計算 cell_rise 延遲。',
-        en: 'Defines a 2D lookup table indexed by input slew (index_1) and output capacitive load (index_2) for synthesis and STA delay interpolation.',
-      },
-      code: [
-        '/* Standard Liberty (.lib) Conceptual NLDM Arc Example */',
-        'cell (NAND2_X2) {',
-        '  area : 1.44;',
-        '  pin (ZN) {',
-        '    direction : output;',
-        '    function  : "!(A & B)";',
-        '    timing () {',
-        '      related_pin  : "A";',
-        '      timing_sense : negative_unate;',
-        '      cell_rise (delay_template_3x3) {',
-        '        index_1 ("0.010, 0.040, 0.120");  /* Input transition (ns) */',
-        '        index_2 ("0.002, 0.015, 0.060");  /* Output load (pF)      */',
-        '        values ("0.018, 0.032, 0.075",',
-        '                "0.029, 0.046, 0.091",',
-        '                "0.052, 0.074, 0.128");',
-        '      }',
-        '    }',
-        '  }',
-        '}',
-      ].join('\n'),
-    },
-
-    ch23: {
+    ch21: {
       format: 'IEEE 1838 / 3D-IC (.tcl)',
       title: {
         zh: '2.5D/3D-IC CoWoS 晶片堆疊熱阻與 Die-to-Die 測試約束',
@@ -704,7 +650,7 @@
       ].join('\n'),
     },
 
-    ch24: {
+    ch22: {
       format: 'IEEE 1450 STIL (.stil)',
       title: {
         zh: 'IEEE 1450 STIL ATE 掃描測試向量與 Shmoo 時序規格 (.stil)',
@@ -732,6 +678,57 @@
         '  }',
         '}',
         'Pattern "scan_burst" { W "wft_scan"; V { "clk"=P; "scan_in"=1; "scan_out"=H; } }',
+      ].join('\n'),
+    },
+
+    ch23: {
+      format: 'Post-Si Bring-Up (.py)',
+      title: {
+        zh: '矽後驗證 Shmoo Plot (V_DD vs. 頻率) 自動化掃描腳本 (.py)',
+        en: 'Post-Silicon Bring-Up Shmoo Plot (VDD vs. Frequency) Sweep Script (.py)',
+      },
+      caption: {
+        zh: '於實驗室驗證平台循序掃描核心電壓與操作頻率，記錄各操作點通過／失敗矩陣以定位 Setup 牆、Hold 失效或動態 IR Drop 凹洞。',
+        en: 'Sweeps core supply voltage and PLL clock frequency on a lab bring-up bench to log a pass/fail Shmoo matrix for diagnosing Setup walls, Hold failures, and IR-drop holes.',
+      },
+      code: [
+        '# Post-Silicon Bring-Up 2D Shmoo Sweep (Conceptual Lab Script)',
+        'vdd_grid_mv = [700, 725, 750, 775, 800, 825, 850]',
+        'freq_grid_mhz = [1200, 1400, 1600, 1800, 2000, 2200]',
+        '',
+        'def run_shmoo(psu, pll, jtag_bist):',
+        '    for vdd in vdd_grid_mv:',
+        '        psu.set_voltage("VDD_CORE", vdd / 1000.0)',
+        '        row = []',
+        '        for freq in freq_grid_mhz:',
+        '            pll.lock_frequency("CLK_CORE", freq)',
+        '            passed = jtag_bist.run_pattern("mbist_and_atpg_burst")',
+        '            row.append("P" if passed else ".")',
+        '        print(f"{vdd:4d}mV | " + " ".join(row))',
+      ].join('\n'),
+    },
+
+    ch24: {
+      format: 'AI-EDA Tcl Hook (.tcl)',
+      title: {
+        zh: 'AI 輔助設計空間探索 (AI-EDA) 多目標 PPA 最佳化腳本 (.tcl)',
+        en: 'AI-Assisted Design Space Exploration (AI-EDA) Multi-Objective PPA Hook (.tcl)',
+      },
+      caption: {
+        zh: '定義 AI-EDA 探索引擎的目標權重（WNS/TNS、總功耗、標準元件面積）與可調超參數空間，自動化迭代合成與 P&R 收斂。',
+        en: 'Configures AI-EDA exploration objectives (WNS/TNS, total power, standard-cell area) and tunable synthesis/P&R knob ranges for closed-loop PPA optimization.',
+      },
+      code: [
+        '# AI-EDA Multi-Objective PPA Exploration Config (Conceptual Flow)',
+        'set_exploration_space -name soc_npu_dse {',
+        '  -knob floorplan.utilization   -range {0.62 0.74}',
+        '  -knob cts.target_skew_ps      -range {15 35}',
+        '  -knob opt.vt_mix_policy       -choices {balanced low_leakage high_perf}',
+        '}',
+        '',
+        'set_ppa_objective -weights {wns 0.40 tns 0.25 total_power 0.25 area 0.10}',
+        'set_guardrail     -max_drc_count 0 -max_ir_drop_pct 4.5',
+        'run_ai_dse        -episodes 32 -parallel_workers 8 -export out/pareto.csv',
       ].join('\n'),
     },
   };

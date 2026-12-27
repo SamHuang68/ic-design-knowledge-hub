@@ -21,26 +21,28 @@
     'eda-fe': 4,
     'eda-be': 5,
     'adv-gate': 6,
-    glossary: 7,
+    tool: 7,
+    glossary: 8,
   };
 
-  const GROUP_ORDER = ['chapters', 'figures', 'snippets', 'cases', 'toolchain', 'glossary'];
+  const GROUP_ORDER = ['chapters', 'figures', 'snippets', 'cases', 'toolchain', 'tools', 'glossary'];
 
   const UI_TEXT = {
     zh: {
       dialogLabel: '全域知識檢索',
-      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、12 除錯案例、工具鏈或 72 術語...',
+      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、12 除錯案例、工具鏈、計算器或 72 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 12 除錯案例 · 20 工具鏈 · 72 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 12 除錯案例 · 20 工具鏈 · 5 計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆）',
-      statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、案例、工具或術語',
-      emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、UVM、ch14',
+      statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、案例、工具、計算器或術語',
+      emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、ENOB、Signoff、ch14',
       groupChapters: '核心章節',
       groupFigures: '十階段範例圖解',
       groupSnippets: '業界標準 EDA 語法範本',
       groupCases: '實務矽除錯與設計審查案例',
       groupToolchain: 'EDA 工具鏈與先進製程門禁',
+      groupTools: '工程計算器與 Tape-Out 簽核表',
       groupGlossary: '雙語權威術語',
       hintNav: '選擇項目',
       hintJump: '立即跳轉',
@@ -48,18 +50,19 @@
     },
     en: {
       dialogLabel: 'Global Knowledge Search',
-      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 12 debug cases, tools, or 72 glossary terms...',
+      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 12 debug cases, tools, calculators, or 72 terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 12 debug cases, 20 toolchain, 72 glossary) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 12 debug cases, 20 toolchain, 5 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
       statusFound: 'Found {matched} matching items (showing top {shown})',
-      statusEmpty: 'No chapters, figures, snippets, debug cases, tools, or glossary terms matched "{query}"',
-      emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, UVM, or ch14',
+      statusEmpty: 'No chapters, figures, snippets, debug cases, tools, calculators, or glossary terms matched "{query}"',
+      emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, ENOB, Signoff, or ch14',
       groupChapters: 'Core Chapters',
       groupFigures: '10-Stage Visual Example Figures',
       groupSnippets: 'Industry Standard EDA Snippets',
       groupCases: 'Silicon Debug & Design Review Cases',
       groupToolchain: 'EDA Tool Chain & Advanced-Node Gates',
+      groupTools: 'Calculators & Tape-Out Signoff Checklist',
       groupGlossary: 'Bilingual Glossary',
       hintNav: 'select',
       hintJump: 'jump',
@@ -208,6 +211,7 @@
       ':where(.search-modal-badge[data-kind="figure"]){color:#0F4C81;background:#E8F1F8;}',
       ':where(.search-modal-badge[data-kind="snippet"]){color:#7C3AED;background:#F3E8FF;}',
       ':where(.search-modal-badge[data-kind="case"]){color:#874E0C;background:#FAF0E1;}',
+      ':where(.search-modal-badge[data-kind="tool"]){color:#0F6B5C;background:#E5F4F1;}',
       ':where(.search-modal-body){flex:1 1 auto;min-width:0;}',
       ':where(.search-modal-title){font-size:14px;font-weight:600;line-height:1.35;color:var(--text-primary,#0F172A);}',
       ':where(.search-modal-sub){font-size:12px;line-height:1.45;color:var(--text-secondary,#334155);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
@@ -483,6 +487,92 @@
       });
     });
 
+    // 8. Index 5 Interactive Calculators & 18-Gate Tape-Out Signoff Checklist
+    const calcTools = [
+      {
+        id: 'sta',
+        badge: 'CALC',
+        titleZh: 'STA Setup / Hold Slack 計算器',
+        titleEn: 'STA Setup / Hold Slack Calculator',
+        subZh: '即時試算 T_clk、T_cq、T_comb、Setup/Hold Slack 與 F_max 曲線',
+        subEn: 'Compute register-to-register Setup/Hold slack and F_max with live SVG plot',
+        keys: ['sta', 'slack', 'setup', 'hold', 'fmax', 'calculator', 'timing'],
+      },
+      {
+        id: 'power',
+        badge: 'CALC',
+        titleZh: 'CMOS 動靜態功耗計算器',
+        titleEn: 'CMOS Dynamic & Static Power Calculator',
+        subZh: '依 P_dyn = αCV²f 與 I_leak·VDD 評估 DVFS 與 Clock Gating 節能',
+        subEn: 'Evaluate DVFS voltage scaling and leakage power via P_dyn = alpha*C*V^2*f',
+        keys: ['power', 'cmos', 'dvfs', 'leakage', 'vdd', 'calculator'],
+      },
+      {
+        id: 'rc',
+        badge: 'CALC',
+        titleZh: 'RC 互連 Elmore 延遲計算器',
+        titleEn: 'RC Interconnect Elmore Delay Calculator',
+        subZh: '估算分散式金屬線延遲與 Repeater 分段線性化效益',
+        subEn: 'Estimate distributed metal RC delay and N-segment repeater insertion savings',
+        keys: ['rc', 'elmore', 'repeater', 'interconnect', 'wire', 'delay', 'calculator'],
+      },
+      {
+        id: 'adc',
+        badge: 'CALC',
+        titleZh: 'ADC ENOB 與動態範圍計算器',
+        titleEn: 'ADC ENOB & Dynamic Range Calculator',
+        subZh: '由實測 SINAD 換算有效位元數 ENOB 與 1 LSB 解析度',
+        subEn: 'Convert measured SINAD to ENOB, ideal SNR, and 1 LSB voltage step',
+        keys: ['adc', 'enob', 'sinad', 'snr', 'lsb', 'mixed-signal', 'calculator'],
+      },
+      {
+        id: 'yield',
+        badge: 'CALC',
+        titleZh: '晶圓良率與 GDPW 計算器',
+        titleEn: 'Wafer Yield & GDPW Calculator',
+        subZh: '以 300mm De Vries 與 Poisson 模型比較單晶片與 Chiplet 良率',
+        subEn: 'Estimate 300mm Gross Die Per Wafer and Poisson die yield for SoC vs. Chiplet',
+        keys: ['yield', 'gdpw', 'wafer', 'poisson', 'chiplet', 'reticle', 'calculator'],
+      },
+    ];
+    calcTools.forEach((ct, idx) => {
+      entries.push({
+        uid: `tool:calc:${ct.id}`,
+        group: 'tools',
+        kind: 'tool',
+        order: idx,
+        badge: ct.badge,
+        titleZh: ct.titleZh,
+        titleEn: ct.titleEn,
+        subZh: ct.subZh,
+        subEn: ct.subEn,
+        exactKeys: [ct.id, `${ct.id} calc`, `${ct.id} calculator`],
+        primaryText: normalizeText([ct.id, ct.titleZh, ct.titleEn]),
+        secondaryText: normalizeText(ct.keys),
+        detailText: normalizeText([ct.subZh, ct.subEn]),
+        route: 'calculators',
+        meta: { route: 'calculators', calcTab: ct.id },
+      });
+    });
+
+    entries.push({
+      uid: 'tool:signoff-checklist',
+      group: 'tools',
+      kind: 'tool',
+      order: calcTools.length,
+      badge: 'SIGNOFF',
+      titleZh: 'Tape-Out 簽核準備度檢查表（18 項必過門禁）',
+      titleEn: 'Tape-Out Signoff Readiness Checklist (18 Mandatory Gates)',
+      subZh: 'Front-End / STA / Calibre DRC-LVS / IR-EM / CoWoS / ATE 互動勾選清單',
+      subEn: 'Interactive 18-gate checklist spanning Front-End, STA, DRC/LVS, IR/EM, CoWoS, and ATE',
+      exactKeys: ['signoff', 'tapeout', 'tape-out', 'checklist'],
+      primaryText: normalizeText(['tape-out', 'signoff', 'checklist', '簽核', '檢查表', '18']),
+      secondaryText: normalizeText(['drc', 'lvs', 'lec', 'cdc', 'upf', 'ir drop', 'em', 'mbist', 'stil']),
+      detailText: normalizeText(['Tape-Out Signoff Readiness Checklist 18 mandatory industry gates']),
+      route: 'home',
+      meta: { route: 'home', scrollToId: 'signoff-checklist-drawer' },
+    });
+
     return entries;
   }
 
@@ -618,11 +708,12 @@
       searchIndex.filter((item) => item.kind === kind).slice(0, count);
 
     return []
-      .concat(pick('chapter', 4))
+      .concat(pick('chapter', 3))
       .concat(pick('figure', 2))
       .concat(pick('snippet', 2))
       .concat(pick('eda-fe', 2))
-      .concat(pick('eda-be', 2))
+      .concat(pick('eda-be', 1))
+      .concat(pick('tool', 2))
       .concat(pick('glossary', 2))
       .slice(0, MAX_RESULTS);
   }
@@ -725,6 +816,9 @@
     if (groupKey === 'toolchain') {
       return dict.groupToolchain;
     }
+    if (groupKey === 'tools') {
+      return dict.groupTools;
+    }
     return dict.groupGlossary;
   }
 
@@ -762,6 +856,7 @@
             { key: 'snippets', label: 'Code' },
             { key: 'cases', label: 'Debug Cases' },
             { key: 'toolchain', label: 'EDA Tools' },
+            { key: 'tools', label: 'Calculators & Signoff' },
             { key: 'glossary', label: 'Glossary' },
           ]
         : [
@@ -771,6 +866,7 @@
             { key: 'snippets', label: 'EDA 語法' },
             { key: 'cases', label: '除錯案例' },
             { key: 'toolchain', label: '工具鏈' },
+            { key: 'tools', label: '計算器與簽核' },
             { key: 'glossary', label: '術語' },
           ];
       filterBarEl.innerHTML = cats.map((c) => (
@@ -826,7 +922,7 @@
     const result = queryIndex(rawQuery);
 
     // Group the top results while maintaining deterministic group order.
-    const grouped = { chapters: [], figures: [], snippets: [], cases: [], toolchain: [], glossary: [] };
+    const grouped = { chapters: [], figures: [], snippets: [], cases: [], toolchain: [], tools: [], glossary: [] };
     result.items.forEach((item) => {
       if (grouped[item.group]) {
         grouped[item.group].push(item);

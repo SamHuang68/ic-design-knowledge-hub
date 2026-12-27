@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v1.4.0.
+ * for IC Design Knowledge Hub v2.8.0.
  */
 
 import fs from 'node:fs';
@@ -78,9 +78,13 @@ function main() {
   const caseEnHan = casesEn.filter((c) => /\p{Script=Han}/u.test(JSON.stringify(c))).length;
   const inspectorReady = Boolean(sandbox.IcSvgInspector && typeof sandbox.IcSvgInspector.init === 'function');
 
-  // 3. Verify static compliance & collapsed quiz drawer
+  // 3. Verify static compliance, CSS tokens, SVG font legibility, version parity & chapter links
   const html = fs.readFileSync(path.join(HUB_ROOT, 'index.html'), 'utf8');
-  const allJs = ['js/svg-frontend.js', 'js/svg-backend.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/search-palette.js', 'js/app.js']
+  const hubData = JSON.parse(fs.readFileSync(path.join(HUB_ROOT, 'data/hub-data.json'), 'utf8'));
+  const jsFiles = fs.readdirSync(path.join(HUB_ROOT, 'js'))
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => path.join('js', f));
+  const allJs = jsFiles
     .map((f) => fs.readFileSync(path.join(HUB_ROOT, f), 'utf8'))
     .join('\n');
 
@@ -90,6 +94,50 @@ function main() {
   const cdnCount = (html.match(/https?:\/\//g) || []).length;
   const toolchainHasSvg = fs.readFileSync(path.join(HUB_ROOT, 'js/toolchain.js'), 'utf8').includes('<svg');
   const calcHasSvg = fs.readFileSync(path.join(HUB_ROOT, 'js/calculators.js'), 'utf8').includes('<svg');
+
+  // 3b. Undefined CSS custom properties check across css/*.css
+  const cssFiles = fs.readdirSync(path.join(HUB_ROOT, 'css'))
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(HUB_ROOT, 'css', f), 'utf8'))
+    .join('\n');
+  const definedCssVars = new Set();
+  for (const m of (cssFiles + '\n' + allJs + '\n' + html).matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)) {
+    definedCssVars.add(m[1]);
+  }
+  const undefinedCssVars = new Set();
+  for (const m of cssFiles.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)/g)) {
+    if (!definedCssVars.has(m[1])) {
+      undefinedCssVars.add(m[1]);
+    }
+  }
+
+  // 3c. Minimum SVG font-size >= 8.0 check across chapter & stage diagrams
+  let sub8SvgFontCount = 0;
+  const svgSources = [
+    fs.readFileSync(path.join(HUB_ROOT, 'js/svg-frontend.js'), 'utf8'),
+    fs.readFileSync(path.join(HUB_ROOT, 'js/svg-backend.js'), 'utf8'),
+    fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-fe.js'), 'utf8'),
+    fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-be.js'), 'utf8'),
+  ].join('\n');
+  for (const m of svgSources.matchAll(/font-size="([0-9]+(?:\.[0-9]+)?)"/g)) {
+    if (parseFloat(m[1]) < 8.0) {
+      sub8SvgFontCount += 1;
+    }
+  }
+
+  // 3d. Chapter ID validity in signoff-checklist.js & toolchain.advancedNode + version parity
+  const validChId = (id) => /^ch(?:0[1-9]|1\d|2[0-4])$/.test(String(id || ''));
+  const signoffGates = (sandbox.IcSignoffChecklist && typeof sandbox.IcSignoffChecklist.listGates === 'function')
+    ? sandbox.IcSignoffChecklist.listGates()
+    : [];
+  const invalidSignoffChCount = signoffGates.filter((g) => !validChId(g.ch)).length;
+  const advChecks = (hubData.toolchain && hubData.toolchain.advancedNode) || [];
+  const advWithValidChapters = advChecks.filter((ck) =>
+    Array.isArray(ck.chapters) && ck.chapters.length > 0 && ck.chapters.every(validChId)
+  ).length;
+  const htmlVerMatch = html.match(/data-version="([^"]+)"/);
+  const htmlVersion = htmlVerMatch ? htmlVerMatch[1] : '';
+  const versionParityOk = Boolean(htmlVersion && hubData.version && htmlVersion === hubData.version);
 
   const summary = {
     okZh,
@@ -110,6 +158,8 @@ function main() {
     snippetEnHan,
     highlightCodeReady,
     signoffGateCount,
+    invalidSignoffChCount,
+    advWithValidChapters,
     caseZhCount: casesZh.length,
     caseEnCount: casesEn.length,
     caseEnHan,
@@ -117,6 +167,12 @@ function main() {
     quizCollapsed,
     hasEmoji,
     cdnCount,
+    undefinedCssVarCount: undefinedCssVars.size,
+    undefinedCssVars: Array.from(undefinedCssVars),
+    sub8SvgFontCount,
+    htmlVersion,
+    dataVersion: hubData.version,
+    versionParityOk,
   };
   console.log(JSON.stringify(summary, null, 2));
 
@@ -139,13 +195,18 @@ function main() {
     snippetEnHan !== 0 ||
     !highlightCodeReady ||
     signoffGateCount !== 18 ||
+    invalidSignoffChCount !== 0 ||
+    advWithValidChapters !== advChecks.length ||
     casesZh.length !== 12 ||
     casesEn.length !== 12 ||
     caseEnHan !== 0 ||
     !inspectorReady ||
     !quizCollapsed ||
     hasEmoji ||
-    cdnCount > 0
+    cdnCount > 0 ||
+    undefinedCssVars.size > 0 ||
+    sub8SvgFontCount > 0 ||
+    !versionParityOk
   ) {
     process.exit(2);
   }

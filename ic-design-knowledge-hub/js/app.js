@@ -41,7 +41,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.7.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.8.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -96,7 +96,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.7.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.8.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -241,6 +241,7 @@
 
     const appShell = document.getElementById('app-shell');
     const sidebarBtn = document.getElementById('sidebar-toggle-btn');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
     const sidebarTree = document.getElementById('sidebar-tree');
     const sidebarProgress = document.getElementById('sidebar-progress');
     const progressBar = document.getElementById('reading-progress-bar');
@@ -287,27 +288,43 @@
     }
 
     function renderSidebar() {
-      const pillars = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
+      const domainGroups = [
+        {
+          label: lang === 'en' ? 'Domain I · Front-End & Verif' : '領域一 · 前端架構與驗證',
+          pillars: ['P1', 'P2', 'P3'],
+        },
+        {
+          label: lang === 'en' ? 'Domain II · Back-End & Signoff' : '領域二 · 後端實體與簽核',
+          pillars: ['P4'],
+        },
+        {
+          label: lang === 'en' ? 'Domain III · Analog, Pkg & ATE' : '領域三 · 類比、封裝與量產',
+          pillars: ['P5', 'P6'],
+        },
+      ];
       sidebarProgress.textContent = `${readSet.size} / ${chapters.length}`;
-      sidebarTree.innerHTML = pillars.map((pid) => {
-        const list = chapters.filter((c) => c.pillar === pid);
-        return `
-          <div class="side-pillar-group">
-            <div class="side-pillar-head">${esc(PILLAR_NAMES[lang][pid])}</div>
-            ${list.map((c) => {
-              const title = lang === 'en' ? c.titleEn : c.titleZh;
-              const isAct = currentRoute === c.id;
-              const isRead = readSet.has(c.id);
-              return `
-                <a href="#${esc(c.id)}" class="side-ch-link ${isAct ? 'is-active' : ''} ${isRead ? 'is-read' : ''}" data-ch-link="${esc(c.id)}">
-                  <span class="side-ch-num tabular-nums">${esc(c.number)}</span>
-                  <span class="side-ch-text">${esc(title)}</span>
-                </a>
-              `;
-            }).join('')}
-          </div>
-        `;
-      }).join('');
+      sidebarTree.innerHTML = domainGroups.map((grp) => `
+        <div class="sidebar-domain-label">${esc(grp.label)}</div>
+        ${grp.pillars.map((pid) => {
+          const list = chapters.filter((c) => c.pillar === pid);
+          return `
+            <div class="side-pillar-group">
+              <div class="side-pillar-head">${esc(PILLAR_NAMES[lang][pid])}</div>
+              ${list.map((c) => {
+                const title = lang === 'en' ? c.titleEn : c.titleZh;
+                const isAct = currentRoute === c.id;
+                const isRead = readSet.has(c.id);
+                return `
+                  <a href="#${esc(c.id)}" class="side-ch-link ${isAct ? 'is-active' : ''} ${isRead ? 'is-read' : ''}" data-ch-link="${esc(c.id)}">
+                    <span class="side-ch-num tabular-nums">${esc(c.number)}</span>
+                    <span class="side-ch-text">${esc(title)}</span>
+                  </a>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('')}
+      `).join('');
     }
 
     function renderChapterPage(chId) {
@@ -389,21 +406,43 @@
         ch13: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
         ch14: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
         ch15: { tab: 'rc', zh: '開啟 RC 互連延遲計算器', en: 'Open RC Delay Calculator' },
-        ch17: { tab: 'rc', zh: '開啟 RC 互連延遲計算器', en: 'Open RC Delay Calculator' },
-        ch20: { tab: 'adc', zh: '開啟 ADC ENOB 計算器', en: 'Open ADC ENOB Calculator' },
-        ch22: { tab: 'adc', zh: '開啟 ADC ENOB 計算器', en: 'Open ADC ENOB Calculator' },
-        ch23: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
-        ch24: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
+        ch16: { tab: 'rc', zh: '開啟 RC 互連延遲計算器', en: 'Open RC Delay Calculator' },
+        ch19: { tab: 'adc', zh: '開啟 ADC ENOB 計算器', en: 'Open ADC ENOB Calculator' },
+        ch21: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
+        ch22: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
+      };
+      const CH_FIGURE_MAP = {
+        ch01: 'st01', ch02: 'st01', ch03: 'st01', ch04: 'st01',
+        ch05: 'st02', ch06: 'st02', ch07: 'st02', ch08: 'st02',
+        ch09: 'st03', ch10: 'st03', ch11: 'st03',
+        ch12: 'st04',
+        ch13: 'st05',
+        ch14: 'st06',
+        ch15: 'st07',
+        ch16: 'st08',
+        ch17: 'st09', ch18: 'st09', ch19: 'st09', ch20: 'st09',
+        ch21: 'st10', ch22: 'st10', ch23: 'st10', ch24: 'st10',
       };
       const chNumInt = Number(rawCh.number) || 1;
       const tcTabKey = chNumInt <= 12 ? 'frontend' : (chNumInt <= 22 ? 'backend' : 'advanced');
       const calcRef = CH_CALC_MAP[rawCh.id] || null;
+      const figTargetId = CH_FIGURE_MAP[rawCh.id] ? `stage-fig-card-${CH_FIGURE_MAP[rawCh.id]}` : '';
+      const siblingChapters = chapters.filter((c) => c.pillar === rawCh.pillar);
+      const siblingBarHtml = siblingChapters.length > 1 ? `
+        <nav class="chapter-sibling-bar" aria-label="${lang === 'en' ? 'Same-pillar chapters' : '同支柱章節切換'}">
+          ${siblingChapters.map((sc) => `
+            <a href="#${esc(sc.id)}" class="chapter-sibling-chip${sc.id === rawCh.id ? ' is-current' : ''}" ${sc.id === rawCh.id ? 'aria-current="page"' : ''}>
+              Ch ${esc(sc.number)} · ${esc(lang === 'en' ? sc.titleEn : sc.titleZh)}
+            </a>
+          `).join('')}
+        </nav>
+      ` : '';
       const crossBarHtml = `
         <div class="chapter-cross-bar">
           <button type="button" class="btn-outline" id="btn-ch-toolchain" data-tc-tab="${tcTabKey}">
             ${lang === 'en' ? 'Matching EDA Tool Chain' : '對應 EDA 工具鏈'} &rarr;
           </button>
-          <button type="button" class="btn-outline" id="btn-ch-figures">
+          <button type="button" class="btn-outline" id="btn-ch-figures" data-fig-target="${esc(figTargetId)}">
             ${lang === 'en' ? '10-Stage Visual Figures' : '對照十階段範例圖'} &rarr;
           </button>
           ${calcRef ? `<button type="button" class="btn-outline btn-calc-jump" id="btn-ch-calc" data-calc-tab="${calcRef.tab}">${esc(lang === 'en' ? calcRef.en : calcRef.zh)} &rarr;</button>` : ''}
@@ -472,6 +511,7 @@
                 <h1>${esc(ch.titleMain)}</h1>
                 <p class="chapter-sub-en">${esc(ch.titleSub)}</p>
                 <p class="chapter-tagline">${esc(ch.tagline)}</p>
+                ${siblingBarHtml}
                 ${crossBarHtml}
               </header>
 
@@ -555,11 +595,6 @@
         </div>
       `;
 
-      const zoomBtn = document.getElementById('btn-diagram-zoom');
-      const diagBox = document.getElementById('chapter-diagram-box');
-      if (zoomBtn && diagBox) {
-        zoomBtn.onclick = () => diagBox.classList.toggle('is-zoomed');
-      }
       const copySnipBtn = document.getElementById('btn-copy-snippet');
       if (copySnipBtn && snippet) {
         copySnipBtn.onclick = async () => {
@@ -576,7 +611,10 @@
       }
       const figJumpBtn = document.getElementById('btn-ch-figures');
       if (figJumpBtn) {
-        figJumpBtn.onclick = () => navigate('figures');
+        figJumpBtn.onclick = () => {
+          const targetId = figJumpBtn.getAttribute('data-fig-target');
+          navigate('figures', targetId ? { scrollToId: targetId } : null);
+        };
       }
       const calcJumpBtn = document.getElementById('btn-ch-calc');
       if (calcJumpBtn) {
@@ -621,15 +659,17 @@
         return [t.term, t.abbr, t.zh, defText].join(' ').toLowerCase().indexOf(q) >= 0;
       });
 
+      const PILLAR_LEAD_CH = { P1: 'ch01', P2: 'ch05', P3: 'ch09', P4: 'ch13', P5: 'ch17', P6: 'ch21' };
       bodyEl.innerHTML = filtered.map((t, idx) => {
         const tierCls = t.tier === 'E1' ? 'badge-e1' : (t.tier === 'E2' ? 'badge-e2' : 'badge-e3');
         const abbrPart = t.abbr ? ` <code>${esc(t.abbr)}</code>` : '';
         const defText = lang === 'en' ? (t.definitionEn || t.definition) : t.definition;
+        const leadCh = PILLAR_LEAD_CH[t.pillar] || 'ch01';
         return `
           <tr>
             <td><strong>${esc(t.term)}</strong>${abbrPart}</td>
             <td>${esc(t.zh)}</td>
-            <td><span class="badge badge-core">${esc(t.pillar)}</span></td>
+            <td><a href="#${esc(leadCh)}" class="badge badge-core" data-gloss-pillar-ch="${esc(leadCh)}" title="${esc(PILLAR_NAMES[lang][t.pillar] || t.pillar)}">${esc(t.pillar)}</a></td>
             <td><span class="badge ${tierCls}">${esc(t.tier)}</span></td>
             <td>
               <div class="gloss-def-cell">
@@ -693,7 +733,7 @@
 
     function navigate(route, meta) {
       if (route === 'toolchain' && meta && meta.tab && global.IcToolchain) {
-        global.IcToolchain.selectTab(meta.tab);
+        global.IcToolchain.selectTab(meta.tab, true);
       }
       if (route === 'calculators' && meta && meta.calcTab && global.IcCalculators && typeof global.IcCalculators.selectTab === 'function') {
         global.IcCalculators.selectTab(meta.calcTab);
@@ -752,7 +792,13 @@
       if (viewKey === 'home' && global.IcHomeView) {
         global.IcHomeView.render(views.home, data, lang, readSet, {
           onOpenChapter: (chId) => navigate(chId),
-          onOpenRoute: (r, tab) => navigate(r, tab ? { tab } : null),
+          onOpenRoute: (r, tab) => {
+            if (r === 'calculators') {
+              navigate(r, tab ? { calcTab: tab } : null);
+            } else {
+              navigate(r, tab ? { tab } : null);
+            }
+          },
         });
       } else if (viewKey === 'figures' && global.IcStageFigures) {
         global.IcStageFigures.renderFullGallery(
@@ -774,7 +820,8 @@
         global.IcCalculators.mountCalculators(
           document.getElementById('calc-tabs'),
           document.getElementById('calc-panel'),
-          lang
+          lang,
+          (chId) => navigate(chId)
         );
       } else if (viewKey === 'glossary') {
         renderGlossaryView();
@@ -783,6 +830,7 @@
 
       if (global.innerWidth < 1024) {
         appShell.classList.remove('is-drawer-open');
+        sidebarBtn.setAttribute('aria-expanded', 'false');
       }
       global.scrollTo({ top: 0, behavior: 'auto' });
       progressBar.style.width = '0%';
@@ -791,12 +839,20 @@
     // Wire Global Controls
     sidebarBtn.addEventListener('click', () => {
       if (global.innerWidth < 1024) {
-        appShell.classList.toggle('is-drawer-open');
+        const opened = appShell.classList.toggle('is-drawer-open');
+        sidebarBtn.setAttribute('aria-expanded', String(opened));
       } else {
         const collapsed = appShell.classList.toggle('is-sidebar-collapsed');
         sidebarBtn.setAttribute('aria-expanded', String(!collapsed));
       }
     });
+
+    if (sidebarBackdrop) {
+      sidebarBackdrop.addEventListener('click', () => {
+        appShell.classList.remove('is-drawer-open');
+        sidebarBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
 
     document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -860,7 +916,9 @@
 
     // Keyboard chapter navigation '[' / ']' and reading progress scroll bar
     document.addEventListener('keydown', (ev) => {
-      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+      if (document.querySelector('dialog[open]')) return;
       if (currentRoute.startsWith('ch')) {
         const idx = chapters.findIndex((c) => c.id === currentRoute);
         if (ev.key === '[' && idx > 0) navigate(chapters[idx - 1].id);

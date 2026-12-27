@@ -28,13 +28,13 @@
     { id: 'sg-10', phase: 'phys', ch: 'ch15', tool: 'Fusion Compiler / Innovus', zh: 'P&R 繞線零 Open / Short，Antenna Ratio 與 Double-Via 覆蓋達標', en: 'Post-Route Zero Opens/Shorts, Antenna Clean & Redundant Via Rate Met' },
     { id: 'sg-11', phase: 'phys', ch: 'ch16', tool: 'Siemens Calibre DRC', zh: 'Foundry Golden Calibre DRC / DFM / Metal Density 規則簽核通過', en: 'Foundry Golden Calibre DRC / DFM / CMP Metal Density Signoff Clean' },
     { id: 'sg-12', phase: 'phys', ch: 'ch16', tool: 'Siemens Calibre LVS', zh: 'Calibre LVS 網表與佈局 100% 匹配（含 ERC 與 Soft-Connect 檢查）', en: 'Calibre LVS Schematic-vs-Layout 100% Match (ERC & Soft-Connect Clean)' },
-    { id: 'sg-13', phase: 'phys', ch: 'ch17', tool: 'RedHawk-SC / Voltus', zh: '靜態與動態 IR Drop 低於簽核上限（典型 <3–5% VDD）且 EM 零違規', en: 'Static & Dynamic IR Drop Within Budget (<3-5% VDD) & Zero EM Violations' },
-    { id: 'sg-14', phase: 'phys', ch: 'ch18', tool: 'Conformal LEC (Post-ECO)', zh: 'Post-Route / Metal-Only ECO 變更完成 Gate-to-Gate LEC 與 STA 重簽', en: 'Post-Route / Metal-Only ECO Verified by Gate-to-Gate LEC & STA Re-Signoff' },
+    { id: 'sg-13', phase: 'phys', ch: 'ch16', tool: 'RedHawk-SC / Voltus', zh: '靜態與動態 IR Drop 低於簽核上限（典型 <3–5% VDD）且 EM 零違規', en: 'Static & Dynamic IR Drop Within Budget (<3-5% VDD) & Zero EM Violations' },
+    { id: 'sg-14', phase: 'phys', ch: 'ch15', tool: 'Conformal LEC (Post-ECO)', zh: 'Post-Route / Metal-Only ECO 變更完成 Gate-to-Gate LEC 與 STA 重簽', en: 'Post-Route / Metal-Only ECO Verified by Gate-to-Gate LEC & STA Re-Signoff' },
     // Analog, Memory, Packaging & Test
-    { id: 'sg-15', phase: 'pkg', ch: 'ch20', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT + Monte Carlo Corners' },
-    { id: 'sg-16', phase: 'pkg', ch: 'ch21', tool: 'Calibre / SRAM Compiler', zh: 'SRAM 陣列 MBIST 修復（BIRA）與 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST/BIRA Redundancy & Read/Write Corner Margins Verified' },
-    { id: 'sg-17', phase: 'pkg', ch: 'ch23', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號完整性、Die-to-Die Skew 與電熱翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew & Electro-Thermal Signoff Clean' },
-    { id: 'sg-18', phase: 'pkg', ch: 'ch24', tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors Delivered' },
+    { id: 'sg-15', phase: 'pkg', ch: 'ch17', tool: 'Virtuoso + Spectre X', zh: '類比／混合訊號關鍵 IP 完成 PVT + Monte Carlo（±3σ/6σ）變異驗證', en: 'Analog/AMS Critical IPs Verified Across PVT + Monte Carlo Corners' },
+    { id: 'sg-16', phase: 'pkg', ch: 'ch20', tool: 'Calibre / SRAM Compiler', zh: 'SRAM 陣列 MBIST 修復（BIRA）與 Read/Write Margin 角落檢查通過', en: 'SRAM Arrays MBIST/BIRA Redundancy & Read/Write Corner Margins Verified' },
+    { id: 'sg-17', phase: 'pkg', ch: 'ch21', tool: '3DIC Compiler / RedHawk-SC ET', zh: '封裝／2.5D CoWoS 訊號完整性、Die-to-Die Skew 與電熱翹曲簽核完成', en: 'Package / 2.5D CoWoS SI/PI, Die-to-Die Skew & Electro-Thermal Signoff Clean' },
+    { id: 'sg-18', phase: 'pkg', ch: 'ch22', tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors Delivered' },
   ];
 
   const I18N = {
@@ -198,8 +198,17 @@
     return SIGNOFF_GATES.length;
   }
 
+  /**
+   * Returns a shallow copy of all signoff gate definitions for QA validation.
+   * @return {!Array<!Object>} Signoff gates array.
+   */
+  function listGates() {
+    return SIGNOFF_GATES.map((g) => ({ id: g.id, phase: g.phase, ch: g.ch, tool: g.tool }));
+  }
+
   global.IcSignoffChecklist = {
     mount: mount,
     getGateCount: getGateCount,
+    listGates: listGates,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

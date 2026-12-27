@@ -683,7 +683,7 @@
       <!-- Forwarding MUX (3:1 Trapezoid) -->
       <polygon points="314,76 344,84 344,122 314,130" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <text x="329" y="101" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.green}">FWD</text>
-      <text x="329" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="${PALETTE.text}">MUX</text>
+      <text x="329" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.text}">MUX</text>
       ${arrowRight(344, 360, 103, PALETTE.green)}
 
       <!-- Stage 3: EX -->
@@ -716,13 +716,13 @@
 
       <!-- Hazard Detection Stall Arrows (Upward to IF, IF/ID, ID/EX) -->
       ${arrowUp(67, 158, 131, PALETTE.copper, '3 2')}
-      <text x="86" y="148" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="${PALETTE.copper}">PC_Hold</text>
+      <text x="86" y="148" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">PC_Hold</text>
 
       ${arrowUp(139, 158, 133, PALETTE.copper, '3 2')}
-      <text x="158" y="148" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="${PALETTE.copper}">Stall</text>
+      <text x="158" y="148" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">Stall</text>
 
       ${arrowUp(287, 158, 133, PALETTE.copper, '3 2')}
-      <text x="275" y="148" text-anchor="end" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="${PALETTE.copper}">NOP</text>
+      <text x="275" y="148" text-anchor="end" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">NOP</text>
 
       <!-- Hazard Detection & Stall Unit -->
       <rect x="18" y="158" width="322" height="56" rx="7" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1.5"/>
@@ -733,13 +733,13 @@
       <!-- Forwarding Control Unit Arrows -->
       <path d="M376 178 H329 V132" fill="none" stroke="${PALETTE.green}" stroke-width="1.5" stroke-dasharray="3 2"/>
       <polygon points="325.5,134 329,127 332.5,134" fill="${PALETTE.green}"/>
-      <text x="355" y="148" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="${PALETTE.green}">FwdA/B</text>
+      <text x="355" y="148" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.green}">FwdA/B</text>
 
       ${arrowDown(481, 132, 158, PALETTE.blue, '3 2')}
-      <text x="488" y="148" font-family="${FONT_MONO}" font-size="7.6" fill="${PALETTE.blue}">EX/MEM.rd</text>
+      <text x="488" y="148" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.blue}">EX/MEM.rd</text>
 
       ${arrowDown(629, 132, 158, PALETTE.blue, '3 2')}
-      <text x="636" y="148" font-family="${FONT_MONO}" font-size="7.6" fill="${PALETTE.blue}">MEM/WB.rd</text>
+      <text x="636" y="148" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.blue}">MEM/WB.rd</text>
 
       <!-- Forwarding Control Unit -->
       <rect x="376" y="158" width="384" height="56" rx="7" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
@@ -797,7 +797,7 @@
       <path d="M512 73 Q520 63 528 73 T544 73 T560 71 L584 71" fill="none" stroke="${PALETTE.copper}" stroke-width="1.5"/>
       <rect x="504" y="88" width="104" height="24" rx="4" fill="${PALETTE.canvas}" stroke="${PALETTE.copper}" stroke-width="0.9"/>
       <text x="556" y="99" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'Metastability', '亞穩態收斂視窗')}</text>
-      <text x="556" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">MTBF Resolution</text>
+      <text x="556" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">MTBF Resolution</text>
 
       <!-- Sync FF2 (CLK_B) -->
       <rect x="616" y="58" width="84" height="50" rx="5" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.6"/>
@@ -1033,7 +1033,7 @@
 
       <rect x="22" y="102" width="114" height="62" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
       <text x="79" y="121" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Virtual Seq', '虛擬序列器')}</text>
-      <text x="79" y="136" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.text}">v_sequencer</text>
+      <text x="79" y="136" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.text}">v_sequencer</text>
       <text x="79" y="151" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.2" fill="${PALETTE.muted}">${t(isEn, 'CRV Sequences', '約束隨機序列')}</text>
 
       <!-- Route Virtual Sequencer -> Agent Sequencer -->
@@ -1046,17 +1046,17 @@
 
       <rect x="162" y="60" width="82" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
       <text x="203" y="78" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">Sequencer</text>
-      <text x="203" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">seq_item</text>
+      <text x="203" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">seq_item</text>
 
       ${arrowRight(244, 256, 81, PALETTE.blue)}
 
       <rect x="256" y="60" width="82" height="42" rx="5" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.3"/>
       <text x="297" y="78" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.8" font-weight="700" fill="${PALETTE.blue}">Driver</text>
-      <text x="297" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">TLM -&gt; Pin</text>
+      <text x="297" y="92" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">TLM -&gt; Pin</text>
 
       <rect x="162" y="114" width="176" height="42" rx="5" fill="${PALETTE.greenSoft}" stroke="${PALETTE.green}" stroke-width="1.3"/>
       <text x="250" y="131" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="${PALETTE.green}">Monitor</text>
-      <text x="250" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">${t(isEn, 'Pin -> TLM Analysis Port', '訊號取樣 -> 分析埠廣播')}</text>
+      <text x="250" y="146" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">${t(isEn, 'Pin -> TLM Analysis Port', '訊號取樣 -> 分析埠廣播')}</text>
 
       <!-- Driver -> Virtual Interface & Virtual Interface -> Monitor -->
       ${arrowRight(338, 364, 81, PALETTE.blue)}
@@ -1066,7 +1066,7 @@
       <rect x="364" y="60" width="80" height="86" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.muted}" stroke-width="1.5"/>
       <text x="404" y="88" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">Virtual</text>
       <text x="404" y="102" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.6" font-weight="700" fill="${PALETTE.text}">Interface</text>
-      <text x="404" y="120" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="${PALETTE.muted}">SVA / ClkBlk</text>
+      <text x="404" y="120" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">SVA / ClkBlk</text>
 
       <!-- Virtual Interface <-> DUT -->
       ${arrowRight(444, 462, 90, PALETTE.copper)}
@@ -1083,7 +1083,7 @@
       <polygon points="555,63.5 562,67 555,70.5" fill="${PALETTE.green}"/>
       <path d="M553 138 H557" fill="none" stroke="${PALETTE.green}" stroke-width="1.5"/>
       <polygon points="555,134.5 562,138 555,141.5" fill="${PALETTE.green}"/>
-      <text x="448" y="160" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="${PALETTE.green}">TLM uvm_analysis_port</text>
+      <text x="448" y="160" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.green}">TLM uvm_analysis_port</text>
 
       <!-- Col 5: Reference Model + Scoreboard -->
       <rect x="562" y="42" width="194" height="50" rx="6" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1.4"/>
@@ -1223,13 +1223,13 @@
         `<rect x="${x}" y="54" width="76" height="62" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.6"/>`,
         // Internal 2:1 MUX trapezoid
         `<polygon points="${x + 6},64 ${x + 22},69 ${x + 22},99 ${x + 6},104" fill="${PALETTE.blueSoft}" stroke="${PALETTE.blue}" stroke-width="1"/>`,
-        `<text x="${x + 13}" y="87" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.2" font-weight="700" fill="${PALETTE.blue}">M</text>`,
+        `<text x="${x + 13}" y="87" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="${PALETTE.blue}">M</text>`,
         // Internal FF box
         `<rect x="${x + 30}" y="66" width="38" height="36" rx="3" fill="${PALETTE.subtle}" stroke="${PALETTE.text}" stroke-width="1.1"/>`,
         `<text x="${x + 49}" y="82" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="${PALETTE.text}">${esc(name)}</text>`,
-        `<text x="${x + 49}" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="${PALETTE.muted}">D/Q</text>`,
+        `<text x="${x + 49}" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.muted}">D/Q</text>`,
         `<line x1="${x + 22}" y1="84" x2="${x + 30}" y2="84" stroke="${PALETTE.text}" stroke-width="1.2"/>`,
-        `<text x="${x + 38}" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="${PALETTE.copper}">SE</text>`,
+        `<text x="${x + 38}" y="112" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="${PALETTE.copper}">SE</text>`,
       ].join('\n');
     }
 

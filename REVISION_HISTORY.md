@@ -1,5 +1,28 @@
 # 修訂歷史（Revision History）
 
+## v2.8.0 · 2026-12-27 · 第一輪蜂群全站對齊與閉環優化（EDA 語法重排、跨頁導覽閉環、168 筆全域搜尋、黃光主題與 QA 門禁強化）
+
+- **修改原因與內容**：
+  1. **EDA 語法範本全面對齊（`js/eda-snippets.js`）**：修正 `ch17`–`ch24` 偏移錯位，將差動對 SPICE（`ch17`）、SerDes/PLL Verilog-AMS（`ch19`）、6T SRAM SNM（`ch20`）、2.5D/3D-IC CoWoS IEEE 1838（`ch21`）與 IEEE 1450 STIL（`ch22`）歸位，並新增 `ch18` Brokaw Bandgap 溫漂 SPICE、`ch23` 矽後驗證 Shmoo 掃描腳本與 `ch24` AI-EDA 多目標 PPA 最佳化腳本（維持 24/24 全章雙語覆蓋、EN 零漢字）。
+  2. **修復全站跨視圖導覽與互動缺陷（`js/signoff-checklist.js`、`js/app.js`、`js/home-view.js`、`index.html`）**：
+     - 修正 Tape-Out 簽核表 `sg-13`–`sg-18` 章節連結偏移（對應 `ch16`、`ch15`、`ch17`、`ch20`、`ch21`、`ch22`）。
+     - 修正章節頁 `CH_CALC_MAP`、`btn-ch-figures` 直達對應階段圖卡片（`stage-fig-card-st01..10`）與首頁三大領域計算器連結之 `calcTab` 參數傳遞。
+     - 補回首頁 3 軌角色導向快速入口（`ROLE_ENTRIES`）；側邊欄新增三大領域群組標籤（`.sidebar-domain-label`）；章節頁新增同支柱章節切換列（`.chapter-sibling-bar`）；術語表支柱徽章改為可點擊跳轉至該支柱首章。
+     - 修復 `<dialog>` 開啟時 `[`/`]` 快捷鍵誤觸、`navigate('toolchain')` 重複渲染、移除無效 `#btn-diagram-zoom` 綁定，並補上行動版 `.sidebar-backdrop` 遮罩與 `aria-expanded` 同步。
+  3. **工具鏈、計算器與全域搜尋閉環（`advanced-node-checks.json`、`js/toolchain.js`、`js/calculators.js`、`js/search-palette.js`）**：
+     - 為 6 項先進製程門禁補齊 `chapters` 關聯並渲染可點擊章節跳轉標籤。
+     - 為 5 款工程計算器加上對應理論章節跳轉列（`.calc-related-chapters`）、物理輸入下限／上限防呆（保留負 `tSkew`）與 CSS 變數主題相容色。
+     - `Ctrl+K` 全域搜尋擴充至 **168 筆**（納入 5 款工程計算器與 18 項 Tape-Out 簽核表，新增「計算器與簽核」分類篩選）。
+  4. **主題一致性、SVG 可讀性與 QA 門禁強化（`css/*.css`、`js/svg-*.js`、`scripts/build-hub-data.mjs`、`scripts/verify-visual-qa.mjs`）**：
+     - 統一版本號至 `2.8.0` 並重建 `data/hub-data.json` 與 `js/hub-data-bundle.js`。
+     - 清除未定義 CSS 變數、統一亮色／黃光語法高亮與圖表協調濾鏡，並將章節 SVG 最小字級提升至 `>= 8.0`。
+     - 強化 `verify-visual-qa.mjs`：全量掃描 `js/*.js` 零表情符號、檢查 `css/*.css` 零未定義變數、SVG 字級 `>= 8.0`、簽核表／先進製程章節 ID 合法性與版本一致性。
+- **實際驗證結果**：
+  - `node ic-design-knowledge-hub/scripts/build-hub-data.mjs` 重建通過（v2.8.0）。
+  - 修改之全部 JS 模組通過 `node --check`；待 `@qa-auditor` 執行 Phase 3 完整 QA 與實機驗證。
+- **已知限制**：
+  - 本機變更尚未提交或推送至遠端（待統整與使用者確認）。
+
 ## v2.7.0 · 2026-12-27 · 三路專家蜂群優化：12 篇實務矽除錯案例、先進製程目標節點篩選器、162 筆搜尋與 SVG 排版精修
 
 - **修改原因與內容**：

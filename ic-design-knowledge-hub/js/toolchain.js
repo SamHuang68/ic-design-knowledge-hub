@@ -906,6 +906,10 @@
             `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`
           ).join(' · ');
 
+          const chChips = (ck.chapters || []).map((ch) =>
+            `<button type="button" class="tc-ch-chip" data-tc-jump="${esc(ch)}">${esc(ch.toUpperCase())}</button>`
+          ).join('');
+
           return `
             <article class="tc-card tc-adv-card" id="tc-card-${esc(ck.id)}">
               <div class="tc-card-head">
@@ -916,6 +920,7 @@
                   </div>
                   <h4>${esc(ck.order)}. ${esc(title)}</h4>
                 </div>
+                ${chChips ? `<div class="tc-chapters">${chChips}</div>` : ''}
               </div>
 
               <div class="tc-tools-row">
@@ -1079,11 +1084,12 @@
   /**
    * Programmatically activates a toolchain tab (used by Flow Map clicks).
    * @param {string} tabId Target tab ('frontend' | 'backend' | 'advanced').
+   * @param {boolean=} silent Skip immediate re-render when route render follows.
    */
-  function selectTab(tabId) {
+  function selectTab(tabId, silent) {
     if (tabId === 'frontend' || tabId === 'backend' || tabId === 'advanced') {
       activeTab = tabId;
-      if (typeof rerenderFn === 'function') {
+      if (!silent && typeof rerenderFn === 'function') {
         rerenderFn();
       }
     }

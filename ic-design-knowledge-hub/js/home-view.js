@@ -12,7 +12,7 @@
   /** @const {!Object<string, !Object<string, string>>} */
   const COPY = {
     zh: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.7.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.8.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
@@ -41,7 +41,7 @@
       rolesTitle: '依工程師角色快速切入',
     },
     en: {
-      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.7.0',
+      heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS · v2.8.0',
       heroTitle: 'IC Design Knowledge Hub',
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
@@ -485,7 +485,7 @@
         links: [
           { label: isEn ? 'Front-End EDA Stack' : '前端 EDA 工具鏈', route: 'toolchain', subtab: 'frontend' },
           { label: isEn ? 'Stage Figures 01–05' : '前端階段圖 01–05', route: 'figures' },
-          { label: isEn ? 'CMOS Power Calc' : 'CMOS 功耗計算器', route: 'calculators' },
+          { label: isEn ? 'CMOS Power Calc' : 'CMOS 功耗計算器', route: 'calculators', subtab: 'power' },
         ],
       },
       {
@@ -527,7 +527,7 @@
         links: [
           { label: isEn ? 'Back-End EDA Stack' : '後端 EDA 工具鏈', route: 'toolchain', subtab: 'backend' },
           { label: isEn ? 'Advanced-Node Gates' : '先進製程 6 門禁', route: 'toolchain', subtab: 'advanced' },
-          { label: isEn ? 'STA / RC Calculators' : 'STA / RC 計算器', route: 'calculators' },
+          { label: isEn ? 'STA / RC Calculators' : 'STA / RC 計算器', route: 'calculators', subtab: 'sta' },
         ],
       },
       {
@@ -543,7 +543,7 @@
         cols: 2,
         links: [
           { label: isEn ? 'Analog & 3D-IC Tools' : '類比與封裝工具', route: 'toolchain', subtab: 'backend' },
-          { label: isEn ? 'ADC / Yield Calculators' : 'ADC / 良率計算器', route: 'calculators' },
+          { label: isEn ? 'ADC / Yield Calculators' : 'ADC / 良率計算器', route: 'calculators', subtab: 'adc' },
           { label: isEn ? '72 Bilingual Terms' : '72 筆雙語術語表', route: 'glossary' },
         ],
       },
@@ -605,6 +605,45 @@
         <div class="domains-stack">
           ${domainSectionsHtml}
         </div>
+      </section>
+    `;
+  }
+
+  /**
+   * Renders the compact 3-Track Role-Based Engineering Entry Strip.
+   * @param {!Object<string, string>} copy Localized UI strings.
+   * @param {string} lang Active language ('zh'|'en').
+   * @return {string} Role-entry strip HTML.
+   */
+  function renderRoleEntryStrip(copy, lang) {
+    const isEn = lang === 'en';
+    const cards = ROLE_ENTRIES.map((role) => {
+      const title = isEn ? role.titleEn : role.titleZh;
+      const desc = isEn ? role.descEn : role.descZh;
+      const chips = role.chapters.map((chId) => (
+        `<button type="button" class="tc-ch-chip" data-home-open-ch="${esc(chId)}">${esc(chId.toUpperCase())}</button>`
+      )).join('');
+      return `
+        <article class="role-entry-card" style="--role-accent:${esc(role.accent)};">
+          <div class="role-entry-head">
+            <span class="badge badge-core">${esc(role.tag)}</span>
+            <h3 class="role-entry-title">${esc(title)}</h3>
+          </div>
+          <p class="role-entry-desc">${esc(desc)}</p>
+          <div class="role-entry-chips">${chips}</div>
+        </article>
+      `;
+    }).join('');
+
+    return `
+      <section class="role-entry-section" aria-labelledby="home-roles-title">
+        <div class="section-header compact-header">
+          <div>
+            <span class="eyebrow">${esc(copy.rolesEyebrow)}</span>
+            <h2 id="home-roles-title" class="section-title">${esc(copy.rolesTitle)}</h2>
+          </div>
+        </div>
+        <div class="role-entry-strip">${cards}</div>
       </section>
     `;
   }
@@ -688,6 +727,7 @@
         ${renderHeroBand(copy, counts)}
         ${renderAtlasBand(copy, readCount, chapters.length || 24)}
         ${renderDomainGroupsBand(copy, chapters, safeLang, safeReadSet)}
+        ${renderRoleEntryStrip(copy, safeLang)}
         ${stageSectionHead}
         ${signoffMountHtml}
       </div>

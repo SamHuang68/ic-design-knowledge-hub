@@ -1476,9 +1476,9 @@
   gap: 6px;
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid var(--ds-line, #cbd5e1);
-  background: var(--ds-surface, #ffffff);
-  color: var(--ds-slate, #334155);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -1486,23 +1486,23 @@
 }
 
 .stage-pill-btn:hover {
-  border-color: var(--ds-silicon, #075985);
-  color: var(--ds-silicon, #075985);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .stage-pill-btn[aria-selected="true"] {
-  background: var(--ds-silicon, #075985);
-  border-color: var(--ds-silicon, #075985);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
   color: #ffffff;
 }
 
 .stage-fig-card {
-  background: var(--ds-surface, #ffffff);
-  border: 1px solid var(--ds-line-subtle, #e2e8f0);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   padding: 20px 22px;
   margin-bottom: 18px;
-  box-shadow: var(--ds-shadow-sm, 0 1px 3px rgba(15, 23, 42, 0.05));
+  box-shadow: var(--shadow-sm);
 }
 
 .stage-fig-head {
@@ -1517,13 +1517,13 @@
 .stage-fig-head h3 {
   margin: 4px 0 2px;
   font-size: 18px;
-  color: var(--ds-ink, #0f172a);
+  color: var(--text-primary);
 }
 
 .stage-fig-sub {
   margin: 0;
   font-size: 13.5px;
-  color: var(--ds-muted, #475569);
+  color: var(--text-muted);
 }
 
 .stage-fig-io {
@@ -1531,8 +1531,8 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  background: var(--ds-surface-2, #f4f7fa);
-  border: 1px solid var(--ds-line-subtle, #e2e8f0);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
   padding: 10px 14px;
   margin-bottom: 14px;
@@ -1541,22 +1541,22 @@
 
 .stage-io-cell strong {
   display: block;
-  font-family: var(--ds-font-mono, Consolas, monospace);
+  font-family: var(--font-mono);
   font-size: 10.5px;
-  color: var(--ds-silicon, #075985);
+  color: var(--accent-primary);
   text-transform: uppercase;
   margin-bottom: 2px;
 }
 
 .stage-io-arrow {
-  font-family: var(--ds-font-mono, Consolas, monospace);
+  font-family: var(--font-mono);
   font-weight: 700;
-  color: var(--ds-muted, #475569);
+  color: var(--text-muted);
 }
 
 .stage-fig-canvas {
-  background: var(--ds-bg, #f8fafc);
-  border: 1px solid var(--ds-line-subtle, #e2e8f0);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   padding: 14px;
   overflow-x: auto;
@@ -1581,8 +1581,8 @@
 
 /* Practical Industry Syntax Snippet Card (v2.2.0) */
 .snippet-card {
-  background: var(--ds-surface, #ffffff);
-  border: 1px solid var(--ds-line, #cbd5e1);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -1594,17 +1594,17 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 16px;
-  background: var(--ds-surface-2, #f4f7fa);
-  border-bottom: 1px solid var(--ds-line-subtle, #e2e8f0);
+  background: var(--bg-surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: 13.5px;
 }
 
 .snippet-code {
   margin: 0;
   padding: 14px 16px;
-  background: var(--ds-surface, #ffffff);
-  color: var(--ds-ink, #0f172a);
-  font-family: var(--ds-font-mono, Consolas, monospace);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 1.55;
   overflow-x: auto;
@@ -1615,8 +1615,8 @@
   margin: 0;
   padding: 8px 16px 12px;
   font-size: 12.5px;
-  color: var(--ds-muted, #475569);
-  border-top: 1px solid var(--ds-line-subtle, #e2e8f0);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
 }
 
 /* Interactive SVG Diagram Zoom & Pan Inspector (v2.3.0) */
@@ -1754,8 +1754,8 @@ dialog.svg-inspector-modal::backdrop {
   justify-content: center;
   padding: 20px;
   background:
-    radial-gradient(circle, rgba(15, 76, 129, 0.08) 1px, transparent 1px),
-    var(--bg-canvas, #f8fafc);
+    radial-gradient(circle, var(--ring-stroke) 1px, transparent 1px),
+    var(--bg-canvas);
   background-size: 18px 18px;
   cursor: grab;
   user-select: none;
@@ -1804,10 +1804,10 @@ dialog.svg-inspector-modal::backdrop {
   border-right: 1px solid var(--border-subtle, #d8e0ea);
   padding-right: 8px;
 }
-.snippet-code .tok-comment { color: #526071; font-style: italic; }
-.snippet-code .tok-string { color: #165b3e; }
-.snippet-code .tok-keyword { color: #0f4c81; font-weight: 600; }
-.snippet-code .tok-number { color: #9a4a1c; }
+.snippet-code .tok-comment { color: var(--tok-comment); font-style: italic; }
+.snippet-code .tok-string { color: var(--tok-string); }
+.snippet-code .tok-keyword { color: var(--tok-keyword); font-weight: 600; }
+.snippet-code .tok-number { color: var(--tok-number); }
 
 /* v2.4.0 Tape-Out Signoff Checklist (R05) */
 .home-signoff-section {
@@ -1835,7 +1835,7 @@ dialog.svg-inspector-modal::backdrop {
 }
 .sg-progress-fill {
   height: 100%;
-  background: var(--accent-emerald, #165b3e);
+  background: var(--accent-pass);
   transition: width 200ms ease;
 }
 .sg-grid {
@@ -1848,21 +1848,21 @@ dialog.svg-inspector-modal::backdrop {
   align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--border-subtle, #d8e0ea);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease;
 }
 .sg-item.is-checked {
-  background: var(--accent-emerald-soft, #e6f4ec);
-  border-color: rgba(22, 91, 62, 0.35);
+  background: var(--accent-pass-soft);
+  border-color: var(--accent-pass-border);
 }
 .sg-checkbox {
   margin-top: 3px;
   width: 16px;
   height: 16px;
-  accent-color: #165b3e;
+  accent-color: var(--accent-pass);
   flex: 0 0 auto;
 }
 .sg-body {

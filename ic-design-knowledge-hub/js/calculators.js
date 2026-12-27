@@ -58,19 +58,20 @@
   const CALCULATORS = [
     {
       id: 'sta',
+      relatedChapters: ['ch13', 'ch14'],
       name: { zh: 'STA Setup / Hold Slack', en: 'STA Setup / Hold Slack' },
       desc: {
         zh: '計算同步正反器路徑的 Setup Slack 與 Hold Slack，判斷是否達成時序收斂（Timing Closure）。',
         en: 'Compute synchronous register-to-register Setup and Hold slack to evaluate timing closure and F_max.',
       },
       fields: [
-        { key: 'tClk', label: { zh: '時脈週期 T_clk (ns)', en: 'Clock Period T_clk (ns)' }, value: 1.0, step: 0.05 },
-        { key: 'tCq', label: { zh: 'Launch FF T_cq (ns)', en: 'Launch FF T_cq (ns)' }, value: 0.12, step: 0.01 },
-        { key: 'tComb', label: { zh: '組合邏輯延遲 T_comb (ns)', en: 'Combinational Delay T_comb (ns)' }, value: 0.65, step: 0.02 },
-        { key: 'tSetup', label: { zh: 'Capture FF T_setup (ns)', en: 'Capture FF T_setup (ns)' }, value: 0.08, step: 0.01 },
-        { key: 'tHold', label: { zh: 'Capture FF T_hold (ns)', en: 'Capture FF T_hold (ns)' }, value: 0.05, step: 0.01 },
+        { key: 'tClk', label: { zh: '時脈週期 T_clk (ns)', en: 'Clock Period T_clk (ns)' }, value: 1.0, step: 0.05, min: 0.01 },
+        { key: 'tCq', label: { zh: 'Launch FF T_cq (ns)', en: 'Launch FF T_cq (ns)' }, value: 0.12, step: 0.01, min: 0 },
+        { key: 'tComb', label: { zh: '組合邏輯延遲 T_comb (ns)', en: 'Combinational Delay T_comb (ns)' }, value: 0.65, step: 0.02, min: 0 },
+        { key: 'tSetup', label: { zh: 'Capture FF T_setup (ns)', en: 'Capture FF T_setup (ns)' }, value: 0.08, step: 0.01, min: 0 },
+        { key: 'tHold', label: { zh: 'Capture FF T_hold (ns)', en: 'Capture FF T_hold (ns)' }, value: 0.05, step: 0.01, min: 0 },
         { key: 'tSkew', label: { zh: 'Clock Skew (Capture - Launch, ns)', en: 'Clock Skew (Capture - Launch, ns)' }, value: 0.03, step: 0.01 },
-        { key: 'tUncert', label: { zh: 'Clock Uncertainty / Jitter (ns)', en: 'Clock Uncertainty / Jitter (ns)' }, value: 0.05, step: 0.01 },
+        { key: 'tUncert', label: { zh: 'Clock Uncertainty / Jitter (ns)', en: 'Clock Uncertainty / Jitter (ns)' }, value: 0.05, step: 0.01, min: 0 },
       ],
       presets: [
         {
@@ -223,17 +224,18 @@
     },
     {
       id: 'power',
+      relatedChapters: ['ch02', 'ch08'],
       name: { zh: 'CMOS 動態與靜態功耗', en: 'CMOS Dynamic & Static Power' },
       desc: {
         zh: '依 P_dyn = α · C · V_DD² · f 與 P_stat = I_leak · V_DD 評估降壓（DVFS）與降活動度（Clock Gating）的節能效果。',
         en: 'Evaluate DVFS voltage scaling and clock-gating savings via P_dyn = α · C · V_DD² · f and P_stat = I_leak · V_DD.',
       },
       fields: [
-        { key: 'alpha', label: { zh: '切換活動因子 α (0–1)', en: 'Activity Factor α (0–1)' }, value: 0.25, step: 0.05 },
-        { key: 'capNf', label: { zh: '等效負載電容 C_total (nF)', en: 'Total Capacitance C_total (nF)' }, value: 12.0, step: 0.5 },
-        { key: 'vdd', label: { zh: '供電電壓 V_DD (V)', en: 'Supply Voltage V_DD (V)' }, value: 0.80, step: 0.05 },
-        { key: 'freqGhz', label: { zh: '操作頻率 f (GHz)', en: 'Clock Frequency f (GHz)' }, value: 2.0, step: 0.1 },
-        { key: 'ileakMa', label: { zh: '靜態漏電流 I_leak (mA)', en: 'Leakage Current I_leak (mA)' }, value: 180, step: 10 },
+        { key: 'alpha', label: { zh: '切換活動因子 α (0–1)', en: 'Activity Factor α (0–1)' }, value: 0.25, step: 0.05, min: 0, max: 1 },
+        { key: 'capNf', label: { zh: '等效負載電容 C_total (nF)', en: 'Total Capacitance C_total (nF)' }, value: 12.0, step: 0.5, min: 0 },
+        { key: 'vdd', label: { zh: '供電電壓 V_DD (V)', en: 'Supply Voltage V_DD (V)' }, value: 0.80, step: 0.05, min: 0.1 },
+        { key: 'freqGhz', label: { zh: '操作頻率 f (GHz)', en: 'Clock Frequency f (GHz)' }, value: 2.0, step: 0.1, min: 0 },
+        { key: 'ileakMa', label: { zh: '靜態漏電流 I_leak (mA)', en: 'Leakage Current I_leak (mA)' }, value: 180, step: 10, min: 0 },
       ],
       presets: [
         {
@@ -378,16 +380,17 @@
     },
     {
       id: 'rc',
+      relatedChapters: ['ch15', 'ch16'],
       name: { zh: 'RC 互連 Elmore 延遲', en: 'RC Interconnect Elmore Delay' },
       desc: {
         zh: '以分散式 RC 傳輸線模型估算金屬繞線延遲（t_50% ≈ 0.38 · r · c · L²），展現長度平方效應與 Repeater 分段效益。',
         en: 'Estimate distributed RC wire delay (t_50% ≈ 0.38 · r · c · L²) to visualize quadratic length scaling and repeater insertion.',
       },
       fields: [
-        { key: 'rPerMm', label: { zh: '單位長度電阻 r (Ω/mm)', en: 'Resistance per mm r (Ω/mm)' }, value: 800, step: 50 },
-        { key: 'cPerMm', label: { zh: '單位長度電容 c (fF/mm)', en: 'Capacitance per mm c (fF/mm)' }, value: 200, step: 10 },
-        { key: 'lengthMm', label: { zh: '互連線長度 L (mm)', en: 'Wire Length L (mm)' }, value: 2.0, step: 0.2 },
-        { key: 'segments', label: { zh: '均分 Repeater 段數 N (1=無)', en: 'Repeater Segments N (1=None)' }, value: 1, step: 1 },
+        { key: 'rPerMm', label: { zh: '單位長度電阻 r (Ω/mm)', en: 'Resistance per mm r (Ω/mm)' }, value: 800, step: 50, min: 0 },
+        { key: 'cPerMm', label: { zh: '單位長度電容 c (fF/mm)', en: 'Capacitance per mm c (fF/mm)' }, value: 200, step: 10, min: 0 },
+        { key: 'lengthMm', label: { zh: '互連線長度 L (mm)', en: 'Wire Length L (mm)' }, value: 2.0, step: 0.2, min: 0 },
+        { key: 'segments', label: { zh: '均分 Repeater 段數 N (1=無)', en: 'Repeater Segments N (1=None)' }, value: 1, step: 1, min: 1 },
       ],
       presets: [
         {
@@ -507,15 +510,16 @@
     },
     {
       id: 'adc',
+      relatedChapters: ['ch19', 'ch20'],
       name: { zh: 'ADC ENOB 與動態範圍', en: 'ADC ENOB & Dynamic Range' },
       desc: {
         zh: '依理想量化雜訊 SNR = 6.02N + 1.76 dB 與實測 SINAD 換算有效位元數（ENOB）及最小可解析電壓（LSB）。',
         en: 'Convert ideal quantization SNR = 6.02N + 1.76 dB and measured SINAD into Effective Number of Bits (ENOB) and 1 LSB voltage.',
       },
       fields: [
-        { key: 'bits', label: { zh: '標稱解析度 N (Bits)', en: 'Nominal Resolution N (Bits)' }, value: 12, step: 1 },
-        { key: 'sinad', label: { zh: '實測 SINAD (dB)', en: 'Measured SINAD (dB)' }, value: 66.8, step: 0.5 },
-        { key: 'vref', label: { zh: '滿刻度參考電壓 V_FS (V)', en: 'Full-Scale Reference V_FS (V)' }, value: 1.2, step: 0.1 },
+        { key: 'bits', label: { zh: '標稱解析度 N (Bits)', en: 'Nominal Resolution N (Bits)' }, value: 12, step: 1, min: 1, max: 32 },
+        { key: 'sinad', label: { zh: '實測 SINAD (dB)', en: 'Measured SINAD (dB)' }, value: 66.8, step: 0.5, min: 0 },
+        { key: 'vref', label: { zh: '滿刻度參考電壓 V_FS (V)', en: 'Full-Scale Reference V_FS (V)' }, value: 1.2, step: 0.1, min: 0.01 },
       ],
       presets: [
         {
@@ -641,15 +645,16 @@
     },
     {
       id: 'yield',
+      relatedChapters: ['ch21', 'ch22'],
       name: { zh: '晶圓良率與 GDPW 估算', en: 'Wafer Yield & GDPW' },
       desc: {
         zh: '以 300mm 晶圓估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，評估大型 SoC vs. Chiplet 成本效益。',
         en: 'Estimate Gross Die Per Wafer (GDPW) and Poisson die yield Y = exp(-D0 · A) to compare monolithic SoCs against chiplets.',
       },
       fields: [
-        { key: 'waferMm', label: { zh: '晶圓直徑 (mm，常用 300)', en: 'Wafer Diameter (mm, typ. 300)' }, value: 300, step: 50 },
-        { key: 'dieAreaMm2', label: { zh: '單顆晶粒面積 A (mm²)', en: 'Die Area A (mm²)' }, value: 120, step: 10 },
-        { key: 'd0', label: { zh: '缺陷密度 D0 (defects/cm²)', en: 'Defect Density D0 (defects/cm²)' }, value: 0.15, step: 0.02 },
+        { key: 'waferMm', label: { zh: '晶圓直徑 (mm，常用 300)', en: 'Wafer Diameter (mm, typ. 300)' }, value: 300, step: 50, min: 50 },
+        { key: 'dieAreaMm2', label: { zh: '單顆晶粒面積 A (mm²)', en: 'Die Area A (mm²)' }, value: 120, step: 10, min: 0.1 },
+        { key: 'd0', label: { zh: '缺陷密度 D0 (defects/cm²)', en: 'Defect Density D0 (defects/cm²)' }, value: 0.15, step: 0.02, min: 0 },
       ],
       presets: [
         {
@@ -773,9 +778,10 @@
    * @param {!HTMLElement} panelEl Active calculator panel container.
    * @param {string} lang Active language ('zh' | 'en').
    */
-  function mountCalculators(tabsEl, panelEl, lang) {
+  function mountCalculators(tabsEl, panelEl, lang, onJumpChapter) {
     const isEn = lang === 'en';
     const L = isEn ? 'en' : 'zh';
+    const jumpChapter = typeof onJumpChapter === 'function' ? onJumpChapter : null;
 
     function renderActive() {
       const calc = CALCULATORS.find((c) => c.id === activeId) || CALCULATORS[0];
@@ -791,7 +797,7 @@
       const presets = Array.isArray(calc.presets) ? calc.presets : [];
       const presetsMarkup = presets.length > 0 ? `
         <div class="calc-presets" role="group" aria-label="${isEn ? 'Engineering Preset Scenarios' : '工程預設情境'}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;">
-          <span class="calc-presets-label" style="font-size:12px;font-weight:700;color:#526071;letter-spacing:0.02em;margin-right:2px;">${isEn ? 'Engineering Presets:' : '工程情境預設：'}</span>
+          <span class="calc-presets-label" style="font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:0.02em;margin-right:2px;">${isEn ? 'Engineering Presets:' : '工程情境預設：'}</span>
           ${presets.map((p) => `
             <button type="button" class="filter-btn calc-preset-btn" data-preset-id="${p.id}" aria-pressed="false" style="padding:4px 11px;font-size:12px;">
               ${p.label[L]}
@@ -800,18 +806,33 @@
         </div>
       ` : '';
 
+      const relChapters = Array.isArray(calc.relatedChapters) ? calc.relatedChapters : [];
+      const relatedMarkup = relChapters.length > 0 ? `
+        <div class="calc-related-chapters">
+          <span class="calc-related-label">${isEn ? 'Related Chapters:' : '對應理論章節：'}</span>
+          ${relChapters.map((chId) => `
+            <button type="button" class="tc-ch-chip" data-calc-jump-ch="${chId}">${chId.toUpperCase()} &rarr;</button>
+          `).join('')}
+        </div>
+      ` : '';
+
       panelEl.innerHTML = `
-        <h3 style="margin:0 0 6px;font-size:18px;">${calc.name[L]}</h3>
-        <p style="margin:0 0 14px;font-size:14px;color:#334155;">${calc.desc[L]}</p>
+        <h3 style="margin:0 0 6px;font-size:18px;color:var(--text-primary);">${calc.name[L]}</h3>
+        <p style="margin:0 0 14px;font-size:14px;color:var(--text-secondary);">${calc.desc[L]}</p>
+        ${relatedMarkup}
         ${presetsMarkup}
         <div class="calc-grid">
           <div class="calc-inputs">
-            ${calc.fields.map((f) => `
+            ${calc.fields.map((f) => {
+              const minAttr = typeof f.min === 'number' ? ` min="${f.min}"` : '';
+              const maxAttr = typeof f.max === 'number' ? ` max="${f.max}"` : '';
+              return `
               <div class="calc-field">
                 <label for="calc-${calc.id}-${f.key}">${f.label[L]}</label>
-                <input id="calc-${calc.id}-${f.key}" type="number" step="${f.step}" value="${f.value}" data-key="${f.key}">
+                <input id="calc-${calc.id}-${f.key}" type="number" step="${f.step}"${minAttr}${maxAttr} value="${f.value}" data-key="${f.key}">
               </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
           <div class="calc-output-col">
             <div id="calc-chart-box" class="calc-chart-box"></div>
@@ -819,6 +840,15 @@
           </div>
         </div>
       `;
+
+      if (jumpChapter) {
+        panelEl.querySelectorAll('[data-calc-jump-ch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetCh = btn.getAttribute('data-calc-jump-ch');
+            if (targetCh) jumpChapter(targetCh);
+          });
+        });
+      }
 
       const chartBox = panelEl.querySelector('#calc-chart-box');
       const resultsBox = panelEl.querySelector('#calc-results-box');
@@ -871,8 +901,18 @@
 
       panelEl.querySelectorAll('input[data-key]').forEach((inp) => {
         inp.addEventListener('input', () => {
-          const num = parseFloat(inp.value);
-          values[inp.dataset.key] = Number.isFinite(num) ? num : 0;
+          const fieldDef = calc.fields.find((f) => f.key === inp.dataset.key);
+          let num = parseFloat(inp.value);
+          if (!Number.isFinite(num)) {
+            num = fieldDef && typeof fieldDef.min === 'number' ? fieldDef.min : 0;
+          }
+          if (fieldDef && typeof fieldDef.min === 'number' && num < fieldDef.min) {
+            num = fieldDef.min;
+          }
+          if (fieldDef && typeof fieldDef.max === 'number' && num > fieldDef.max) {
+            num = fieldDef.max;
+          }
+          values[inp.dataset.key] = num;
           syncPresetButtons(null);
           updateResults();
         });

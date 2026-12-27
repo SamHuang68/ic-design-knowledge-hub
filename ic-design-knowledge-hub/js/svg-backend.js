@@ -253,10 +253,10 @@
       <!-- Setup & Hold Window labels -->
       <rect x="520" y="46" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#9A4A1C" stroke-opacity="0.35" stroke-width="0.8"/>
       <text x="541" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#9A4A1C">T_su</text>
-      <text x="541" y="66" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#9A4A1C">${tSetup}</text>
+      <text x="541" y="66" text-anchor="middle" font-family="${FONT_SANS}" font-size="8" fill="#9A4A1C">${tSetup}</text>
       <rect x="572" y="46" width="42" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="#0F4C81" stroke-opacity="0.35" stroke-width="0.8"/>
       <text x="593" y="56" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.4" font-weight="700" fill="#0F4C81">T_hd</text>
-      <text x="593" y="66" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.6" fill="#0F4C81">${tHold}</text>
+      <text x="593" y="66" text-anchor="middle" font-family="${FONT_SANS}" font-size="8" fill="#0F4C81">${tHold}</text>
 
       <!-- Track 3: CLK_CAPTURE (shifted right by +32px skew: 212, 568) -->
       <polyline points="140,176 212,176 212,152 390,152 390,176 568,176 568,152 746,152 746,176 754,176"
@@ -570,7 +570,7 @@
 
       <!-- UP/DN arrow -->
       <line x1="408" y1="97" x2="432" y2="97" stroke="#526071" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
-      <text x="420" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">UP/DN</text>
+      <text x="420" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">UP/DN</text>
 
       <!-- Charge Pump -->
       <rect x="436" y="70" width="76" height="54" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
@@ -585,7 +585,7 @@
       <text x="576" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#526071">R-C Z(s)</text>
 
       <line x1="614" y1="97" x2="638" y2="97" stroke="#9A4A1C" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
-      <text x="626" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#9A4A1C">Vctrl</text>
+      <text x="626" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#9A4A1C">Vctrl</text>
 
       <!-- VCO -->
       <rect x="642" y="70" width="76" height="54" rx="6" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.5"/>
@@ -642,7 +642,7 @@
       <rect x="26" y="40" width="304" height="44" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
       <text x="178" y="56" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="#9A4A1C">${tBgr}</text>
       <text x="178" y="70" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="#0F172A">V_REF = V_BE (CTAT) + K*V_T (PTAT)</text>
-      <text x="178" y="80" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">0-TC ~ 1.20 V (Process &amp; Temp Invariant)</text>
+      <text x="178" y="80" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">0-TC ~ 1.20 V (Process &amp; Temp Invariant)</text>
 
       <!-- V_REF Arrow into Error Amp -->
       <path d="M84 84 V112" fill="none" stroke="#9A4A1C" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
@@ -664,18 +664,18 @@
       <!-- Pass FET Box -->
       <rect x="156" y="124" width="84" height="36" rx="5" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.4"/>
       <text x="198" y="139" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="#165B3E">Pass FET</text>
-      <text x="198" y="152" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">PMOS / V_IN</text>
+      <text x="198" y="152" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">PMOS / V_IN</text>
 
       <!-- Clean V_DD Output -->
       <line x1="240" y1="142" x2="274" y2="142" stroke="#165B3E" stroke-width="1.6" marker-end="url(#${p}-arr-green)"/>
       <rect x="276" y="127" width="48" height="30" rx="4" fill="#165B3E"/>
       <text x="300" y="140" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" font-weight="700" fill="#FFFFFF">V_DD</text>
-      <text x="300" y="151" text-anchor="middle" font-family="${FONT_SANS}" font-size="7" fill="#CBEBD9">${isEn ? 'Clean' : '穩壓'}</text>
+      <text x="300" y="151" text-anchor="middle" font-family="${FONT_SANS}" font-size="8" fill="#CBEBD9">${isEn ? 'Clean' : '穩壓'}</text>
 
       <!-- Resistor Feedback Divider R1/R2 -->
       <path d="M256 142 V173 H42 V152 H54" fill="none" stroke="#526071" stroke-width="1.2" marker-end="url(#${p}-arr-slate)"/>
       <rect x="122" y="165" width="94" height="14" rx="3" fill="#F6F8FA" stroke="#D8E0EA"/>
-      <text x="169" y="175" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="#526071">R1 / R2 FB + C_L</text>
+      <text x="169" y="175" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#526071">R1 / R2 FB + C_L</text>
 
       <!-- Left Footer Formula -->
       <rect x="26" y="188" width="304" height="20" rx="4" fill="#FFFFFF" stroke="#D8E0EA"/>
@@ -684,7 +684,7 @@
       <!-- Clean V_DD Bridge from LDO to PLL VCO -->
       <path d="M324 142 H346 V50 H674 V68" fill="none" stroke="#165B3E" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#${p}-arr-green)"/>
       <rect x="466" y="42" width="118" height="15" rx="3" fill="#E6F4EC" stroke="#165B3E" stroke-width="0.8"/>
-      <text x="525" y="52.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="#165B3E">${tClean} -&gt; VCO</text>
+      <text x="525" y="52.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#165B3E">${tClean} -&gt; VCO</text>
 
       <!-- Right Panel: Charge-Pump PLL Clocking -->
       <rect x="354" y="14" width="412" height="202" rx="8" fill="#FFFFFF" stroke="#D8E0EA"/>
@@ -697,28 +697,28 @@
       <!-- PFD -->
       <rect x="398" y="72" width="60" height="48" rx="6" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
       <text x="428" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="#0F4C81">PFD</text>
-      <text x="428" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">UP / DN</text>
+      <text x="428" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">UP / DN</text>
 
       <line x1="458" y1="96" x2="478" y2="96" stroke="#526071" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
 
       <!-- CP -->
       <rect x="482" y="72" width="60" height="48" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
       <text x="512" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="#9A4A1C">CP</text>
-      <text x="512" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">I_cp</text>
+      <text x="512" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">I_cp</text>
 
       <line x1="542" y1="96" x2="562" y2="96" stroke="#526071" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
 
       <!-- LPF -->
       <rect x="566" y="72" width="60" height="48" rx="6" fill="#F6F8FA" stroke="#526071" stroke-width="1.4"/>
       <text x="596" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="#0F172A">LPF</text>
-      <text x="596" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">V_ctrl</text>
+      <text x="596" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">V_ctrl</text>
 
       <line x1="626" y1="96" x2="646" y2="96" stroke="#9A4A1C" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
 
       <!-- VCO -->
       <rect x="650" y="72" width="64" height="48" rx="6" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.5"/>
       <text x="682" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="#165B3E">VCO</text>
-      <text x="682" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#526071">K_vco</text>
+      <text x="682" y="109" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">K_vco</text>
 
       <!-- F_out -->
       <line x1="714" y1="96" x2="754" y2="96" stroke="#165B3E" stroke-width="1.6" marker-end="url(#${p}-arr-green)"/>
@@ -729,9 +729,9 @@
       <path d="M728 96 V158 H618" fill="none" stroke="#165B3E" stroke-width="1.4" marker-end="url(#${p}-arr-green)"/>
       <rect x="514" y="140" width="100" height="36" rx="6" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
       <text x="564" y="156" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.8" font-weight="700" fill="#0F4C81">/N Divider</text>
-      <text x="564" y="169" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.8" fill="#526071">${tDivSub}</text>
+      <text x="564" y="169" text-anchor="middle" font-family="${FONT_SANS}" font-size="8" fill="#526071">${tDivSub}</text>
       <path d="M514 158 H428 V124" fill="none" stroke="#0F4C81" stroke-width="1.4" marker-end="url(#${p}-arr-blue)"/>
-      <text x="470" y="152" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#0F4C81">F_out / N</text>
+      <text x="470" y="152" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F4C81">F_out / N</text>
 
       <!-- Right Footer Formula -->
       <rect x="368" y="188" width="384" height="20" rx="4" fill="#F6F8FA" stroke="#D8E0EA"/>
@@ -778,7 +778,7 @@
       <rect x="306" y="42" width="164" height="52" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
       <text x="388" y="62" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="#9A4A1C">Quantizer / SAR</text>
       <text x="388" y="77" text-anchor="middle" font-family="${FONT_SANS}" font-size="8.5" fill="#526071">${isEn ? 'Comparator + Cap-DAC' : '比較器 + 電容陣列 DAC'}</text>
-      <text x="388" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#9A4A1C">Binary Search / Pipeline</text>
+      <text x="388" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#9A4A1C">Binary Search / Pipeline</text>
 
       <line x1="470" y1="68" x2="498" y2="68" stroke="#165B3E" stroke-width="1.5" marker-end="url(#${p}-arr-green)"/>
 
@@ -831,7 +831,7 @@
       <path d="M642 184 Q668 154 692 174 Q716 194 742 164" fill="none" stroke="#165B3E" stroke-width="1.4"/>
       <path d="M642 164 Q668 194 692 174 Q716 154 742 184" fill="none" stroke="#165B3E" stroke-width="1.4"/>
       <ellipse cx="692" cy="174" rx="18" ry="10" fill="#E6F4EC" stroke="#165B3E" stroke-width="0.9" stroke-dasharray="2 2"/>
-      <text x="692" y="198" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="#165B3E">Open Eye · BER&lt;1e-12</text>
+      <text x="692" y="198" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#165B3E">Open Eye · BER&lt;1e-12</text>
       `
     );
   }
@@ -1155,13 +1155,13 @@
       <!-- Shmoo Legend Badges -->
       <rect x="358" y="42" width="54" height="130" rx="5" fill="#F6F8FA" stroke="#D8E0EA"/>
       <rect x="364" y="50" width="42" height="18" rx="3" fill="#E6F4EC" stroke="#165B3E"/>
-      <text x="385" y="62" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" font-weight="700" fill="#165B3E">P: Pass</text>
+      <text x="385" y="62" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#165B3E">P: Pass</text>
       <rect x="364" y="76" width="42" height="28" rx="3" fill="#FBEAEA" stroke="#992323"/>
-      <text x="385" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" font-weight="700" fill="#992323">F: Setup</text>
-      <text x="385" y="99" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#992323">Wall</text>
+      <text x="385" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#992323">F: Setup</text>
+      <text x="385" y="99" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#992323">Wall</text>
       <rect x="364" y="112" width="42" height="28" rx="3" fill="#FDF1E8" stroke="#9A4A1C"/>
-      <text x="385" y="124" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" font-weight="700" fill="#9A4A1C">H: Hold</text>
-      <text x="385" y="135" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.5" fill="#9A4A1C">Hole</text>
+      <text x="385" y="124" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#9A4A1C">H: Hold</text>
+      <text x="385" y="135" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#9A4A1C">Hole</text>
 
       <!-- Top-Right Panel: Wafer Map -->
       <rect x="434" y="14" width="332" height="114" rx="8" fill="#F6F8FA" stroke="#D8E0EA"/>
@@ -1179,19 +1179,19 @@
 
       <rect x="446" y="164" width="88" height="36" rx="5" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.2"/>
       <text x="490" y="180" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#0F4C81">ATE / Lab</text>
-      <text x="490" y="193" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.8" fill="#526071">${isEn ? 'PVT Telemetry' : '量測數據回傳'}</text>
+      <text x="490" y="193" text-anchor="middle" font-family="${FONT_SANS}" font-size="8" fill="#526071">${isEn ? 'PVT Telemetry' : '量測數據回傳'}</text>
 
       <line x1="534" y1="182" x2="554" y2="182" stroke="#0F4C81" stroke-width="1.4" marker-end="url(#${p}-arr-blue)"/>
 
       <rect x="558" y="164" width="90" height="36" rx="5" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.2"/>
       <text x="603" y="180" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#9A4A1C">AI-EDA RL</text>
-      <text x="603" y="193" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.8" fill="#526071">${isEn ? 'PPA / Yield Opt' : 'PPA 與良率調優'}</text>
+      <text x="603" y="193" text-anchor="middle" font-family="${FONT_SANS}" font-size="8" fill="#526071">${isEn ? 'PPA / Yield Opt' : 'PPA 與良率調優'}</text>
 
       <line x1="648" y1="182" x2="668" y2="182" stroke="#165B3E" stroke-width="1.4" marker-end="url(#${p}-arr-green)"/>
 
       <rect x="672" y="164" width="82" height="36" rx="5" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.2"/>
       <text x="713" y="180" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.8" font-weight="700" fill="#165B3E">Next Rev</text>
-      <text x="713" y="193" text-anchor="middle" font-family="${FONT_SANS}" font-size="7.8" fill="#526071">${isEn ? 'Signoff / ECO' : '改版簽核'}</text>
+      <text x="713" y="193" text-anchor="middle" font-family="${FONT_SANS}" font-size="8" fill="#526071">${isEn ? 'Signoff / ECO' : '改版簽核'}</text>
       `
     );
   }
@@ -1300,9 +1300,9 @@
       <rect x="30" y="156" width="248" height="22" rx="3" fill="#165B3E"/>
       <text x="154" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.6" font-weight="700" fill="#FFFFFF">HB1: Pass (86%)</text>
       <rect x="280" y="156" width="44" height="22" rx="2" fill="#9A4A1C"/>
-      <text x="302" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="#FFFFFF">HB4</text>
+      <text x="302" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#FFFFFF">HB4</text>
       <rect x="326" y="156" width="36" height="22" rx="2" fill="#526071"/>
-      <text x="344" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" font-weight="700" fill="#FFFFFF">HB5</text>
+      <text x="344" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" font-weight="700" fill="#FFFFFF">HB5</text>
 
       <text x="30" y="194" font-family="${FONT_MONO}" font-size="8.2" fill="#165B3E">${isEn ? 'SB101 Prime | SB102 Low-Freq' : 'SB101 頂級頻率 | SB102 降頻檔'}</text>
       <text x="30" y="208" font-family="${FONT_MONO}" font-size="8.2" fill="#9A4A1C">${isEn ? 'HB4: Scan/Logic (8%) · HB5: IDDQ/Leak (6%)' : 'HB4: 掃描/邏輯失效 (8%) · HB5: 漏電/開短路 (6%)'}</text>
@@ -1343,7 +1343,7 @@
       <rect x="28" y="42" width="172" height="52" rx="6" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
       <text x="114" y="61" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F4C81">${isEn ? 'Netlist / Layout Graph' : '網表與佈局圖特徵'}</text>
       <text x="114" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F172A">GNN Embedding</text>
-      <text x="114" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">${isEn ? 'Wire · Congestion · Timing' : '線長 · 壅塞 · 時序拓撲'}</text>
+      <text x="114" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">${isEn ? 'Wire · Congestion · Timing' : '線長 · 壅塞 · 時序拓撲'}</text>
 
       <!-- Arrow 1 -> 2 -->
       <line x1="200" y1="68" x2="238" y2="68" stroke="#0F4C81" stroke-width="1.6" marker-end="url(#${p}-arr-blue)"/>
@@ -1352,7 +1352,7 @@
       <rect x="242" y="42" width="172" height="52" rx="6" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
       <text x="328" y="61" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#9A4A1C">${isEn ? 'RL Policy / Optimizer' : '強化學習決策代理 (RL)'}</text>
       <text x="328" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F172A">${isEn ? 'Macro Placement' : '巨集擺放與參數搜尋'}</text>
-      <text x="328" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">Design Space Exploration</text>
+      <text x="328" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">Design Space Exploration</text>
 
       <!-- Arrow 2 -> 3 -->
       <line x1="328" y1="94" x2="328" y2="120" stroke="#9A4A1C" stroke-width="1.6" marker-end="url(#${p}-arr-copper)"/>
@@ -1361,7 +1361,7 @@
       <rect x="242" y="124" width="172" height="52" rx="6" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.4"/>
       <text x="328" y="143" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#165B3E">${isEn ? 'EDA Signoff Engines' : '商業 / 開源 EDA 引擎'}</text>
       <text x="328" y="158" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F172A">Synth · P&amp;R · STA · IR</text>
-      <text x="328" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">DSO.ai · Cerebrus · OpenROAD</text>
+      <text x="328" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">DSO.ai · Cerebrus · OpenROAD</text>
 
       <!-- Arrow 3 -> 4 -->
       <line x1="242" y1="150" x2="204" y2="150" stroke="#165B3E" stroke-width="1.6" marker-end="url(#${p}-arr-green)"/>
@@ -1370,7 +1370,7 @@
       <rect x="28" y="124" width="172" height="52" rx="6" fill="#FFFFFF" stroke="#526071" stroke-width="1.4"/>
       <text x="114" y="143" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F172A">${isEn ? 'PPA Reward &amp; Surrogate' : 'PPA 獎勵與代理模型'}</text>
       <text x="114" y="158" text-anchor="middle" font-family="${FONT_MONO}" font-size="8.2" fill="#0F4C81">WNS · TNS · Power · Area</text>
-      <text x="114" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.6" fill="#526071">${isEn ? 'Multi-Objective Pareto' : '多目標柏拉圖收斂'}</text>
+      <text x="114" y="170" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">${isEn ? 'Multi-Objective Pareto' : '多目標柏拉圖收斂'}</text>
 
       <!-- Arrow 4 -> 1 -->
       <line x1="114" y1="124" x2="114" y2="98" stroke="#526071" stroke-width="1.6" marker-end="url(#${p}-arr-slate)"/>
@@ -1393,25 +1393,25 @@
       <rect x="458" y="44" width="138" height="58" rx="7" fill="#E8F1F8" stroke="#0F4C81" stroke-width="1.4"/>
       <text x="527" y="62" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F4C81">${isEn ? 'Front-End (FE)' : '前端設計 (FE)'}</text>
       <text x="527" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">Arch · RTL · DV</text>
-      <text x="527" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">CDC · Formal · DFT</text>
+      <text x="527" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">CDC · Formal · DFT</text>
 
       <!-- Quadrant 2: Back-End -->
       <rect x="614" y="44" width="138" height="58" rx="7" fill="#E6F4EC" stroke="#165B3E" stroke-width="1.4"/>
       <text x="683" y="62" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#165B3E">${isEn ? 'Back-End (BE)' : '後端實體 (BE)'}</text>
       <text x="683" y="77" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">Synth · P&amp;R · STA</text>
-      <text x="683" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">DRC · LVS · IR/EM</text>
+      <text x="683" y="91" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">DRC · LVS · IR/EM</text>
 
       <!-- Quadrant 3: AMS / RF -->
       <rect x="458" y="130" width="138" height="58" rx="7" fill="#FDF1E8" stroke="#9A4A1C" stroke-width="1.4"/>
       <text x="527" y="148" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#9A4A1C">${isEn ? 'Analog / AMS' : '類比與混合訊號'}</text>
       <text x="527" y="163" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">PLL · LDO · ADC</text>
-      <text x="527" y="177" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">SerDes · Custom Lay</text>
+      <text x="527" y="177" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">SerDes · Custom Lay</text>
 
       <!-- Quadrant 4: Silicon / ATE -->
       <rect x="614" y="130" width="138" height="58" rx="7" fill="#F6F8FA" stroke="#526071" stroke-width="1.4"/>
       <text x="683" y="148" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.2" font-weight="700" fill="#0F172A">${isEn ? 'Silicon / ATE' : '矽驗證與量產'}</text>
       <text x="683" y="163" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#0F172A">Bring-Up · Shmoo</text>
-      <text x="683" y="177" text-anchor="middle" font-family="${FONT_MONO}" font-size="7.8" fill="#526071">CP/FT · Yield · FA</text>
+      <text x="683" y="177" text-anchor="middle" font-family="${FONT_MONO}" font-size="8" fill="#526071">CP/FT · Yield · FA</text>
 
       <!-- Center Hub Pill -->
       <rect x="551" y="102" width="108" height="28" rx="14" fill="#0F172A"/>

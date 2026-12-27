@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "1.2.0",
+  "version": "2.8.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-26T14:10:35.858Z",
+  "generatedUtc": "2026-12-27T07:54:05.744Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -679,6 +679,10 @@
         "order": 1,
         "nodeThreshold": "≤ 16nm / 7nm EUV / 3nm–2nm",
         "domainSide": "Back-End",
+        "chapters": [
+          "ch15",
+          "ch16"
+        ],
         "titleZh": "多重曝光著色、EUV 微影／OPC／LFD 與 CMP 智慧填金屬",
         "titleEn": "Multi-Patterning Coloring, EUV Litho/OPC/LFD & CMP SmartFill",
         "matureNodePracticeZh": "28nm 以上成熟製程多採單次 DUV 曝光，僅需基本 DRC、規則式 OPC 與均勻密度假金屬填補即可滿足平坦化需求。",
@@ -710,6 +714,10 @@
         "order": 2,
         "nodeThreshold": "≤ 16nm / 7nm–3nm FinFET / 2nm GAA",
         "domainSide": "Back-End",
+        "chapters": [
+          "ch14",
+          "ch16"
+        ],
         "titleZh": "統計變異意識時序分析（POCV/SOCV + LVF）與老化／自熱效應",
         "titleEn": "Statistical Variation-Aware Timing (POCV/SOCV + LVF) & Aging / Self-Heating",
         "matureNodePracticeZh": "28nm 以上製程以固定全局 OCV 降額係數（Flat Derate）搭配常規 PVT 角落即可收斂時序，老化與自熱多以靜態餘裕估算。",
@@ -741,6 +749,11 @@
         "order": 3,
         "nodeThreshold": "≤ 7nm / 3nm FinFET / 2nm–A16 BSPDN",
         "domainSide": "Back-End",
+        "chapters": [
+          "ch14",
+          "ch15",
+          "ch16"
+        ],
         "titleZh": "動態 IR 壓降意識時序、Fin／閘極級電遷移與背面供電（BSPDN）",
         "titleEn": "Dynamic IR-Aware STA, Fin/Gate-Level EM & Backside Power Delivery (BSPDN)",
         "matureNodePracticeZh": "28nm 以上製程電源網格寬鬆，僅需靜態 IR 壓降與上層金屬平均電流 EM 檢查，STA 亦假設晶片各處供電電壓一致。",
@@ -776,6 +789,10 @@
         "order": 4,
         "nodeThreshold": "≤ 16nm / 7nm–2nm FinFET & GAA",
         "domainSide": "Back-End",
+        "chapters": [
+          "ch16",
+          "ch23"
+        ],
         "titleZh": "全晶片 ESD、閂鎖效應與多電源域電氣可靠度驗證（Calibre PERC）",
         "titleEn": "Whole-Chip ESD, Latch-Up & Multi-Power-Domain Electrical Reliability",
         "matureNodePracticeZh": "28nm 以上製程仰賴傳統 DRC 幾何間距檢查與 I/O 環人工檢視 ESD 保護元件，跨電源域電氣規則多靠設計規範把關。",
@@ -806,6 +823,10 @@
         "order": 5,
         "nodeThreshold": "≤ 28nm SoC / Mandatory ≤ 7nm–2nm",
         "domainSide": "Front-End",
+        "chapters": [
+          "ch08",
+          "ch11"
+        ],
         "titleZh": "多電壓 UPF 形式驗證與低功耗意識等價性檢查（前端進階檢查）",
         "titleEn": "Multi-Voltage UPF Formal & Power-Aware Verification",
         "matureNodePracticeZh": "28nm 以上簡單晶片多為單一或雙電源域，低功耗控制邏輯常僅靠 RTL 功能模擬與傳統無電源意識 LEC 驗證。",
@@ -841,6 +862,10 @@
         "order": 6,
         "nodeThreshold": "2.5D/3D-IC CoWoS / SoIC / ≤ 5nm–2nm",
         "domainSide": "System / Cross-Domain",
+        "chapters": [
+          "ch21",
+          "ch23"
+        ],
         "titleZh": "2.5D/3D-IC 多物理場協同簽核（熱／翹曲應力／3D LVS／UCIe）與矽生命週期管理（SLM）",
         "titleEn": "2.5D/3D-IC Multi-Physics Co-Signoff & Silicon Lifecycle Management (SLM)",
         "matureNodePracticeZh": "28nm 以上單晶片封裝採晶片與封裝分段獨立驗證，熱阻以簡化模型估算，測試與壽命監控多止於出廠前基本 ATE 掃描。",
