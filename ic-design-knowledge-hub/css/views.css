@@ -480,6 +480,30 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Chapter figures carry a wide drawing and a one-column drawing for phones */
+.fig-phone {
+  display: none;
+}
+
+@media screen and (max-width: 640px) {
+  .fig-wide {
+    display: none;
+  }
+
+  .fig-phone {
+    display: block;
+  }
+
+  #ch-sec-diagram .diagram-box {
+    padding: 12px 6px;
+  }
+
+  #ch-sec-diagram .diagram-head-bar,
+  #ch-sec-diagram .diagram-caption {
+    padding-inline: 8px;
+  }
+}
+
 .diagram-head-bar {
   display: flex;
   align-items: center;

@@ -28,7 +28,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/quiz-items.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/quiz-items.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -88,6 +88,41 @@ function main() {
   const extraFigures = ['zh', 'en'].map((lang) => sandbox.IcSvgFrontEnd.getExtraDiagram('ch06', lang));
   const extraFigureOk = extraFigures.every((fig) => fig.svg.includes('<svg') && fig.title && fig.caption)
     && !/\p{Script=Han}/u.test(JSON.stringify(extraFigures[1]));
+
+  // 1a. Every figure has a phone drawing that carries each label of the wide one, in type phones can show
+  const phoneFigureIssues = [];
+  let phoneFigureCount = 0;
+  // Phones stack the panels, so a caption may not tell them apart by left and right
+  for (const chapter of JSON.parse(fs.readFileSync(path.join(HUB_ROOT, 'data/hub-data.json'), 'utf8')).chapters) {
+    for (const c of [chapter, chapter.en]) {
+      if (/左圖|右圖|\b(Left|Right):/.test(c.diagramSpec.caption)) phoneFigureIssues.push(`${chapter.id}: caption uses left/right`);
+    }
+  }
+  const squash = (text) => text.replace(/\s+/g, '');
+  for (let i = 1; i <= 24; i += 1) {
+    const id = 'ch' + String(i).padStart(2, '0');
+    for (const lang of ['zh', 'en']) {
+      const html = sandbox.IcDiagrams.renderChapterDiagram(id, { type: 'schematic', title: id, caption: 'cap' }, lang);
+      const wide = html.split('fig-wide">').slice(1).map((part) => part.slice(0, part.indexOf('</svg>') + 6));
+      const phone = html.split('fig-phone">').slice(1).map((part) => part.slice(0, part.indexOf('</svg>') + 6));
+      if (!wide.length || wide.length !== phone.length) phoneFigureIssues.push(`${id} ${lang}: ${phone.length} phone drawings`);
+      phone.forEach((svg, n) => {
+        phoneFigureCount += 1;
+        const have = Array.from(sandbox.IcSvgPhone.readLabels(svg).labels, squash);
+        for (const label of sandbox.IcSvgPhone.readLabels(wide[n]).labels) {
+          const at = have.indexOf(squash(label));
+          if (at < 0) phoneFigureIssues.push(`${id} ${lang}: missing "${label}"`);
+          else have.splice(at, 1);
+        }
+        // Repeating a wide label is fine (ch07 names its clock domains in both halves); a new one is not
+        const known = new Set(Array.from(sandbox.IcSvgPhone.readLabels(wide[n]).labels, squash));
+        const extras = have.filter((label) => !known.has(label));
+        if (extras.length) phoneFigureIssues.push(`${id} ${lang}: extra "${extras.join('", "')}"`);
+        const sizes = Array.from(svg.matchAll(/font-size="([\d.]+)"/g), (m) => Number(m[1]));
+        if (!sizes.length || Math.min(...sizes) < 11.5) phoneFigureIssues.push(`${id} ${lang}: type below 11.5`);
+      });
+    }
+  }
 
   // 1b. Self-check questions: valid indexes, every chapter covered, and no giveaway in where the
   // correct option stands or in how long it is
@@ -471,6 +506,8 @@ function main() {
     quizCount: quizItems.length,
     quizIssues,
     extraFigureOk,
+    phoneFigureCount,
+    phoneFigureIssues,
     hasEmoji,
     cdnCount,
     undefinedCssVarCount: undefinedCssVars.size,
@@ -529,6 +566,8 @@ function main() {
     !quizCollapsed ||
     quizIssues.length > 0 ||
     !extraFigureOk ||
+    phoneFigureCount !== 50 ||
+    phoneFigureIssues.length > 0 ||
     hasEmoji ||
     cdnCount > 0 ||
     undefinedCssVars.size > 0 ||

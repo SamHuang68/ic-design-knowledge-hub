@@ -116,7 +116,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "Differential-Pair Gain Stage and Charge-Pump PLL Loop",
-        "caption": "Left: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Right: analog blocks applied in a PLL loop, covered in Ch18.",
+        "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18.",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -242,7 +242,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Bandgap Reference, LDO, and Charge-Pump PLL Architecture",
-        "caption": "Left: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Right: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider.",
+        "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider.",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -498,7 +498,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "6T SRAM Bitcell and Common-Centroid Matched Layout",
-        "caption": "Left: the 6T bitcell with cross-coupled inverters, access transistors, wordline, and bitlines. Right: matched devices A and B in a common-centroid arrangement that cancels linear process gradients, surrounded by a dummy ring that reduces edge effects.",
+        "caption": "First drawing: the 6T bitcell with cross-coupled inverters, access transistors, wordline, and bitlines. Second drawing: matched devices A and B in a common-centroid arrangement that cancels linear process gradients, surrounded by a dummy ring that reduces edge effects.",
         "nodes": [
           "Row Decoder & Wordline Driver",
           "6T SRAM Bitcell Array",
@@ -885,7 +885,7 @@
       "diagramSpec": {
         "type": "chart",
         "title": "Shmoo Plot (VDD vs. Frequency), Wafer Map, and Post-Silicon Feedback",
-        "caption": "Left: the setup boundary moves to higher frequency as VDD rises, while a hold violation fails the entire highest-VDD row regardless of frequency. Right: a wafer yield map and the flow that feeds measured data into the next design revision.",
+        "caption": "First drawing: the setup boundary moves to higher frequency as VDD rises, while a hold violation fails the entire highest-VDD row regardless of frequency. Second drawing: a wafer yield map and the flow that feeds measured data into the next design revision.",
         "nodes": [
           "X-Axis: Operating Frequency (MHz/GHz)",
           "Y-Axis: Core Supply Voltage (VDD)",
@@ -1005,7 +1005,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA Optimization Loop and IC Engineer Role Map",
-        "caption": "Left: the optimization loop of graph features, reinforcement-learning decisions, EDA engines, and PPA reward. Right: how front-end, back-end, analog, and silicon roles divide the work around SoC tape-out, with their handoff interfaces.",
+        "caption": "First drawing: the optimization loop of graph features, reinforcement-learning decisions, EDA engines, and PPA reward. Second drawing: how front-end, back-end, analog, and silicon roles divide the work around SoC tape-out, with their handoff interfaces.",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",

@@ -121,7 +121,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "差動對放大級與電荷幫浦 PLL 迴路",
-        "caption": "左圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；右圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。",
+        "caption": "第一張圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；第二張圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -295,7 +295,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "能隙參考電壓、LDO 與電荷幫浦 PLL 架構",
-        "caption": "左圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；右圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。",
+        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -635,7 +635,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "6T SRAM 位元胞與共質心匹配佈局",
-        "caption": "左圖為 6T 位元胞的交叉耦合反相器、存取電晶體、字元線與位元線；右圖為 A、B 匹配元件的共質心排列（用以抵銷線性製程梯度），以及外圍用以降低邊緣效應的虛設元件環。",
+        "caption": "第一張圖為 6T 位元胞的交叉耦合反相器、存取電晶體、字元線與位元線；第二張圖為 A、B 匹配元件的共質心排列（用以抵銷線性製程梯度），以及外圍用以降低邊緣效應的虛設元件環。",
         "nodes": [
           "Row Decoder & Wordline Driver",
           "6T SRAM Bitcell Array",
@@ -1200,7 +1200,7 @@
       "diagramSpec": {
         "type": "chart",
         "title": "Shmoo Plot（VDD vs. Frequency）、晶圓圖與矽後回饋",
-        "caption": "左圖對比隨電壓升高而外推的 Setup 邊界，與最高電壓整列失效、不隨頻率改變的 Hold 違規特徵；右圖為晶圓良率圖，以及量測資料回饋至下一版設計的流程。",
+        "caption": "第一張圖對比隨電壓升高而外推的 Setup 邊界，與最高電壓整列失效、不隨頻率改變的 Hold 違規特徵；第二張圖為晶圓良率圖，以及量測資料回饋至下一版設計的流程。",
         "nodes": [
           "X-Axis: Operating Frequency (MHz/GHz)",
           "Y-Axis: Core Supply Voltage (VDD)",
@@ -1384,7 +1384,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA 最佳化閉環與 IC 工程師角色地圖",
-        "caption": "左圖為圖特徵、強化學習決策、EDA 引擎與 PPA 獎勵構成的最佳化閉環；右圖為前端、後端、類比與矽驗證四類角色圍繞 SoC 設計定案的分工與交接介面。",
+        "caption": "第一張圖為圖特徵、強化學習決策、EDA 引擎與 PPA 獎勵構成的最佳化閉環；第二張圖為前端、後端、類比與矽驗證四類角色圍繞 SoC 設計定案的分工與交接介面。",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",
