@@ -2880,6 +2880,104 @@ summary:focus-visible {
   }
 }
 
+/* v2.69.0 Loading note: alone on an empty page, or a small label over the page being left */
+.hub-loading {
+  margin: 48px 28px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.hub-loading.is-over-page {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 24px;
+  margin: 0;
+  padding: 8px 18px;
+  transform: translateX(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+/* v2.69.0 Plain chapter pages for search engines, link previews and readers without JavaScript */
+.static-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+.static-page-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.static-page-open {
+  margin-top: 28px;
+}
+.static-page-list li {
+  margin-bottom: 12px;
+}
+
+/* v2.69.0 Whole-flow overview table below the home flow map */
+.phase-overview {
+  margin-top: 16px;
+}
+.phase-overview-hint {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.phase-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.phase-overview-head p {
+  margin: 0;
+  max-width: 78ch;
+}
+.phase-overview-head .btn-outline {
+  flex: none;
+}
+.phase-table {
+  font-size: 13.5px;
+}
+.phase-table td {
+  vertical-align: top;
+}
+.phase-table td:first-child {
+  min-width: 132px;
+  font-weight: 700;
+}
+.phase-table ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.phase-table td > div > div + div {
+  margin-top: 4px;
+}
+.phase-overview-notes {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+@media (max-width: 640px) {
+  .phase-overview .drawer-summary {
+    flex-wrap: wrap;
+  }
+  .phase-overview-hint {
+    width: 100%;
+    padding-left: 20px;
+  }
+  .phase-overview-head {
+    flex-direction: column;
+  }
+}
+
 /* v2.4.0 / v2.10.0 / v2.60.0 Clean Engineering Spec Sheet Print Mode (R11) */
 @media print {
   .skip-link,
@@ -3005,4 +3103,53 @@ summary:focus-visible {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  .hub-loading,
+  .phase-overview-hint,
+  .phase-overview .drawer-summary::before {
+    display: none !important;
+  }
+  /* The overview's own print button puts that table alone on a landscape sheet */
+  .is-printing-overview #view-home .view-container > :not(.atlas-section),
+  .is-printing-overview .atlas-section > :not(.phase-overview) {
+    display: none !important;
+  }
+  .is-printing-overview #view-home .view-container,
+  .is-printing-overview .atlas-section {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .is-printing-overview .phase-overview {
+    page: phase-overview;
+    margin: 0;
+    border: none;
+  }
+  .is-printing-overview .phase-overview .drawer-summary,
+  .is-printing-overview .phase-overview .drawer-body {
+    padding: 0 0 6px;
+    border: none;
+  }
+  .is-printing-overview .phase-overview-head {
+    margin: 0;
+  }
+  .is-printing-overview .phase-table td > div > div + div {
+    margin-top: 0;
+  }
+  .is-printing-overview .phase-overview-head p,
+  .is-printing-overview .phase-overview-notes {
+    max-width: none;
+    font-size: 7.5pt;
+    line-height: 1.35;
+  }
+  .is-printing-overview .phase-table {
+    font-size: 6.9pt;
+    line-height: 1.25;
+  }
+  .is-printing-overview .phase-table th,
+  .is-printing-overview .phase-table td {
+    padding: 1px 5px;
+  }
+}
+@page phase-overview {
+  size: A4 landscape;
+  margin: 8mm;
 }

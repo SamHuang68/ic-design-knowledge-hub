@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { SITE_URL } from './build-static-pages.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,7 +29,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/quiz-items.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -233,7 +234,7 @@ function main() {
   // 3. Verify static compliance, CSS tokens, SVG font legibility, version parity & chapter links
   const html = fs.readFileSync(path.join(HUB_ROOT, 'index.html'), 'utf8');
   const hubData = JSON.parse(fs.readFileSync(path.join(HUB_ROOT, 'data/hub-data.json'), 'utf8'));
-  const jsFiles = fs.readdirSync(path.join(HUB_ROOT, 'js'))
+  const jsFiles = fs.readdirSync(path.join(HUB_ROOT, 'js'), { recursive: true })
     .filter((f) => f.endsWith('.js'))
     .map((f) => path.join('js', f));
   const allJs = jsFiles
@@ -243,7 +244,8 @@ function main() {
   const quizCollapsed = /<details\s+id="quiz-drawer"[^>]*>/.test(html)
     && !/<details\s+id="quiz-drawer"[^>]*\bopen\b/.test(html);
   const hasEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html + allJs);
-  const cdnCount = (html.match(/https?:\/\//g) || []).length;
+  // The page's own address in its canonical link and preview tags loads nothing
+  const cdnCount = (html.replaceAll(SITE_URL, '').match(/https?:\/\//g) || []).length;
   const toolchainHasSvg = fs.readFileSync(path.join(HUB_ROOT, 'js/toolchain.js'), 'utf8').includes('<svg');
   const calcHasSvg = fs.readFileSync(path.join(HUB_ROOT, 'js/calculators.js'), 'utf8').includes('<svg');
 
@@ -265,7 +267,7 @@ function main() {
 
   // 3b-2. Badge / chip classes emitted by UI scripts must have a CSS rule
   const uiJs = jsFiles
-    .filter((f) => !f.endsWith('hub-data-bundle.js'))
+    .filter((f) => !f.endsWith('hub-data-index.js') && !/chapters[\\/]/.test(f))
     .map((f) => fs.readFileSync(path.join(HUB_ROOT, f), 'utf8'))
     .join('\n');
   const usedUiClasses = new Set(
@@ -476,7 +478,60 @@ function main() {
     }
   }
 
+  // 4. Split data, scripts loaded on demand, plain pages and the whole-flow table
+  const loadingIssues = [];
+  const pageSandbox = { document: { documentElement: { getAttribute: () => htmlVersion }, head: { appendChild: () => {} }, createElement: () => ({}) }, location: { hash: '' } };
+  pageSandbox.window = pageSandbox;
+  const loadPartsSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/load-parts.js'), 'utf8').replace('global.IcParts = {', 'global.IcPartList = PARTS;\n  global.IcParts = {');
+  vm.runInNewContext(loadPartsSrc, pageSandbox);
+  vm.runInNewContext(fs.readFileSync(path.join(HUB_ROOT, 'js/hub-data-index.js'), 'utf8'), pageSandbox);
+  for (const ch of hubData.chapters) {
+    vm.runInNewContext(fs.readFileSync(path.join(HUB_ROOT, `js/chapters/${ch.id}.js`), 'utf8'), pageSandbox);
+  }
+  const rebuilt = JSON.parse(JSON.stringify(pageSandbox.IC_DESIGN_HUB_DATA));
+  rebuilt.chapters.forEach((ch) => Object.assign(ch, pageSandbox.IC_DESIGN_HUB_CHAPTERS[ch.id]));
+  const sorted = (value) => JSON.stringify(value, (key, val) => (val && typeof val === 'object' && !Array.isArray(val)
+    ? Object.fromEntries(Object.entries(val).sort(([a], [b]) => (a < b ? -1 : 1))) : val));
+  if (sorted(rebuilt) !== sorted(hubData)) loadingIssues.push('index and chapter files differ from hub-data.json');
+  const listed = Array.from(html.matchAll(/src="\.\/js\/([\w/-]+)\.js\?v=([\d.]+)"/g), (m) => m[1]);
+  const wanted = new Set(listed.concat(Array.from(pageSandbox.IcPartList.all)));
+  const present = jsFiles.map((f) => f.replace(/\\/g, '/').replace(/^js\/|\.js$/g, ''));
+  present.filter((name) => !wanted.has(name)).forEach((name) => loadingIssues.push(`${name}.js is never loaded`));
+  wanted.forEach((name) => { if (!present.includes(name)) loadingIssues.push(`${name}.js is missing`); });
+  const assetVersions = Array.from(html.matchAll(/(?:src|href)="\.\/(?:js|css)\/[^"]+"/g), (m) => m[0]);
+  if (assetVersions.some((tag) => !tag.endsWith(`?v=${htmlVersion}"`))) loadingIssues.push('a script or style tag lacks the current version');
+
+  const sitemap = fs.readFileSync(path.join(HUB_ROOT, 'sitemap.xml'), 'utf8');
+  const staticPageCount = ['zh', 'en'].reduce((sum, lang) => sum
+    + fs.readdirSync(path.join(HUB_ROOT, lang)).filter((name) => /^ch\d\d\.html$/.test(name)).length, 0);
+  for (const lang of ['zh', 'en']) {
+    for (const ch of hubData.chapters) {
+      const file = `${lang}/${ch.id}.html`;
+      const src = fs.readFileSync(path.join(HUB_ROOT, file), 'utf8');
+      const text = lang === 'en' ? ch.en : ch;
+      const escaped = (val) => val.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const isComplete = [text.summary, ...text.corePrinciples.map((p) => p.explanation), ...text.equations.map((e) => e.workedExample),
+        ...text.flowSteps.map((s) => s.detail), ...text.pitfalls.map((p) => p.prevention), ...text.tradeoffs.map((t) => t.bestUseCase),
+        ...ch.references.map((r) => r.citation)].every((val) => src.includes(escaped(val)))
+        && src.includes('<svg') && src.includes(`rel="canonical" href="${SITE_URL}${file}"`)
+        && (src.match(/hreflang="(?:zh-Hant|en|x-default)" href="https/g) || []).length === 3
+        && src.includes(`../index.html#${ch.id}?lang=${lang}`) && sitemap.includes(`<loc>${SITE_URL}${file}</loc>`);
+      const localLinks = Array.from(src.matchAll(/href="(?!https?:|#)([^"#?]+)/g), (m) => m[1]);
+      const broken = localLinks.filter((href) => !fs.existsSync(path.join(HUB_ROOT, lang, href)));
+      if (!isComplete || broken.length) loadingIssues.push(`${file}: incomplete or broken links ${broken.join(' ')}`);
+      if (lang === 'en' && /\p{Script=Han}/u.test(src.replaceAll(escaped(ch.titleZh), '').replaceAll('繁體中文', ''))) loadingIssues.push(`${file}: Han`);
+    }
+  }
+
+  const overview = { zh: sandbox.IcPhaseOverview.render('zh'), en: sandbox.IcPhaseOverview.render('en') };
+  const overviewOk = ['zh', 'en'].every((lang) => (overview[lang].match(/<tr role="row">/g) || []).length === 13
+    && signoffGates.every((g) => overview[lang].split(`<li>${g[lang].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).length === 2))
+    && !/\p{Script=Han}/u.test(overview.en);
+
   const summary = {
+    loadingIssues,
+    staticPageCount,
+    overviewOk,
     okZh,
     okEn,
     uniqueSvgCount: uniqueEnSvgs.size,
@@ -538,6 +593,9 @@ function main() {
   console.log(JSON.stringify(summary, null, 2));
 
   if (
+    loadingIssues.length > 0 ||
+    staticPageCount !== 48 ||
+    !overviewOk ||
     okZh !== 24 ||
     okEn !== 24 ||
     uniqueEnSvgs.size !== 24 ||
