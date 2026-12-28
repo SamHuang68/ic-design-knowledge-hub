@@ -31,7 +31,11 @@ jobs:
           node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs
 
       - name: Browser Smoke Test
-        run: node ic-design-knowledge-hub/scripts/smoke-browser.mjs
+        run: |
+          # The runner image ships Edge's sandbox helper with the wrong mode, so Edge refuses to start
+          sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          node ic-design-knowledge-hub/scripts/smoke-browser.mjs
 
       - name: Upload Pages Artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
