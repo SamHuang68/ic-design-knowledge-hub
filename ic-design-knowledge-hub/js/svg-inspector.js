@@ -210,11 +210,13 @@
   function resetView() {
     fitView();
     if (startScale === 1) return;
-    const rect = canvasEl.getBoundingClientRect();
+    // Layout size: getBoundingClientRect() would still include the zoom that is easing out
+    const width = canvasEl.offsetWidth;
+    const height = canvasEl.offsetHeight;
     currentScale = startScale;
-    panX = rect.width * (startScale - 1) / 2;
-    panY = Math.max(0, (rect.height * startScale - stageEl.clientHeight) / 2 + 20);
-    if (rect.height * startScale <= stageEl.clientHeight) panY = 0;
+    panX = width * (startScale - 1) / 2;
+    panY = Math.max(0, (height * startScale - stageEl.clientHeight) / 2 + 20);
+    if (height * startScale <= stageEl.clientHeight) panY = 0;
     applyTransform();
   }
 

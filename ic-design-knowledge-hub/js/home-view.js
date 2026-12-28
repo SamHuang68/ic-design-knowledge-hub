@@ -516,15 +516,15 @@
    */
   function offerImport(container, copy, incoming) {
     const count = (data) => [data.readChapters.length, data.signoffChecked.length, Object.keys(data.quizAnswers).length];
-    const current = buildProgressExportPayload();
-    const have = count(current);
+    // Read when needed: the page stays usable while the choice is open, so progress can change
+    const current = () => buildProgressExportPayload();
     const run = (data, message) => {
       if (!applyImportedProgress(data, message, container)) {
         showIoNotice(container, copy.progressImportBlocked, true);
       }
     };
     const replaceAll = () => run(incoming, COPY[incoming.lang === 'en' ? 'en' : 'zh'].progressImportDone);
-    if (have.every((n) => n === 0)) {
+    if (count(current()).every((n) => n === 0)) {
       replaceAll();
       return;
     }
@@ -545,14 +545,16 @@
     };
     const act = (name) => box.querySelector(`[data-import-act="${name}"]`);
     act('merge').addEventListener('click', () => {
-      const merged = mergeProgress(current, incoming);
+      const now = current();
+      const have = count(now);
+      const merged = mergeProgress(now, incoming);
       const total = count(merged);
       close();
       run(merged, fillCounts(copy.progressImportMerged, ...total.map((n, i) => n - have[i])));
     });
     global.IcConfirmButton.bind(act('replace'), {
       needsConfirm: () => true,
-      question: () => fillCounts(copy.progressImportReplaceConfirm, ...have),
+      question: () => fillCounts(copy.progressImportReplaceConfirm, ...count(current())),
       onConfirm: () => {
         close();
         replaceAll();
