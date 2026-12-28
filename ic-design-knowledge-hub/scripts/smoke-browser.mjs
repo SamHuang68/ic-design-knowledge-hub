@@ -6,7 +6,7 @@
  * CDP (--headless=new --remote-debugging-port=0) to verify:
  *   1. Core routes (#home, #ch01, #figures, #toolchain, #calculators, #glossary)
  *      with 0 console.error, 0 uncaught pageerror, 0 HTTP >= 400.
- *   2. Zero redundant /data/hub-data.json fetches (hub-data-bundle.js active).
+ *   2. Zero redundant /data/hub-data.json fetches (hub-data-index.js active).
  *   3. Language toggle (ZH -> EN -> ZH) and theme toggle (light -> litho-amber -> light)
  *      without errors and with hidden views cleared of stale language DOM.
  *   4. Real-browser SVG getBBox() geometry on #figures (after #home):
@@ -448,7 +448,7 @@ async function runSmokeTest() {
     // b. Verify zero redundant hub-data.json fetches
     const redundantJsonFetch = networkUrls.some((u) => /\/data\/hub-data\.json(?:\?|$)/.test(u))
       || serverInfo.requestedPaths.some((p) => p.endsWith('/data/hub-data.json'));
-    assert(!redundantJsonFetch, 'Unexpected fetch to data/hub-data.json (hub-data-bundle.js should be used)');
+    assert(!redundantJsonFetch, 'Unexpected fetch to data/hub-data.json (hub-data-index.js should be used)');
 
     // c. Language toggle (ZH -> EN -> ZH) & Theme toggle (light -> litho-amber -> light)
     // Switch back to #home first so toolchain/calculators/glossary are hidden views
@@ -1107,6 +1107,31 @@ async function runSmokeTest() {
     })()`);
     assert(chapterQuizCheck.ok, `Chapter self-check failed: ${JSON.stringify(chapterQuizCheck)}`);
 
+    // m. Each page opened first, with nothing fetched ahead, shows the same as with every script
+    // loaded; a script missing from its list in load-parts.js would show up here
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: "Object.defineProperty(navigator, 'connection', { value: { saveData: true } });",
+    });
+    const readView = `(() => {
+      const view = [...document.querySelectorAll('.app-view')].find((el) => !el.hidden);
+      return JSON.stringify({ id: view.id, nodes: view.querySelectorAll('*').length, text: view.textContent });
+    })()`;
+    const coldRoutes = ['home', 'ch05', 'ch14', 'figures', 'toolchain', 'calculators', 'glossary'];
+    for (const route of coldRoutes) {
+      await cdp.send('Page.navigate', { url: `${serverInfo.baseUrl}/?cold=${route}#${route}` });
+      await waitForCondition(
+        cdp,
+        `location.search === '?cold=${route}' && Boolean(window.IcParts) && [...document.querySelectorAll('.app-view')].some((el) => !el.hidden)`,
+        `cold open of #${route}`
+      );
+      const coldView = await cdp.evaluate(readView);
+      const isPartial = await cdp.evaluate("!window.IcParts.isReady('all')");
+      assert(isPartial, `Cold open of #${route} had fetched every script already`);
+      await cdp.evaluate(`window.IcParts.load('all').then(() => { window.dispatchEvent(new Event('hashchange')); window.__isFull = true; }); true;`);
+      await waitForCondition(cdp, 'window.__isFull === true', `every script loaded on #${route}`);
+      assert(coldView === await cdp.evaluate(readView), `#${route} opened first lacks something its scripts should provide`);
+    }
+
     // Final error-free assertions
     assert(consoleErrors.length === 0, `Console errors detected: ${JSON.stringify(consoleErrors)}`);
     assert(pageErrors.length === 0, `Uncaught page errors detected: ${JSON.stringify(pageErrors)}`);
@@ -1137,6 +1162,7 @@ async function runSmokeTest() {
       progressIoErrorColorOk: errorColorCheck.ok,
       termCardOk: termCardCheck.ok,
       chapterQuizOk: chapterQuizCheck.ok,
+      coldRoutesVerified: coldRoutes.length,
       mobile390FitBtnOk: Boolean(mobileFitCheck && mobileFitCheck.ok),
     }, null, 2));
   } finally {

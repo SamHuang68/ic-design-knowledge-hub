@@ -762,6 +762,7 @@
             <span id="progress-io-status" class="progress-io-status${lastIoNotice && lastIoNotice.isError ? ' is-error' : ''}" role="status" aria-live="polite"${lastIoNotice ? '' : ' hidden'}>${lastIoNotice ? esc(lastIoNotice.text) : ''}</span>
           </div>
         </div>
+        ${global.IcPhaseOverview.render(lang)}
       </section>
     `;
   }
@@ -1171,6 +1172,8 @@
         (tabKey) => onOpenRoute('toolchain', tabKey)
       );
     }
+
+    global.IcPhaseOverview.bind(container);
 
     const rolesBtn = container.querySelector('[data-home-roles]');
     if (rolesBtn) {

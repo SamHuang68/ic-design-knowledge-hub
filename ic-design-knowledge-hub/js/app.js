@@ -45,7 +45,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 94 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.68.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.69.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -125,7 +125,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 94 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.68.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.69.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -277,12 +277,22 @@
     let tocPinnedId = ''; // Section last jumped to; settles ties at the end of the page
     let readObserver = null;
     let readTimer = 0;
+    let loadingNoteTimer = 0;
     let pendingJumpTimer = 0;
     let hasRenderedOnce = false;
+    let savedLang = 'zh'; // The reader's own choice; a shared link shows its language without changing it
+    let shownLang = '';
+    let isSearchReady = false;
+    let isInspectorReady = false;
+    let pageTicket = 0; // Raised by each page change, so a late download does not open a page left behind
+    let pendingRoute = ''; // Page in the address whose files are not here yet; the one before it is still on screen
+    let wantsSearch = false; // The search opens as soon as its files are here
+    const loadingKinds = new Set(); // What the loading note is up for: 'page', 'search'
     let pendingReadingAnchor = null; // Set only while a language switch re-renders the view
 
     try {
-      if (global.localStorage.getItem('ic_hub_lang') === 'en') lang = 'en';
+      if (global.localStorage.getItem('ic_hub_lang') === 'en') savedLang = 'en';
+      lang = savedLang;
       if (global.localStorage.getItem('ic_hub_theme') === 'litho-amber') theme = 'litho-amber';
     } catch (e) {
       // Ignore storage restrictions
@@ -575,7 +585,7 @@
         return lines.map((line) => line.trim()).filter(Boolean);
       };
 
-      const calcDeeplinkCfg = global.IcCalculators ? global.IcCalculators.getChapterExample(rawCh.id) : null;
+      const calcDeeplinkCfg = global.IcChapterExamples[rawCh.id];
       let calcDeeplinkHtml = '';
       if (calcDeeplinkCfg) {
         const dlParams = new URLSearchParams();
@@ -1196,21 +1206,35 @@
       glossQuery = '';
       const gs = document.getElementById('glossary-search');
       if (gs) gs.value = '';
-      if (global.history && typeof global.history.replaceState === 'function' && currentRoute === 'glossary') {
-        global.history.replaceState(global.history.state, '', '#glossary');
+      if (global.history && typeof global.history.replaceState === 'function' && currentRoute === 'glossary' && !pendingRoute) {
+        global.history.replaceState(global.history.state, '', withLang('#glossary'));
       }
       renderGlossaryView();
       restoreFocus('[data-gpillar="all"]'); // The reset button itself is gone after re-render
     }
 
     function syncGlossaryHash() {
-      if (!global.history || typeof global.history.replaceState !== 'function' || currentRoute !== 'glossary') return;
+      if (!global.history || typeof global.history.replaceState !== 'function' || currentRoute !== 'glossary' || pendingRoute) return;
       const nextHash = buildHash('glossary', {
         query: glossQuery.trim(),
         pillar: glossPillar !== 'all' ? glossPillar : '',
         tier: glossTier !== 'all' ? glossTier : '',
       });
       global.history.replaceState(global.history.state, '', nextHash);
+    }
+
+    /**
+     * Gives an in-site address the language on screen: English always, Chinese only when the
+     * reader's saved choice is English. Everything else in the address stays as it is.
+     * @param {string} hash Address starting with "#".
+     * @return {string} The same address for the current language.
+     */
+    function withLang(hash) {
+      const cut = hash.indexOf('?');
+      const query = cut < 0 ? [] : hash.slice(cut + 1).split('&').filter((part) => part && !/^lang=/i.test(part));
+      if (lang === 'en') query.push('lang=en');
+      else if (savedLang === 'en') query.push('lang=zh');
+      return (cut < 0 ? hash : hash.slice(0, cut)) + (query.length ? `?${query.join('&')}` : '');
     }
 
     function buildHash(route, meta) {
@@ -1250,7 +1274,7 @@
         }
       }
       const qs = params.toString();
-      return qs ? `#${route}?${qs}` : `#${route}`;
+      return withLang(qs ? `#${route}?${qs}` : `#${route}`);
     }
 
     function updateDocumentTitle(viewKey) {
@@ -1275,17 +1299,18 @@
     }
 
     function replaceHashQuery(route, key, val) {
-      if (!global.history || typeof global.history.replaceState !== 'function') return;
+      // While another page loads, the address is already that page's
+      if (!global.history || typeof global.history.replaceState !== 'function' || pendingRoute) return;
       const qs = val ? `?${key}=${encodeURIComponent(val)}` : '';
-      global.history.replaceState(global.history.state, '', `#${route}${qs}`);
+      global.history.replaceState(global.history.state, '', withLang(`#${route}${qs}`));
     }
 
     /** Keeps the shown calculator and its inputs in the address, so reload, Back and sharing agree. */
     function syncCalculatorHash(tab, params) {
-      if (!global.history || typeof global.history.replaceState !== 'function' || currentRoute !== 'calculators') return;
+      if (!global.history || typeof global.history.replaceState !== 'function' || currentRoute !== 'calculators' || pendingRoute) return;
       const query = new URLSearchParams({ tab });
       Object.entries(params || {}).forEach(([key, val]) => query.set(key, String(val)));
-      global.history.replaceState(global.history.state, '', `#calculators?${query.toString()}`);
+      global.history.replaceState(global.history.state, '', withLang(`#calculators?${query.toString()}`));
     }
 
     /**
@@ -1320,14 +1345,12 @@
       } catch (e) {}
       const clipped = displayAddr.length > 60 ? `${displayAddr.slice(0, 60)}…` : displayAddr;
       banner.textContent = `${dict.unknown_address}${clipped} `;
-      if (global.IcSearchPalette) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn-outline error-banner-action';
-        btn.textContent = dict.search_btn;
-        btn.addEventListener('click', () => global.IcSearchPalette.open());
-        banner.appendChild(btn);
-      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-outline error-banner-action';
+      btn.textContent = dict.search_btn;
+      btn.addEventListener('click', openSearch);
+      banner.appendChild(btn);
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'btn-outline error-banner-close';
@@ -1338,6 +1361,102 @@
       });
       banner.appendChild(closeBtn);
       banner.hidden = false;
+    }
+
+    /**
+     * Shows the loading note while anything is waited for. Over a page already on screen it
+     * waits a moment, to avoid a flash.
+     * @param {string} kind 'page' or 'search'.
+     * @param {boolean} isLoading Whether that kind is being waited for.
+     */
+    function setLoading(kind, isLoading) {
+      if (isLoading) loadingKinds.add(kind);
+      else loadingKinds.delete(kind);
+      const note = document.getElementById('hub-loading');
+      const isOverPage = hasRenderedOnce || !loadingKinds.has('page');
+      note.textContent = lang === 'en' ? 'Loading…' : '載入中…';
+      note.classList.toggle('is-over-page', isOverPage);
+      global.clearTimeout(loadingNoteTimer);
+      if (!loadingKinds.size) note.hidden = true;
+      else if (note.hidden) loadingNoteTimer = global.setTimeout(() => { note.hidden = false; }, isOverPage ? 250 : 0);
+    }
+
+    /**
+     * Fetches the scripts and texts of a part, with a loading note, then goes on. The page on
+     * screen stays until then. Failures and long waits offer a retry.
+     * @param {string} part Part name known to IcParts.
+     * @param {function(): void} next Runs unless the reader has moved on.
+     * @param {boolean=} isRetry Whether to give up on downloads that are still under way.
+     */
+    function whenLoaded(part, next, isRetry) {
+      const kind = part === 'search' ? 'search' : 'page';
+      if (kind === 'page') pageTicket += 1;
+      const ticket = pageTicket;
+      const isStale = () => (kind === 'search' ? !wantsSearch : ticket !== pageTicket);
+      let hasFailed = false;
+      const fail = () => {
+        if (isStale()) return;
+        hasFailed = true;
+        setLoading(kind, false);
+        const banner = document.getElementById('hub-error-banner');
+        banner.textContent = lang === 'en'
+          ? 'Some of the files this page needs could not be loaded. Check the connection and try again. '
+          : '這一頁需要的檔案沒有載入完成，請確認網路後再試一次。';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-outline error-banner-action';
+        btn.textContent = lang === 'en' ? 'Try again' : '再試一次';
+        btn.addEventListener('click', () => {
+          banner.hidden = true;
+          whenLoaded(part, next, true);
+        });
+        banner.appendChild(btn);
+        banner.hidden = false;
+        if (hasRenderedOnce) banner.scrollIntoView({ block: 'nearest' });
+        // The button pressed last time is gone, and the keyboard focus with it
+        if (isRetry && document.activeElement === document.body) btn.focus();
+      };
+      const slowTimer = global.setTimeout(fail, 20000);
+      setLoading(kind, true);
+      (isRetry ? global.IcParts.retry(part) : global.IcParts.load(part)).then(() => {
+        global.clearTimeout(slowTimer);
+        if (isStale()) return;
+        setLoading(kind, false);
+        if (hasFailed) document.getElementById('hub-error-banner').hidden = true;
+        next();
+      }, () => {
+        global.clearTimeout(slowTimer);
+        fail();
+      });
+    }
+
+    /** Copies the chapter texts that have arrived into the chapter list, which starts with titles only. */
+    function adoptChapterTexts() {
+      const texts = global.IC_DESIGN_HUB_CHAPTERS || {};
+      chapters.forEach((ch) => {
+        if (!ch.en && texts[ch.id]) Object.assign(ch, texts[ch.id]);
+      });
+    }
+
+    /** Builds the search index once all it covers is here. */
+    function prepareSearch() {
+      if (isSearchReady) return;
+      adoptChapterTexts();
+      global.IcSearchPalette.init(data, () => lang, (route, meta) => navigate(route, meta));
+      isSearchReady = true;
+    }
+
+    function openSearch() {
+      if (isSearchReady) {
+        global.IcSearchPalette.open();
+        return;
+      }
+      wantsSearch = true;
+      whenLoaded('search', () => {
+        wantsSearch = false;
+        prepareSearch();
+        global.IcSearchPalette.open();
+      });
     }
 
     const SCROLL_STORE_KEY = 'ic_hub_scroll_positions';
@@ -1359,12 +1478,14 @@
     /**
      * Tags the current history entry. Returns the saved scroll offset when the entry
      * was reached by Back / Forward / reload, or null for a fresh navigation.
+     * @param {boolean} wasPending Whether another page was still loading; going back from one
+     *     that never opened leaves the current entry the same, yet it is a return to it.
      */
-    function enterHistoryEntry() {
+    function enterHistoryEntry(wasPending) {
       const state = global.history.state;
       const key = state && typeof state.icEntry === 'string' ? state.icEntry : '';
       if (key) {
-        const isRevisit = key !== currentEntryKey;
+        const isRevisit = key !== currentEntryKey || wasPending;
         currentEntryKey = key;
         const savedY = isRevisit ? scrollPositions.get(key) : null;
         return typeof savedY === 'number' ? savedY : null;
@@ -1496,6 +1617,12 @@
       const rawHash = parsedHash.route;
       const hashParams = new URLSearchParams(parsedHash.query);
 
+      // A new entry follows the language in its address; in one opened before, the reader may have
+      // switched since, so the language on screen wins
+      const askedLang = /^(en|zh)\b/i.exec(hashParams.get('lang') || '');
+      const isKnownEntry = hasRenderedOnce && Boolean(global.history.state && global.history.state.icEntry);
+      if (askedLang && !isKnownEntry) lang = askedLang[1].toLowerCase();
+
       // Defense-in-depth: never let skip-link anchor #app-main hijack active route
       if (rawHash === 'app-main' && hasRenderedOnce) {
         if (appMain && typeof appMain.focus === 'function') {
@@ -1504,6 +1631,23 @@
         }
         return;
       }
+
+      const part = /^(?:figures|toolchain|calculators|glossary|ch(?:0[1-9]|1\d|2[0-4]))$/.test(rawHash) ? rawHash : 'home';
+      if (!global.IcParts.isReady(part)) {
+        pendingRoute = part;
+        document.getElementById('hub-error-banner').hidden = true;
+        if (document.documentElement.dataset.lang !== lang) {
+          applyStaticI18n(); // The page itself follows once its files are here
+          renderSidebar();
+        }
+        whenLoaded(part, renderRoute);
+        return;
+      }
+      const wasPending = Boolean(pendingRoute);
+      pendingRoute = '';
+      pageTicket += 1;
+      setLoading('page', false);
+      adoptChapterTexts();
 
       // Back / Forward, or a search opened on top of the diagram inspector, can change the page
       // under an open dialog; close it so it does not cover the new page
@@ -1516,11 +1660,12 @@
       const errorBanner = document.getElementById('hub-error-banner');
       if (errorBanner) errorBanner.hidden = true;
       if (!isKnownRoute) showUnknownAddress(hashBody);
-      if (global.location.hash && cleanHash !== hashBody) {
-        try { global.history.replaceState(global.history.state, '', `#${cleanHash}`); } catch (e) {}
+      const langHash = withLang(`#${cleanHash}`);
+      if (langHash !== `#${hashBody}`) {
+        try { global.history.replaceState(global.history.state, '', langHash); } catch (e) {}
       }
 
-      const revisitScrollY = enterHistoryEntry();
+      const revisitScrollY = enterHistoryEntry(wasPending);
       // Language switches, Back / Forward and reloads keep the reader's place, so the URL's
       // in-page target is only followed the first time an entry is opened
       const keepsPlace = Boolean(pendingReadingAnchor) || revisitScrollY !== null;
@@ -1676,7 +1821,7 @@
         const extraParams = {};
         let hasExtra = false;
         hashParams.forEach((val, key) => {
-          if (key !== 'tab') {
+          if (key !== 'tab' && key !== 'lang') {
             extraParams[key] = val;
             hasExtra = true;
           }
@@ -1740,6 +1885,12 @@
         trackChapterRead(currentRoute);
       }
       hasRenderedOnce = true;
+      if (shownLang && shownLang !== lang) clearHiddenViews();
+      shownLang = lang;
+      if (!isInspectorReady) {
+        global.IcSvgInspector.init(() => lang);
+        isInspectorReady = true;
+      }
     }
 
     // Wire Global Controls
@@ -1814,9 +1965,15 @@
     document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextLang = btn.getAttribute('data-lang-btn');
-        if (nextLang !== lang) {
-          lang = nextLang;
-          try { global.localStorage.setItem('ic_hub_lang', lang); } catch (e) {}
+        savedLang = nextLang;
+        try { global.localStorage.setItem('ic_hub_lang', nextLang); } catch (e) {}
+        const isChange = nextLang !== lang;
+        lang = nextLang;
+        // Before the first page is drawn the address would still win over this choice
+        if (global.location.hash) {
+          try { global.history.replaceState(global.history.state, '', withLang(global.location.hash)); } catch (e) {}
+        }
+        if (isChange) {
           // Keep the reader's place and keyboard focus instead of jumping to the top
           pendingReadingAnchor = captureReadingAnchor();
           try {
@@ -1824,7 +1981,6 @@
           } finally {
             pendingReadingAnchor = null;
           }
-          clearHiddenViews();
         }
       });
     });
@@ -1883,14 +2039,27 @@
       },
     });
 
-    // Global Search Palette & SVG Diagram Zoom/Pan Inspector
-    if (global.IcSearchPalette) {
-      global.IcSearchPalette.init(data, () => lang, (route, meta) => navigate(route, meta));
-      document.getElementById('global-search-btn').addEventListener('click', () => global.IcSearchPalette.open());
-    }
-    if (global.IcSvgInspector) {
-      global.IcSvgInspector.init(() => lang);
-    }
+    document.getElementById('global-search-btn').addEventListener('click', openSearch);
+    // The palette listens for its own shortcuts once it is loaded; until then they load it
+    document.addEventListener('keydown', (ev) => {
+      if (isSearchReady) return;
+      const isCtrlK = (ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase() === 'k';
+      const isSlash = ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !ev.altKey
+        && !ev.target.closest('input, textarea, select, [contenteditable]') && !document.querySelector('dialog[open]');
+      if (!isCtrlK && !isSlash) return;
+      ev.preventDefault();
+      openSearch();
+    });
+
+    // In-site links are written without a language; add it just before one is followed, copied
+    // or opened in a new tab
+    const addLinkLang = (ev) => {
+      const link = ev.target.closest && ev.target.closest('a[href^="#"]');
+      if (!link || link.classList.contains('skip-link')) return;
+      const href = link.getAttribute('href');
+      if (withLang(href) !== href) link.setAttribute('href', withLang(href));
+    };
+    ['pointerdown', 'focusin', 'click'].forEach((type) => document.addEventListener(type, addLinkLang, true));
 
     // Keyboard chapter navigation '[' / ']' and Escape to close mobile drawer
     document.addEventListener('keydown', (ev) => {
@@ -1905,8 +2074,9 @@
       if (document.querySelector('dialog[open]')) return;
       // Leave browser shortcuts such as Cmd+[ alone; Ctrl+Alt is AltGr, which types brackets
       if (ev.metaKey || (ev.ctrlKey && !ev.altKey)) return;
-      if (currentRoute.startsWith('ch')) {
-        const idx = chapters.findIndex((c) => c.id === currentRoute);
+      const route = pendingRoute || currentRoute; // Pressed again while loading, it goes one further
+      if (route.startsWith('ch')) {
+        const idx = chapters.findIndex((c) => c.id === route);
         if (ev.key === '[' && idx > 0) navigate(chapters[idx - 1].id);
         if (ev.key === ']' && idx >= 0 && idx < chapters.length - 1) navigate(chapters[idx + 1].id);
       }
@@ -1922,7 +2092,12 @@
     if ('scrollRestoration' in global.history) global.history.scrollRestoration = 'manual';
     global.addEventListener('pagehide', persistScrollPositions);
 
-    global.addEventListener('hashchange', renderRoute);
+    global.addEventListener('hashchange', () => {
+      // Going to a page calls off a search that is still loading
+      wantsSearch = false;
+      setLoading('search', false);
+      renderRoute();
+    });
 
     /**
      * Picks up progress saved by another tab. Each save writes the whole list, so a tab
@@ -1980,12 +2155,26 @@
       global.addEventListener('resize', syncHeaderOffset);
     }
     renderRoute();
+
+    /** Fetches the rest once the first page is up, so later pages and the search open at once. */
+    const loadRest = () => {
+      if (!hasRenderedOnce) {
+        global.setTimeout(loadRest, 500);
+        return;
+      }
+      global.IcParts.load('search', true).then(() => {
+        prepareSearch();
+        return global.IcParts.load('all', true);
+      }).catch(() => {}); // Whatever is missing is asked for again when it is needed
+    };
+    if (!(global.navigator.connection && global.navigator.connection.saveData)) global.setTimeout(loadRest, 1000);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     loadHubData()
       .then(bootstrap)
       .catch((err) => {
+        document.getElementById('hub-loading').hidden = true;
         const banner = document.getElementById('hub-error-banner');
         if (banner) {
           banner.hidden = false;

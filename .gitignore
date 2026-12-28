@@ -7,3 +7,8 @@ Thumbs.db
 
 # Node caches (if ever installed locally)
 node_modules/
+
+# Written by scripts/build-hub-data.mjs on every build and deployment
+/ic-design-knowledge-hub/zh/
+/ic-design-knowledge-hub/en/
+/ic-design-knowledge-hub/sitemap.xml

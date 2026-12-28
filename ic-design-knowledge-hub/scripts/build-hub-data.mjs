@@ -1,12 +1,14 @@
 /**
  * @fileoverview Merges all Research Swarm specialist outputs (24 ZH chapters +
- * 24 EN chapters + 94 bilingual glossary terms) into unified JSON and offline
- * JS bundle for IC Design Knowledge Hub v1.1.0, and runs automated quality gates.
+ * 24 EN chapters + 94 bilingual glossary terms) into unified JSON, a small
+ * JS index with one JS file per chapter, the plain chapter pages and the sitemap, and runs
+ * automated quality gates.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildStaticPages } from './build-static-pages.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -157,7 +159,7 @@ function main() {
 
   const unified = {
     schemaVersion: 3,
-    version: '2.68.0',
+    version: '2.69.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
@@ -179,15 +181,27 @@ function main() {
   const jsonOut = path.join(outDataDir, 'hub-data.json');
   fs.writeFileSync(jsonOut, JSON.stringify(unified, null, 2), 'utf8');
 
-  const bundleOut = path.join(HUB_ROOT, 'js/hub-data-bundle.js');
-  const bundleSrc = `/* Auto-generated bilingual (ZH/EN) dataset for offline file:// and HTTP viewing */\nwindow.IC_DESIGN_HUB_DATA = ${JSON.stringify(unified)};\n`;
-  fs.writeFileSync(bundleOut, bundleSrc, 'utf8');
+  // The same data for the pages, as scripts so that file:// works: an index with chapter titles
+  // only, and one file per chapter with the rest
+  const INDEX_FIELDS = ['id', 'number', 'pillar', 'titleZh', 'titleEn'];
+  const chapterDir = path.join(HUB_ROOT, 'js/chapters');
+  fs.mkdirSync(chapterDir, { recursive: true });
+  const indexChapters = allChapters.map((ch) => {
+    const entries = Object.entries(ch);
+    const text = Object.fromEntries(entries.filter(([key]) => !INDEX_FIELDS.includes(key)));
+    fs.writeFileSync(path.join(chapterDir, `${ch.id}.js`),
+      `/* Auto-generated bilingual (ZH/EN) text of ${ch.id} */\n(window.IC_DESIGN_HUB_CHAPTERS = window.IC_DESIGN_HUB_CHAPTERS || {}).${ch.id} = ${JSON.stringify(text)};\n`, 'utf8');
+    return Object.fromEntries(entries.filter(([key]) => INDEX_FIELDS.includes(key)));
+  });
+  fs.writeFileSync(path.join(HUB_ROOT, 'js/hub-data-index.js'),
+    `/* Auto-generated bilingual (ZH/EN) index: glossary, toolchain and chapter titles */\nwindow.IC_DESIGN_HUB_DATA = ${JSON.stringify({ ...unified, chapters: indexChapters })};\n`, 'utf8');
 
   if (issues.length > 0) {
     console.error('BUILD ISSUES:\n' + issues.map((x) => `  - ${x}`).join('\n'));
     process.exit(2);
   }
-  console.log(`BUILD OK v2.68.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
+  const pageCount = buildStaticPages(unified, HUB_ROOT);
+  console.log(`BUILD OK v2.69.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv), ${pageCount} static chapter pages -> ${jsonOut}`);
 }
 
 main();
