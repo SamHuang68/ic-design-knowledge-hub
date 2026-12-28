@@ -318,6 +318,11 @@ pre {
   flex-shrink: 0;
 }
 
+/* Phones get this single button in place of the two-button theme toggle */
+.theme-swap-btn {
+  display: none;
+}
+
 .brand-name {
   font-size: 15px;
   font-weight: 700;
@@ -1156,10 +1161,21 @@ dialog.search-modal::backdrop {
   }
 
   .brand-name {
-    font-size: 13.5px;
-    max-width: 150px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 14px;
+  }
+
+  /* Short site name and one theme button: menu, name and controls then fit one row */
+  .brand-long,
+  .theme-toggle {
+    display: none;
+  }
+
+  .theme-swap-btn {
+    display: inline-flex;
+  }
+
+  .app-header {
+    column-gap: 8px;
   }
 
   .seg-btn {

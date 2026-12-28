@@ -534,25 +534,144 @@
 }
 
 /* IPO Strip Box */
-.ipo-strip-box {
-  background:
-    linear-gradient(90deg, var(--bg-canvas) 30%, color-mix(in srgb, var(--bg-canvas) 0%, transparent)),
-    linear-gradient(270deg, var(--bg-canvas) 30%, color-mix(in srgb, var(--bg-canvas) 0%, transparent)),
-    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0)),
-    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0));
-  background-color: var(--bg-canvas);
-  background-position: 0 0, 100% 0, 0 0, 100% 0;
-  background-repeat: no-repeat;
-  background-size: 28px 100%, 28px 100%, 12px 100%, 12px 100%;
-  background-attachment: local, local, scroll, scroll;
+.handoff-flow {
+  --flow-gap: 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 14px var(--flow-gap);
+  margin-bottom: 22px;
+  padding: 14px;
+  background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
-  margin-bottom: 22px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-  -webkit-overflow-scrolling: touch;
+}
+
+.handoff-flow-end {
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--accent-primary-border);
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary-soft);
+}
+
+.handoff-flow-end.is-out {
+  border-color: var(--accent-pass-border);
+  background: var(--accent-pass-soft);
+}
+
+.handoff-flow-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.is-out > .handoff-flow-label {
+  color: var(--accent-pass);
+}
+
+.handoff-flow ul,
+.handoff-flow ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handoff-flow .handoff-flow-end li,
+.handoff-flow .handoff-flow-steps li,
+.handoff-flow-more,
+.handoff-flow-formats {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+.handoff-flow .handoff-flow-end li {
+  margin-top: 7px;
+}
+
+.handoff-flow .handoff-flow-more {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.handoff-flow-steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.handoff-flow .handoff-flow-steps li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  font-weight: 600;
+}
+
+.handoff-flow-num {
+  font-family: var(--font-mono);
+  color: var(--accent-primary);
+}
+
+/* Arrows into and out of the step list, drawn in the column gaps */
+.handoff-flow-steps::before,
+.handoff-flow-steps::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(var(--flow-gap) / -2 - 7px);
+  width: 9px;
+  height: 9px;
+  border: solid var(--accent-primary);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.handoff-flow-steps::after {
+  left: auto;
+  right: calc(var(--flow-gap) / -2 - 3px);
+  border-color: var(--accent-pass);
+}
+
+.handoff-flow-formats {
+  grid-column: 1 / -1;
+}
+
+.handoff-flow-formats .handoff-flow-label {
+  margin-right: 8px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 760px) {
+  .handoff-flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .handoff-flow-steps::before,
+  .handoff-flow-steps::after {
+    top: -20px;
+    left: calc(50% - 5px);
+    right: auto;
+    transform: rotate(135deg);
+  }
+
+  .handoff-flow-steps::after {
+    top: auto;
+    bottom: -14px;
+  }
+
+  .handoff-flow-formats {
+    margin-top: -14px;
+  }
 }
 
 /* Clean Editorial Chapter Sections */
@@ -2798,7 +2917,6 @@ summary:focus-visible {
   .table-wrap,
   .flow-map-card,
   .diagram-box,
-  .ipo-strip-box,
   .stage-fig-canvas,
   .tc-visual-banner,
   .calc-chart-box {
@@ -2852,6 +2970,7 @@ summary:focus-visible {
   .data-table tr,
   .flow-ol li,
   .handoff-card,
+  .handoff-flow,
   .ref-list li,
   .debug-case-card,
   .stage-fig-card,

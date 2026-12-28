@@ -112,11 +112,15 @@ function main() {
   if (Math.max(quizLongest.zh, quizLongest.en) > quizItems.length / 3) quizIssues.push(`longest option correct ${quizLongest.zh}/${quizLongest.en}`);
 
   // 2. Verify IPO Strip & PPA Bars helpers
-  const ipoOk = sandbox.IcDiagrams.renderHandoffStrip(
-    { upstreamInputs: ['Spec'], downstreamOutputs: ['RTL'], keyFormats: ['.sv'] },
-    [{ step: '1. Arch', detail: 'd' }],
+  // The strip must print long names in full instead of clipping them with an ellipsis
+  const longName = 'Instantiate Certified Synchronization Primitives (Synchronizer Selection)';
+  const ipoHtml = sandbox.IcDiagrams.renderHandoffStrip(
+    { upstreamInputs: [`In ${longName}`], downstreamOutputs: [`Out ${longName}`], keyFormats: ['.sv'] },
+    [{ step: `1. ${longName}`, detail: 'd' }],
     'en'
-  ).includes('<svg');
+  );
+  const ipoOk = [`In ${longName}`, `Out ${longName}`, `<span>${longName}`, '.sv'].every((s) => ipoHtml.includes(s))
+    && !ipoHtml.includes('…');
   // Bars must follow the stated level (low < moderate < high) and skip free-form sentences
   const ppaHtml = sandbox.IcDiagrams.renderPpaBars(
     [

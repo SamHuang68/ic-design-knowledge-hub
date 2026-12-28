@@ -43,17 +43,6 @@
   }
 
   /**
-   * Clips a string cleanly for SVG box labels.
-   * @param {string} str Raw text.
-   * @param {number} maxLen Max character count.
-   * @return {string} Clipped string.
-   */
-  function clip(str, maxLen) {
-    const s = String(str || '');
-    return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
-  }
-
-  /**
    * Renders the Whole-Picture Command Atlas Flow Map (viewBox 1040x390)
    * with explicit handoff pills, P5 Analog/Memory merge into P4 P&R,
    * Tape-Out Signoff Gate diamond, 3 closed-loop feedback arcs, and
@@ -248,102 +237,43 @@
   }
 
   /**
-   * Renders a visual IPO Handoff & Stepper Pipeline SVG for a chapter
-   * (Upstream -> Numbered Flow Steps -> Downstream + Key Formats).
+   * Renders the chapter flow strip: upstream inputs -> steps -> downstream outputs.
+   * HTML instead of SVG, so the text wraps in full at a readable size on every width.
+   * The boxes hold the first two inputs and outputs; the lists below hold all of them.
    * @param {!Object} handoff Chapter handoff object.
-   * @param {!Array<!Object>} flowSteps Chapter flow steps.
+   * @param {!Array<!Object>} flowSteps Array of process step objects.
    * @param {string} lang Active language ('zh' | 'en').
-   * @return {string} Inline SVG HTML string.
+   * @return {string} HTML markup.
    */
   function renderHandoffStrip(handoff, flowSteps, lang) {
     const isEn = lang === 'en';
-    const steps = (flowSteps || []).slice(0, 5);
-    const inputs = (handoff && handoff.upstreamInputs) ? handoff.upstreamInputs.slice(0, 2) : [];
-    const outputs = (handoff && handoff.downstreamOutputs) ? handoff.downstreamOutputs.slice(0, 2) : [];
-    const formats = (handoff && handoff.keyFormats) ? handoff.keyFormats.slice(0, 5) : [];
-
-    const stepW = 148;
-    const gap = 12;
-    const startX = 180;
-    const wrapTwo = (txt, maxPerLine, wordBoundary) => {
-      const clean = String(txt || '').trim().replace(/\s+/g, ' ');
-      if (clean.length <= maxPerLine) return [clean, ''];
-      if (wordBoundary) {
-        const words = clean.split(' ');
-        if (words.length === 1) {
-          return [clean.slice(0, maxPerLine), clip(clean.slice(maxPerLine), maxPerLine)];
-        }
-        let line1 = '';
-        let idx = 0;
-        while (idx < words.length) {
-          const candidate = line1 ? `${line1} ${words[idx]}` : words[idx];
-          if (candidate.length <= maxPerLine) {
-            line1 = candidate;
-            idx += 1;
-          } else {
-            break;
-          }
-        }
-        if (!line1) {
-          const first = words[0];
-          const tail = [first.slice(maxPerLine), ...words.slice(1)].join(' ').trim();
-          return [first.slice(0, maxPerLine), clip(tail, maxPerLine)];
-        }
-        const line2 = words.slice(idx).join(' ');
-        return [line1, clip(line2, maxPerLine)];
-      }
-      const splitIdx = clean.lastIndexOf(' ', maxPerLine);
-      if (splitIdx > 3) {
-        return [clean.slice(0, splitIdx).trim(), clip(clean.slice(splitIdx + 1).trim(), maxPerLine)];
-      }
-      return [clean.slice(0, maxPerLine), clip(clean.slice(maxPerLine), maxPerLine)];
-    };
-    const P = SVG_PAL;
-    const stepNodes = steps.map((fs, i) => {
-      const x = startX + i * (stepW + gap);
-      const rawStep = String(fs.step || '').replace(/^\d+\.\s*/, '');
-      const [l1, l2] = wrapTwo(rawStep, isEn ? 21 : 12, isEn);
-      const arrow = i < steps.length - 1
-        ? `<line x1="${x + stepW}" y1="48" x2="${x + stepW + gap - 2}" y2="48" stroke="${P.primary}" stroke-width="1.4"/>`
-        : '';
+    const data = handoff || {};
+    const endBox = (cls, title, items) => {
+      const rest = items.length - 2;
       return `
-        <rect x="${x}" y="14" width="${stepW}" height="68" rx="7" fill="${P.surface}" stroke="${P.primary}" stroke-width="1.3"/>
-        <text x="${x + stepW / 2}" y="30" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.primary}">0${i + 1}</text>
-        <text x="${x + stepW / 2}" y="${l2 ? 49 : 57}" text-anchor="middle" font-size="10" font-weight="600" fill="${P.text}">${esc(l1)}</text>
-        ${l2 ? `<text x="${x + stepW / 2}" y="64" text-anchor="middle" font-size="10" font-weight="600" fill="${P.textSec}">${esc(l2)}</text>` : ''}
-        ${arrow}
+        <div class="handoff-flow-end ${cls}">
+          <div class="handoff-flow-label">${title}</div>
+          <ul>${items.slice(0, 2).map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
+          ${rest > 0 ? `<div class="handoff-flow-more">${isEn ? `+${rest} more in the list below` : `另有 ${rest} 項，見下方清單`}</div>` : ''}
+        </div>
       `;
-    }).join('');
-
-    const rightX = startX + steps.length * (stepW + gap) + 8;
-    const totalW = Math.max(1060, rightX + 168);
-
+    };
+    const formats = data.keyFormats || [];
     return `
-      <div class="ipo-strip-box">
-        <svg viewBox="0 0 ${totalW} 112" width="100%" style="min-width:660px;display:block;" role="img" aria-label="${isEn ? 'Chapter input, process and output flow' : '本章輸入、處理步驟與產出流程'}">
-          <rect x="8" y="14" width="156" height="68" rx="7" fill="${P.primarySoft}" stroke="${P.primaryBorder}"/>
-          <text x="18" y="31" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.primary}">${isEn ? 'UPSTREAM IN' : '上游輸入'}</text>
-          <text x="18" y="50" font-size="10" fill="${P.text}">${esc(clip(inputs[0] || '', isEn ? 20 : 12))}</text>
-          <text x="18" y="66" font-size="10" fill="${P.muted}">${esc(clip(inputs[1] || '', isEn ? 20 : 12))}</text>
-          <line x1="164" y1="48" x2="178" y2="48" stroke="${P.primary}" stroke-width="1.5"/>
-
-          ${stepNodes}
-
-          <line x1="${rightX - 18}" y1="48" x2="${rightX - 2}" y2="48" stroke="${P.pass}" stroke-width="1.5"/>
-          <rect x="${rightX}" y="14" width="156" height="68" rx="7" fill="${P.passSoft}" stroke="${P.passBorder}"/>
-          <text x="${rightX + 10}" y="31" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.pass}">${isEn ? 'DOWNSTREAM OUT' : '下游交付'}</text>
-          <text x="${rightX + 10}" y="50" font-size="10" fill="${P.text}">${esc(clip(outputs[0] || '', isEn ? 20 : 12))}</text>
-          <text x="${rightX + 10}" y="66" font-size="10" fill="${P.muted}">${esc(clip(outputs[1] || '', isEn ? 20 : 12))}</text>
-
-          <text x="12" y="101" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">${isEn ? 'KEY FORMATS:' : '關鍵格式：'} ${esc(formats.join('  ·  '))}</text>
-        </svg>
+      <div class="handoff-flow" role="group" aria-label="${isEn ? 'Chapter input, process and output flow' : '本章輸入、處理步驟與產出流程'}">
+        ${endBox('is-in', isEn ? 'Upstream in' : '上游輸入', data.upstreamInputs || [])}
+        <ol class="handoff-flow-steps">
+          ${(flowSteps || []).map((fs, i) => `<li><span class="handoff-flow-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span>${esc(String(fs.step || '').replace(/^\d+\.\s*/, ''))}</span></li>`).join('')}
+        </ol>
+        ${endBox('is-out', isEn ? 'Downstream out' : '下游交付', data.downstreamOutputs || [])}
+        ${formats.length ? `<div class="handoff-flow-formats"><span class="handoff-flow-label">${isEn ? 'Key formats' : '關鍵格式'}</span> ${esc(formats.join('  ·  '))}</div>` : ''}
       </div>
     `;
   }
 
   /**
-   * Renders the complete handoff lists below the strip, whose boxes only have room
-   * for the first two inputs and outputs in shortened form.
+   * Renders the complete handoff lists below the strip, whose boxes only hold the
+   * first two inputs and outputs.
    * @param {!Object} handoff Chapter handoff object.
    * @param {string} lang Active language ('zh' | 'en').
    * @return {string} HTML markup, or an empty string when there is nothing to list.

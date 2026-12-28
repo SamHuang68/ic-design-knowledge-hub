@@ -27,7 +27,6 @@
   /** Boxes that scroll sideways on narrow or zoomed screens and hold no focusable diagram nodes. */
   const SCROLL_REGION_SELECTORS = [
     '.diagram-box',
-    '.ipo-strip-box',
     '.stage-fig-canvas',
     '.calc-chart-box',
     '.table-wrap',
