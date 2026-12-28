@@ -501,8 +501,8 @@
         {
           "title": "Excessive Scan Shift and Capture Power Causing IR-Drop False Failures (Overkill)",
           "symptom": "Known-good silicon fails scan tests massively on the ATE tester, yet passes when test frequency is lowered, causing avoidable yield loss.",
-          "rootCause": "Simultaneous toggling of chip-wide flip-flops during scan shift reaches 3–5x functional switching activity, inducing severe dynamic IR drop across the power delivery network (PDN) and slowing combinational path delays.",
-          "prevention": "Enable Low-Power X-Fill and staggered shift clocks across scan partitions, enforce switching-activity caps during ATPG, and include worst-case test patterns in signoff dynamic IR-drop analysis."
+          "rootCause": "Simultaneous toggling of chip-wide flip-flops during scan shift reaches 3–5x functional switching activity, inducing severe dynamic IR drop across the power delivery network (PDN) and slowing combinational path delays. At-speed capture causes the same drop when many flip-flops toggle at once.",
+          "prevention": "For shift, enable Low-Power X-Fill (such as adjacent fill) and staggered shift clocks across scan partitions. For capture, enforce switching-activity caps during ATPG and use capture-oriented fill (such as preferred fill), because adjacent fill has limited effect on capture. Then include worst-case test patterns in signoff dynamic IR-drop analysis."
         },
         {
           "title": "At-Speed Test Failures from Unmasked CDC Paths or Missing False-Path Exceptions",

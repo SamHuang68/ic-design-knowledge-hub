@@ -159,7 +159,7 @@ function main() {
 
   const unified = {
     schemaVersion: 3,
-    version: '2.69.0',
+    version: '2.70.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
@@ -201,7 +201,7 @@ function main() {
     process.exit(2);
   }
   const pageCount = buildStaticPages(unified, HUB_ROOT);
-  console.log(`BUILD OK v2.69.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv), ${pageCount} static chapter pages -> ${jsonOut}`);
+  console.log(`BUILD OK v2.70.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv), ${pageCount} static chapter pages -> ${jsonOut}`);
 }
 
 main();

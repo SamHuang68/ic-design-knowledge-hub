@@ -453,6 +453,14 @@ function main() {
         && mtbfPass.resultsHtml.includes('calc-status-pass')
         && mtbfFail.resultsHtml.includes('calc-status-fail');
 
+      // v2.70.0: a t_r longer than the clock period cannot be built with two flops, however large the MTBF
+      sandbox.IcCalculators.applyParams('mtbf', { fClkGhz: 2, [mtbfTrKey]: 750 });
+      const mtbfOver = mountCurrentCalc('en');
+      calcMtbfVmOk = calcMtbfVmOk
+        && mtbfOver.resultsHtml.includes('one clock period (500 ps)')
+        && !mtbfOver.resultsHtml.includes('calc-status-pass')
+        && !mtbfOver.chartHtml.includes('PASS');
+
       // Each chapter link must give the numbers printed in that chapter's worked example
       // (ch16 and ch17 have none)
       const linkNumbers = {

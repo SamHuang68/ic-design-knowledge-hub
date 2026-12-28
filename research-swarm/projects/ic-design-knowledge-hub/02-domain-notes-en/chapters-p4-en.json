@@ -561,7 +561,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Golden Signoff and Tape-out Verification Convergence",
-        "caption": "Shows the routed design entering four kinds of signoff engine: parasitic extraction, STA/SI, DRC/LVS/PERC, and IR drop/EM. Failures go back through the ECO loop, and GDSII/OASIS is released only when all of them pass.",
+        "caption": "Shows the routed design entering four kinds of signoff engine: parasitic extraction, STA/SI, DRC/LVS/PERC, and IR drop/EM. Extraction must finish first, because STA/SI and IR drop/EM read the .spef file it writes. Failures go back through the ECO loop, and GDSII/OASIS is released only when all of them pass.",
         "nodes": [
           "Merged GDSII / OASIS",
           "DRC / LVS / Antenna",

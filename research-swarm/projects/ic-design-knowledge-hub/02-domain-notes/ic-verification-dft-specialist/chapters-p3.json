@@ -644,8 +644,8 @@
         {
           "title": "Scan Shift 與 Capture 瞬時功耗過高引發 IR Drop 假失敗（Overkill）",
           "symptom": "良片於 ATE 機台執行掃描測試時大量報錯，降低測試頻率後卻恢復正常，導致無謂良率損失。",
-          "rootCause": "掃描移位期間全晶片正反器以遠高於正常功能模式（可達 3–5 倍）的切換率同步翻轉，造成供電網格（PDN）嚴重動態壓降（Dynamic IR Drop）並拉長組合路徑延遲。",
-          "prevention": "啟用低切換率填充（Low-Power X-Fill）與掃描鏈分組時脈交錯（Staggered Shift Clocks），於 ATPG 階段納入切換活動率上限約束，並在 Sign-Off 階段將最嚴苛測試向量納入動態 IR Drop 分析。"
+          "rootCause": "掃描移位期間全晶片正反器以遠高於正常功能模式（可達 3–5 倍）的切換率同步翻轉，造成供電網格（PDN）嚴重動態壓降（Dynamic IR Drop）並拉長組合路徑延遲。全速擷取時若大量正反器同時翻轉，也會造成同樣的壓降。",
+          "prevention": "移位階段啟用低切換率填充（Low-Power X-Fill，例如相鄰位元填值）與掃描鏈分組時脈交錯（Staggered Shift Clocks）；擷取階段則要設定 ATPG 切換活動率上限，並改用針對擷取的填值（如 preferred fill），因為相鄰位元填值對擷取的效果有限；並在 Sign-Off 階段將最嚴苛測試向量納入動態 IR Drop 分析。"
         },
         {
           "title": "實速測試跨時脈域干擾或未約束假路徑導致 At-Speed 失敗",
