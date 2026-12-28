@@ -33,10 +33,10 @@
       dialogLabel: '全域知識檢索',
       filterLabel: '搜尋分類篩選',
       resultsLabel: '搜尋結果',
-      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、12 除錯案例、工具鏈、計算器或 72 術語...',
+      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、24 除錯案例、工具鏈、計算器或 72 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 12 除錯案例 · 20 工具鏈 · 5 計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 24 除錯案例 · 20 工具鏈 · 5 計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
       statusCategory: '目前篩選分類：{cat}（共 {total} 筆）',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆，選擇分類可看該類全部）',
       statusFoundAll: '找到 {matched} 筆相符項目',
@@ -59,10 +59,10 @@
       dialogLabel: 'Global Knowledge Search',
       filterLabel: 'Search category filter',
       resultsLabel: 'Search results',
-      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 12 debug cases, tools, calculators, or 72 terms...',
+      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 24 debug cases, tools, calculators, or 72 terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 12 debug cases, 20 toolchain, 5 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 24 debug cases, 20 toolchain, 5 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
       statusCategory: 'Filtered category: {cat} ({total} items)',
       statusFound: 'Found {matched} matching items (showing top {shown}; pick a category to see all of its matches)',
       statusFoundAll: 'Matching items: {matched}',
@@ -522,7 +522,7 @@
       });
     });
 
-    // 7. Index 12 Silicon Debug & Design Review Case Studies (#chXX -> #ch-sec-case)
+    // 7. Index 24 Silicon Debug & Design Review Case Studies (#chXX -> #ch-sec-case)
     const casesZh = (global.IcChapterScenarios && typeof global.IcChapterScenarios.listCases === 'function')
       ? global.IcChapterScenarios.listCases('zh')
       : [];

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Zero-dependency L2 headless browser smoke test for
- * IC Design Knowledge Hub v2.60.0.
+ * IC Design Knowledge Hub v2.61.0.
  *
  * Uses Node.js built-in http, fetch, and WebSocket against local Edge/Chrome
  * CDP (--headless=new --remote-debugging-port=0) to verify:
@@ -14,7 +14,7 @@
  *      - Stage 06 ZH margin label contained within its gray band
  *      - Stage figure arrow markers present and uniquely defined
  *   5. #calculators STA default render and roving tabindex on tab switch.
- *   6. #ch01 silicon debug case card render and [data-case-mask-toggle] self-test toggle.
+ *   6. #ch01 & #ch24 silicon debug case card render and [data-case-mask-toggle] self-test toggle.
  *   7. #calculators?tab=sta&from=ch14&tClk=1.25&tComb=0.80 deep-link params & .calc-param-banner.
  *   8. #home portable progress IO buttons (#progress-export-btn, #progress-import-btn)
  *      and 3 visible .track-continue-btn controls.
@@ -644,6 +644,40 @@ async function runSmokeTest() {
     })()`);
     assert(caseToggleCheck.ok, `#ch01 debug case mask toggle mismatch: ${JSON.stringify(caseToggleCheck)}`);
 
+    // f2. #ch24 batch-2 silicon debug case card & mask self-test toggle
+    await cdp.evaluate(`window.location.hash = '#ch24'; true;`);
+    await waitForCondition(
+      cdp,
+      "!document.getElementById('view-chapter').hidden && Boolean(document.querySelector('#ch-sec-case .debug-case-card')) && Boolean(document.querySelector('[data-case-mask-toggle]'))",
+      '#ch24 renders silicon debug case card and mask toggle'
+    );
+
+    const ch24CaseToggleCheck = await cdp.evaluate(`(() => {
+      const card = document.querySelector('#ch-sec-case .debug-case-card');
+      const btn = document.querySelector('[data-case-mask-toggle]');
+      if (!card || !btn) return { ok: false, reason: 'missing card or toggle' };
+      const initialMasked = card.classList.contains('case-is-masked');
+      const initialPressed = btn.getAttribute('aria-pressed');
+      btn.click();
+      const afterOnMasked = card.classList.contains('case-is-masked');
+      const afterOnPressed = btn.getAttribute('aria-pressed');
+      btn.click();
+      const afterOffMasked = card.classList.contains('case-is-masked');
+      const afterOffPressed = btn.getAttribute('aria-pressed');
+      return {
+        ok: !initialMasked && initialPressed === 'false'
+          && afterOnMasked && afterOnPressed === 'true'
+          && !afterOffMasked && afterOffPressed === 'false',
+        initialMasked,
+        initialPressed,
+        afterOnMasked,
+        afterOnPressed,
+        afterOffMasked,
+        afterOffPressed,
+      };
+    })()`);
+    assert(ch24CaseToggleCheck.ok, `#ch24 debug case mask toggle mismatch: ${JSON.stringify(ch24CaseToggleCheck)}`);
+
     // g. #calculators deep-link with URL params & source banner
     await cdp.evaluate(`window.location.hash = '#calculators?tab=sta&from=ch14&tClk=1.25&tComb=0.80'; true;`);
     await waitForCondition(
@@ -726,6 +760,7 @@ async function runSmokeTest() {
       stageMarkerRefs: markerAudit.totalRefs,
       calcRovingTabindexOk: true,
       ch01CaseMaskToggleOk: caseToggleCheck.ok,
+      ch24CaseMaskToggleOk: ch24CaseToggleCheck.ok,
       calcDeeplinkParamsOk: calcDeeplinkCheck.ok,
       homeProgressAndTracksOk: homeControlsCheck.ok,
     }, null, 2));

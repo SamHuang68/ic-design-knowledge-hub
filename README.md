@@ -3,12 +3,12 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v2.60.0`（2026-12-28）
+- **版本**：`v2.61.0`（2026-12-28）
 
 ## 專案結構
 
 - [`ic-design-knowledge-hub/`](./ic-design-knowledge-hub/) — 多視圖專業工程知識平台（Hash Router：`#home` / `#figures` / `#ch01`–`#ch24` / `#toolchain` / `#calculators` / `#glossary`）
-  - **App-Shell 專業架構**：狀態化 Hash 路由（支援 `#toolchain?tab=&card=`、`#calculators?tab=`、`#figures?stage=`、`#glossary?q=`、`#home?pillar=` / `?open=signoff`、`#chNN?sec=`）、可收合 6 大支柱側邊導覽欄（三大領域分組，讀到章末「權威來源」才標記已讀，可於首頁清除紀錄）、頂部閱讀進度條、Skip Link 無障礙跳轉、全域 `Ctrl+K` / `/` 即時搜尋（橫跨 168 筆項目與 7 大分類濾鏡膠囊並顯示各類筆數，含 12 篇實務矽除錯案例、5 款計算器與 18 項簽核門禁）、Cleanroom Light 與 500nm 黃光雙淺色主題切換、全站繁中／英文即時切換
+  - **App-Shell 專業架構**：狀態化 Hash 路由（支援 `#toolchain?tab=&card=`、`#calculators?tab=`、`#figures?stage=`、`#glossary?q=`、`#home?pillar=` / `?open=signoff`、`#chNN?sec=`）、可收合 6 大支柱側邊導覽欄（三大領域分組，讀到章末「權威來源」才標記已讀，可於首頁清除紀錄）、頂部閱讀進度條、Skip Link 無障礙跳轉、全域 `Ctrl+K` / `/` 即時搜尋（橫跨 180 筆項目與 7 大分類濾鏡膠囊並顯示各類筆數，含 24 篇實務矽除錯案例、5 款計算器與 18 項簽核門禁）、Cleanroom Light 與 500nm 黃光雙淺色主題切換、全站繁中／英文即時切換
   - **三大核心工程領域重組與 4 張無塵室專屬視覺圖**（`assets/img/`）：將 6 大支柱與 24 章依實際矽工程團隊分工重組為 **領域一（前端架構與驗證 `P1–P3`）**、**領域二（後端實體實現與先進製程 6 門禁 `P4 + ADV`）**、**領域三（類比、記憶體、2.5D CoWoS 封裝與量產 `P5–P6`）**，每區皆配對專屬等角無塵室剖面視覺圖與領域篩選列
   - **全站互動式 SVG 圖解檢視器**（`js/svg-inspector.js`）：全站 38+ 張工程圖表皆內建無遮擋頂部「放大檢視」按鈕，支援滾輪／雙指／鍵盤（`+`/`-`/`0`/方向鍵）縮放平移（50%–300%）與獨立 `.svg` 檔案匯出
   - **全景首頁（`#home`）與十階段範例圖（`#figures`）**：編輯式矽工程主視覺、Command Atlas 閉環主流程圖、3 軌角色導向切入卡、10 張具體雙語階段範例 SVG 圖解（支援單欄詳圖／雙欄速覽切換）、6 大支柱 24 章目錄網格與 18 項互動式 **Tape-Out 簽核準備度檢查表**

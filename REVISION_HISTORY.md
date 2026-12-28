@@ -1,5 +1,24 @@
 # 修訂歷史（Revision History）
 
+## v2.61.0 · 2026-12-28 · 第五十四輪蜂群演進（三方向第二批：矽除錯案例 24/24 全覆蓋、搜尋索引同步 180 筆與 Edge L2 驗證）
+
+- **修改原因與內容**：
+  1. **路線 1 後半 — 矽除錯案例 18/24 → 24/24 全覆蓋**（`js/chapter-scenarios.js`）：
+     - 補齊最後 6 章雙語實戰矽除錯案例：**Ch13**（SDC 跨時脈誤設 `set_false_path` 與 `set_multicycle_path 2 -hold` 致全速 ATPG 失效）、**Ch18**（2.0 GHz PLL 阻尼比 0.14 抖動峰化疊加無外接電容 LDO 輕載振鈴）、**Ch19**（112G PAM4 DFE 突發錯誤傳播突破 KP4 RS 碼字上限）、**Ch20**（5nm 6T SRAM 低壓 0.60 V 缺乏寫入輔助致寫入邊限不足與 Vmin 飆升）、**Ch22**（LOC 掃描動態壓降 20.3% 致 13.0% 過殺良率損失）、**Ch24**（RL 巨集擺放獎勵失真致 5nm 詳細繞線爆發 3,420 筆 DRC 違規）。
+     - 既有 18 篇與遮罩推演互動完整保留，達成 24 章 100% 雙語覆蓋。
+  2. **搜尋說明與 QA 閘門同步**（`js/search-palette.js`、`scripts/verify-visual-qa.mjs`、`scripts/smoke-browser.mjs`）：
+     - 搜尋面板提示與索引說明由 12 篇更新為 24 篇除錯案例（總計 180 筆項目）。
+     - 靜態 QA 更新預期 `caseZhCount=24` / `caseEnCount=24`；Edge L2 真瀏覽器冒煙測試新增 `#ch24` 案例卡渲染與遮罩切換實測。
+  3. **版本同步**：同步至 `v2.61.0`／`v2.61`（`build-hub-data.mjs`、`index.html`、`app.js`、`README.md`）。
+- **實際驗證結果**：
+  - `build-hub-data.mjs`：BUILD OK `v2.61.0`。
+  - `node --check`：20/20 通過。
+  - `verify-visual-qa.mjs`：exit 0（`caseZhCount=24`、`caseEnCount=24`、`caseEnHan=0`、`versionParityOk=true`、`calcApplyParamsOk=true`）。
+  - `smoke-browser.mjs`（本機 headless `msedge.exe` L2）：PASS（`ch01CaseMaskToggleOk=true`、`ch24CaseMaskToggleOk=true`、`calcDeeplinkParamsOk=true`、`homeProgressAndTracksOk=true`，0 console/page/HTTP 錯誤）。
+  - `research-swarm-helper.ps1 -Action Validate`：PASSED。
+- **交付狀態**：
+  - 本機已提交（`push=false`、`deploy=false`，發布授權：無）。
+
 ## v2.60.0 · 2026-12-28 · 第五十三輪蜂群演進（三方向第一批：18/24 矽除錯案例與遮罩推演、計算器帶參深連結、進度可攜匯出／匯入與繼續閱讀）
 
 - **修改原因與內容**：

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.60.0.
+ * for IC Design Knowledge Hub v2.61.0.
  */
 
 import fs from 'node:fs';
@@ -447,8 +447,8 @@ function main() {
     signoffGateCount !== 18 ||
     invalidSignoffChCount !== 0 ||
     advWithValidChapters !== advChecks.length ||
-    casesZh.length !== 18 ||
-    casesEn.length !== 18 ||
+    casesZh.length !== 24 ||
+    casesEn.length !== 24 ||
     caseEnHan !== 0 ||
     !inspectorReady ||
     !quizCollapsed ||

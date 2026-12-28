@@ -1,6 +1,6 @@
 /**
  * @fileoverview Authentic public L1 silicon engineering debug and design review
- * case studies mapped to 18 core chapters of the IC Design Knowledge Hub, plus
+ * case studies mapped to all 24 chapters of the IC Design Knowledge Hub, plus
  * an interactive self-test masking toggle for root-cause deduction practice.
  * All cases rely strictly on textbook, IEEE, and public industry engineering
  * principles without proprietary foundry NDA data.
@@ -269,6 +269,25 @@
       },
     },
 
+    ch13: {
+      zh: {
+        title: 'SDC 誤設 False Path 與多週期 Hold 約束錯誤導致全速矽片失效',
+        node: '5nm FinFET',
+        symptom: '邏輯合成與靜態時序分析（STA）簽核皆顯示 0 違規，但量產矽片於 1.25 GHz 全速過渡延遲（Transition-Delay）ATPG 與系統開機實測時，在快、慢製程角分別出現控制狀態錯亂與資料穿透。',
+        clue: '同源 PLL 衍生之 clk_sys（1.25 GHz，週期 800 ps）至 clk_cfg（625 MHz，週期 1600 ps）整組時脈被誤下 set_false_path，遮蔽一條 32 層組合邏輯路徑（實際到達 1040 ps，對 800 ps 擷取視窗為 WNS = -240 ps）；另一條 2 週期資料路徑設了 set_multicycle_path 2 -setup 卻誤配 set_multicycle_path 2 -hold（應為 1），將 Hold 檢查推至 -800 ps 而掩蓋 FFG/0.88V/-40C 下 -55 ps 之 Hold 違規。',
+        rootCause: '過寬的跨時脈組 set_false_path 使合成工具放棄最佳化真正的同步衍生控制路徑，且誤將多週期 Hold 乘數寫成 2 而非 1，導致快製程角矽片發生同週期 Hold 穿透，直到全速 ATPG 與實片上電才暴露。',
+        fix: '移除整組時脈之 set_false_path，改以接腳層級 set_max_delay -datapath_only 僅約束經核可的非同步 CDC 同步器入口；將多週期 Hold 修正為 set_multicycle_path 1 -hold，並於合成前納入 check_timing 約束稽核與帶 SDF 反標之全速 ATPG 閘級模擬。',
+      },
+      en: {
+        title: 'Erroneous SDC False Path and Multicycle Hold Mismatch Causing At-Speed Silicon Failure',
+        node: '5nm FinFET',
+        symptom: 'Logic synthesis and STA signoff report zero timing violations, yet production silicon fails 1.25 GHz at-speed transition-delay ATPG and system bring-up with control corruption at slow corners and data shoot-through at fast corners.',
+        clue: 'A blanket set_false_path between PLL-derived clk_sys (1.25 GHz, 800 ps period) and clk_cfg (625 MHz, 1600 ps period) masked a 32-level synchronous path arriving at 1040 ps (WNS = -240 ps against the 800 ps launch-to-capture window); separately, a 2-cycle datapath paired set_multicycle_path 2 -setup with an erroneous set_multicycle_path 2 -hold (should be 1), shifting the hold check to -800 ps and hiding a -55 ps hold violation at FFG/0.88V/-40C.',
+        rootCause: 'Over-broad clock-pair false-path exceptions prevented synthesis from optimizing a genuine synchronous control path, while setting the multicycle hold multiplier to 2 instead of 1 hid same-edge hold shoot-through until at-speed silicon and ATPG exposed both defects.',
+        fix: 'Replace clock-pair set_false_path with pin-scoped set_max_delay -datapath_only strictly on verified CDC synchronizer inputs, correct the multicycle hold exception to set_multicycle_path 1 -hold, and gate synthesis on check_timing constraint audits plus SDF-annotated at-speed ATPG gate simulation.',
+      },
+    },
+
     ch14: {
       zh: {
         title: '串擾增量延遲與 POCV 變異引發簽核 Setup 違規',
@@ -345,6 +364,63 @@
       },
     },
 
+    ch18: {
+      zh: {
+        title: '整數型 PLL 阻尼比過低引發抖動峰化與無外接電容 LDO 瞬態振鈴',
+        node: '28nm CMOS',
+        symptom: '由片上無外接電容 LDO（0.9 V）供電之 2.0 GHz 整數型 PLL 於數位邏輯切換負載時，實測均方根週期抖動由 1.2 ps 飆升至 14.8 ps（規格 <= 3.0 ps），且頻譜分析儀在偏移載波約 560 kHz 處觀測到明顯旁波帶突波。',
+        clue: 'PLL 參數 f_ref = 50 MHz、除頻比 N = 40、I_cp = 100 uA、K_vco = 200 MHz/V、迴路濾波器 C1 = 40 pF 與 R1 = 2.0 kohm，算得自然頻率 f_n = 563 kHz、阻尼比 zeta = 0.14，導致 11.3 dB 抖動峰化（規格 <= 2.0 dB）；同時無外接電容 LDO 在 5 mA 輕載時相位邊限跌至 24 度，5 mA 至 25 mA 負載階躍產生 115 mV 壓降與 600 kHz 振鈴。',
+        rootCause: '迴路濾波電阻 R1 過小使二階迴路嚴重欠阻尼，在 563 kHz 形成高達 11.3 dB 的抖動增益峰；恰好供電給 VCO 的無外接電容 LDO 在輕載下輸出極點內移造成相位邊限崩潰，其 600 kHz 電源振鈴直接調變 VCO 並經由 PLL 峰化放大。',
+        fix: '將 PLL 迴路濾波電阻 R1 由 2.0 kohm 調升至 15.0 kohm（將阻尼比由 0.14 提高至 1.06、抖動峰化壓至 1.1 dB 以下），並於無外接電容 LDO 導入自適應米勒補償使 0.5 mA 至 30 mA 全負載相位邊限 >= 62 度、瞬態壓降 < 35 mV，最終將 PLL 均方根抖動壓回 1.6 ps。',
+      },
+      en: {
+        title: 'Under-Damped Integer-N PLL Jitter Peaking Amplified by Capless LDO Load-Transient Ringing',
+        node: '28nm CMOS',
+        symptom: 'A 2.0 GHz integer-N PLL powered by an on-chip capless LDO (0.9 V) suffers RMS period jitter spiking from 1.2 ps to 14.8 ps (spec <= 3.0 ps) during digital load steps, with prominent spectral spurs observed around a 560 kHz carrier offset.',
+        clue: 'With f_ref = 50 MHz, N = 40, I_cp = 100 uA, K_vco = 200 MHz/V, C1 = 40 pF, and R1 = 2.0 kohm, the loop yields natural frequency f_n = 563 kHz and damping ratio zeta = 0.14, producing 11.3 dB jitter peaking (spec <= 2.0 dB); meanwhile, the capless LDO phase margin collapses to 24 deg at 5 mA light load, ringing at 600 kHz with 115 mV droop on a 5 mA to 25 mA step.',
+        rootCause: 'An under-sized loop resistor R1 left the second-order PLL severely under-damped with an 11.3 dB peaking resonance at 563 kHz, while light-load output-pole migration collapsed the capless LDO phase margin, injecting 600 kHz supply ringing directly into the VCO right on top of the PLL peaking band.',
+        fix: 'Increase loop filter resistor R1 from 2.0 kohm to 15.0 kohm (raising zeta from 0.14 to 1.06 and cutting jitter peaking below 1.1 dB), add adaptive Miller compensation to the capless LDO for >= 62 deg phase margin across 0.5 mA to 30 mA load and < 35 mV transient droop, pulling RMS PLL jitter down to 1.6 ps.',
+      },
+    },
+
+    ch19: {
+      zh: {
+        title: '112G PAM4 通道插入損耗過高與 DFE 錯誤傳播導致 FEC 後封包遺失',
+        node: '5nm FinFET',
+        symptom: '112 Gbps PAM4（56 GBaud，1 UI = 17.86 ps）高速鏈路於系統實測中，預 FEC 位元錯誤率（Pre-FEC BER）為 1.8e-4（低於 KP4 RS(544, 514) 隨機錯誤門檻 2.4e-4），但後 FEC 封包錯誤率（FER）卻惡化至 1.2e-6（規格 < 1e-12）。',
+        clue: '通道在 28 GHz 奈奎斯特頻率之插入損耗達 -34.5 dB（超出 -28.0 dB 預算 6.5 dB）；CTLE 與 TX-FFE 飽和後迫使接收端 DFE 第一抽頭係數 h1 拉高至 0.78，示波器與錯誤統計顯示單一符元誤判觸發長達 6 至 18 個 10-bit RS 符元的連續突發錯誤（超出 RS(544, 514) 單碼字最多更正 15 個符元之上限）。',
+        rootCause: '過高的通道插入損耗迫使等化器過度依賴高係數 DFE 第一抽頭（h1 = 0.78），當雜訊引起單次切片誤判時，錯誤透過回授路徑連鎖擴散為突發錯誤（Burst Error），迅速耗盡 KP4 FEC 每碼字 15 符元的更正能力，使未修正封包遺失暴增。',
+        fix: '於收發端啟用格雷碼預編碼（1/(1+D) mod 4）切斷 DFE 錯誤傳播鏈，將等化負擔重新分配至 ADC-FFE 與 CTLE 並將 DFE h1 上限鎖定於 <= 0.45；同步優化封裝／PCB 貫孔殘段與低損耗介質將 28 GHz 插入損耗拉回 <= -27.5 dB，使預 FEC BER 降至 < 2.0e-5 且後 FEC FER < 1e-15。',
+      },
+      en: {
+        title: '112G PAM4 Channel Insertion Loss and DFE Error Propagation Causing Post-FEC Frame Loss',
+        node: '5nm FinFET',
+        symptom: 'A 112 Gbps PAM4 (56 GBaud, 1 UI = 17.86 ps) SerDes link measures a pre-FEC BER of 1.8e-4 (below the 2.4e-4 random-error threshold of KP4 RS(544, 514) FEC), yet post-FEC frame error rate (FER) degrades to 1.2e-6 against a < 1e-12 specification.',
+        clue: 'Channel insertion loss at the 28 GHz Nyquist frequency reaches -34.5 dB (6.5 dB worse than the -28.0 dB budget); once CTLE and TX-FFE saturate, RX DFE tap-1 climbs to h1 = 0.78, turning single symbol errors into 6-to-18 symbol bursts that exceed the 15-symbol-per-codeword correction limit of RS(544, 514).',
+        rootCause: 'Excessive Nyquist channel loss forced equalization onto a heavy DFE first tap (h1 = 0.78), so isolated slicer errors fed back into multi-symbol burst errors that overwhelmed KP4 FEC codeword correction despite an apparently passing average pre-FEC BER.',
+        fix: 'Enable Gray-coded precoding (1/(1+D) mod 4) across TX/RX to break DFE error propagation, shift equalization headroom back to ADC-FFE and CTLE while capping DFE h1 <= 0.45, and remove PCB via stubs to recover 28 GHz insertion loss to <= -27.5 dB, achieving pre-FEC BER < 2.0e-5 and post-FEC FER < 1e-15.',
+      },
+    },
+
+    ch20: {
+      zh: {
+        title: '6T SRAM 低壓快慢角寫入邊限崩潰與缺少寫入輔助電路致 Vmin 飆升',
+        node: '5nm FinFET',
+        symptom: '16 MB 片上 6T SRAM 快取於矽後量測時，讀取功能可穩定運作至 0.58 V，但寫入操作在 FS/-40C 角落於 0.71 V 即開始出現隨機位元無法翻轉（較目標 Vmin = 0.60 V 劣化 +110 mV），且故障位元數耗盡內建 8 條冗餘行。',
+        clue: '在 0.60 V 與 FS/-40C 下執行重要性取樣蒙地卡羅模擬，1:1:1 單鰭高密度位元胞之寫入邊限平均值 mu_WM = 128 mV、標準差 sigma_WM = 26 mV，寫入裕度僅 4.92-sigma（對應單胞失敗率 4.3e-7，16 MB 共 1.34e8 位元預期產生約 58 顆寫入失敗位元，遠低於 6.0-sigma 量產門檻）。',
+        rootCause: '5nm FinFET 鰭片寬度量化使 1:1:1 高密度 6T 位元胞無法透過類比寬度比微調拉高存取電晶體強度；在快 PMOS／慢 NMOS（FS）且低溫（-40C）下，PMOS 上拉強於 NMOS 存取電晶體，加上設計未配置寫入輔助電路，導致低壓寫入邊限跌破 6-sigma 統計良率門檻。',
+        fix: '導入負位元線（NBL）寫入輔助電路於寫入瞬間將位元線下拉 -120 mV（或搭配陣列 VDD 暫態降壓 100 mV 弱化 PMOS 上拉），將 0.60 V 下寫入邊限由 4.92-sigma 提升至 6.8-sigma，使實片 Vmin 降至 0.57 V 並於簽核納入 FS/SF/-40C/125C 之 6-sigma 統計驗證。',
+      },
+      en: {
+        title: '6T SRAM Write-Margin Collapse at FS Corner and Missing Write-Assist Driving Vmin Inflation',
+        node: '5nm FinFET',
+        symptom: 'Post-silicon characterization of a 16 MB 6T SRAM cache passes read operations down to 0.58 V, yet write failures emerge at 0.71 V under FS/-40C (+110 mV above the 0.60 V Vmin target), exhausting all 8 spare redundancy columns.',
+        clue: 'Importance-sampling Monte Carlo at 0.60 V and FS/-40C on the 1:1:1 single-fin high-density bitcell shows mean write margin mu_WM = 128 mV and sigma_WM = 26 mV, yielding only 4.92-sigma margin (4.3e-7 bitcell fail rate, or ~58 failing bits across 1.34e8 bits, well short of the 6.0-sigma yield target).',
+        rootCause: 'FinFET width quantization prevented ratioed sizing on the 1:1:1 bitcell; at Fast-PMOS/Slow-NMOS (FS) and cold temperature (-40C), the strengthened PMOS pull-up overpowered the weakened NMOS pass-gate without write-assist circuitry, collapsing low-voltage writeability below 6-sigma.',
+        fix: 'Integrate negative-bitline (NBL) write-assist pulling the bitline to -120 mV during write (or transient array VDD collapse of 100 mV to weaken the pull-up), lifting 0.60 V write margin from 4.92-sigma to 6.8-sigma and pulling silicon Vmin to 0.57 V, backed by 6-sigma MC signoff across FS/SF/-40C/125C.',
+      },
+    },
+
     ch21: {
       zh: {
         title: 'UCIe 晶片間通道眼圖閉合與微凸塊熱翹曲疲勞',
@@ -364,6 +440,25 @@
       },
     },
 
+    ch22: {
+      zh: {
+        title: '量產 Scan 測試高切換率引發動態壓降與良率過殺（Overkill）',
+        node: '5nm FinFET',
+        symptom: '成熟量產批於 ATE 終測執行 1.0 GHz 全速過渡延遲掃描測試時出現 14.2% 良率損失，但將該批掃描失敗晶粒送入系統級功能測試（SLT）卻有 91.5% 完全通過，證實高達 13.0% 總產出遭誤判報廢（Overkill）。',
+        clue: '正常任務模式切換率為 12%，動態壓降僅 48 mV（占 0.75 V 之 6.4%，符合 <= 8% 預算）；但未限流之 LOC 掃描擷取向量觸發 46% 同步翻轉率（任務模式之 3.8 倍），使局部動態壓降飆升至 152 mV（20.3%，有效 VDD 跌至 0.598 V，較任務模式多掉 104 mV），導致路徑延遲增加約 24%（+190 ps）；ATE 將 VDD 調高 +100 mV 即立即救回 91% 失敗晶粒。',
+        rootCause: 'ATPG 測試向量為追求壓縮與覆蓋率而填入過多高翻轉隨機位元，且所有時脈域於擷取週期同步脈衝，產生遠超任務模式之瞬態電流與動態 IR 壓降，使無缺陷良品在測試中發生假性 Setup 違規而遭過殺。',
+        fix: '啟用低功耗 ATPG（相鄰位元 X-filling 與最小翻轉填值）將掃描擷取翻轉率壓至 18% 以下，改採分域錯開（one-hot）時脈擷取脈衝，並於 ATE 測試程式釋出前對最壞 ATPG 向量執行 RedHawk-SC 動態壓降簽核，成功挽回 +12.8% 量產良率。',
+      },
+      en: {
+        title: 'High-Toggle Scan Test Dynamic IR-Drop Causing Production Yield Overkill',
+        node: '5nm FinFET',
+        symptom: 'A mature production lot loses 14.2% yield during 1.0 GHz at-speed transition-delay scan on ATE final test, yet 91.5% of those scan-failing dies pass system-level test (SLT), confirming 13.0% of total wafer output is false-reject overkill.',
+        clue: 'Mission-mode switching activity is 12% with 48 mV dynamic IR droop (6.4% of 0.75 V, within the 8% budget), whereas unconstrained LOC scan capture drives a 46% toggle rate (3.8x mission mode), spiking local droop to 152 mV (20.3%, effective VDD = 0.598 V, 104 mV worse than mission mode) and adding ~24% (+190 ps) path delay; raising ATE VDD by +100 mV immediately recovers 91% of failing units.',
+        rootCause: 'Compressed ATPG patterns filled don\'t-care bits aggressively while pulsing multiple clock domains concurrently during capture, creating a dynamic IR droop far beyond mission-mode PDN sizing and inducing false setup failures on healthy silicon.',
+        fix: 'Enable low-power ATPG (adjacent/minimum-transition X-filling) to cap scan capture toggle rate below 18%, stagger capture clocks across domains (one-hot domain pulsing), and enforce vector-based RedHawk-SC dynamic IR signoff on worst-case ATPG patterns prior to ATE release, recovering +12.8% production yield.',
+      },
+    },
+
     ch23: {
       zh: {
         title: 'Shmoo 圖反向溫度效應電壓牆與 HBM ESD 箝位觸發過慢',
@@ -380,6 +475,25 @@
         clue: 'Shmoo Vmin = 0.74 V at -20C vs. 0.66 V at 85C (reverse temperature dependence); TLP I-V curve shows ESD clamp trigger voltage V_t1 = 4.2 V exceeding 3.8 V gate-oxide breakdown.',
         rootCause: 'At low VDD and cold temperature (-20C), threshold-voltage increase outweighed carrier-mobility gain (reverse temperature dependence), exposing an under-margined SRAM read-assist path; excessive metal resistance in the ESD bus delayed the RC-triggered bigFET clamp past oxide breakdown.',
         fix: 'Enable adaptive SRAM read-assist boost whenever VDD is below the measured -20C Vmin (0.74 V) and add low-voltage SSG/-40C signoff corners for future spins; widen the ESD power-clamp metal bus to hold bus resistance below 1.2 ohm and re-verify the TLP clamping window (< 3.2 V) prior to HTOL/ESD re-qualification.',
+      },
+    },
+
+    ch24: {
+      zh: {
+        title: '強化學習巨集擺放代理目標失真導致預測線長更短卻實作 DRC 暴增',
+        node: '5nm FinFET SoC',
+        symptom: '強化學習（RL）巨集擺放模型產出之平面規劃（Floorplan）在代理指標上將半周線長（HPWL）縮短 11.4%（4.82 m 降至 4.27 m），但交付 Innovus/ICC2 執行實體繞線後卻爆發 3,420 筆詳細繞線 DRC 違規（人工基準為 0），WNS 亦自 +18 ps 惡化至 -165 ps。',
+        clue: 'RL 策略將 24 顆 SRAM 巨集緊密圍成中央環並僅留 10 um 狹窄通道，完全忽略 M2/M3 接腳存取密度與電源網格對齊；其擁塞代理預測器係以 16nm 單次曝光區塊訓練（域內 R^2 = 0.88），遷移至 5nm EUV 多重曝光規則時發生分佈外漂移（R^2 跌至 0.31），將實際 21.4% GRC 溢位低估為 1.8%。',
+        rootCause: '代理獎勵函數（HPWL 與未校準的舊製程擁塞模型）出現目標駭客效應（Goodhart 定律），模型學會透過極端壓縮巨集間距換取較短估算線長，卻因訓練集缺乏 5nm 接腳存取與繞線擁塞真值，導致實體實作全面崩潰與 2.4 倍返工時程。',
+        fix: '以 5nm 繞線後真值資料重訓擁塞與接腳存取代理模型，在搜尋空間強制納入巨集保護環與最小通道寬度（>= 40 um）硬約束，並導入人機協同（HITL）快速試繞線與 STA 閉環篩選，明訂以實作後 DRC = 0 與 WNS >= 0 ps 作為 AI 平面規劃採納門檻。',
+      },
+      en: {
+        title: 'Reinforcement-Learning Macro Placement Proxy-Reward Misalignment Causing Detailed-Route DRC Explosion',
+        node: '5nm FinFET SoC',
+        symptom: 'An RL-based macro floorplanning agent cuts proxy half-perimeter wirelength (HPWL) by 11.4% (4.82 m down to 4.27 m) against the human baseline, yet full P&R in Innovus/ICC2 fails with 3,420 detailed-route DRC violations (baseline = 0) and degrades WNS from +18 ps to -165 ps.',
+        clue: 'The RL policy packed 24 SRAM macros into a tight central ring with 10 um channels while ignoring M2/M3 pin-access density and power-grid alignment; its congestion surrogate was trained on 16nm single-patterning blocks (in-distribution R^2 = 0.88) and drifted out of distribution on 5nm EUV multi-patterning rules (R^2 = 0.31), predicting 1.8% GRC overflow vs. actual 21.4%.',
+        rootCause: 'Goodhart-law reward hacking on an uncalibrated proxy objective (HPWL plus a 16nm-trained congestion estimator) encouraged extreme macro packing that scored well in proxy space but violated 5nm pin-access and routing rules, driving 2.4x rework turnaround time.',
+        fix: 'Retrain the surrogate reward model on 5nm post-route ground-truth pin-access and congestion labels, enforce hard macro-halo and minimum channel-width (>= 40 um) constraints in the action space, and wrap candidate selection in human-in-the-loop (HITL) fast trial-route/STA checkpoints gated on post-route DRC = 0 and WNS >= 0 ps.',
       },
     },
   };
