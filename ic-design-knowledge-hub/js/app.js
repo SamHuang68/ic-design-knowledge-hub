@@ -43,7 +43,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.62.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.63.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -116,7 +116,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.62.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.63.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -1181,6 +1181,7 @@
             ? 'snippet'
             : (meta.scrollToId === 'ch-sec-case' ? 'case' : ''));
           if (sec) params.set('sec', sec);
+          if (sec && meta.item) params.set('item', String(meta.item));
         }
       }
       const qs = params.toString();
@@ -1341,6 +1342,14 @@
         }, 70);
       }
     }
+
+    /** Blocks inside a chapter section, in the page order that the search index counts them. */
+    const SECTION_BLOCKS = {
+      ipo: '.handoff-card:not(.handoff-formats) li, .flow-ol > li',
+      math: '.equation-card',
+      principles: '.principle-card',
+      ppa: '.tradeoff-table tbody tr, .pitfall-card',
+    };
 
     const READING_LINE_PX = 120; // Just below the sticky header
 
@@ -1536,9 +1545,16 @@
           hasInPageTarget = true;
           const takesFocus = hasRenderedOnce; // Leave focus alone on the initial page load
           setTimeout(() => {
-            const el = document.getElementById(targetId);
-            if (!el) return;
+            const section = document.getElementById(targetId);
+            if (!section) return;
+            const blocks = SECTION_BLOCKS[secParam] ? section.querySelectorAll(SECTION_BLOCKS[secParam]) : [];
+            const block = blocks[Number(targetParams.get('item')) - 1];
+            const el = block || section;
             tocPinnedId = targetId;
+            if (block) {
+              block.classList.add('is-search-target');
+              setTimeout(() => block.classList.remove('is-search-target'), 2500);
+            }
             if (takesFocus) {
               // Otherwise focus stays in the header and the next Tab misses the section
               el.setAttribute('tabindex', '-1');

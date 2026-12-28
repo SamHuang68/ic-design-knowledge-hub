@@ -12,7 +12,12 @@
   const DIALOG_ID = 'globalSearchModal';
   const STYLE_ID = 'ic-search-palette-fallback-style';
   const MAX_RESULTS = 14;
+  const BODY_SCORE_MAX = 12; // Below every title, keyword and summary score
   const PAGE_STEP = 7; // Rows moved by Page Up / Page Down
+  const EN_FILLER_WORDS = new Set(['a', 'an', 'and', 'are', 'can', 'do', 'does', 'for', 'how', 'in', 'is', 'of', 'or',
+    'the', 'to', 'versus', 'vs', 'what', 'when', 'where', 'which', 'why', 'with']);
+  const EN_QUESTION_PHRASES = /\bhow (?:long|many|much)\b|\b(?:take|takes)$/g;
+  const ZH_QUESTION_WORDS = /什麼是|是什麼|為什麼|為何|怎麼[辦做修算用]?|怎樣|如何|有哪些|哪些|嗎|呢/g;
 
   const DOMAIN_ORDER = {
     chapter: 0,
@@ -40,6 +45,8 @@
       statusCategory: '目前篩選分類：{cat}（共 {total} 筆）',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆，選擇分類可看該類全部）',
       statusFoundAll: '找到 {matched} 筆相符項目',
+      statusPartial: '沒有項目符合全部關鍵字；{matched} 筆部分相符（顯示前 {shown} 筆）',
+      statusPartialAll: '沒有項目符合全部關鍵字；{matched} 筆部分相符',
       statusEmptyCategory: '「{cat}」沒有與「{query}」相符的項目，其他分類有 {others} 筆',
       statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、案例、工具、計算器或術語',
       emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、ENOB、Signoff、ch14',
@@ -66,6 +73,8 @@
       statusCategory: 'Filtered category: {cat} ({total} items)',
       statusFound: 'Found {matched} matching items (showing top {shown}; pick a category to see all of its matches)',
       statusFoundAll: 'Matching items: {matched}',
+      statusPartial: 'No item matches every word; partial matches: {matched} (top {shown} shown)',
+      statusPartialAll: 'No item matches every word; partial matches: {matched}',
       statusEmptyCategory: 'No match for "{query}" in {cat}; matches in other categories: {others}',
       statusEmpty: 'No chapters, figures, snippets, debug cases, tools, calculators, or glossary terms matched "{query}"',
       emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, ENOB, Signoff, or ch14',
@@ -244,40 +253,118 @@
   }
 
   /**
-   * Lists the headings inside a chapter: principles, equations, flow steps and pitfalls.
-   * @param {!Object} content Chapter content in one language.
-   * @return {!Array<string>} Non-empty headings in page order.
+   * Lists the blocks of a chapter page that a result can open: where each one sits and its text.
+   * `nth` counts blocks within a section in page order, as app.js finds them.
+   * @param {!Object} ch Chapter content in Chinese, with the English content under `en`.
+   * @return {!Array<!Object>} Blocks as {sec, nth, zh: {head, body}, en: {head, body}}.
    */
-  function listChapterTopics(content) {
-    return []
-      .concat((content.corePrinciples || []).map((item) => item.heading))
-      .concat((content.equations || []).map((item) => item.name))
-      .concat((content.flowSteps || []).map((item) => item.step))
-      .concat((content.pitfalls || []).map((item) => item.title))
-      .filter(Boolean);
+  function listChapterParts(ch) {
+    const sources = [
+      ['principles', 'corePrinciples', 'heading', ['explanation']],
+      ['math', 'equations', 'name', ['formula', 'variables', 'workedExample']],
+      ['ipo', 'upstreamInputs', '', []],
+      ['ipo', 'downstreamOutputs', '', []],
+      ['ipo', 'flowSteps', 'step', ['detail']],
+      ['ppa', 'tradeoffs', 'option', ['performance', 'power', 'area', 'bestUseCase']],
+      ['ppa', 'pitfalls', 'title', ['symptom', 'rootCause', 'prevention']],
+    ];
+    const count = {};
+    const parts = [];
+    sources.forEach(([sec, listKey, headKey, bodyKeys]) => {
+      // Handoff items are plain strings without a heading
+      const read = (item) => (typeof item === 'string'
+        ? { head: '', body: item }
+        : { head: (item && item[headKey]) || '', body: bodyKeys.map((key) => (item && item[key]) || '').join(' ') });
+      const list = (content) => (content && (content[listKey] || (content.handoff && content.handoff[listKey]))) || [];
+      const enList = list(ch.en);
+      list(ch).forEach((item, idx) => {
+        count[sec] = (count[sec] || 0) + 1;
+        parts.push({ sec: sec, nth: count[sec], zh: read(item), en: read(enList[idx]) });
+      });
+    });
+    return parts;
   }
 
   /**
-   * Picks the second line of a result. When a chapter matched through a heading that its
-   * title and tagline do not show, that heading is returned so the reader sees why.
+   * Builds the pattern that finds a query word in running text. Long texts hold every short
+   * letter group somewhere, so a Latin word must start where a word starts, and up to three
+   * letters must be the whole word ("eco" must not find "second" or "economy").
+   * @param {string} token Normalized query word.
+   * @return {!RegExp} Case-insensitive pattern that ignores hyphens.
+   */
+  function bodyPattern(token) {
+    const chars = Array.from(dropHyphens(token) || token);
+    const core = chars.map((ch) => ch.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('[-\u2010-\u2015]?');
+    const start = /[a-z0-9]/.test(chars[0]) ? '(?<![a-z0-9])' : '';
+    const end = /^[a-z0-9]{1,3}$/.test(chars.join('')) ? 's?(?![a-z0-9])' : '';
+    return new RegExp(start + core + end, 'i');
+  }
+
+  /**
+   * Splits a query into the words to look for. Question words say nothing about the topic
+   * ("what is STA"), so they are left out unless nothing else was typed.
+   * @param {string} rawQuery Raw input value.
+   * @return {{phrase: string, tokens: !Array<string>}} Normalized phrase and its words.
+   */
+  function parseQuery(rawQuery) {
+    const typed = normalizeText(rawQuery).trim();
+    const phrase = typed
+      .replace(/[?!。]+(?=\s|$)/g, ' ').trim()
+      .replace(ZH_QUESTION_WORDS, ' ')
+      .replace(EN_QUESTION_PHRASES, ' ')
+      .trim() || typed;
+    const words = phrase.split(/\s+/).filter(Boolean);
+    const topicWords = words.filter((word) => !EN_FILLER_WORDS.has(word));
+    return { phrase: phrase, tokens: topicWords.length ? topicWords : words };
+  }
+
+  /**
+   * Finds the block of a chapter that explains why it matched. Nothing is returned when the
+   * title and tagline already show every word, or for a chapter number: those open at the top.
    * @param {!Object} item Search index entry.
    * @param {string} lang Active language ('zh' | 'en').
-   * @param {string} rawQuery Current search query.
-   * @return {string} Plain subtitle text.
+   * @param {!Array<string>} tokens Query words.
+   * @return {?{part: !Object, subtitle: string}} Best block and the second line to show for it.
    */
-  function pickSubtitle(item, lang, rawQuery) {
+  function pickPart(item, lang, tokens) {
+    if (!item.parts) return null;
     const isEn = lang === 'en';
-    const sub = isEn ? item.subEn : item.subZh;
-    const topics = (isEn ? item.topicsEn : item.topicsZh) || [];
     const fold = (text) => dropHyphens(normalizeText(text));
-    const shown = fold([isEn ? item.titleEn : item.titleZh, sub]);
-    const hidden = fold(rawQuery)
-      .split(/\s+/)
-      .filter((token) => token.length >= 2 && shown.indexOf(token) < 0);
-    return topics.find((topic) => {
-      const text = fold(topic);
-      return hidden.some((token) => text.indexOf(token) >= 0);
-    }) || sub;
+    const shown = fold(isEn ? [item.titleEn, item.subEn] : [item.titleZh, item.subZh]);
+    const hidden = tokens.filter((token) => (
+      token.length >= 2 && item.exactKeys.indexOf(token) < 0 && shown.indexOf(fold(token)) < 0));
+    if (!hidden.length) return null;
+
+    const patterns = hidden.map(bodyPattern);
+    let best = null;
+    // Words typed in the other language still lead to the same block
+    [lang, isEn ? 'zh' : 'en'].some((textLang) => {
+      let bestScore = 0;
+      item.parts.forEach((part) => {
+        const head = fold(part[textLang].head);
+        const score = hidden.reduce((sum, token, i) => (
+          sum + (head.indexOf(fold(token)) >= 0 ? 3 : (patterns[i].test(part[textLang].body) ? 2 : 0))), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = part;
+        }
+      });
+      return best;
+    });
+    if (!best) return null;
+
+    const text = best[lang];
+    const head = fold(text.head);
+    const inBody = hidden.some((token) => head.indexOf(fold(token)) >= 0)
+      ? null
+      : patterns.map((pattern) => pattern.exec(text.body)).find(Boolean);
+    if (!inBody) return { part: best, subtitle: text.head || text.body };
+
+    // A few words before the hit, so it stays visible on the second line
+    let from = Math.max(0, inBody.index - (isEn ? 30 : 12));
+    if (from > 0 && isEn) from = text.body.indexOf(' ', from) + 1;
+    const excerpt = `${from > 0 ? '…' : ''}${text.body.slice(from)}`;
+    return { part: best, subtitle: text.head ? `${text.head}${isEn ? ': ' : '：'}${excerpt}` : text.body };
   }
 
   /**
@@ -300,8 +387,7 @@
         .concat((ch.handoff && ch.handoff.keyFormats) || [])
         .concat((en.handoff && en.handoff.keyFormats) || [])
         .concat(ch.keyFormats || []);
-      const topicsZh = listChapterTopics(ch);
-      const topicsEn = listChapterTopics(en);
+      const parts = listChapterParts(ch);
 
       entries.push({
         uid: `chapter:${id}`,
@@ -313,8 +399,7 @@
         titleEn: ch.titleEn || `Chapter ${numStr}`,
         subZh: ch.tagline || ch.summary || '',
         subEn: en.tagline || en.summary || '',
-        topicsZh: topicsZh,
-        topicsEn: topicsEn,
+        parts: parts,
         exactKeys: [
           id.toLowerCase(),
           numStr,
@@ -338,7 +423,7 @@
           ch.summary,
           en.tagline,
           en.summary,
-        ].concat(topicsZh, topicsEn)),
+        ].concat(parts.map((part) => part.zh.head), parts.map((part) => part.en.head))),
         route: id,
         meta: { route: id },
       });
@@ -542,10 +627,11 @@
         titleEn: `${csEn.title} (${cid.toUpperCase()})`,
         subZh: `${csZh.node} — ${csZh.symptom}`,
         subEn: `${csEn.node} — ${csEn.symptom}`,
-        exactKeys: [cid.toLowerCase(), String(csZh.node || '').toLowerCase()],
-        primaryText: normalizeText([cid, csZh.node, csZh.title, csEn.title]),
+        exactKeys: [cid.toLowerCase()],
+        primaryText: normalizeText([cid, csZh.title, csEn.title]),
         secondaryText: normalizeText(['debug', 'case', 'bug', 'root cause', csZh.clue, csEn.clue]),
-        detailText: normalizeText([csZh.symptom, csEn.symptom, csZh.rootCause, csEn.rootCause, csZh.fix, csEn.fix]),
+        // The process node only says where the case happened; as a title it outranked real topics
+        detailText: normalizeText([csZh.node, csEn.node, csZh.symptom, csEn.symptom, csZh.rootCause, csEn.rootCause, csZh.fix, csEn.fix]),
         route: cid,
         meta: { route: cid, sec: 'case', scrollToId: 'ch-sec-case' },
       });
@@ -737,46 +823,56 @@
   }
 
   /**
-   * Scores a single index entry against tokenized query terms.
+   * Scores one query word against an index entry.
    * @param {!Object} entry Search index entry.
-   * @param {string} fullQuery Normalized full query string.
-   * @param {!Array<string>} tokens Whitespace-separated normalized query tokens.
+   * @param {string} token Normalized query word.
    * @param {boolean} allowFuzzy Whether scattered-letter matches in the title count.
    * @return {number} Relevance score (0 means non-match).
    */
-  function scoreEntry(entry, fullQuery, tokens, allowFuzzy) {
-    let totalScore = 0;
-
-    if (entry.exactKeys.indexOf(fullQuery) >= 0) {
-      totalScore += 150;
-    } else if (entry.primaryText.indexOf(fullQuery) >= 0) {
-      totalScore += matchFieldScore(entry.primaryText, fullQuery, 65, 45, 30);
+  function scoreToken(entry, token, allowFuzzy) {
+    if (entry.exactKeys.indexOf(token) >= 0) {
+      return 120;
     }
-
-    for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i];
-      let tokenScore = 0;
-
-      if (entry.exactKeys.indexOf(token) >= 0) {
-        tokenScore = 120;
-      } else {
-        tokenScore = scoreFields([entry.primaryText, entry.secondaryText, entry.detailText], token);
-        const plainToken = dropHyphens(token);
-        if (tokenScore <= 0 && plainToken) {
-          tokenScore = scoreFields(entry.plainFields, plainToken);
-        }
-        if (tokenScore <= 0 && allowFuzzy) {
-          tokenScore = fuzzySubsequenceScore(entry.primaryText, token);
-        }
-      }
-
-      if (tokenScore <= 0) {
-        return 0;
-      }
-      totalScore += tokenScore;
+    let score = scoreFields([entry.primaryText, entry.secondaryText, entry.detailText], token);
+    const plainToken = dropHyphens(token);
+    if (score <= 0 && plainToken) {
+      score = scoreFields(entry.plainFields, plainToken);
     }
+    if (score <= 0 && entry.parts) {
+      // Chapter text ranks below every other field; more blocks about the word rank higher
+      const pattern = bodyPattern(token);
+      const hits = entry.parts.filter((part) => pattern.test(part.zh.body) || pattern.test(part.en.body)).length;
+      score = hits ? Math.min(BODY_SCORE_MAX, 6 + hits) : 0;
+    }
+    if (score <= 0 && allowFuzzy) {
+      score = fuzzySubsequenceScore(entry.primaryText, token);
+    }
+    return score;
+  }
 
-    return totalScore;
+  /**
+   * Scores a single index entry against the whole query.
+   * @param {!Object} entry Search index entry.
+   * @param {string} phrase Normalized query phrase.
+   * @param {!Array<string>} tokens Normalized query words.
+   * @param {boolean} allowFuzzy Whether scattered-letter matches in the title count.
+   * @param {number} minHits How many of the words must match.
+   * @return {number} Relevance score (0 means non-match).
+   */
+  function scoreEntry(entry, phrase, tokens, allowFuzzy, minHits) {
+    const scores = tokens.map((token) => scoreToken(entry, token, allowFuzzy));
+    const hits = scores.filter((score) => score > 0).length;
+    if (hits < minHits) {
+      return 0;
+    }
+    let total = scores.reduce((sum, score) => sum + score, 0);
+    if (entry.exactKeys.indexOf(phrase) >= 0) {
+      total += 150;
+    } else if (entry.primaryText.indexOf(phrase) >= 0) {
+      total += matchFieldScore(entry.primaryText, phrase, 65, 45, 30);
+    }
+    // Among partial matches, more matching words always come first
+    return total + hits * 1000;
   }
 
   /**
@@ -816,32 +912,41 @@
    * Filters and ranks indexed entries for the given query string. The mixed view is capped
    * at MAX_RESULTS; a selected category lists all of its matches.
    * @param {string} rawQuery Raw input value.
-   * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean, counts: !Object<string, number>}} Search result payload.
+   * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean, isPartial: boolean, counts: !Object<string, number>}} Search result payload.
    */
   function queryIndex(rawQuery) {
-    const trimmed = normalizeText(rawQuery).trim();
+    const { phrase, tokens } = parseQuery(rawQuery);
     const isAll = activeCategoryFilter === 'all';
     const inCategory = (item) => isAll || item.group === activeCategoryFilter;
 
-    if (!trimmed) {
+    if (!phrase) {
       const pool = searchIndex.filter(inCategory);
       return {
         items: isAll ? getDefaultQuickJumps() : pool,
         totalMatched: pool.length,
         isDefault: true,
+        isPartial: false,
         counts: countByGroup(searchIndex),
       };
     }
 
-    const tokens = trimmed.split(/\s+/).filter(Boolean);
-    const rank = (allowFuzzy) => searchIndex
-      .map((entry) => ({ entry: entry, score: scoreEntry(entry, trimmed, tokens, allowFuzzy) }))
+    const rank = (allowFuzzy, minHits) => searchIndex
+      .map((entry) => ({ entry: entry, score: scoreEntry(entry, phrase, tokens, allowFuzzy, minHits) }))
       .filter((s) => s.score > 0);
 
     // Scattered-letter matches only help with typos; next to real hits they are noise
-    let allScored = rank(false);
-    if (!allScored.length) {
-      allScored = rank(true);
+    let allScored = rank(false, tokens.length);
+    // In Chinese, scattered characters also join split titles (類比電路 for 類比與混合訊號電路),
+    // so a word found only in chapter text still looks for them
+    const isOnlyInText = /[\u4e00-\u9fff]/.test(phrase)
+      && allScored.every((s) => s.score <= tokens.length * (1000 + BODY_SCORE_MAX));
+    if (!allScored.length || isOnlyInText) {
+      allScored = rank(true, tokens.length);
+    }
+    // Still nothing: entries with at least half of the words, labelled as partial matches
+    const isPartial = !allScored.length && tokens.length > 1;
+    if (isPartial) {
+      allScored = rank(false, Math.ceil(tokens.length / 2));
     }
     const scored = allScored.filter((s) => inCategory(s.entry));
 
@@ -863,6 +968,7 @@
       items: isAll ? ranked.slice(0, MAX_RESULTS) : ranked,
       totalMatched: ranked.length,
       isDefault: false,
+      isPartial: isPartial,
       counts: countByGroup(allScored.map((s) => s.entry)),
     };
   }
@@ -1046,6 +1152,8 @@
     const dict = UI_TEXT[lang];
     const rawQuery = inputEl.value || '';
     const result = queryIndex(rawQuery);
+    const tokens = parseQuery(rawQuery).tokens;
+    const marks = tokens.join(' ');
     const othersCount = result.counts.all - result.totalMatched; // Matches the filter hides
 
     if (filterBarEl) {
@@ -1089,7 +1197,10 @@
       }
     } else if (orderedFlat.length > 0) {
       const isCapped = orderedFlat.length < result.totalMatched;
-      statusEl.textContent = formatText(isCapped ? dict.statusFound : dict.statusFoundAll, {
+      const template = result.isPartial
+        ? (isCapped ? dict.statusPartial : dict.statusPartialAll)
+        : (isCapped ? dict.statusFound : dict.statusFoundAll);
+      statusEl.textContent = formatText(template, {
         matched: result.totalMatched,
         shown: orderedFlat.length,
       });
@@ -1130,13 +1241,14 @@
       items.forEach((item) => {
         const idx = flatIdx++;
         const title = lang === 'en' ? item.titleEn : item.titleZh;
-        const sub = clampText(pickSubtitle(item, lang, rawQuery), 128);
+        const hit = pickPart(item, lang, tokens);
+        const sub = clampText(hit ? hit.subtitle : (lang === 'en' ? item.subEn : item.subZh), 128);
         htmlParts.push(
           `<button type="button" class="search-modal-item" id="search-opt-${idx}" role="option" tabindex="-1" aria-selected="false" data-idx="${idx}">` +
             `<span class="search-modal-badge" data-kind="${escapeHtml(item.kind)}">${escapeHtml(item.badge)}</span>` +
             `<span class="search-modal-body">` +
-              `<span class="search-modal-title">${highlightText(title, rawQuery)}</span>` +
-              `<span class="search-modal-sub">${highlightText(sub, rawQuery)}</span>` +
+              `<span class="search-modal-title">${highlightText(title, marks)}</span>` +
+              `<span class="search-modal-sub">${highlightText(sub, marks)}</span>` +
             `</span>` +
           `</button>`
         );
@@ -1166,8 +1278,11 @@
     if (!item) {
       return;
     }
+    const hit = pickPart(item, getActiveLang(), parseQuery(inputEl.value).tokens);
     closeModal();
-    onNavigateFn(item.route, item.meta);
+    onNavigateFn(item.route, hit
+      ? Object.assign({}, item.meta, { sec: hit.part.sec, item: hit.part.nth })
+      : item.meta);
   }
 
   /**
