@@ -13,18 +13,26 @@
   const STYLE_ID = 'ic-search-palette-fallback-style';
   const MAX_RESULTS = 14;
   const BODY_SCORE_MAX = 12; // Below every title, keyword and summary score
+  const SPLIT_SCORE_BASE = 60; // Added for every matching piece of a split query
   const PAGE_STEP = 7; // Rows moved by Page Up / Page Down
   const EN_FILLER_WORDS = new Set(['a', 'an', 'and', 'are', 'can', 'do', 'does', 'for', 'how', 'in', 'is', 'of', 'or',
     'the', 'to', 'versus', 'vs', 'what', 'when', 'where', 'which', 'why', 'with']);
   const EN_QUESTION_PHRASES = /\bhow (?:long|many|much)\b|\b(?:take|takes)$/g;
   const ZH_QUESTION_WORDS = /什麼是|是什麼|為什麼|為何|怎麼[辦做修算用]?|怎樣|如何|有哪些|哪些|嗎|呢/g;
   const SYNONYM_GROUPS = [
-    ['下線', '流片', '設計定案', 'tape-out', 'tapeout'],
+    ['下線', '流片', '投片', '設計定案', 'tape-out', 'tapeout'],
     ['異步', '非同步', 'async'],
     ['帶隙', '能隙', 'bandgap'],
     ['佈線', '繞線', 'routing'],
     ['閾值', '臨界電壓', 'vth'],
     ['失調', '偏移電壓', 'offset'],
+    ['時脈閘控', '門控時鐘', '時鐘門控', 'clock gating'],
+    ['亞穩態', '亞穩定'],
+    ['晶圓針測', '晶圓測試', 'wafer sort'],
+    ['時脈', '時鐘'],
+    ['時脈樹', '時鐘樹'],
+    ['時脈域', '時鐘域'],
+    ['暫存器', '寄存器'],
   ];
 
   const DOMAIN_ORDER = {
@@ -55,6 +63,8 @@
       statusFoundAll: '找到 {matched} 筆相符項目',
       statusPartial: '沒有項目符合全部關鍵字；{matched} 筆部分相符（顯示前 {shown} 筆）',
       statusPartialAll: '沒有項目符合全部關鍵字；{matched} 筆部分相符',
+      statusSplit: '沒有完整的「{query}」，改以「{words}」分開搜尋：{matched} 筆（顯示前 {shown} 筆）',
+      statusSplitAll: '沒有完整的「{query}」，改以「{words}」分開搜尋：{matched} 筆',
       statusEmptyCategory: '「{cat}」沒有與「{query}」相符的項目，其他分類有 {others} 筆',
       statusEmpty: '查無與「{query}」相符的章節、範例圖、EDA 語法、案例、工具、計算器或術語',
       emptyHint: '建議嘗試關鍵字：STA、CDC、UPF、AXI、Calibre、PrimeTime、BSPDN、ENOB、Signoff、ch14',
@@ -83,6 +93,8 @@
       statusFoundAll: 'Matching items: {matched}',
       statusPartial: 'No item matches every word; partial matches: {matched} (top {shown} shown)',
       statusPartialAll: 'No item matches every word; partial matches: {matched}',
+      statusSplit: 'No exact match for "{query}"; searched for {words} separately: {matched} (top {shown} shown)',
+      statusSplitAll: 'No exact match for "{query}"; searched for {words} separately: {matched}',
       statusEmptyCategory: 'No match for "{query}" in {cat}; matches in other categories: {others}',
       statusEmpty: 'No chapters, figures, snippets, debug cases, tools, calculators, or glossary terms matched "{query}"',
       emptyHint: 'Try keywords such as STA, CDC, UPF, AXI, Calibre, PrimeTime, BSPDN, ENOB, Signoff, or ch14',
@@ -102,6 +114,10 @@
 
   /** @type {!Array<!Object>} */
   let searchIndex = [];
+  /** @type {{phrase: string, tokens: !Array<string>}} The query behind the results on screen. */
+  let shownQuery = { phrase: '', tokens: [] };
+  /** @type {string} All indexed text in one string, joined the first time a query has to be split. */
+  let indexedText = '';
   /** @type {function(): string} */
   let getLangFn = () => 'zh';
   /** @type {function(string, !Object): void} */
@@ -168,13 +184,14 @@
   }
 
   /**
-   * Normalizes text for matching: ignores case and full-width / half-width differences.
+   * Normalizes text for matching: ignores case and full-width / half-width differences, and
+   * takes 布 for 佈, which are both in use (布局 / 佈局).
    * @param {*} text Raw text or array of strings.
    * @return {string} Lowercased normalized string.
    */
   function normalizeText(text) {
     const raw = Array.isArray(text) ? text.join(' ') : String(text == null ? '' : text);
-    return raw.normalize('NFKC').toLowerCase();
+    return raw.normalize('NFKC').toLowerCase().replace(/布/g, '佈');
   }
 
   /**
@@ -414,6 +431,38 @@
     const words = phrase.split(/\s+/).filter(Boolean);
     const topicWords = words.filter((word) => !EN_FILLER_WORDS.has(word));
     return { phrase: phrase, tokens: topicWords.length ? topicWords : words };
+  }
+
+  /**
+   * Splits Chinese typed without spaces (保持時間違規) into the longest pieces, of two characters
+   * or more, that the site's texts or the synonyms contain. Characters found nowhere are left out.
+   * @param {!Array<string>} tokens Normalized query words.
+   * @return {!Array<string>} The pieces; empty when there is no Chinese to split.
+   */
+  function splitChinese(tokens) {
+    if (!indexedText) {
+      indexedText = searchIndex.map((entry) => [entry.primaryText, entry.secondaryText, entry.detailText]
+        .concat((entry.parts || []).flatMap((part) => [part.zh.headKey, part.zh.bodyKey]))
+        .join('\n')).join('\n');
+    }
+    const pieces = [];
+    tokens.flatMap((token) => token.match(/[\u4e00-\u9fff]+|[^\u4e00-\u9fff]+/g)).forEach((run) => {
+      if (!/[\u4e00-\u9fff]/.test(run)) {
+        if (/[\p{L}\p{N}]/u.test(run)) pieces.push(run); // Not lone punctuation
+        return;
+      }
+      let from = 0;
+      while (from < run.length - 1) {
+        let length = 1;
+        while (from + length < run.length && indexedText.includes(run.slice(from, from + length + 1))) length += 1;
+        SYNONYM_MAP.forEach((_, term) => {
+          if (term.length > length && run.startsWith(term, from)) length = term.length;
+        });
+        if (length > 1) pieces.push(run.slice(from, from + length));
+        from += length;
+      }
+    });
+    return /[\u4e00-\u9fff]/.test(pieces.join('')) ? Array.from(new Set(pieces)) : [];
   }
 
   /**
@@ -1131,10 +1180,12 @@
    * Filters and ranks indexed entries for the given query string. The mixed view is capped
    * at MAX_RESULTS; a selected category lists all of its matches.
    * @param {string} rawQuery Raw input value.
-   * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean, isPartial: boolean, counts: !Object<string, number>}} Search result payload.
+   * @return {{items: !Array<!Object>, totalMatched: number, isDefault: boolean, isPartial: boolean, isSplit: boolean, tokens: !Array<string>, counts: !Object<string, number>}} Search result payload.
    */
   function queryIndex(rawQuery) {
-    const { phrase, tokens } = parseQuery(rawQuery);
+    const parsed = parseQuery(rawQuery);
+    const phrase = parsed.phrase;
+    let tokens = parsed.tokens;
     const isAll = activeCategoryFilter === 'all';
     const inCategory = (item) => isAll || item.group === activeCategoryFilter;
 
@@ -1145,6 +1196,8 @@
         totalMatched: pool.length,
         isDefault: true,
         isPartial: false,
+        isSplit: false,
+        tokens: tokens,
         counts: countByGroup(searchIndex),
       };
     }
@@ -1167,6 +1220,22 @@
     if (isPartial) {
       allScored = rank(false, Math.ceil(tokens.length / 2));
     }
+    // Still nothing: Chinese typed without spaces. Any piece will do, but a piece few entries hold
+    // (保持時間) says more about the topic than a common one (流程) and counts for more
+    const pieces = allScored.length ? [] : splitChinese(tokens);
+    const isSplit = pieces.length > 0;
+    if (isSplit) {
+      tokens = pieces;
+      const totals = searchIndex.map((entry) => ({ entry: entry, score: 0 }));
+      pieces.forEach((piece) => {
+        const scores = searchIndex.map((entry) => scoreToken(entry, piece, false));
+        const hits = scores.filter((score) => score > 0).length;
+        const weight = 1 + Math.log(searchIndex.length / Math.max(1, hits));
+        // The base keeps a common word in a title (方法學) below a rare one in a chapter's text
+        scores.forEach((score, i) => { if (score > 0) totals[i].score += (score + SPLIT_SCORE_BASE) * weight; });
+      });
+      allScored = totals.filter((s) => s.score > 0);
+    }
     const scored = allScored.filter((s) => inCategory(s.entry));
 
     scored.sort((a, b) => {
@@ -1188,6 +1257,8 @@
       totalMatched: ranked.length,
       isDefault: false,
       isPartial: isPartial,
+      isSplit: isSplit,
+      tokens: tokens,
       counts: countByGroup(allScored.map((s) => s.entry)),
     };
   }
@@ -1390,7 +1461,8 @@
     const dict = UI_TEXT[lang];
     const rawQuery = inputEl.value || '';
     const result = queryIndex(rawQuery);
-    const query = parseQuery(rawQuery);
+    const query = { phrase: parseQuery(rawQuery).phrase, tokens: result.tokens };
+    shownQuery = query;
     const marks = query.tokens.join(' ');
     const othersCount = result.counts.all - result.totalMatched; // Matches the filter hides
 
@@ -1435,10 +1507,12 @@
       }
     } else if (orderedFlat.length > 0) {
       const isCapped = orderedFlat.length < result.totalMatched;
-      const template = result.isPartial
-        ? (isCapped ? dict.statusPartial : dict.statusPartialAll)
-        : (isCapped ? dict.statusFound : dict.statusFoundAll);
+      let template = isCapped ? dict.statusFound : dict.statusFoundAll;
+      if (result.isSplit) template = isCapped ? dict.statusSplit : dict.statusSplitAll;
+      else if (result.isPartial) template = isCapped ? dict.statusPartial : dict.statusPartialAll;
       statusEl.textContent = formatText(template, {
+        query: rawQuery.trim(),
+        words: result.tokens.join(lang === 'en' ? ', ' : '」「'),
         matched: result.totalMatched,
         shown: orderedFlat.length,
       });
@@ -1516,7 +1590,7 @@
     if (!item) {
       return;
     }
-    const hit = pickPart(item, getActiveLang(), parseQuery(inputEl.value));
+    const hit = pickPart(item, getActiveLang(), shownQuery);
     closeModal();
     const targetMeta = hit
       ? Object.assign({}, item.meta, hit.part.sec === 'diagram'
@@ -1707,6 +1781,7 @@
       onNavigateFn = onNavigate;
     }
     searchIndex = buildSearchIndex(data || {});
+    indexedText = '';
     searchIndex.forEach((entry) => {
       entry.plainFields = [entry.primaryText, entry.secondaryText, entry.detailText].map(dropHyphens);
     });

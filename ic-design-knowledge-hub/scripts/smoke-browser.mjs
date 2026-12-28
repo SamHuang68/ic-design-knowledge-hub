@@ -22,6 +22,7 @@
  *      short-acronym word boundaries ("STIL" vs "still"), and SVG diagram labels ("VGA").
  *  10. Litho-amber SVG export on #home and #ch01 (XML validity, 0 var(--, solid background rect, CJK font fallback).
  *  11. @media print emulation (#hub-error-banner hidden, .is-search-target no outline, #ch09 code width within <pre>).
+ *  12. A reload button and links to the plain pages when app.js or load-parts.js does not arrive.
  */
 
 import fs from 'node:fs';
@@ -812,6 +813,12 @@ async function runSmokeTest() {
       { query: 'finfet', badge: 'GLOSSARY', within: 5 },
       { query: 'ch14', badge: 'CH 14', within: 1 },
       { query: '製程設計套件（PDK）', badge: 'CH 01', within: 1 },
+      { query: '布局', badge: 'CH 20', within: 3 },
+      { query: '布線', badge: 'CH 15', within: 3 },
+      { query: '門控時鐘', badge: 'CH 08', within: 1 },
+      { query: '亞穩定', badge: 'CH 07', within: 1 },
+      { query: '晶圓測試', badge: 'CH 22', within: 3 },
+      { query: '時鐘樹', badge: 'CH 15', within: 6 },
     ];
     for (const sc of searchCases) {
       const found = await searchFor(sc.query);
@@ -819,6 +826,27 @@ async function runSmokeTest() {
     }
     const partial = await searchFor('CPPR zzqx');
     assert(partial.badges.includes('CH 14') && /部分相符/.test(partial.status), `Search should label partial matches: ${JSON.stringify(partial)}`);
+
+    // Chinese typed without spaces is split, says so, and lists the topic first
+    const splitCases = [
+      { query: '保持時間違規', first: '保持時間' },
+      { query: '保持時間違例', first: '保持時間' },
+      { query: '帶隙參考', first: '能隙參考' },
+      { query: '下線流程', first: 'Tape-out' },
+      { query: '時脈樹合成流程', first: '時脈樹合成' },
+      { query: '晶圓測試流程', first: 'Wafer Sort' },
+      { query: '跨時脈域同步', first: '跨時脈域' },
+      { query: 'CDC同步器設計方法', first: 'CDC' },
+    ];
+    for (const sc of splitCases) {
+      const found = await searchFor(sc.query);
+      const marked = await cdp.evaluate(`Array.from(document.querySelector('.search-modal-item .search-modal-title')?.querySelectorAll('mark') || [], (el) => el.textContent)`);
+      assert(/分開搜尋/.test(found.status) && marked.includes(sc.first), `Search "${sc.query}" should list ${sc.first} first: ${JSON.stringify({ found, marked })}`);
+    }
+    const yieldHit = await searchFor('良率提升方法');
+    assert(yieldHit.badges[0] === 'CH 22', `A common word in a title should not outrank the topic: ${JSON.stringify(yieldHit)}`);
+    const nothing = await searchFor('天氣預報');
+    assert(!nothing.badges.length && /查無/.test(nothing.status), `Search should still find nothing for unrelated words: ${JSON.stringify(nothing)}`);
 
     // i2. v2.64.0 search synonyms ("下線"), short-acronym word boundaries ("STIL"), and SVG diagram labels ("VGA")
     const synonymHit = await searchFor('下線');
@@ -842,6 +870,9 @@ async function runSmokeTest() {
       await searchFor(query);
       await cdp.evaluate(`Array.from(document.querySelectorAll('.search-modal-item')).find((el) => el.querySelector('.search-modal-badge').textContent === '${badge}').click(); true;`);
     };
+    // A result of a split query opens at the block its second line shows
+    await openChapter('保持時間違規', 'CH 05');
+    await waitForCondition(cdp, "window.location.hash.startsWith('#ch05?sec=') && document.activeElement.textContent.includes('保持時間')", 'split search opens a block about 保持時間');
     // "ddr" also sits inside "Address", which must not win over a block about DDR
     await openChapter('DDR', 'CH 03');
     await waitForCondition(cdp, "window.location.hash.startsWith('#ch03?sec=') && /\\bDDR/i.test(document.activeElement.textContent)", 'search for DDR opens a block about DDR');
@@ -1138,6 +1169,34 @@ async function runSmokeTest() {
     assert(httpErrors.length === 0, `HTTP >= 400 responses detected: ${JSON.stringify(httpErrors)}`);
     assert(serverInfo.serverErrors.length === 0, `Static server errors detected: ${JSON.stringify(serverInfo.serverErrors)}`);
 
+    // n. Scripts that do not arrive. After the error checks above, as blocked downloads log errors
+    const startCases = [
+      { blocked: 'js/app.js', isFailure: true },
+      { blocked: 'js/load-parts.js', isFailure: true },
+      { blocked: 'js/quiz-items.js', isFailure: true },
+      { blocked: 'js/hub-data-index.js', isFailure: false }, // app.js reads data/hub-data.json instead
+    ];
+    for (const sc of startCases) {
+      await cdp.send('Network.setBlockedURLs', { urls: [`*${sc.blocked}*`] });
+      await cdp.send('Page.navigate', { url: `${serverInfo.baseUrl}/?blocked=${sc.blocked}#home` });
+      await waitForCondition(
+        cdp,
+        `location.search.includes('${sc.blocked}') && document.readyState === 'complete' && document.getElementById('hub-loading').hidden`,
+        `loading note gone without ${sc.blocked}`
+      );
+      const start = await cdp.evaluate(`(() => {
+        const note = document.getElementById('hub-load-failure');
+        return {
+          isFailure: !note.hidden && note.getBoundingClientRect().height > 0,
+          links: [...note.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+          hasPage: !document.getElementById('view-home').hidden && document.getElementById('view-home').innerHTML.length > 200,
+        };
+      })()`);
+      assert(start.isFailure === sc.isFailure && start.hasPage === !sc.isFailure && start.links.length === 2,
+        `Start without ${sc.blocked}: ${JSON.stringify(start)}`);
+    }
+    consoleErrors.length = 0; // The blocked starts log why they failed
+
     console.log(JSON.stringify({
       status: 'PASS',
       browser: path.basename(browserPath),
@@ -1154,7 +1213,7 @@ async function runSmokeTest() {
       calcMtbfTabAndDirectOk: mtbfTabCheck.ok && mtbfDirectCheck.ok,
       ch01CaseMaskToggleOk: caseToggleCheck.ok,
       ch24CaseMaskToggleOk: ch24CaseToggleCheck.ok,
-      searchQueriesOk: searchCases.length + 7,
+      searchQueriesOk: searchCases.length + splitCases.length + 9,
       calcDeeplinkParamsOk: calcDeeplinkCheck.ok,
       homeProgressAndTracksOk: homeControlsCheck.ok,
       lithoAmberSvgExportOk: svgExportResults.every((r) => r.ok),
@@ -1163,6 +1222,7 @@ async function runSmokeTest() {
       termCardOk: termCardCheck.ok,
       chapterQuizOk: chapterQuizCheck.ok,
       coldRoutesVerified: coldRoutes.length,
+      blockedStartsVerified: startCases.length,
       mobile390FitBtnOk: Boolean(mobileFitCheck && mobileFitCheck.ok),
     }, null, 2));
   } finally {

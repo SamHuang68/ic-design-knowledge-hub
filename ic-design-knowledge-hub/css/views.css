@@ -2919,6 +2919,31 @@ summary:focus-visible {
 .static-page-list li {
   margin-bottom: 12px;
 }
+/* v2.71.0 Section links of a plain page */
+.static-page-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 16px 0 24px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+.static-page .chapter-section {
+  scroll-margin-top: 12px;
+}
+/* v2.71.0 Links to the plain pages in the footer, and the note for scripts that do not arrive */
+.app-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.load-failure {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 0 20px;
+}
 
 /* v2.69.0 Whole-flow overview table below the home flow map */
 .phase-overview {
