@@ -145,15 +145,41 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language; IEEE Std 1801-2018 (UPF), Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language; IEEE Std 1801-2024 (UPF 4.0), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            },
+            {
+              "label": "IEEE 1801-2024",
+              "url": "https://standards.ieee.org/ieee/1801/7466/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 4 Delay & Logical Effort; Ch. 5 Power)."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 4 Delay & Logical Effort; Ch. 5 Power).",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "Liberty Open Source Standard (.lib Format Reference) and The OpenROAD / Yosys Open-Source RTL-to-Gate Synthesis Documentation."
+          "citation": "Liberty Open Source Standard (.lib Format Reference) and The OpenROAD / Yosys Open-Source RTL-to-Gate Synthesis Documentation.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            },
+            {
+              "label": "Yosys docs",
+              "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/"
+            }
+          ]
         }
       ]
     },
@@ -295,15 +321,33 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "J. Bhasker and R. Chadha, Static Timing Analysis for Nanometer Designs: A Practical Approach, Springer, 2009."
+          "citation": "J. Bhasker and R. Chadha, Static Timing Analysis for Nanometer Designs: A Practical Approach, Springer, 2009.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-0-387-93820-2"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 10 Sequential Circuit Design & Timing)."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 10 Sequential Circuit Design & Timing).",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "OpenSTA Open-Source Static Timing Analyzer Documentation, The OpenROAD Project (Liberty, SDC, SPEF, and OCV/CPPR Modeling)."
+          "citation": "OpenSTA Open-Source Static Timing Analyzer Documentation, The OpenROAD Project (Liberty, SDC, SPEF, and OCV/CPPR Modeling).",
+          "links": [
+            {
+              "label": "OpenSTA",
+              "url": "https://github.com/The-OpenROAD-Project/OpenSTA"
+            }
+          ]
         }
       ]
     },
@@ -350,6 +394,20 @@
         {
           "heading": "時脈樹合成（CTS）與多層金屬繞線（Global / Detailed Routing）",
           "explanation": "CTS 在 Placement 完成後，自 Clock Root 出發建構對稱的緩衝器拓樸（如 Balanced Buffer Tree、H-Tree 或 Hybrid Clock Mesh），目標是在控制 Clock Insertion Delay 與時脈功耗的前提下，將各正反器間的 Clock Skew 壓縮至最小；高頻時脈網路常採用 NDR（Non-Default Rule，如雙倍線寬與雙倍間距）並置於高層低阻值金屬。接著 Global Routing 將金屬軌道分配至各 GCell 並執行 Layer Assignment 與 Via 最佳化；Detailed Routing 則在嚴格遵守 DRC 間距、線寬與多重曝光著色（Multi-Patterning Coloring）規則下完成實體繞線，最後插入 Decap/Filler Cell 並執行 Post-Route 增量時序與 SI 修補。"
+        },
+        {
+          "heading": "正面供電與背面供電（BSPDN）",
+          "explanation": "傳統晶片的電源線與訊號線共用正面金屬層。電流要穿過一層層越來越細的金屬才到電晶體，既造成 IR Drop，也佔掉繞線軌道。背面供電（Backside Power Delivery Network, BSPDN）把電源網格移到晶圓背面，用較寬、電阻較低的金屬經奈米級貫孔供電，正面金屬則留給訊號，壓降與繞線擁塞都能改善。Intel 的 PowerVia 測試晶片（2023 年）量到平台電壓下陷改善 30% 以上、頻率提升 6%；這是單一測試晶片的結果，不能直接套用到其他設計。代價是晶圓要磨薄並翻面加工、散熱路徑變差，電晶體夾在兩面金屬之間也讓除錯與失效分析更難。背面供電與 GAA 是兩件事：Intel 18A 同時採用兩者；TSMC N2／N2P 採用奈米片電晶體（GAA），但仍由正面供電，A16 才加入背面供電。",
+          "links": [
+            {
+              "label": "工具鏈：背面供電簽核",
+              "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+            },
+            {
+              "label": "第 16 章：背面供電的 IR／EM 簽核",
+              "url": "#ch16?sec=principles&item=4"
+            }
+          ]
         }
       ],
       "equations": [
@@ -409,6 +467,14 @@
           "power": "略增對地電容，但減少因耦合雜訊或大延遲而需追加的高驅動 Buffer",
           "area": "消耗 2 至 3 倍金屬軌道資源，過度使用將引發嚴重的繞線擁塞",
           "bestUseCase": "僅限用於時脈樹（CTS）、長距離關鍵匯流排與高敏感度類比／重置訊號，不應濫用於一般資料路徑。"
+        },
+        {
+          "option": "背面供電（BSPDN）vs 正面供電 PDN",
+          "addedLater": true,
+          "performance": "背面供電的壓降較低，正面軌道可留給訊號，有利於提高頻率或 Utilization",
+          "power": "供電路徑電阻較低、IR 損耗較小；但薄矽基板不易散熱，局部溫度可能更高（imec 模擬一顆 80 核心伺服器晶片，最高多約 14 °C）",
+          "area": "釋出正面繞線資源，有助縮小標準元件高度；需額外的晶圓鍵合、磨薄與背面製程，成本較高",
+          "bestUseCase": "適合高電流密度的 HPC／AI 運算晶片。能否採用由製程節點決定（例如 Intel 18A、TSMC A16），不是設計端單獨可選。"
         }
       ],
       "pitfalls": [
@@ -447,15 +513,67 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022."
+          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-3-030-96415-3"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 6 Interconnect; Ch. 13 Special-Purpose Subsystems: Power Distribution & Clocks)."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 6 Interconnect; Ch. 13 Special-Purpose Subsystems: Power Distribution & Clocks).",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "The OpenROAD Project Documentation and Cadence LEF/DEF 5.8 Language Reference Manual."
+          "citation": "The OpenROAD Project Documentation and Cadence LEF/DEF 5.8 Language Reference Manual.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            }
+          ]
+        },
+        {
+          "tier": "E3",
+          "citation": "Backside power delivery industry sources: Intel, PowerVia Test Shows Industry-Leading Performance (2023); imec, Backside Power Delivery; TSMC, A16 Technology; Tom's Hardware, TSMC N2P without backside power (2024); and IEEE Spectrum (imec thermal simulation figures).",
+          "links": [
+            {
+              "label": "Intel",
+              "url": "https://newsroom.intel.com/client-computing/powervia-test-shows-industry-leading-performance"
+            },
+            {
+              "label": "imec",
+              "url": "https://www.imec-int.com/en/articles/how-power-chips-backside"
+            },
+            {
+              "label": "TSMC",
+              "url": "https://www.tsmc.com/english/dedicatedFoundry/technology/logic/l_A16"
+            },
+            {
+              "label": "Tom's Hardware",
+              "url": "https://www.tomshardware.com/tech-industry/tsmcs-2nm-nodes-get-nanoflex-n2p-loses-backside-power-delivery"
+            },
+            {
+              "label": "IEEE Spectrum",
+              "url": "https://spectrum.ieee.org/hot-chips"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "OpenROAD Flow Scripts：跑一次從 RTL 到 GDS 的流程",
+          "labelEn": "OpenROAD Flow Scripts: run an RTL-to-GDS flow",
+          "url": "https://openroad-flow-scripts.readthedocs.io/en/latest/"
         }
       ]
     },
@@ -503,6 +621,20 @@
         {
           "heading": "訊號完整性（SI Crosstalk）與可製造性設計（DFM）良率強化",
           "explanation": "在深次微米製程中，金屬導線高寬比（Aspect Ratio）大幅提高，導致相鄰導線間的耦合電容 C_c 經常超越對地電容 C_g。當相鄰 Aggressor 線與 Victim 線同向或反向切換時，Miller 效應會分別加速或延緩 Victim 訊號（Crosstalk Delta Delay，同時衝擊 Hold 與 Setup）；若 Victim 處於靜止狀態，則會被感應出脈衝雜訊（Crosstalk Glitch），嚴重時導致鎖存器誤翻轉。DFM 則在 Tape-out 前透過均勻插入 Dummy Metal/Poly Fill 以滿足化學機械研磨（CMP）平坦化要求、將單一 Via 替換為 Redundant Double-Cut Via 降低斷路率，並修復微影熱點（Litho Hotspot）以確保量產良率。"
+        },
+        {
+          "heading": "背面供電（BSPDN）的 IR／EM 簽核多了哪些項目",
+          "explanation": "採用背面供電時，電源網格不再位於正面金屬，簽核的對象也跟著改變：① 背面厚金屬與連到電晶體的奈米級貫孔要納入壓降與 EM 檢查；這些貫孔截面小、電流集中，是最需要注意的位置。② 寄生萃取要同時涵蓋正、背兩面的金屬與貫孔。③ 矽基板磨薄後，熱不易橫向散開，EM 與時序應使用含自熱的溫度分布，不能只用單一晶片溫度。④ 熱要經過正面金屬與承載晶圓才散得出去，因此封裝與晶片的熱、電模型要一起分析。仍由正面供電的設計（包括 TSMC N2／N2P）不需要這些追加項目。",
+          "links": [
+            {
+              "label": "工具鏈：背面供電簽核",
+              "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+            },
+            {
+              "label": "第 15 章：正面供電與背面供電",
+              "url": "#ch15?sec=principles&item=4"
+            }
+          ]
         }
       ],
       "equations": [
@@ -600,15 +732,54 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "JEDEC JEP122H, Failure Mechanisms and Models for Semiconductor Devices (Electromigration Black's Equation & TDDB); IEEE Std 1481-2019, IEEE Standard for Integrated Circuit (IC) Open Library Architecture (OLA) (includes SPEF)."
+          "citation": "JEDEC JEP122H, Failure Mechanisms and Models for Semiconductor Devices (Electromigration Black's Equation & TDDB); IEEE Std 1481-2019, IEEE Standard for Integrated Circuit (IC) Open Library Architecture (OLA) (includes SPEF).",
+          "links": [
+            {
+              "label": "JEP122H",
+              "url": "https://www.jedec.org/standards-documents/docs/jep-122e"
+            },
+            {
+              "label": "IEEE 1481-2019",
+              "url": "https://doi.org/10.1109/IEEESTD.2020.9034549"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022 (Ch. 7 Specialized Routing; Ch. 8 Timing Closure)."
+          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022 (Ch. 7 Specialized Routing; Ch. 8 Timing Closure).",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-3-030-96415-3"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "The OpenROAD Project, Magic VLSI Layout Tool (DRC/Extraction), and Netgen LVS Open-Source Physical Verification Reference Flows."
+          "citation": "The OpenROAD Project, Magic VLSI Layout Tool (DRC/Extraction), and Netgen LVS Open-Source Physical Verification Reference Flows.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            },
+            {
+              "label": "Magic",
+              "url": "https://opencircuitdesign.com/magic/"
+            },
+            {
+              "label": "Netgen",
+              "url": "https://opencircuitdesign.com/netgen/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：良率與故障分析",
+          "labelEn": "Semiconductor Knowledge Hub: yield and failure analysis",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch16/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch16/"
         }
       ]
     }

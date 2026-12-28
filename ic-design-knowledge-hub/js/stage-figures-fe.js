@@ -1971,8 +1971,8 @@
         ),
         goldenTool: pick(
           isEn,
-          'Tessent / DFT Compiler · TetraMAX ATPG',
-          'Tessent / DFT Compiler · TetraMAX ATPG'
+          'Tessent / DFT Compiler · TetraMAX / TestMAX ATPG',
+          'Tessent / DFT Compiler · TetraMAX / TestMAX ATPG'
         ),
         inputLabel: pick(
           isEn,

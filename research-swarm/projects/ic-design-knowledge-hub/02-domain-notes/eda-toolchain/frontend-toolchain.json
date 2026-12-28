@@ -164,10 +164,10 @@
       "stageEn": "Hardware Emulation and FPGA Prototyping",
       "chapters": ["ch04", "ch12"],
       "goldenStandard": "Cadence Palladium Z Series + Protium; Synopsys ZeBu + HAPS; Siemens Veloce Strato",
-      "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium/Protium 以企業級編譯速度見長，Synopsys ZeBu/HAPS 主攻高吞吐硬體模擬與 FPGA 原型，另有 Siemens Veloce Strato/Primo。",
-      "marketDominanceEn": "Hyperscale AI and SoC hardware-assisted verification is concentrated among three dual-tier platforms: Cadence Palladium/Protium for enterprise compile speed, Synopsys ZeBu/HAPS for high-throughput emulation and FPGA prototyping, and Siemens Veloce Strato/Primo.",
+      "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium/Protium 強調編譯速度（廠商自述），Synopsys ZeBu/HAPS 主攻高吞吐硬體模擬與 FPGA 原型，另有 Siemens Veloce Strato/Primo。",
+      "marketDominanceEn": "Hyperscale AI and SoC hardware-assisted verification is concentrated among three dual-tier platforms: Cadence Palladium/Protium, which Cadence promotes for compile speed, Synopsys ZeBu/HAPS for high-throughput emulation and FPGA prototyping, and Siemens Veloce Strato/Primo.",
       "vendors": {
-        "synopsys": "ZeBu Server / ZeBu EP, HAPS-100 Prototyping",
+        "synopsys": "ZeBu Server / ZeBu EP / ZeBu-200, HAPS-100 / HAPS-200 Prototyping",
         "cadence": "Palladium Z2 / Z3, Protium X2 / X3",
         "siemens": "Veloce Strato / Veloce CS, Veloce Primo / proFPGA",
         "otherOpen": "Commercial FPGA dev boards (AMD/Intel) with custom partitioning (no hyperscale open-source equivalent)"
@@ -195,8 +195,8 @@
       "stageEn": "Design for Testability (DFT / ATPG / MBIST / IJTAG)",
       "chapters": ["ch12", "ch22"],
       "goldenStandard": "Siemens EDA Tessent (EDT / ATPG / MBIST / IJTAG)",
-      "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 系統內測試（In-System Test）方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
-      "marketDominanceEn": "Siemens EDA Tessent holds a commanding market lead in complex SoC DFT through EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, frequently deployed across third-party implementation flows.",
+      "marketDominanceZh": "Siemens 稱 Tessent 是 DFT 市場領導者（廠商自述，本站未找到第三方市佔數據）。它提供 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 系統內測試（In-System Test）方案，可搭配其他廠牌的合成與驗證工具使用。",
+      "marketDominanceEn": "Siemens calls Tessent the DFT market leader (a vendor statement; this site found no third-party market-share data). It offers EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, and works with synthesis and verification tools from other vendors.",
       "vendors": {
         "synopsys": "TestMAX (DFT / ATPG / MBIST / Manager)",
         "cadence": "Modus DFT Software Solution (2D Elastic Compression)",
@@ -207,7 +207,7 @@
         "otherOpen": "Fault（僅供研究與學術用途；無量產等級的開源 ATPG/MBIST 套件）"
       },
       "keyArtifacts": [".stil / .wgl", ".icl / .pdl (IEEE 1687)", ".bsdl (IEEE 1149.1)", "Scan DEF", "Fault Coverage Report"],
-      "confidence": "高",
+      "confidence": "中",
       "sources": [
         {
           "title": "Siemens EDA Tessent DFT and the Competitive Edge",

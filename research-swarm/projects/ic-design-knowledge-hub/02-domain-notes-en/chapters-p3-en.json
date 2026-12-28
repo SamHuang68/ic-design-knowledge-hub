@@ -432,6 +432,10 @@
         {
           "heading": "Memory Built-In Self-Test and JTAG/IJTAG Hierarchical Access (MBIST & IEEE 1149.1/1687)",
           "explanation": "Embedded SRAM often occupies over 50% of die area in advanced SoCs. Because dense bitcells are susceptible to neighborhood coupling and dynamic read/write disturb faults that logic scan cannot cover, Memory Built-In Self-Test (MBIST) controllers execute at-speed March algorithms (such as March C- and March SS) to detect stuck, coupling, and address-decoder defects, paired with Built-In Redundancy Analysis and Self-Repair (BIRA / BISR) to boost yield. All on-chip DFT instruments (MBIST, scan compression, PLL/SerDes monitors, and eFuse interfaces) are accessed and diagnosed uniformly through IEEE 1149.1 (JTAG TAP) and IEEE 1687 (IJTAG dynamically reconfigurable scan networks)."
+        },
+        {
+          "heading": "Functional Safety: ASIL, Diagnostic Coverage, and In-System Test (ISO 26262)",
+          "explanation": "Beyond production test, an automotive chip must show how it stays safe when a fault occurs on the road. ISO 26262 assigns ASIL A to D from the severity, exposure, and controllability of a hazard, then requires the hardware to detect random faults or reach a safe state in time. Three metrics are common: the single-point fault metric (SPFM), the latent-fault metric (LFM), and the probabilistic metric for random hardware failures (PMHF). The targets usually quoted for ASIL D are at least 99%, at least 90%, and below 10 FIT (fewer than 10 failures per billion hours). PMHF is a target for the whole system, so one chip receives only a share of it. Diagnostic coverage (DC) is the fraction of the failure rate that safety mechanisms catch. It is not the same number as ATPG fault coverage, which only says how many faults production test detects. In practice, ECC, dual-core lockstep, and watchdogs catch single-point faults during operation, while in-system test reruns LBIST and MBIST at power-on, at power-off, or in idle windows to find latent faults."
         }
       ],
       "equations": [

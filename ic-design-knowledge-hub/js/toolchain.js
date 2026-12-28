@@ -829,6 +829,20 @@
     `;
   }
 
+  /** @const {!RegExp} Sites run by the EDA vendors themselves. */
+  const VENDOR_SITE = /^https:\/\/[^/]*\b(synopsys|cadence|siemens|keysight)\.com\//;
+
+  /**
+   * Badge for cards whose sources are all vendor sites, so claims are read as vendor statements.
+   * @param {!Array<{url: string}>} sources Source links.
+   * @param {boolean} isEn English flag.
+   * @return {string} HTML markup, or an empty string.
+   */
+  function vendorSourceBadge(sources, isEn) {
+    if (!sources || !sources.length || !sources.every((s) => VENDOR_SITE.test(s.url))) return '';
+    return `<span class="badge badge-warn">${isEn ? 'Vendor sources only' : '來源皆為供應商資料'}</span>`;
+  }
+
   /**
    * Renders Front-End or Back-End compact tool matrix cards.
    * @param {!Array<!Object>} stages Stage array.
@@ -879,6 +893,7 @@
                   <div class="tc-meta-row">
                     <span class="badge badge-core">${prefix}-0${esc(st.order)}</span>
                     <span class="badge badge-e1">${isEn ? 'Golden:' : '業界標準：'} ${esc(st.goldenStandard)}</span>
+                    ${vendorSourceBadge(st.sources, isEn)}
                   </div>
                   <h2 id="tc-card-${esc(st.id)}-title">${esc(title)}</h2>
                 </div>
@@ -941,6 +956,7 @@
                   <div class="tc-meta-row">
                     <span class="badge badge-specialist">${esc((!isEn && ck.nodeThresholdZh) || ck.nodeThreshold)}</span>
                     <span class="badge badge-core">${esc((!isEn && DOMAIN_SIDE_ZH[ck.domainSide]) || ck.domainSide)}</span>
+                    ${vendorSourceBadge(ck.sources, isEn)}
                   </div>
                   <h2 id="tc-card-${esc(ck.id)}-title">${esc(ck.order)}. ${esc(title)}</h2>
                 </div>

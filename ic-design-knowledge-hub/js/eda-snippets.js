@@ -261,8 +261,8 @@
         en: 'IEEE 1801 UPF Power Domain and Low-Power Intent',
       },
       caption: {
-        zh: '定義可斷電核心電源域，並宣告輸出隔離單元、電位轉換器與狀態保留暫存器的控制策略。',
-        en: 'Defines a switchable core power domain and specifies isolation cells, level shifters, and state-retention registers with their control strategies.',
+        zh: '定義可斷電核心電源域，並宣告輸出隔離單元、電位轉換器與狀態保留暫存器的控制策略。範例使用 UPF 2.1 語法；現行標準是 IEEE 1801-2024（UPF 4.0），實作前請確認工具支援的版本。',
+        en: 'Defines a switchable core power domain and specifies isolation cells, level shifters, and state-retention registers with their control strategies. The example uses UPF 2.1 syntax; the current standard is IEEE 1801-2024 (UPF 4.0), so check which version your tools support.',
       },
       code: [
         '# IEEE 1801 UPF 2.1 Low-Power Intent (Conceptual Example)',

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Merges all Research Swarm specialist outputs (24 ZH chapters +
- * 24 EN chapters + 92 bilingual glossary terms) into unified JSON and offline
+ * 24 EN chapters + 94 bilingual glossary terms) into unified JSON and offline
  * JS bundle for IC Design Knowledge Hub v1.1.0, and runs automated quality gates.
  */
 
@@ -95,6 +95,11 @@ function main() {
     if (!ch.tradeoffs || ch.tradeoffs.length < 3) issues.push(`${ch.id}: tradeoffs < 3`);
     if (!ch.pitfalls || ch.pitfalls.length < 2) issues.push(`${ch.id}: pitfalls < 2`);
     if (!ch.references || ch.references.length < 2) issues.push(`${ch.id}: references < 2`);
+    for (const link of [...(ch.references || []).flatMap((r) => r.links || []), ...(ch.furtherReading || [])]) {
+      if (!/^https?:\/\/\S+$/.test(link.url || '') || !(link.label || (link.labelZh && link.labelEn))) {
+        issues.push(`${ch.id}: reference link needs a label and a web address: ${JSON.stringify(link)}`);
+      }
+    }
   }
 
   // Merge bilingual glossary
@@ -152,7 +157,7 @@ function main() {
 
   const unified = {
     schemaVersion: 3,
-    version: '2.65.0',
+    version: '2.66.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
@@ -182,7 +187,7 @@ function main() {
     console.error('BUILD ISSUES:\n' + issues.map((x) => `  - ${x}`).join('\n'));
     process.exit(2);
   }
-  console.log(`BUILD OK v2.65.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
+  console.log(`BUILD OK v2.66.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
 }
 
 main();
