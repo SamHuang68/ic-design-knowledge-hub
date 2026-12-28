@@ -738,7 +738,7 @@
         },
         {
           "heading": "從 HBM3E 到 HBM4：介面寬度加倍",
-          "explanation": "HBM 主要靠極寬的介面取得頻寬，而不是只靠每腳高速。HBM3 與 HBM3E 每個堆疊有 1024 條資料線、分成 16 個通道；HBM4（JEDEC JESD270-4，2025 年 4 月發布）加倍為 2048 條、32 個通道，每個通道仍為 64 位元並分成 2 個虛擬通道。標準定義的每腳速率最高 8 Gb/s，因此 2048 × 8 ÷ 8 約為 2 TB/s。HBM3E 產品則以約 9.2–9.8 Gb/s 的較高腳速達到約 1.2 TB/s。這裡是拿產品值與標準值相比，HBM4 產品的腳速也可能高於 8 Gb/s。對封裝的影響是訊號數加倍，中介層需要更多繞線與更密的凸塊，也更考驗散熱與訊號完整性。HBM4 的介面定義讓同一個控制器可以同時支援 HBM3 與 HBM4，降低換代成本。"
+          "explanation": "HBM 主要靠極寬的介面取得頻寬，而不是只靠每腳高速。HBM3 與 HBM3E 每個堆疊有 1024 條資料線、分成 16 個通道；HBM4（JEDEC JESD270-4，2025 年 4 月發布）加倍為 2048 條、32 個通道，每個通道仍為 64 位元並分成 2 個虛擬通道。標準定義的每腳速率最高 8 Gb/s，因此 2048 × 8 ÷ 8 約為 2 TB/s。HBM3E 產品則以約 9.2–9.8 Gb/s 的較高腳速達到約 1.2 TB/s。已量產的 HBM4 產品又高於標準值：美光公布超過 11 Gb/s、每堆疊超過 2.8 TB/s，三星公布 11.7–13 Gb/s、每堆疊最高 3.3 TB/s（2026 年初，廠商自行公布的數字）。兩家各與 HBM3E 相比，頻寬約為 2.3 與 2.7 倍。對封裝的影響是訊號數加倍，中介層需要更多繞線與更密的凸塊，也更考驗散熱與訊號完整性。HBM4 的介面定義讓同一個控制器可以同時支援 HBM3 與 HBM4，降低換代成本。"
         }
       ],
       "equations": [
@@ -803,7 +803,7 @@
           "option": "HBM3E vs HBM4（每個堆疊）",
           "addedLater": true,
           "tableOnly": true,
-          "performance": "HBM3E 約 1.2 TB/s（1024 位元、約 9.2–9.8 Gb/s，產品值）；HBM4 最高 2 TB/s（2048 位元、8 Gb/s，JEDEC 標準值）",
+          "performance": "HBM3E 約 1.2 TB/s（1024 位元、約 9.2–9.8 Gb/s，產品值）；HBM4 標準值 2 TB/s（2048 位元、8 Gb/s，JEDEC），2026 年量產產品約 2.8–3.3 TB/s（約 11–13 Gb/s，廠商公布）",
           "power": "HBM4 的 I/O 電壓可選 0.7–0.9 V，有助降低每位元能耗；頻寬提高後，堆疊與中介層的總發熱仍需重新評估",
           "area": "HBM4 訊號數加倍，中介層繞線與凸塊更密；可堆疊 4、8、12 或 16 層，每個堆疊最高 64 GB",
           "bestUseCase": "既有平台沿用 HBM3E；受限於記憶體頻寬的新 AI／HPC 設計選 HBM4，並先確認控制器、中介層與封裝都支援。"
@@ -875,7 +875,7 @@
         },
         {
           "tier": "E1",
-          "citation": "JEDEC Solid State Technology Association, JESD270-4A, High Bandwidth Memory (HBM4) DRAM; HBM3E bandwidth from the Micron product page.",
+          "citation": "JEDEC Solid State Technology Association, JESD270-4A, High Bandwidth Memory (HBM4) DRAM; HBM3E bandwidth from the Micron product page; HBM4 product figures from Micron and Samsung press releases (vendor data).",
           "links": [
             {
               "label": "HBM4 standard",
@@ -888,6 +888,14 @@
             {
               "label": "Micron HBM3E",
               "url": "https://www.micron.com/products/memory/hbm/hbm3e"
+            },
+            {
+              "label": "Micron HBM4 (vendor)",
+              "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx"
+            },
+            {
+              "label": "Samsung HBM4 (vendor)",
+              "url": "https://news.samsung.com/global/samsung-ships-industry-first-commercial-hbm4-with-ultimate-performance-for-ai-computing"
             }
           ]
         }

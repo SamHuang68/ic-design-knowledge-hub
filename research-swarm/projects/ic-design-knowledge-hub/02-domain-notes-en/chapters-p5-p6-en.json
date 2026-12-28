@@ -547,7 +547,7 @@
         },
         {
           "heading": "From HBM3E to HBM4: Twice the Interface Width",
-          "explanation": "HBM gets its bandwidth mainly from a very wide interface, not only from fast pins. HBM3 and HBM3E use 1024 data lines per stack in 16 channels. HBM4 (JEDEC JESD270-4, published in April 2025) doubles this to 2048 lines in 32 channels; each channel is still 64 bits wide and split into two pseudo-channels. The standard defines up to 8 Gb/s per pin, so 2048 x 8 / 8 gives about 2 TB/s. HBM3E products reach about 1.2 TB/s with faster pins, at roughly 9.2-9.8 Gb/s. This compares product figures with a standard figure; HBM4 products may also run faster than 8 Gb/s. For the package, twice the signals means more interposer routing and denser bumps, with harder thermal and signal-integrity work. The HBM4 interface definition lets one controller support both HBM3 and HBM4, which lowers the cost of moving between generations."
+          "explanation": "HBM gets its bandwidth mainly from a very wide interface, not only from fast pins. HBM3 and HBM3E use 1024 data lines per stack in 16 channels. HBM4 (JEDEC JESD270-4, published in April 2025) doubles this to 2048 lines in 32 channels; each channel is still 64 bits wide and split into two pseudo-channels. The standard defines up to 8 Gb/s per pin, so 2048 x 8 / 8 gives about 2 TB/s. HBM3E products reach about 1.2 TB/s with faster pins, at roughly 9.2-9.8 Gb/s. HBM4 products in volume production run faster than the standard: Micron states over 11 Gb/s and over 2.8 TB/s per stack, and Samsung states 11.7-13 Gb/s and up to 3.3 TB/s per stack (vendor figures, early 2026). Against HBM3E, the two vendors claim about 2.3 and 2.7 times the bandwidth. For the package, twice the signals means more interposer routing and denser bumps, with harder thermal and signal-integrity work. The HBM4 interface definition lets one controller support both HBM3 and HBM4, which lowers the cost of moving between generations."
         }
       ],
       "equations": [
@@ -610,7 +610,7 @@
         },
         {
           "option": "HBM3E vs HBM4 (per Stack)",
-          "performance": "HBM3E: about 1.2 TB/s (1024 bits at roughly 9.2-9.8 Gb/s, product figures); HBM4: up to 2 TB/s (2048 bits at 8 Gb/s, JEDEC figures)",
+          "performance": "HBM3E: about 1.2 TB/s (1024 bits at roughly 9.2-9.8 Gb/s, product figures); HBM4: 2 TB/s in the JEDEC standard (2048 bits at 8 Gb/s), about 2.8-3.3 TB/s in 2026 production parts (roughly 11-13 Gb/s, vendor figures)",
           "power": "HBM4 offers I/O voltages from 0.7 to 0.9 V, which helps energy per bit; total heat in the stack and interposer must still be re-evaluated at the higher bandwidth",
           "area": "HBM4 doubles the signal count, so interposer routing and bumps are denser; stacks of 4, 8, 12, or 16 dies reach up to 64 GB",
           "bestUseCase": "Keep HBM3E on existing platforms; choose HBM4 for new AI and HPC designs limited by memory bandwidth, after confirming controller, interposer, and package support."

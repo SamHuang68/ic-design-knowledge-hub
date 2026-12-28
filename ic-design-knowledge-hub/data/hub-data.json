@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.69.0",
+  "version": "2.70.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-28T12:42:28.782Z",
+  "generatedUtc": "2026-12-28T14:26:49.940Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 94,
@@ -4400,8 +4400,8 @@
         {
           "title": "Scan Shift 與 Capture 瞬時功耗過高引發 IR Drop 假失敗（Overkill）",
           "symptom": "良片於 ATE 機台執行掃描測試時大量報錯，降低測試頻率後卻恢復正常，導致無謂良率損失。",
-          "rootCause": "掃描移位期間全晶片正反器以遠高於正常功能模式（可達 3–5 倍）的切換率同步翻轉，造成供電網格（PDN）嚴重動態壓降（Dynamic IR Drop）並拉長組合路徑延遲。",
-          "prevention": "啟用低切換率填充（Low-Power X-Fill）與掃描鏈分組時脈交錯（Staggered Shift Clocks），於 ATPG 階段納入切換活動率上限約束，並在 Sign-Off 階段將最嚴苛測試向量納入動態 IR Drop 分析。"
+          "rootCause": "掃描移位期間全晶片正反器以遠高於正常功能模式（可達 3–5 倍）的切換率同步翻轉，造成供電網格（PDN）嚴重動態壓降（Dynamic IR Drop）並拉長組合路徑延遲。全速擷取時若大量正反器同時翻轉，也會造成同樣的壓降。",
+          "prevention": "移位階段啟用低切換率填充（Low-Power X-Fill，例如相鄰位元填值）與掃描鏈分組時脈交錯（Staggered Shift Clocks）；擷取階段則要設定 ATPG 切換活動率上限，並改用針對擷取的填值（如 preferred fill），因為相鄰位元填值對擷取的效果有限；並在 Sign-Off 階段將最嚴苛測試向量納入動態 IR Drop 分析。"
         },
         {
           "title": "實速測試跨時脈域干擾或未約束假路徑導致 At-Speed 失敗",
@@ -4596,8 +4596,8 @@
           {
             "title": "Excessive Scan Shift and Capture Power Causing IR-Drop False Failures (Overkill)",
             "symptom": "Known-good silicon fails scan tests massively on the ATE tester, yet passes when test frequency is lowered, causing avoidable yield loss.",
-            "rootCause": "Simultaneous toggling of chip-wide flip-flops during scan shift reaches 3–5x functional switching activity, inducing severe dynamic IR drop across the power delivery network (PDN) and slowing combinational path delays.",
-            "prevention": "Enable Low-Power X-Fill and staggered shift clocks across scan partitions, enforce switching-activity caps during ATPG, and include worst-case test patterns in signoff dynamic IR-drop analysis."
+            "rootCause": "Simultaneous toggling of chip-wide flip-flops during scan shift reaches 3–5x functional switching activity, inducing severe dynamic IR drop across the power delivery network (PDN) and slowing combinational path delays. At-speed capture causes the same drop when many flip-flops toggle at once.",
+            "prevention": "For shift, enable Low-Power X-Fill (such as adjacent fill) and staggered shift clocks across scan partitions. For capture, enforce switching-activity caps during ATPG and use capture-oriented fill (such as preferred fill), because adjacent fill has limited effect on capture. Then include worst-case test patterns in signoff dynamic IR-drop analysis."
           },
           {
             "title": "At-Speed Test Failures from Unmasked CDC Paths or Missing False-Path Exceptions",
@@ -5764,7 +5764,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "黃金簽核與設計定案收斂流程",
-        "caption": "呈現完成繞線的設計進入寄生萃取、STA/SI、DRC/LVS/PERC 與 IR Drop/EM 四類簽核引擎，未通過者經 ECO 迴圈修正，全數通過後才交付 GDSII/OASIS。",
+        "caption": "呈現完成繞線的設計進入寄生萃取、STA/SI、DRC/LVS/PERC 與 IR Drop/EM 四類簽核引擎；寄生萃取要先完成，產生的 .spef 供 STA/SI 與 IR Drop/EM 讀入。未通過者經 ECO 迴圈修正，全數通過後才交付 GDSII/OASIS。",
         "nodes": [
           "Merged GDSII / OASIS",
           "DRC / LVS / Antenna",
@@ -5965,7 +5965,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "Golden Signoff and Tape-out Verification Convergence",
-          "caption": "Shows the routed design entering four kinds of signoff engine: parasitic extraction, STA/SI, DRC/LVS/PERC, and IR drop/EM. Failures go back through the ECO loop, and GDSII/OASIS is released only when all of them pass.",
+          "caption": "Shows the routed design entering four kinds of signoff engine: parasitic extraction, STA/SI, DRC/LVS/PERC, and IR drop/EM. Extraction must finish first, because STA/SI and IR drop/EM read the .spef file it writes. Failures go back through the ECO loop, and GDSII/OASIS is released only when all of them pass.",
           "nodes": [
             "Merged GDSII / OASIS",
             "DRC / LVS / Antenna",
@@ -7298,7 +7298,7 @@
         },
         {
           "heading": "從 HBM3E 到 HBM4：介面寬度加倍",
-          "explanation": "HBM 主要靠極寬的介面取得頻寬，而不是只靠每腳高速。HBM3 與 HBM3E 每個堆疊有 1024 條資料線、分成 16 個通道；HBM4（JEDEC JESD270-4，2025 年 4 月發布）加倍為 2048 條、32 個通道，每個通道仍為 64 位元並分成 2 個虛擬通道。標準定義的每腳速率最高 8 Gb/s，因此 2048 × 8 ÷ 8 約為 2 TB/s。HBM3E 產品則以約 9.2–9.8 Gb/s 的較高腳速達到約 1.2 TB/s。這裡是拿產品值與標準值相比，HBM4 產品的腳速也可能高於 8 Gb/s。對封裝的影響是訊號數加倍，中介層需要更多繞線與更密的凸塊，也更考驗散熱與訊號完整性。HBM4 的介面定義讓同一個控制器可以同時支援 HBM3 與 HBM4，降低換代成本。"
+          "explanation": "HBM 主要靠極寬的介面取得頻寬，而不是只靠每腳高速。HBM3 與 HBM3E 每個堆疊有 1024 條資料線、分成 16 個通道；HBM4（JEDEC JESD270-4，2025 年 4 月發布）加倍為 2048 條、32 個通道，每個通道仍為 64 位元並分成 2 個虛擬通道。標準定義的每腳速率最高 8 Gb/s，因此 2048 × 8 ÷ 8 約為 2 TB/s。HBM3E 產品則以約 9.2–9.8 Gb/s 的較高腳速達到約 1.2 TB/s。已量產的 HBM4 產品又高於標準值：美光公布超過 11 Gb/s、每堆疊超過 2.8 TB/s，三星公布 11.7–13 Gb/s、每堆疊最高 3.3 TB/s（2026 年初，廠商自行公布的數字）。兩家各與 HBM3E 相比，頻寬約為 2.3 與 2.7 倍。對封裝的影響是訊號數加倍，中介層需要更多繞線與更密的凸塊，也更考驗散熱與訊號完整性。HBM4 的介面定義讓同一個控制器可以同時支援 HBM3 與 HBM4，降低換代成本。"
         }
       ],
       "equations": [
@@ -7363,7 +7363,7 @@
           "option": "HBM3E vs HBM4（每個堆疊）",
           "addedLater": true,
           "tableOnly": true,
-          "performance": "HBM3E 約 1.2 TB/s（1024 位元、約 9.2–9.8 Gb/s，產品值）；HBM4 最高 2 TB/s（2048 位元、8 Gb/s，JEDEC 標準值）",
+          "performance": "HBM3E 約 1.2 TB/s（1024 位元、約 9.2–9.8 Gb/s，產品值）；HBM4 標準值 2 TB/s（2048 位元、8 Gb/s，JEDEC），2026 年量產產品約 2.8–3.3 TB/s（約 11–13 Gb/s，廠商公布）",
           "power": "HBM4 的 I/O 電壓可選 0.7–0.9 V，有助降低每位元能耗；頻寬提高後，堆疊與中介層的總發熱仍需重新評估",
           "area": "HBM4 訊號數加倍，中介層繞線與凸塊更密；可堆疊 4、8、12 或 16 層，每個堆疊最高 64 GB",
           "bestUseCase": "既有平台沿用 HBM3E；受限於記憶體頻寬的新 AI／HPC 設計選 HBM4，並先確認控制器、中介層與封裝都支援。"
@@ -7435,7 +7435,7 @@
         },
         {
           "tier": "E1",
-          "citation": "JEDEC Solid State Technology Association, JESD270-4A, High Bandwidth Memory (HBM4) DRAM; HBM3E bandwidth from the Micron product page.",
+          "citation": "JEDEC Solid State Technology Association, JESD270-4A, High Bandwidth Memory (HBM4) DRAM; HBM3E bandwidth from the Micron product page; HBM4 product figures from Micron and Samsung press releases (vendor data).",
           "links": [
             {
               "label": "HBM4 standard",
@@ -7448,6 +7448,14 @@
             {
               "label": "Micron HBM3E",
               "url": "https://www.micron.com/products/memory/hbm/hbm3e"
+            },
+            {
+              "label": "Micron HBM4 (vendor)",
+              "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx"
+            },
+            {
+              "label": "Samsung HBM4 (vendor)",
+              "url": "https://news.samsung.com/global/samsung-ships-industry-first-commercial-hbm4-with-ultimate-performance-for-ai-computing"
             }
           ]
         }
@@ -7513,7 +7521,7 @@
           },
           {
             "heading": "From HBM3E to HBM4: Twice the Interface Width",
-            "explanation": "HBM gets its bandwidth mainly from a very wide interface, not only from fast pins. HBM3 and HBM3E use 1024 data lines per stack in 16 channels. HBM4 (JEDEC JESD270-4, published in April 2025) doubles this to 2048 lines in 32 channels; each channel is still 64 bits wide and split into two pseudo-channels. The standard defines up to 8 Gb/s per pin, so 2048 x 8 / 8 gives about 2 TB/s. HBM3E products reach about 1.2 TB/s with faster pins, at roughly 9.2-9.8 Gb/s. This compares product figures with a standard figure; HBM4 products may also run faster than 8 Gb/s. For the package, twice the signals means more interposer routing and denser bumps, with harder thermal and signal-integrity work. The HBM4 interface definition lets one controller support both HBM3 and HBM4, which lowers the cost of moving between generations."
+            "explanation": "HBM gets its bandwidth mainly from a very wide interface, not only from fast pins. HBM3 and HBM3E use 1024 data lines per stack in 16 channels. HBM4 (JEDEC JESD270-4, published in April 2025) doubles this to 2048 lines in 32 channels; each channel is still 64 bits wide and split into two pseudo-channels. The standard defines up to 8 Gb/s per pin, so 2048 x 8 / 8 gives about 2 TB/s. HBM3E products reach about 1.2 TB/s with faster pins, at roughly 9.2-9.8 Gb/s. HBM4 products in volume production run faster than the standard: Micron states over 11 Gb/s and over 2.8 TB/s per stack, and Samsung states 11.7-13 Gb/s and up to 3.3 TB/s per stack (vendor figures, early 2026). Against HBM3E, the two vendors claim about 2.3 and 2.7 times the bandwidth. For the package, twice the signals means more interposer routing and denser bumps, with harder thermal and signal-integrity work. The HBM4 interface definition lets one controller support both HBM3 and HBM4, which lowers the cost of moving between generations."
           }
         ],
         "equations": [
@@ -7576,7 +7584,7 @@
           },
           {
             "option": "HBM3E vs HBM4 (per Stack)",
-            "performance": "HBM3E: about 1.2 TB/s (1024 bits at roughly 9.2-9.8 Gb/s, product figures); HBM4: up to 2 TB/s (2048 bits at 8 Gb/s, JEDEC figures)",
+            "performance": "HBM3E: about 1.2 TB/s (1024 bits at roughly 9.2-9.8 Gb/s, product figures); HBM4: 2 TB/s in the JEDEC standard (2048 bits at 8 Gb/s), about 2.8-3.3 TB/s in 2026 production parts (roughly 11-13 Gb/s, vendor figures)",
             "power": "HBM4 offers I/O voltages from 0.7 to 0.9 V, which helps energy per bit; total heat in the stack and interposer must still be re-evaluated at the higher bandwidth",
             "area": "HBM4 doubles the signal count, so interposer routing and bumps are denser; stacks of 4, 8, 12, or 16 dies reach up to 64 GB",
             "bestUseCase": "Keep HBM3E on existing platforms; choose HBM4 for new AI and HPC designs limited by memory bandwidth, after confirming controller, interposer, and package support."

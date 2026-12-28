@@ -420,7 +420,7 @@
       {
         y: 68,
         title: 'PrimeTime / Tempus STA',
-        sub: isEn ? 'MCMM Timing · POCV · SI Crosstalk' : '多角時序 · POCV · 串擾分析',
+        sub: isEn ? 'Reads .spef · MCMM Timing · POCV · SI Crosstalk' : '讀入 .spef · 多角時序 · POCV · 串擾分析',
         fill: 'var(--accent-primary-soft, #E8F1F8)',
         stroke: 'var(--accent-primary, #0F4C81)',
       },
@@ -434,7 +434,7 @@
       {
         y: 160,
         title: 'RedHawk-SC / Voltus IR/EM',
-        sub: isEn ? 'Dynamic IR Drop · Power EM · Thermal' : '動態壓降 · 電遷移 · 熱分析',
+        sub: isEn ? 'Reads .spef · Dynamic IR Drop · Power EM · Thermal' : '讀入 .spef · 動態壓降 · 電遷移 · 熱分析',
         fill: 'var(--accent-secondary-soft, #FDF1E8)',
         stroke: 'var(--accent-secondary, #9A4A1C)',
       },
@@ -617,7 +617,7 @@
 
   /**
    * ch18: Bandgap Reference, LDO Regulator & Charge-Pump PLL Clocking
-   * Left: Bandgap (V_REF = V_BE + K*V_T) -> LDO (Error Amp + Pass FET) -> Clean V_DD.
+   * Left: Bandgap (V_REF = V_BE + K*V_T*ln(N)) -> LDO (Error Amp + Pass FET) -> Clean V_DD.
    * Right: Ref Clock -> PFD -> CP -> LPF -> VCO -> /N Divider (powered by Clean V_DD).
    * @param {boolean} isEn Whether English labels should be rendered.
    * @return {string} Inline SVG string.
@@ -642,7 +642,7 @@
       <!-- Bandgap Block -->
       <rect x="26" y="40" width="304" height="44" rx="6" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.4"/>
       <text x="178" y="56" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${tBgr}</text>
-      <text x="178" y="70" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-primary, #0F172A)">V_REF = V_BE (CTAT) + K*V_T (PTAT)</text>
+      <text x="178" y="70" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-primary, #0F172A)">V_REF = V_BE (CTAT) + K*V_T*ln(N) (PTAT)</text>
       <text x="178" y="80" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">~ 1.20 V (1st-Order TC Cancelled)</text>
 
       <!-- V_REF Arrow into Error Amp -->
@@ -1064,7 +1064,7 @@
 
       <!-- Right Callout Legend -->
       <rect x="614" y="34" width="152" height="184" rx="8" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)"/>
-      <text x="690" y="52" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-primary, #0F172A)">INTERCONNECT PITCH</text>
+      <text x="690" y="52" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-primary, #0F172A)">PITCH &amp; BANDWIDTH</text>
       <text x="624" y="74" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">Hybrid Bond (SoIC)</text>
       <text x="624" y="87" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">&lt; 9 um Cu-Cu</text>
 
@@ -1075,8 +1075,9 @@
       <text x="624" y="155" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">~ 130 - 150 um</text>
 
       <text x="624" y="176" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-pass, #165B3E)">UCIe / BoW D2D</text>
-      <text x="624" y="189" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">&gt; 1 Tbps/mm</text>
-      <text x="624" y="206" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">Thermal &amp; Warpage</text>
+      <text x="624" y="189" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">165 - 1317 GB/s/mm</text>
+      <text x="624" y="200" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">(UCIe 2.5D, 4-32 GT/s)</text>
+      <text x="624" y="213" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">Thermal &amp; Warpage</text>
       `
     );
   }

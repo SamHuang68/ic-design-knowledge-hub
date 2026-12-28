@@ -218,13 +218,21 @@
         const reqSetup = v.tClk + v.tSkew - v.tSetup - v.tUncert;
         const setupSlack = snapNs(reqSetup - arrival);
         const holdSlack = snapNs(arrival - (v.tSkew + v.tHold + v.tUncert));
-        const minPeriod = v.tCq + v.tComb + v.tSetup + v.tUncert - v.tSkew;
+        const minPeriod = Number((v.tCq + v.tComb + v.tSetup + v.tUncert - v.tSkew).toFixed(9)); // Drops float noise near 0
         const fMaxRow = minPeriod > 0
-          ? { label: isEn ? 'Theoretical Max Frequency F_max' : '理論最高頻率 F_max', value: `${(1000 / minPeriod).toFixed(1)} MHz` }
+          ? {
+            label: isEn ? 'Theoretical Max Frequency F_max' : '理論最高頻率 F_max',
+            value: `${(1000 / minPeriod).toFixed(1)} MHz`,
+            verdict: holdSlack < 0
+              ? (isEn ? 'Setup only. Fix Hold first: it fails at any frequency' : '只看 Setup；Hold 違規與頻率無關，須先修復')
+              : undefined,
+          }
           : {
             label: isEn ? 'Theoretical Max Frequency F_max' : '理論最高頻率 F_max',
             value: '—',
-            verdict: isEn ? 'Hold-limited' : '受 Hold 限制',
+            verdict: holdSlack < 0
+              ? (isEn ? 'Not limited by Setup. Fix Hold first' : 'Setup 不構成限制；先修復 Hold')
+              : (isEn ? 'Not limited by Setup' : 'Setup 不構成限制'),
           };
         return [
           { label: isEn ? 'Data Arrival Time' : '資料到達時間 (Arrival)', value: `${arrival.toFixed(3)} ns` },
@@ -1029,8 +1037,8 @@
       relatedChapters: ['ch07'],
       name: { zh: 'CDC 同步器 MTBF', en: 'CDC Synchronizer MTBF' },
       desc: {
-        zh: '依 MTBF = exp(t_r / τ) / (T_w · f_clk · f_data) 評估雙級非同步同步器抗亞穩態可靠度，觀察解析時間 t_r 縮減對 MTBF 的指數級衝擊。',
-        en: 'Evaluate 2-FF asynchronous synchronizer metastability reliability via MTBF = exp(t_r / τ) / (T_w · f_clk · f_data), showing the exponential sensitivity to resolution time t_r.',
+        zh: '依 MTBF = exp(t_r / τ) / (T_w · f_clk · f_data) 評估雙級非同步同步器抗亞穩態可靠度，觀察解析時間 t_r 縮減對 MTBF 的指數級衝擊。雙級同步器的 t_r 約為 T_clk − t_cq − t_setup − 繞線延遲，一定小於一個時脈週期；提高 f_clk 時，t_r 要一併調低。',
+        en: 'Evaluate 2-FF asynchronous synchronizer metastability reliability via MTBF = exp(t_r / τ) / (T_w · f_clk · f_data), showing the exponential sensitivity to resolution time t_r. In a 2-FF synchronizer t_r is about T_clk − t_cq − t_setup − wire delay, always less than one clock period, so lower t_r when you raise f_clk.',
       },
       fields: [
         { key: 'fClkGhz', label: { zh: '接收端時脈 f_clk (GHz)', en: 'Destination Clock f_clk (GHz)' }, value: 1.0, step: 0.1, min: 0.001, max: 100 },
@@ -1052,8 +1060,9 @@
         },
         {
           id: 'mtbf-2p5g-hs',
-          label: { zh: '2.5 GHz 高速跨時脈域', en: '2.5 GHz High-Speed Domain' },
-          values: { fClkGhz: 2.5, fDataMhz: 250, tauPs: 18, twPs: 22, trPs: 650 },
+          // The period is 400 ps; clk-to-q, setup and wire leave about 320 ps
+          label: { zh: '2.5 GHz 高速跨時脈域（兩級不足）', en: '2.5 GHz High-Speed Domain (2 FFs Not Enough)' },
+          values: { fClkGhz: 2.5, fDataMhz: 250, tauPs: 18, twPs: 22, trPs: 320 },
         },
       ],
       compute: (v, isEn) => {
@@ -1109,16 +1118,30 @@
         }
 
         const minSafeTrPs = Math.max(0, tauPs * (Math.log(100 * SEC_PER_YEAR) + lnDenom));
-        const pass = log10MtbfYr >= 2; // >= 100 years (10^2 yr)
-        const verdict = isEn
+        // Two flops resolve within one destination clock period, so a longer t_r cannot be built
+        const periodPs = 1000 / fClkGhz;
+        const feasible = trPs < periodPs;
+        const pass = feasible && log10MtbfYr >= 2; // >= 100 years (10^2 yr)
+        let verdict = isEn
           ? (pass ? 'Meets ≥ 100 yr target' : 'Below 100 yr target')
           : (pass ? '達到 ≥ 100 年可靠度門檻' : '低於 100 年可靠度門檻');
+        if (!feasible) {
+          verdict = isEn
+            ? `Not reachable with 2 FFs: t_r must be under one clock period (${periodPs.toFixed(0)} ps)`
+            : `兩級同步器做不到：t_r 必須小於一個時脈週期（${periodPs.toFixed(0)} ps）`;
+        }
+        let minSafeVerdict;
+        if (minSafeTrPs >= periodPs) {
+          minSafeVerdict = isEn
+            ? `Over one clock period (${periodPs.toFixed(0)} ps): add stages or use a flop with smaller τ`
+            : `超過一個時脈週期（${periodPs.toFixed(0)} ps）：需增加級數，或改用 τ 較小的同步單元`;
+        }
 
         return [
           { label: isEn ? 'Estimated MTBF' : '平均無故障時間 MTBF', value: mtbfText, status: pass ? 'pass' : 'fail', verdict },
           { label: isEn ? 'Log-Scale MTBF (log10 yr)' : '對數尺度 log10(MTBF 年)', value: `${log10MtbfYr.toFixed(2)} (10^${log10MtbfYr.toFixed(1)} ${isEn ? 'yr' : '年'})` },
           { label: isEn ? 'Resolution Ratio t_r / τ' : '解析時間比 t_r / τ', value: `${(trPs / tauPs).toFixed(1)}` },
-          { label: isEn ? 'Min Safe t_r (MTBF = 100 yr)' : '最小安全解析時間 t_r（MTBF = 100 年）', value: `${minSafeTrPs.toFixed(1)} ps` },
+          { label: isEn ? 'Min Safe t_r (MTBF = 100 yr)' : '最小安全解析時間 t_r（MTBF = 100 年）', value: `${minSafeTrPs.toFixed(1)} ps`, verdict: minSafeVerdict },
         ];
       },
       renderChart: (v, isEn) => {
@@ -1134,7 +1157,8 @@
         const evalLog10Yr = (tr) => ((tr / tauPs) - lnBase) / Math.LN10;
 
         const curLog10 = evalLog10Yr(trPs);
-        const pass = curLog10 >= 2;
+        const feasible = trPs < 1000 / fClkGhz;
+        const pass = feasible && curLog10 >= 2;
         const minSafeTr = Math.max(0, tauPs * (Math.log(100) + lnBase));
 
         const xMax = Math.max(1000, Math.ceil((Math.max(trPs, minSafeTr) * 1.25) / 100) * 100);
@@ -1169,12 +1193,12 @@
         const placeLeft = curX > 305;
         const calloutX = placeLeft ? curX - 10 : curX + 10;
         const calloutAnchor = placeLeft ? 'end' : 'start';
-        const calloutY = curY < py0 + 22 ? curY + 16 : curY - 8;
+        // The curve rises to the right, so a label on that side goes below the point
+        const calloutY = !placeLeft || curY < py0 + 22 ? Math.min(curY + 16, py1 - 4) : curY - 8;
 
         const title = isEn ? 'CDC 2-FF MTBF vs. Resolution Time (log10 yr)' : 'CDC 雙級同步器 MTBF 曲線（log10 年 vs t_r）';
-        const badgeText = pass
-          ? (isEn ? 'PASS ≥ 100 yr' : 'PASS ≥ 100 年')
-          : (isEn ? 'FAIL < 100 yr' : 'FAIL < 100 年');
+        const failText = feasible ? (isEn ? 'FAIL < 100 yr' : 'FAIL < 100 年') : 'FAIL t_r ≥ T_clk';
+        const badgeText = pass ? (isEn ? 'PASS ≥ 100 yr' : 'PASS ≥ 100 年') : failText;
         const safeZoneLabel = isEn ? 'Safe Zone ≥ 100 yr (10²)' : '安全區 ≥ 100 年 (10²)';
         const ptLabel = `t_r=${Math.round(trPs)}ps, 10^${curLog10.toFixed(1)}yr`;
 

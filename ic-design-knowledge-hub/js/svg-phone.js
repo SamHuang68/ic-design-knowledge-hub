@@ -901,8 +901,8 @@
       const db = f.stack([['P&R 實體資料庫', 'h'], ['DEF / GDS / .v', 'n'], ['SDC / UPF / LEF', 'm'], ['完成繞線設計', 'm']], { x: 40, w: 200 });
       const y = f.y;
       f.y += 12;
-      const tools = [['StarRC / Quantus PEX', '3D 寄生 RC 萃取 (.spef)', 'blue'], ['PrimeTime / Tempus STA', '多角時序 · POCV · 串擾分析', 'blue'],
-        ['Calibre DRC / LVS / PERC', '實體規則 · 電路比對 · ESD', 'copper'], ['RedHawk-SC / Voltus IR/EM', '動態壓降 · 電遷移 · 熱分析', 'copper']].map(([a, b, tone]) => {
+      const tools = [['StarRC / Quantus PEX', '3D 寄生 RC 萃取 (.spef)', 'blue'], ['PrimeTime / Tempus STA', '讀入 .spef · 多角時序 · POCV · 串擾分析', 'blue'],
+        ['Calibre DRC / LVS / PERC', '實體規則 · 電路比對 · ESD', 'copper'], ['RedHawk-SC / Voltus IR/EM', '讀入 .spef · 動態壓降 · 電遷移 · 熱分析', 'copper']].map(([a, b, tone]) => {
         const r = f.stack([[a, 'k'], [b, 'n']], { x: 34, w: 212, tone });
         f.y += 8;
         return { ...r, tone };
@@ -960,7 +960,7 @@
     ch18: (f) => {
       const p = {};
       f.panel('能隙參考電壓與低壓降穩壓器 (LDO)', () => {
-        f.stack([['能隙參考電壓源 (BGR)', 'h'], ['V_REF = V_BE (CTAT) + K*V_T (PTAT)', 'n'], ['~ 1.20 V (1st-Order TC Cancelled)', 'm']], { x: 28, w: 282, tone: 'copper' });
+        f.stack([['能隙參考電壓源 (BGR)', 'h'], ['V_REF = V_BE (CTAT) + K*V_T*ln(N) (PTAT)', 'n'], ['~ 1.20 V (1st-Order TC Cancelled)', 'm']], { x: 28, w: 282, tone: 'copper' });
         f.line([[44, f.y], [44, f.y + 64], [58, f.y + 64]], { tone: 'copper' });
         f.text(52, f.y + 3, 'V_REF', { st: 'k', tone: 'copper', a: 'start' });
         f.y += 20;
@@ -1103,11 +1103,11 @@
       f.raw(`<rect x="3" y="${f.y}" width="314" height="28" rx="3" fill="${TEXT}"/>`);
       f.text(160, f.y + 6, '系統主機板 (PCB)', { c: SURFACE });
       f.y += 40;
-      f.panel('INTERCONNECT PITCH', () => {
-        const pair = (a, b, x, top, tone) => { const h = f.text(x, top, a, { st: 'k', tone, a: 'start', w: 138 }); return h + f.text(x, top + h, b, { st: 'm', a: 'start', w: 138 }); };
-        const line = (l, r) => { f.y += Math.max(pair(l[0], l[1], 16, f.y, l[2]), pair(r[0], r[1], 168, f.y, r[2])) + 8; };
+      f.panel('PITCH & BANDWIDTH', () => {
+        const pair = (a, b, x, top, tone, c) => { let h = f.text(x, top, a, { st: 'k', tone, a: 'start', w: 138 }); [b, c].filter(Boolean).forEach((t) => { h += f.text(x, top + h, t, { st: 'm', a: 'start', w: 138 }); }); return h; };
+        const line = (l, r) => { f.y += Math.max(pair(l[0], l[1], 16, f.y, l[2]), pair(r[0], r[1], 168, f.y, r[2], r[3])) + 8; };
         line(['Hybrid Bond (SoIC)', '< 9 um Cu-Cu', 'blue'], ['Micro-bumps (uBump)', '~ 25 - 45 um', 'copper']);
-        line(['C4 Flip-Chip Bumps', '~ 130 - 150 um', 'grey'], ['UCIe / BoW D2D', '> 1 Tbps/mm', 'green']);
+        line(['C4 Flip-Chip Bumps', '~ 130 - 150 um', 'grey'], ['UCIe / BoW D2D', '165 - 1317 GB/s/mm', 'green', '(UCIe 2.5D, 4-32 GT/s)']);
         f.note('Thermal & Warpage', { st: 'k', tone: 'copper' });
       });
     },
