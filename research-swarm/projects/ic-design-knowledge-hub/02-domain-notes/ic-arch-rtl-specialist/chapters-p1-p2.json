@@ -310,7 +310,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "PPA 取捨三角與 Roofline 效能瓶頸模型",
-        "caption": "左圖呈現效能、功耗與面積的相互牽制及目標工作點；右圖以 Roofline 模型區分記憶體頻寬受限與算力受限區，轉折點 I* 為兩者交界。",
+        "caption": "第一張圖呈現效能、功耗與面積的相互牽制及目標工作點；第二張圖以 Roofline 模型區分記憶體頻寬受限與算力受限區，轉折點 I* 為兩者交界。",
         "nodes": [
           "Product KPI & TDP Constraints",
           "Top-Down Subsystem PPA Budget",

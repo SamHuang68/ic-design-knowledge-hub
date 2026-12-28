@@ -252,7 +252,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "PPA Trade-Off Triangle and Roofline Bottleneck Model",
-        "caption": "Left: performance, power, and area pull against each other around a target operating point. Right: the Roofline model separates the memory-bound and compute-bound regions, which meet at the ridge point I*.",
+        "caption": "First drawing: performance, power, and area pull against each other around a target operating point. Second drawing: the Roofline model separates the memory-bound and compute-bound regions, which meet at the ridge point I*.",
         "nodes": [
           "Product KPI & TDP Constraints",
           "Top-Down Subsystem PPA Budget",

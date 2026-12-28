@@ -387,30 +387,38 @@
    * @return {string} Wrapped SVG diagram HTML.
    */
   function renderChapterDiagram(chapterId, spec, lang) {
-    let bespokeSvg = '';
-    if (global.IcSvgFrontEnd && typeof global.IcSvgFrontEnd.getDiagram === 'function') {
-      bespokeSvg = global.IcSvgFrontEnd.getDiagram(chapterId, lang) || '';
-    }
-    if (!bespokeSvg && global.IcSvgBackEnd && typeof global.IcSvgBackEnd.getDiagram === 'function') {
-      bespokeSvg = global.IcSvgBackEnd.getDiagram(chapterId, lang) || '';
-    }
-
-    const extra = global.IcSvgFrontEnd && typeof global.IcSvgFrontEnd.getExtraDiagram === 'function'
-      ? global.IcSvgFrontEnd.getExtraDiagram(chapterId, lang)
-      : null;
+    const mainSvg = (figLang) => {
+      let svg = '';
+      if (global.IcSvgFrontEnd && typeof global.IcSvgFrontEnd.getDiagram === 'function') {
+        svg = global.IcSvgFrontEnd.getDiagram(chapterId, figLang) || '';
+      }
+      if (!svg && global.IcSvgBackEnd && typeof global.IcSvgBackEnd.getDiagram === 'function') {
+        svg = global.IcSvgBackEnd.getDiagram(chapterId, figLang) || '';
+      }
+      return svg;
+    };
+    const extraFigure = (figLang) => (global.IcSvgFrontEnd && typeof global.IcSvgFrontEnd.getExtraDiagram === 'function'
+      ? global.IcSvgFrontEnd.getExtraDiagram(chapterId, figLang)
+      : null);
+    const bespokeSvg = mainSvg(lang);
+    const extra = extraFigure(lang);
+    // Phones show a one-column layout of the same figure; CSS shows one of the two
+    const phoneSvg = (figureId, zhSvg, svg) => (global.IcSvgPhone ? global.IcSvgPhone.getDiagram(figureId, zhSvg, svg) : '');
     const note = lang === 'en' ? '(Engineering Schematic · Not to scale)' : '（工程架構示意圖 · 非實測比例）';
 
-    const renderBox = (info, svg, idAttr) => `
+    const renderBox = (info, svg, phone, idAttr) => `
       <div class="diagram-box"${idAttr}>
         <div class="diagram-head-bar">
           <span class="badge badge-core">${esc(String((info && info.type) || 'schematic').toUpperCase())}</span>
           <span class="diagram-title">${esc((info && info.title) || 'Engineering Schematic')}</span>
         </div>
-        <div class="diagram-svg-wrap">${svg}</div>
+        <div class="diagram-svg-wrap${phone ? ' fig-wide' : ''}">${svg}</div>
+        ${phone ? `<div class="diagram-svg-wrap fig-phone">${phone}</div>` : ''}
         <p class="diagram-caption">${esc((info && info.caption) || '')} ${note}</p>
       </div>
     `;
-    return renderBox(spec, bespokeSvg, ' id="chapter-diagram-box"') + (extra ? renderBox(extra, extra.svg, '') : '');
+    return renderBox(spec, bespokeSvg, phoneSvg(chapterId, mainSvg('zh'), bespokeSvg), ' id="chapter-diagram-box"')
+      + (extra ? renderBox(extra, extra.svg, phoneSvg(`${chapterId}b`, extraFigure('zh').svg, extra.svg), '') : '');
   }
 
   global.IcDiagrams = {

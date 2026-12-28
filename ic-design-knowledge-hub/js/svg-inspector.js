@@ -96,6 +96,7 @@
 
   let currentScale = 1;
   let startScale = 1; // Opening scale; above 1 where the whole figure is too small to read
+  let fitScale = 1; // Scale that shows the whole figure; below 1 where the figure is taller than the stage
   let maxScale = MAX_SCALE;
   let panX = 0;
   let panY = 0;
@@ -129,12 +130,12 @@
   }
 
   /**
-   * Sets zoom scale clamped within [MIN_SCALE, maxScale].
+   * Sets zoom scale clamped between the smaller of MIN_SCALE and fitScale, and maxScale.
    * @param {number} nextScale Desired zoom factor.
    */
   function setScale(nextScale) {
     // Four decimals: slow trackpad gestures arrive in steps far smaller than 1%
-    currentScale = Math.min(maxScale, Math.max(MIN_SCALE, Number(nextScale.toFixed(4))));
+    currentScale = Math.min(maxScale, Math.max(Math.min(MIN_SCALE, fitScale), Number(nextScale.toFixed(4))));
     applyTransform();
   }
 
@@ -179,7 +180,7 @@
 
   /** Shows the whole figure, centred. */
   function fitView() {
-    currentScale = 1;
+    currentScale = fitScale;
     panX = 0;
     panY = 0;
     applyTransform();
@@ -187,7 +188,7 @@
 
   /**
    * Works out the opening scale. On a phone the whole figure would shrink its smallest text to
-   * a few pixels, so it opens large enough to read; wider screens open with the whole figure.
+   * a few pixels, so it opens large enough to read; wider screens open at the full stage width.
    */
   function measureStartScale() {
     startScale = 1;
@@ -200,15 +201,17 @@
       const fittedTextPx = smallest * (svg.clientWidth || canvasEl.clientWidth) / viewBoxWidth;
       startScale = Math.max(1, READABLE_TEXT_PX / fittedTextPx);
     }
-    maxScale = Math.max(MAX_SCALE, startScale * 2);
-    fitBtn.hidden = startScale === 1;
+    // Tall phone drawings overflow the stage at full width. Set the buttons first: they can wrap
+    // the toolbar onto another row, which makes the stage lower
     resetBtn.textContent = startScale === 1 ? t().reset : t().resetReading;
+    fitBtn.hidden = false;
+    fitScale = Math.min(1, Math.max(0.1, (stageEl.clientHeight - 24) / (canvasEl.offsetHeight || 1)));
+    maxScale = Math.max(MAX_SCALE, startScale * 2);
+    fitBtn.hidden = startScale === 1 && fitScale === 1;
   }
 
-  /** Returns to the opening view: the whole figure, or its upper left part where it opens enlarged. */
+  /** Returns to the opening view: the whole figure, or its upper left part where it does not fit. */
   function resetView() {
-    fitView();
-    if (startScale === 1) return;
     // Layout size: getBoundingClientRect() would still include the zoom that is easing out
     const width = canvasEl.offsetWidth;
     const height = canvasEl.offsetHeight;
@@ -584,6 +587,7 @@
     } else {
       dialogEl.setAttribute('open', '');
     }
+    fitScale = 1;
     fitView();
     measureStartScale(); // Needs the open dialog's real size
     resetView();
