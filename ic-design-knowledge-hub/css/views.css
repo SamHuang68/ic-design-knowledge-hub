@@ -2216,6 +2216,14 @@ dialog.svg-inspector-modal::backdrop {
   overflow-wrap: anywhere;
   white-space: normal !important;
 }
+/* Block a search result opened: marked briefly so the reader sees where to look */
+.is-search-target {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 4px;
+}
+.tradeoff-table tbody tr {
+  scroll-margin-top: 56px; /* Keeps the column headings in view */
+}
 /* Title and description are inline spans; stack them so they do not run together (v2.18.0) */
 .search-modal-body {
   display: flex;

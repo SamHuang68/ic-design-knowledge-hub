@@ -1,6 +1,6 @@
 /**
  * @fileoverview Zero-dependency L2 headless browser smoke test for
- * IC Design Knowledge Hub v2.62.0.
+ * IC Design Knowledge Hub v2.63.0.
  *
  * Uses Node.js built-in http, fetch, and WebSocket against local Edge/Chrome
  * CDP (--headless=new --remote-debugging-port=0) to verify:
@@ -18,6 +18,8 @@
  *   7. #calculators?tab=sta&from=ch14&tClk=1.25&tComb=0.80 deep-link params & .calc-param-banner.
  *   8. #home portable progress IO buttons (#progress-export-btn, #progress-import-btn)
  *      and 3 visible .track-continue-btn controls.
+ *   9. Search: chapter text, question words, partial matches, ranking of debug cases, and
+ *      opening the matching block instead of the top of the chapter.
  */
 
 import fs from 'node:fs';
@@ -744,6 +746,52 @@ async function runSmokeTest() {
     })()`);
     assert(homeControlsCheck.ok, `#home progress IO or track continue buttons check failed: ${JSON.stringify(homeControlsCheck)}`);
 
+    // i. Search finds chapter text and opens the block that matched
+    const searchFor = async (query) => cdp.evaluate(`(() => {
+      const input = document.querySelector('#globalSearchModal .search-modal-input');
+      input.value = ${JSON.stringify(query)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return {
+        status: document.querySelector('#globalSearchModal .search-modal-status').textContent,
+        badges: Array.from(document.querySelectorAll('.search-modal-item .search-modal-badge'), (el) => el.textContent),
+      };
+    })()`);
+    await cdp.evaluate(`window.IcSearchPalette.open(); true;`);
+    const searchCases = [
+      { query: 'TDDB', badge: 'CH 16', within: 2 },
+      { query: 'NLDM', badge: 'CH 13', within: 1 },
+      { query: '什麼是 STA', badge: 'CH 14', within: 5 },
+      { query: 'blocking vs nonblocking', badge: 'CH 06', within: 3 },
+      { query: '類比電路', badge: 'FIG 09', within: 1 },
+      { query: 'finfet', badge: 'GLOSSARY', within: 5 },
+      { query: 'ch14', badge: 'CH 14', within: 1 },
+      { query: '製程設計套件（PDK）', badge: 'CH 01', within: 1 },
+    ];
+    for (const sc of searchCases) {
+      const found = await searchFor(sc.query);
+      assert(found.badges.slice(0, sc.within).includes(sc.badge), `Search "${sc.query}" should list ${sc.badge} in the top ${sc.within}: ${JSON.stringify(found)}`);
+    }
+    const partial = await searchFor('CPPR zzqx');
+    assert(partial.badges.includes('CH 14') && /部分相符/.test(partial.status), `Search should label partial matches: ${JSON.stringify(partial)}`);
+
+    await searchFor('溫度反轉');
+    await cdp.evaluate(`document.querySelector('.search-modal-item').click(); true;`);
+    await waitForCondition(
+      cdp,
+      "window.location.hash === '#ch14?sec=principles&item=2' && document.activeElement.matches('.principle-card') && document.activeElement.textContent.includes('溫度反轉')",
+      'search result opens the matching principle card'
+    );
+    const openChapter = async (query, badge) => {
+      await cdp.evaluate(`window.IcSearchPalette.open(); true;`);
+      await searchFor(query);
+      await cdp.evaluate(`Array.from(document.querySelectorAll('.search-modal-item')).find((el) => el.querySelector('.search-modal-badge').textContent === '${badge}').click(); true;`);
+    };
+    // "ddr" also sits inside "Address", which must not win over a block about DDR
+    await openChapter('DDR', 'CH 03');
+    await waitForCondition(cdp, "window.location.hash.startsWith('#ch03?sec=') && /\\bDDR/i.test(document.activeElement.textContent)", 'search for DDR opens a block about DDR');
+    await openChapter('ch 14', 'CH 14');
+    await waitForCondition(cdp, "window.location.hash === '#ch14'", 'a chapter number opens the chapter top');
+
     // Final error-free assertions
     assert(consoleErrors.length === 0, `Console errors detected: ${JSON.stringify(consoleErrors)}`);
     assert(pageErrors.length === 0, `Uncaught page errors detected: ${JSON.stringify(pageErrors)}`);
@@ -765,6 +813,7 @@ async function runSmokeTest() {
       calcRovingTabindexOk: true,
       ch01CaseMaskToggleOk: caseToggleCheck.ok,
       ch24CaseMaskToggleOk: ch24CaseToggleCheck.ok,
+      searchQueriesOk: searchCases.length + 4,
       calcDeeplinkParamsOk: calcDeeplinkCheck.ok,
       homeProgressAndTracksOk: homeControlsCheck.ok,
     }, null, 2));
