@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.59.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.60.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -114,7 +114,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.59.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.60.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -549,6 +549,33 @@
         return lines.map((line) => line.trim()).filter(Boolean);
       };
 
+      const CH_CALC_DEEPLINK_MAP = {
+        ch01: { tab: 'yield', params: { waferMm: 300, dieAreaMm2: 100, d0: 0.25 } },
+        ch08: { tab: 'power', params: { alpha: 0.25, capNf: 2.0, vdd: 0.8, freqGhz: 1.5, ileakMa: 150 } },
+        ch14: { tab: 'sta', params: { tClk: 1.0, tCq: 0.065, tComb: 0.56, tSetup: 0.04, tHold: 0.015, tSkew: -0.02, tUncert: 0.05 } },
+        ch15: { tab: 'rc', params: { rPerMm: 2000, cPerMm: 200, lengthMm: 1.0, segments: 2 } },
+        ch16: { tab: 'rc', params: { rPerMm: 800, cPerMm: 250, lengthMm: 3.0, segments: 2 } },
+        ch17: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 } },
+        ch19: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 } },
+        ch21: { tab: 'yield', params: { waferMm: 300, dieAreaMm2: 800, d0: 0.15 } },
+      };
+      const calcDeeplinkCfg = CH_CALC_DEEPLINK_MAP[rawCh.id] || null;
+      let calcDeeplinkHtml = '';
+      if (calcDeeplinkCfg) {
+        const dlParams = new URLSearchParams();
+        dlParams.set('tab', calcDeeplinkCfg.tab);
+        dlParams.set('from', rawCh.id);
+        Object.entries(calcDeeplinkCfg.params).forEach(([k, v]) => {
+          dlParams.set(k, String(v));
+        });
+        const dlHref = `#calculators?${dlParams.toString()}`;
+        calcDeeplinkHtml = `
+          <div class="calc-deeplink-wrap">
+            <a href="${esc(dlHref)}" class="btn-outline calc-deeplink-btn">${lang === 'en' ? 'Try in Calculator' : '帶入計算器試算'} &rarr;</a>
+          </div>
+        `;
+      }
+
       const eqHtml = (ch.equations || []).map((eq) => `
         <div class="equation-card">
           <h3 class="chapter-card-title">${esc(eq.name)}</h3>
@@ -812,6 +839,7 @@
               <section id="ch-sec-math" class="chapter-section">
                 <h2>${esc(dict.sec_math)}</h2>
                 ${eqHtml}
+                ${calcDeeplinkHtml}
               </section>
 
               ${snippetHtml}
@@ -1494,7 +1522,17 @@
         }
       } else if (viewKey === 'calculators' && global.IcCalculators) {
         const calcTab = hashParams.get('tab');
-        if (calcTab && typeof global.IcCalculators.selectTab === 'function') {
+        const extraParams = {};
+        let hasExtra = false;
+        hashParams.forEach((val, key) => {
+          if (key !== 'tab') {
+            extraParams[key] = val;
+            hasExtra = true;
+          }
+        });
+        if (calcTab && hasExtra && !pendingReadingAnchor && typeof global.IcCalculators.applyParams === 'function') {
+          global.IcCalculators.applyParams(calcTab, extraParams);
+        } else if (calcTab && typeof global.IcCalculators.selectTab === 'function') {
           global.IcCalculators.selectTab(calcTab);
         }
         global.IcCalculators.mountCalculators(

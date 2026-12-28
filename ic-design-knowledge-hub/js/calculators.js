@@ -872,9 +872,29 @@
 
   /**
    * In-memory inputs per calculator, so tab and language switches keep user values.
-   * @const {!Object<string, {values: !Object<string, number>, presetId: ?string}>}
+   * @const {!Object<string, {values: !Object<string, number>, presetId: ?string, from: ?string}>}
    */
   const sessionInputs = {};
+
+  /** @type {?function(): void} Re-renders the currently mounted calculator panel. */
+  let activeRenderer = null;
+
+  /**
+   * Sanitizes a numeric value for a given calculator field definition.
+   * @param {!Object} fieldDef Calculator field metadata.
+   * @param {*} raw Incoming value (number or string).
+   * @return {?number} Sanitized finite number, or null if invalid.
+   */
+  function sanitizeFieldValue(fieldDef, raw) {
+    const parsed = typeof raw === 'number' ? raw : parseFloat(String(raw));
+    if (!Number.isFinite(parsed)) return null;
+    let num = safeNum(parsed, fieldDef.value);
+    if (fieldDef.integer) num = Math.round(num);
+    const minVal = typeof fieldDef.min === 'number' ? fieldDef.min : -1e6;
+    const maxVal = typeof fieldDef.max === 'number' ? fieldDef.max : 1e6;
+    num = clamp(num, minVal, maxVal);
+    return Number.isFinite(num) ? num : null;
+  }
 
   // Shared by every mount: a language switch mounts again while a readout may be pending
   let announceTimer = 0;
@@ -943,7 +963,19 @@
         </div>
       ` : '';
 
+      const fromCh = saved && saved.from ? saved.from : null;
+      const fromLabel = fromCh ? fromCh.toUpperCase() : '';
+      const paramBannerMarkup = fromCh ? `
+        <div class="calc-param-banner" role="status">
+          <span class="calc-param-banner-text">${isEn
+            ? `Loaded ${fromLabel} example parameters — tweak values to explore trade-offs`
+            : `已帶入 ${fromLabel} 範例參數，可直接調整數值觀察權衡`}</span>
+          <button type="button" class="btn-outline calc-param-reset-btn">${isEn ? 'Reset' : '恢復預設'}</button>
+        </div>
+      ` : '';
+
       panelEl.innerHTML = `
+        ${paramBannerMarkup}
         <h2 style="margin:0 0 6px;font-size:18px;color:var(--text-primary);">${calc.name[L]}</h2>
         <p style="margin:0 0 14px;font-size:14px;color:var(--text-secondary);">${calc.desc[L]}</p>
         ${relatedMarkup}
@@ -994,9 +1026,17 @@
       /**
        * Remembers the current inputs for this calculator.
        * @param {?string} presetId Active preset ID, or null when customized.
+       * @param {boolean=} keepFrom Whether to preserve the chapter deep-link source banner.
        */
-      function rememberInputs(presetId) {
-        sessionInputs[calc.id] = { values: Object.assign({}, values), presetId: presetId };
+      function rememberInputs(presetId, keepFrom) {
+        const prevFrom = keepFrom && sessionInputs[calc.id] ? sessionInputs[calc.id].from : null;
+        sessionInputs[calc.id] = { values: Object.assign({}, values), presetId: presetId, from: prevFrom };
+      }
+
+      /** Removes the deep-link source banner when returning to defaults or switching presets. */
+      function clearParamBanner() {
+        const banner = panelEl.querySelector('.calc-param-banner');
+        if (banner) banner.remove();
       }
 
       /**
@@ -1061,26 +1101,39 @@
               if (inp) inp.value = String(nextVal);
             }
           });
+          clearParamBanner();
           syncPresetButtons(preset.id);
-          rememberInputs(preset.id);
+          rememberInputs(preset.id, false);
           updateResults();
           announceResults();
         });
       });
 
+      function resetToDefaults(moveFocus) {
+        calc.fields.forEach((f) => {
+          values[f.key] = f.value;
+          const inp = panelEl.querySelector(`input[data-key="${f.key}"]`);
+          if (inp) inp.value = String(f.value);
+        });
+        delete sessionInputs[calc.id];
+        clearParamBanner();
+        syncPresetButtons(null);
+        updateResults();
+        announceResults();
+        if (moveFocus) {
+          const firstInput = panelEl.querySelector('input[data-key]');
+          if (firstInput) firstInput.focus({ preventScroll: true });
+        }
+      }
+
       const resetBtn = panelEl.querySelector('.calc-reset-btn');
       if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          calc.fields.forEach((f) => {
-            values[f.key] = f.value;
-            const inp = panelEl.querySelector(`input[data-key="${f.key}"]`);
-            if (inp) inp.value = String(f.value);
-          });
-          delete sessionInputs[calc.id];
-          syncPresetButtons(null);
-          updateResults();
-          announceResults();
-        });
+        resetBtn.addEventListener('click', () => resetToDefaults(false));
+      }
+
+      const bannerResetBtn = panelEl.querySelector('.calc-param-reset-btn');
+      if (bannerResetBtn) {
+        bannerResetBtn.addEventListener('click', () => resetToDefaults(true));
       }
 
       panelEl.querySelectorAll('input[data-key]').forEach((inp) => {
@@ -1101,7 +1154,7 @@
           }
           values[inp.dataset.key] = num;
           syncPresetButtons(null);
-          rememberInputs(null);
+          rememberInputs(null, true);
           updateResults();
           announceResults();
         });
@@ -1159,6 +1212,7 @@
       }
     };
 
+    activeRenderer = renderActive;
     renderActive();
   }
 
@@ -1172,8 +1226,58 @@
     }
   }
 
+  /**
+   * Selects a calculator tab and applies sanitized field parameters (e.g. from a chapter deep link).
+   * @param {string} calcId Calculator ID ('sta'|'power'|'rc'|'adc'|'yield').
+   * @param {?Object<string, *>} paramObj Key-value map of field overrides and optional 'from' chapter ID.
+   * @return {boolean} True when calcId matched a calculator.
+   */
+  function applyParams(calcId, paramObj) {
+    const calc = CALCULATORS.find((c) => c.id === calcId);
+    if (!calc) return false;
+    activeId = calc.id;
+
+    if (paramObj && typeof paramObj === 'object') {
+      const nextValues = {};
+      let appliedCount = 0;
+      calc.fields.forEach((f) => {
+        let val = f.value;
+        if (Object.prototype.hasOwnProperty.call(paramObj, f.key)) {
+          const sanitized = sanitizeFieldValue(f, paramObj[f.key]);
+          if (sanitized !== null) {
+            val = sanitized;
+            appliedCount += 1;
+          }
+        }
+        nextValues[f.key] = val;
+      });
+
+      let fromCh = null;
+      if (typeof paramObj.from === 'string') {
+        const cleaned = paramObj.from.trim().toLowerCase();
+        if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(cleaned)) {
+          fromCh = cleaned;
+        }
+      }
+
+      if (appliedCount > 0 || fromCh) {
+        sessionInputs[calc.id] = {
+          values: nextValues,
+          presetId: null,
+          from: fromCh,
+        };
+      }
+    }
+
+    if (typeof activeRenderer === 'function') {
+      activeRenderer();
+    }
+    return true;
+  }
+
   global.IcCalculators = {
     mountCalculators: mountCalculators,
     selectTab: selectTab,
+    applyParams: applyParams,
   };
 }(window));

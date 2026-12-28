@@ -71,6 +71,11 @@
     zh: {
       summaryTitle: 'Tape-Out 簽核準備度檢查表（18 項業界必過門禁 — 點擊展開互動勾選）',
       lead: '依循 Front-End → Timing → Physical/EM → Analog/Package 順序逐項勾選；進度自動保存於本機，點擊章節標籤可直接跳轉對應技術說明。',
+      copyMd: '複製 Markdown 摘要',
+      copied: '已複製',
+      copyFailed: '複製失敗',
+      mdTitle: 'Tape-Out 簽核準備度檢查表',
+      mdProgress: '完成進度',
       reset: '重設勾選',
       resetConfirm: '確定清除勾選？',
       phaseFe: '前端凍結 (FE)',
@@ -83,6 +88,11 @@
     en: {
       summaryTitle: 'Tape-Out Signoff Readiness Checklist (18 Mandatory Industry Gates — Click to Expand)',
       lead: 'Track signoff closure from Front-End Freeze through Timing, Physical/EM, and Analog/Packaging. Progress persists locally; click any chapter badge to jump directly to its guide.',
+      copyMd: 'Copy Markdown Summary',
+      copied: 'Copied',
+      copyFailed: 'Copy failed',
+      mdTitle: 'Tape-Out Signoff Readiness Checklist',
+      mdProgress: 'Progress',
       reset: 'Reset Checks',
       resetConfirm: 'Clear all checks?',
       phaseFe: 'Front-End Freeze',
@@ -125,6 +135,86 @@
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
     } catch (e) {}
+  }
+
+  let copyStatusTimer = 0;
+
+  /**
+   * Builds a structured Markdown checklist summary for offline sharing and review notes.
+   * @param {!Set<string>} checked Set of checked gate IDs.
+   * @param {boolean} isEn Whether English locale is active.
+   * @return {string} Markdown formatted summary.
+   */
+  function buildMarkdownSummary(checked, isEn) {
+    const t = I18N[isEn ? 'en' : 'zh'];
+    const total = SIGNOFF_GATES.length;
+    const done = SIGNOFF_GATES.filter((g) => checked.has(g.id)).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const header = isEn
+      ? `# ${t.mdTitle}\n${t.mdProgress}: ${done}/${total} (${pct}%)\n`
+      : `# ${t.mdTitle}\n${t.mdProgress}：${done}/${total} (${pct}%)\n`;
+    const items = SIGNOFF_GATES.map((g) => {
+      const mark = checked.has(g.id) ? 'x' : ' ';
+      const label = isEn ? g.en : g.zh;
+      const chList = gateChapters(g).map((ch) => ch.toUpperCase()).join(', ');
+      return `- [${mark}] ${label} (${chList})`;
+    }).join('\n');
+    return `${header}\n${items}\n`;
+  }
+
+  /**
+   * Copies text via Clipboard API with a hidden textarea fallback for offline file:// pages.
+   * @param {string} text Text to copy.
+   * @return {!Promise<boolean>} Whether copy succeeded.
+   */
+  async function copyText(text) {
+    if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
+      try {
+        await global.navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        // Fall back to textarea selection below
+      }
+    }
+    if (typeof document === 'undefined' || !document.body) return false;
+    const prevFocus = document.activeElement;
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-9999px';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (e) {
+      copied = false;
+    }
+    area.remove();
+    if (prevFocus && typeof prevFocus.focus === 'function') {
+      prevFocus.focus({ preventScroll: true });
+    }
+    return copied;
+  }
+
+  /**
+   * Announces status text to the shared #copy-status live region.
+   * @param {string} message Localized announcement text.
+   */
+  function announceStatus(message) {
+    if (typeof document === 'undefined') return;
+    const statusEl = document.getElementById('copy-status');
+    if (!statusEl) return;
+    statusEl.textContent = '';
+    global.clearTimeout(copyStatusTimer);
+    copyStatusTimer = global.setTimeout(() => {
+      statusEl.textContent = message;
+      copyStatusTimer = global.setTimeout(() => {
+        statusEl.textContent = '';
+      }, 2600);
+    }, 80);
   }
 
   /**
@@ -189,7 +279,10 @@
         <div class="drawer-body">
           <div class="sg-toolbar">
             <p class="sg-lead">${esc(t.lead)}</p>
-            <button type="button" class="btn-outline" id="sg-reset-btn">${esc(t.reset)}</button>
+            <div class="sg-toolbar-actions">
+              <button type="button" class="btn-outline" id="signoff-copy-md-btn">${esc(t.copyMd)}</button>
+              <button type="button" class="btn-outline" id="sg-reset-btn">${esc(t.reset)}</button>
+            </div>
           </div>
           <div class="sg-progress-track" aria-hidden="true">
             <div class="sg-progress-fill" id="sg-progress-fill" style="width:${pct}%;"></div>
@@ -230,6 +323,22 @@
         }
       });
     });
+
+    const copyMdBtn = container.querySelector('#signoff-copy-md-btn');
+    if (copyMdBtn) {
+      let btnResetTimer = 0;
+      copyMdBtn.addEventListener('click', async () => {
+        const md = buildMarkdownSummary(loadChecked(), isEn);
+        const copied = await copyText(md);
+        const feedback = copied ? t.copied : t.copyFailed;
+        copyMdBtn.textContent = feedback;
+        announceStatus(feedback);
+        global.clearTimeout(btnResetTimer);
+        btnResetTimer = global.setTimeout(() => {
+          copyMdBtn.textContent = t.copyMd;
+        }, copied ? 1600 : 2600);
+      });
+    }
 
     const resetBtn = container.querySelector('#sg-reset-btn');
     if (resetBtn) {
@@ -295,5 +404,6 @@
     focusChapterGates: focusChapterGates,
     getGateCount: getGateCount,
     listGates: listGates,
+    buildMarkdownSummary: buildMarkdownSummary,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

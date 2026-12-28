@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.59.0.
+ * for IC Design Knowledge Hub v2.60.0.
  */
 
 import fs from 'node:fs';
@@ -296,11 +296,12 @@ function main() {
     }
   }
 
-  // 3g. Verify calculators.js core logic (STA / Power / RC) & v2.59.0 regression guards in VM
+  // 3g. Verify calculators.js core logic (STA / Power / RC) & v2.59.0 / v2.60.0 regression guards in VM
   let calcVmOk = false;
   let calcRovingTabindexOk = false;
   let calcPowerAxisDynamicOk = false;
   let calcRcUnitScaleOk = false;
+  let calcApplyParamsOk = false;
   if (sandbox.IcCalculators && typeof sandbox.IcCalculators.mountCalculators === 'function') {
     const runCalc = (calcId, langKey) => {
       const chartBox = { innerHTML: '' };
@@ -314,7 +315,7 @@ function main() {
       };
       sandbox.IcCalculators.selectTab(calcId);
       sandbox.IcCalculators.mountCalculators(tabsStub, panelStub, langKey);
-      return { tabsHtml: tabsStub.innerHTML, chartHtml: chartBox.innerHTML, resultsHtml: resultsBox.innerHTML };
+      return { tabsHtml: tabsStub.innerHTML, panelHtml: panelStub.innerHTML, chartHtml: chartBox.innerHTML, resultsHtml: resultsBox.innerHTML };
     };
     const staRes = runCalc('sta', 'en');
     const pwrRes = runCalc('power', 'en');
@@ -338,6 +339,36 @@ function main() {
       && /tabindex="-1"/.test(staRes.tabsHtml);
     calcPowerAxisDynamicOk = !/>0W<\/text>/.test(calcSrc) && /axisUnit\.label/.test(calcSrc);
     calcRcUnitScaleOk = /yMax\s*>=\s*1000/.test(calcSrc) || /\bns\b/.test(calcSrc.slice(calcSrc.indexOf("id: 'rc'"), calcSrc.indexOf("id: 'adc'")));
+
+    if (typeof sandbox.IcCalculators.applyParams === 'function') {
+      const mountCurrentCalc = (langKey) => {
+        const chartBox = { innerHTML: '' };
+        const resultsBox = { innerHTML: '', isConnected: false };
+        const tabsStub = { innerHTML: '', querySelectorAll: () => [], onclick: null, onkeydown: null };
+        const panelStub = {
+          innerHTML: '',
+          setAttribute: () => {},
+          querySelector: (sel) => (sel === '#calc-chart-box' ? chartBox : (sel === '#calc-results-box' ? resultsBox : null)),
+          querySelectorAll: () => [],
+        };
+        sandbox.IcCalculators.mountCalculators(tabsStub, panelStub, langKey);
+        return { panelHtml: panelStub.innerHTML, chartHtml: chartBox.innerHTML, resultsHtml: resultsBox.innerHTML };
+      };
+      sandbox.IcCalculators.applyParams('sta', { from: 'ch14', tClk: 1.25, tComb: 0.80 });
+      const validApply = mountCurrentCalc('en');
+      const validOk = validApply.chartHtml.includes('<svg')
+        && validApply.resultsHtml.includes('0.920 ns')
+        && validApply.resultsHtml.includes('0.230 ns')
+        && !/\b(?:NaN|Infinity)\b/.test(validApply.chartHtml + validApply.resultsHtml);
+
+      sandbox.IcCalculators.applyParams('sta', { from: 'ch14', tClk: 'bad', tComb: -999, tSetup: Infinity, tHold: NaN, bogusKey: 'xyz' });
+      const invalidApply = mountCurrentCalc('en');
+      const invalidOk = invalidApply.chartHtml.includes('<svg')
+        && invalidApply.resultsHtml.includes('calc-result-row')
+        && !/\b(?:NaN|Infinity)\b/.test(invalidApply.chartHtml + invalidApply.resultsHtml);
+
+      calcApplyParamsOk = validOk && invalidOk;
+    }
   }
 
   const summary = {
@@ -390,6 +421,7 @@ function main() {
     calcRovingTabindexOk,
     calcPowerAxisDynamicOk,
     calcRcUnitScaleOk,
+    calcApplyParamsOk,
   };
   console.log(JSON.stringify(summary, null, 2));
 
@@ -415,8 +447,8 @@ function main() {
     signoffGateCount !== 18 ||
     invalidSignoffChCount !== 0 ||
     advWithValidChapters !== advChecks.length ||
-    casesZh.length !== 12 ||
-    casesEn.length !== 12 ||
+    casesZh.length !== 18 ||
+    casesEn.length !== 18 ||
     caseEnHan !== 0 ||
     !inspectorReady ||
     !quizCollapsed ||
@@ -437,7 +469,8 @@ function main() {
     !calcVmOk ||
     !calcRovingTabindexOk ||
     !calcPowerAxisDynamicOk ||
-    !calcRcUnitScaleOk
+    !calcRcUnitScaleOk ||
+    !calcApplyParamsOk
   ) {
     if (svgDupIds.length) console.error('Duplicate SVG IDs:', svgDupIds);
     if (svgDanglingUrls.length) console.error('Dangling SVG url(#...):', svgDanglingUrls);

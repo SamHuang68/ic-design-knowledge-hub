@@ -1,6 +1,7 @@
 /**
  * @fileoverview Authentic public L1 silicon engineering debug and design review
- * case studies mapped to 12 core chapters of the IC Design Knowledge Hub.
+ * case studies mapped to 18 core chapters of the IC Design Knowledge Hub, plus
+ * an interactive self-test masking toggle for root-cause deduction practice.
  * All cases rely strictly on textbook, IEEE, and public industry engineering
  * principles without proprietary foundry NDA data.
  */
@@ -40,6 +41,25 @@
 
   /** @const {!Object<string, !RawCaseEntry>} */
   const CASE_CATALOG = {
+    ch01: {
+      zh: {
+        title: '晶圓針測良率達標但封裝終測分級崩跌與熱阻交接缺口',
+        node: '5nm FinFET / FCBGA',
+        symptom: '晶片於晶圓針測（CP）良率達 86.6%（每片 300 mm 晶圓 500 顆粗估晶粒中產出 433 顆良品），但交由 OSAT 封裝後執行 85C 終測（FT）時，28% 晶粒無法通過 2.4 GHz Bin-1 規格而降級或報廢。',
+        clue: '300 mm 晶圓 A = 1.2 cm^2、D0 = 0.12/cm^2 推算 CP 良率 86.6%（433 顆）；FT Bin-1 有效良率驟降至 62.4%（312 顆，單顆有效成本暴增 38.8%）；實測封裝熱阻 theta_JA = 14.5 C/W（Fabless PPA 簽核假設 10.0 C/W），3.5 W 功耗下溫升達 50.8 C（超過 105 C 結溫上限）。',
+        rootCause: 'Fabless 與 OSAT 之間缺乏封裝熱阻與供電網路模型的正式交接門禁：前期 PPA 簽核僅以理想散熱片 10.0 C/W 估算，未反映量產載板 14.5 C/W 造成 15.8 C 額外結溫升幅，導致高溫漏電與延遲同時超出 2.4 GHz 時序邊界。',
+        fix: '於設計定案（Tape-Out）前的跨廠交接清單納入 OSAT 實測封裝熱／電模型（DELPHI / IBIS），並於 CP 與 FT 之間建立關聯篩選（guardband）與聯合良率成本模型；對本批產品優化載板散熱銅層與導熱介面材料將 theta_JA 壓回 10.5 C/W 以內。',
+      },
+      en: {
+        title: 'Wafer-Sort Yield Pass Masked by Final-Test Binning Fallout and Thermal Handoff Gap',
+        node: '5nm FinFET / FCBGA',
+        symptom: 'Wafer sort (CP) achieves 86.6% yield (433 good dies out of 500 gross dies on a 300 mm wafer), yet OSAT final test (FT) at 85C rejects 28% of CP-passing units from the 2.4 GHz Bin-1 grade into downgrade or scrap.',
+        clue: '300 mm wafer A = 1.2 cm^2, D0 = 0.12/cm^2 yields 86.6% at CP (433 dies); effective Bin-1 yield drops to 62.4% (312 dies, raising effective Bin-1 die cost by 38.8%); measured package theta_JA = 14.5 C/W vs. 10.0 C/W assumed in Fabless PPA signoff, producing a 50.8 C rise at 3.5 W (exceeding the 105 C Tj limit).',
+        rootCause: 'No formal Fabless-to-OSAT handoff gate locked the production package thermal and PDN models: early PPA signoff assumed an idealized 10.0 C/W package, missing 15.8 C of extra junction heating on the production substrate that pushed high-temperature leakage and path delay past the 2.4 GHz timing boundary.',
+        fix: 'Mandate OSAT-validated thermal/electrical package models (DELPHI/IBIS) in the pre-tape-out cross-vendor handoff checklist and maintain a joint CP-to-FT binning cost model; upgrade substrate thermal copper planes and TIM to pull theta_JA back below 10.5 C/W.',
+      },
+    },
+
     ch02: {
       zh: {
         title: 'NPU 持續推論觸發熱節流與外部記憶體頻寬牆',
@@ -56,6 +76,63 @@
         clue: 'NPU MAC utilization = 61%; off-chip DRAM read traffic = 34.2 GB/s vs. 28.0 GB/s thermal-budgeted cap; total die power = 9.8 W vs. 8.0 W TDP.',
         rootCause: 'Weight-stationary convolution tiling under-sized the local SRAM scratchpad (1.5 MB), forcing repeated external DRAM weight refetches whose I/O and PHY energy (~12 pJ/bit) exceeded the package thermal envelope.',
         fix: 'Expand the double-buffered on-chip SRAM scratchpad to 3 MB and adopt 2:4 structured weight sparsity compression, cutting off-chip DRAM traffic by 48% and holding total power at 7.4 W; lock an ESL memory-traffic ceiling in the architecture PPA signoff gate.',
+      },
+    },
+
+    ch03: {
+      zh: {
+        title: 'SoC 共享互連隊頭阻塞導致高優先權 ISP 即時掉幀',
+        node: '5nm FinFET SoC',
+        symptom: '4K60 影像管線（ISP）與 GPU/NPU 併發存取雙通道 LPDDR5-6400 時，雖然 ISP 已設為最高 AXI 優先權（ARQoS = 14），仍於每 10 秒出現 2 至 3 次行緩衝區欠載（underflow）與畫面撕裂。',
+        clue: 'LPDDR5-6400 雙通道峰值頻寬 25.6 GB/s（有效頻寬約 19.2 GB/s），併發需求達 20.5 GB/s（ISP 6.0 GB/s + GPU/NPU 14.5 GB/s）；ISP 讀取尾延遲飆升至 480 ns（規格上限 120 ns），共享 32 槽讀佇列被 GPU/NPU 長突發佔滿 100%。',
+        rootCause: 'AXI 互連至記憶體控制器僅設單一共享未決交易佇列（32 槽）且未對盡力而為（Best-Effort）主控端進行未決交易限流，GPU/NPU 的 256 B 長突發在 DRAM 列衝突時填滿全部 32 槽，使高 ARQoS 的 ISP 請求遭遇隊頭阻塞（Head-of-Line Blocking）。',
+        fix: '於互連入口新增各主控端信用／未決交易限流器（將 GPU/NPU 上限鎖定為 20 槽、為即時 ISP 保留 8 槽專屬高優先虛擬通道），將盡力而為突發長度限制在 64 B，並以 SystemC/TLM-2.0 最壞尾延遲（< 100 ns）作為架構 QoS 簽核門檻。',
+      },
+      en: {
+        title: 'Shared Interconnect Head-of-Line Blocking Causing Real-Time ISP Frame Drops',
+        node: '5nm FinFET SoC',
+        symptom: 'Under concurrent 4K60 ISP camera/display streaming and GPU/NPU traffic over dual-channel LPDDR5-6400, the ISP suffers 2 to 3 line-buffer underflows and frame tears every 10 seconds despite holding the highest AXI priority (ARQoS = 14).',
+        clue: 'Dual-channel LPDDR5-6400 peak = 25.6 GB/s (~19.2 GB/s usable) vs. 20.5 GB/s aggregate demand (ISP 6.0 GB/s + GPU/NPU 14.5 GB/s); ISP read tail latency spikes to 480 ns (limit <= 120 ns) with all 32 entries of the shared read queue occupied by GPU/NPU bursts.',
+        rootCause: 'The AXI-to-DDR interconnect used a single shared 32-entry outstanding read queue without per-master throttling; during DRAM row-conflict stalls, 256 B GPU/NPU best-effort bursts saturated all 32 slots and inflicted head-of-line blocking on high-ARQoS ISP reads.',
+        fix: 'Add per-initiator outstanding-transaction credit shapers (capping GPU/NPU to 20 slots while reserving an 8-slot high-priority virtual channel for real-time ISP), limit best-effort bursts to 64 B, and enforce worst-case tail latency (< 100 ns) in SystemC/TLM-2.0 QoS signoff.',
+      },
+    },
+
+    ch04: {
+      zh: {
+        title: '軟硬體暫存器位址契約漂移與 RISC-V MMIO 寫入亂序',
+        node: '7nm RISC-V SoC',
+        symptom: '虛擬平台（QEMU/SystemC）通過全部 1,000 次 DMA 韌體測試，但轉至 FPGA 原型與 RTL 協同模擬時，約 1.5% 的傳輸因描述子指標錯亂而失敗，且輪詢狀態暫存器恆回傳 0。',
+        clue: '韌體標頭檔 dma_regs.h 讀取 DMA_STATUS 位址 0x0008，但升級後的 IP v2.1 RTL 已將其移至 0x000C（4-byte 偏移）；波型同時顯示 RISC-V 寫入 DESC_ADDR（0x0010）與 CTRL_START（0x0004）因未下 fence ow, ow 而經橋接器亂序抵達。',
+        rootCause: 'C 標頭檔與虛擬平台模型以人工維護而非由單一 SystemRDL/IP-XACT 真值源自動產生，導致 IP 改版後出現 4-byte 契約漂移；同時 MMIO 區段被誤設為可緩衝一般記憶體且驅動遺漏記憶體屏障，使 CTRL_START 早於 DESC_ADDR 生效。',
+        fix: '導入 SystemRDL / IP-XACT 單一真值源於 CI 自動同步產生 RTL CSR、C 標頭檔與虛擬平台模型；將 RISC-V MMIO 區段設為不可緩衝裝置記憶體（PMA/PMP），於啟動 DMA 前補入 fence ow, ow，並於軟硬體協同簽核納入 CSR 偏移自檢測試。',
+      },
+      en: {
+        title: 'HW/SW Register-Map Drift and RISC-V MMIO Posted-Write Reordering',
+        node: '7nm RISC-V SoC',
+        symptom: 'Virtual-platform (QEMU/SystemC) co-simulation passes all 1,000 DMA firmware tests, yet FPGA prototyping and RTL co-simulation fail ~1.5% of transfers with corrupted descriptor pointers while status polling constantly reads zero.',
+        clue: 'Firmware header dma_regs.h polls DMA_STATUS at 0x0008, whereas upgraded IP v2.1 RTL relocated it to 0x000C (4-byte offset drift); waveforms also show RISC-V writes to DESC_ADDR (0x0010) and CTRL_START (0x0004) arriving out of order across the posted-write bridge without fence ow, ow.',
+        rootCause: 'Firmware C headers and virtual-platform models were hand-edited instead of generated from a single SystemRDL/IP-XACT source, leaving a 4-byte contract mismatch after the IP v2.1 update; meanwhile, mapping MMIO as bufferable memory without an ordering fence let CTRL_START overtake DESC_ADDR.',
+        fix: 'Establish SystemRDL/IP-XACT as the single source of truth to auto-generate RTL CSRs, C headers, and VP models in CI; configure MMIO regions as non-bufferable device memory (PMA/PMP), insert fence ow, ow before CTRL_START, and gate HW/SW signoff on automated CSR offset verification.',
+      },
+    },
+
+    ch05: {
+      zh: {
+        title: 'RTL 合成推斷隱性鎖存器、寬度截斷與 FSM 非法狀態鎖死',
+        node: '12nm FinFET',
+        symptom: 'RTL 功能模擬通過全部定向封包測試，但合成後閘級模擬在封包長度計數路徑出現 -140 ps 時序違規，且當封包超過 255 位元組或於 WAIT_ACK 狀態遭遇異常中止脈衝時，控制器永久鎖死。',
+        clue: '合成報表回報 ELAB-311（always_comb 內推斷 8-bit 透明鎖存器 next_state_cfg）與 VER-318（10-bit 和 pkt_len + hdr_bytes = 260 指派給 8-bit byte_cnt 截斷為 4）；3-bit 二進位編碼 FSM 有 5 個合法狀態（3 個未定義編碼）且缺少 default 分支。',
+        rootCause: '組合邏輯區塊 always_comb 未於開頭給定預設值，合成器為維持原值而推斷出非預期鎖存器（破壞同步 Setup/Hold 假設）；未顯式對齊運算元位元寬度造成 260 mod 256 = 4 的靜默截斷；FSM 缺少安全 default 回復使非法編碼淪為死胡同。',
+        fix: '於 always_comb 頂部統一賦予安全預設值、補齊 default: next_state = S_IDLE 並啟用安全狀態機合成屬性（fsm_safe_state）；將長度計數器與加法運算元統一顯式宣告為 10-bit；於 RTL Lint 與合成簽核門禁強制要求零鎖存器與零寬度截斷警告。',
+      },
+      en: {
+        title: 'Inferred Synthesis Latch, Bit-Width Truncation, and Unreachable FSM Lockup',
+        node: '12nm FinFET',
+        symptom: 'RTL simulation passes all directed packet tests, yet post-synthesis gate-level simulation fails timing by -140 ps on the packet-length path and locks up permanently when packets exceed 255 bytes or receive an unexpected abort pulse during WAIT_ACK.',
+        clue: 'Synthesis flags ELAB-311 (inferred 8-bit transparent latch on next_state_cfg inside always_comb) and VER-318 (10-bit sum pkt_len + hdr_bytes = 260 truncated to 8-bit byte_cnt = 4); 3-bit binary FSM defines 5 legal states (3 unused encodings) with no default branch.',
+        rootCause: 'Incomplete conditional assignments inside always_comb forced synthesis to infer unintended transparent latches (breaking synchronous setup/hold assumptions), implicit sizing silently wrapped 260 mod 256 = 4, and omitting a default recovery branch turned unused binary encodings into permanent trap states.',
+        fix: 'Assign safe defaults at the top of every always_comb block, add default: next_state = S_IDLE with safe-FSM synthesis pragmas (fsm_safe_state), explicitly size the length path to 10 bits, and enforce zero inferred-latch and zero width-truncation warnings in RTL lint and synthesis signoff.',
       },
     },
 
@@ -116,6 +193,25 @@
       },
     },
 
+    ch09: {
+      zh: {
+        title: 'SVA 斷言空真通過與耦合記分板掩蓋連續封包尾拍遺失',
+        node: '5nm FinFET SoC',
+        symptom: 'AXI-Stream 封包排程器的 2,400 組 UVM 回歸回報 100% 測試通過與 100% 斷言零失敗，但矽片開機執行背對背零氣泡（zero-bubble）封包突發時，每筆尾拍（TLAST）皆遭遺失。',
+        clue: '斷言報告顯示 p_tlast_valid 錄得 0 次失敗、0 次非空真通過、14,820 次空真通過（vacuous pass），因 disable iff (!rst_n) 誤寫為 disable iff (rst_n)（極性反轉）；記分板同時直接讀取驅動器內部拍數計數器，未獨立監控腳位協定。',
+        rootCause: 'SVA 的 disable iff 重置極性寫反，使斷言在晶片正常運作期間（rst_n = 1）全程被靜默停用而呈現 100% 空真通過；同時自檢記分板與激勵驅動器共用錯誤假設，導致 1 週期過早拉低 TLAST 的 RTL 缺陷完全逃過檢查。',
+        fix: '修正為 disable iff (!rst_n) 並為每條關鍵 SVA 補上對應 cover property，於 vPlan 簽核強制要求非空真命中數大於 0；將黃金參考模型徹底解耦為僅觀測被動腳位監控器（Monitor），並導入 RTL 故障注入（負向測試）確認記分板與斷言能確實報錯。',
+      },
+      en: {
+        title: 'Vacuous SVA Passes and Coupled Scoreboard Masking Back-to-Back Packet Tail Drops',
+        node: '5nm FinFET SoC',
+        symptom: 'A 2,400-test UVM regression on an AXI-Stream packet scheduler reports 100% test pass and 0 assertion failures, yet silicon bring-up drops the final beat (TLAST) on every back-to-back zero-bubble packet burst.',
+        clue: 'Assertion report shows p_tlast_valid with 0 failures, 0 non-vacuous passes, and 14,820 vacuous passes because disable iff (!rst_n) was inverted as disable iff (rst_n); meanwhile, the scoreboard read the driver internal beat counter instead of independently decoding pin-level protocol signals.',
+        rootCause: 'Inverted reset polarity in SVA disable iff silently disabled the checker whenever rst_n = 1 during active operation, producing 100% vacuous passes, while a scoreboard coupled to the stimulus driver masked a 1-cycle premature TLAST deassertion.',
+        fix: 'Correct the guard to disable iff (!rst_n), pair every critical SVA with a cover property enforcing non-vacuous hit count > 0 in vPlan signoff, decouple the golden reference model to observe only passive monitor transactions, and run negative RTL fault-injection tests to prove failures are caught.',
+      },
+    },
+
     ch10: {
       zh: {
         title: '約束隨機回歸漏測快取一致性競爭情境',
@@ -132,6 +228,25 @@
         clue: 'Functional covergroup cg_snoop_race bin (snoop_inv && wb_evict_same_line) = 0 hits; base constraint c_addr_align excluded 4 KB boundary aliasing.',
         rootCause: 'An overly restrictive address-alignment constraint in the base UVM sequence item kept random stimulus from creating same-set address conflicts, so a snoop invalidation never hit a dirty line while that line was being evicted and written back, masking a coherency race behind high code coverage.',
         fix: 'Relax address constraints with weighted hot-set aliasing profiles, add directed tests and formal (JasperGold) assertions verifying snoop/eviction ordering, and gate verification signoff on 100% cross-coverage of coherency race bins.',
+      },
+    },
+
+    ch11: {
+      zh: {
+        title: '形式驗證 19 週期反例揭露仲裁器死結與 LEC 萬用字元漏檢 ECO',
+        node: '3nm GAA',
+        symptom: '定向與隨機模擬連跑 50,000 週期皆無當機，但形式屬性驗證（FPV）在第 19 週期即給出 4 埠循環仲裁器永久餓死的反例（CEX）；另一次手動 ECO 後 Conformal LEC 顯示等價，卻於硬體模擬重置階段功能異常。',
+        clue: 'FPV 活性斷言 req[i] |-> s_eventually gnt[i] 於深度 19 失敗（lock_en 中止與 mask_ptr 自埠 3 繞回埠 0 同週期發生）；LEC 日誌出現 2 個未映射關鍵點（eco_rst_sync_reg）被舊版 dofile 的 add ignored outputs 萬用字元規則靜默略過。',
+        rootCause: '仲裁器在鎖定突發異常中止且指標繞回同週期未清除優先權遮罩，使 4 個遮罩位元全歸零而永久凍結授權（動態隨機極難同時命中該 19 週期事件序列）；LEC 則因過寬的忽略規則把新增 ECO 重置暫存器排除於等價比對之外。',
+        fix: '於鎖定中止時無條件重置優先權遮罩，並以無界 FPV 完整證明活性（s_eventually）與互斥性（$onehot0(gnt)）；刪除 LEC dofile 中所有寬鬆萬用字元忽略規則，於 ECO 簽核門禁強制要求 100% 關鍵點映射且零未驗證／中止點。',
+      },
+      en: {
+        title: '19-Cycle Formal Counterexample Exposing Arbiter Deadlock and LEC Wildcard ECO Escape',
+        node: '3nm GAA',
+        symptom: 'Directed and random simulations run 50,000 cycles without hanging, yet Formal Property Verification (FPV) produces a 19-cycle counterexample (CEX) of permanent starvation in a 4-port round-robin arbiter; separately, post-ECO Conformal LEC reports Equivalent while emulation fails reset initialization.',
+        clue: 'FPV liveness assertion req[i] |-> s_eventually gnt[i] fails at depth 19 when lock_en aborts on the same cycle mask_ptr wraps from port 3 to port 0; LEC logs show 2 unmapped key points (eco_rst_sync_reg) silently masked by a legacy wildcard add ignored outputs rule.',
+        rootCause: 'The arbiter failed to clear its priority mask when a locked burst aborted concurrently with pointer wraparound, leaving all 4 mask bits at zero and freezing grants forever; in LEC, an overly broad wildcard ignore rule excluded the newly added ECO reset registers from equivalence checking.',
+        fix: 'Unconditionally reset the priority mask on lock abort and prove unbounded FPV liveness (s_eventually) and mutual exclusion ($onehot0(gnt)); strip wildcard ignore rules from LEC dofiles and gate ECO signoff on 100% mapped key points with zero unmapped or aborted points.',
       },
     },
 
@@ -326,8 +441,172 @@
       });
   }
 
+  /** @const {!Object<string, {hide: string, reveal: string, hint: string}>} */
+  const MASK_LABELS = {
+    zh: {
+      hide: '遮罩根因自測',
+      reveal: '揭曉根因與修復',
+      hint: '已進入自測模式：請依上方現象與線索推演根因，再點擊「揭曉根因與修復」對照答案。',
+    },
+    en: {
+      hide: 'Hide Root Cause',
+      reveal: 'Reveal Root Cause',
+      hint: 'Self-test mode active: deduce the root cause from the symptom and clues above, then click "Reveal Root Cause" to check your analysis.',
+    },
+  };
+
+  /**
+   * Detects the active UI language from the document root element.
+   *
+   * @return {string} 'en' or 'zh'.
+   */
+  function getActiveLang() {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      const docLang = (document.documentElement.lang || '').toLowerCase();
+      if (docLang.startsWith('en')) {
+        return 'en';
+      }
+    }
+    return 'zh';
+  }
+
+  /**
+   * Injects the self-test mask toggle button and masked guidance hint into any
+   * unenhanced `.debug-case-card` elements while keeping the default view
+   * fully expanded.
+   *
+   * @param {(!Document|!Element)=} root Optional DOM subtree to scan.
+   */
+  function enhanceCaseCards(root) {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+    const cards = scope.querySelectorAll('.debug-case-card');
+    if (!cards.length) {
+      return;
+    }
+    const locale = getActiveLang();
+    const labels = MASK_LABELS[locale];
+
+    cards.forEach((card) => {
+      if (!card.querySelector('[data-case-mask-toggle]')) {
+        const head = card.querySelector('.debug-case-head');
+        if (head) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'case-mask-btn';
+          btn.setAttribute('data-case-mask-toggle', '');
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = labels.hide;
+          head.appendChild(btn);
+        }
+      }
+
+      if (!card.querySelector('.case-masked-hint')) {
+        const hint = document.createElement('p');
+        hint.className = 'case-masked-hint';
+        hint.setAttribute('role', 'note');
+        hint.setAttribute('aria-live', 'polite');
+        hint.hidden = !card.classList.contains('case-is-masked');
+        hint.textContent = labels.hint;
+        card.appendChild(hint);
+      }
+    });
+  }
+
+  /**
+   * Toggles `.case-is-masked` on the owning `.debug-case-card` and synchronizes
+   * button `aria-pressed`, label text, hint visibility, and answer step ARIA.
+   *
+   * @param {!Element} btn Clicked `[data-case-mask-toggle]` button element.
+   */
+  function toggleCaseMask(btn) {
+    const card = btn.closest('.debug-case-card');
+    if (!card) {
+      return;
+    }
+    const locale = getActiveLang();
+    const labels = MASK_LABELS[locale];
+    const isMasked = card.classList.toggle('case-is-masked');
+
+    btn.setAttribute('aria-pressed', isMasked ? 'true' : 'false');
+    btn.textContent = isMasked ? labels.reveal : labels.hide;
+
+    const hint = card.querySelector('.case-masked-hint');
+    if (hint) {
+      hint.hidden = !isMasked;
+      hint.textContent = labels.hint;
+    }
+
+    const steps = card.querySelectorAll('.debug-case-step');
+    steps.forEach((step, idx) => {
+      const isAnswer = Boolean(step.querySelector('.is-cause, .is-fix')) || idx >= 2;
+      if (isAnswer) {
+        step.setAttribute('aria-hidden', isMasked ? 'true' : 'false');
+      }
+    });
+  }
+
+  /**
+   * Registers a single idempotent document-level click delegate and DOM
+   * observer so dynamically rendered case cards receive the self-test toggle
+   * without modifying `app.js`.
+   */
+  function initCaseMaskDelegation() {
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
+      return;
+    }
+    if (global.__icCaseMaskBound) {
+      return;
+    }
+    global.__icCaseMaskBound = true;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      const btn = target && typeof target.closest === 'function'
+        ? target.closest('[data-case-mask-toggle]')
+        : null;
+      if (!btn) {
+        return;
+      }
+      toggleCaseMask(btn);
+    });
+
+    const runEnhance = () => enhanceCaseCards(document);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runEnhance, { once: true });
+    } else {
+      runEnhance();
+    }
+
+    if (typeof MutationObserver === 'function' && document.documentElement) {
+      const observer = new MutationObserver((mutations) => {
+        for (let i = 0; i < mutations.length; i += 1) {
+          const added = mutations[i].addedNodes;
+          for (let j = 0; j < added.length; j += 1) {
+            const node = added[j];
+            if (node && node.nodeType === 1) {
+              if (
+                (typeof node.matches === 'function' && node.matches('.debug-case-card')) ||
+                (typeof node.querySelector === 'function' && node.querySelector('.debug-case-card'))
+              ) {
+                enhanceCaseCards(document);
+                return;
+              }
+            }
+          }
+        }
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  }
+
+  initCaseMaskDelegation();
+
   global.IcChapterScenarios = {
     getCase: getCase,
     listCases: listCases,
+    enhanceCaseCards: enhanceCaseCards,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

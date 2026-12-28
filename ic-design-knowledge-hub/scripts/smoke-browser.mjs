@@ -1,6 +1,6 @@
 /**
  * @fileoverview Zero-dependency L2 headless browser smoke test for
- * IC Design Knowledge Hub v2.59.0.
+ * IC Design Knowledge Hub v2.60.0.
  *
  * Uses Node.js built-in http, fetch, and WebSocket against local Edge/Chrome
  * CDP (--headless=new --remote-debugging-port=0) to verify:
@@ -14,6 +14,10 @@
  *      - Stage 06 ZH margin label contained within its gray band
  *      - Stage figure arrow markers present and uniquely defined
  *   5. #calculators STA default render and roving tabindex on tab switch.
+ *   6. #ch01 silicon debug case card render and [data-case-mask-toggle] self-test toggle.
+ *   7. #calculators?tab=sta&from=ch14&tClk=1.25&tComb=0.80 deep-link params & .calc-param-banner.
+ *   8. #home portable progress IO buttons (#progress-export-btn, #progress-import-btn)
+ *      and 3 visible .track-continue-btn controls.
  */
 
 import fs from 'node:fs';
@@ -606,6 +610,102 @@ async function runSmokeTest() {
       assert(tab.tabindex === expectedIdx, `Post-click roving tabindex mismatch on ${tab.id}: ${JSON.stringify(tab)}`);
     }
 
+    // f. #ch01 newly added silicon debug case card & mask self-test toggle
+    await cdp.evaluate(`window.location.hash = '#ch01'; true;`);
+    await waitForCondition(
+      cdp,
+      "!document.getElementById('view-chapter').hidden && Boolean(document.querySelector('#ch-sec-case .debug-case-card')) && Boolean(document.querySelector('[data-case-mask-toggle]'))",
+      '#ch01 renders silicon debug case card and mask toggle'
+    );
+
+    const caseToggleCheck = await cdp.evaluate(`(() => {
+      const card = document.querySelector('#ch-sec-case .debug-case-card');
+      const btn = document.querySelector('[data-case-mask-toggle]');
+      if (!card || !btn) return { ok: false, reason: 'missing card or toggle' };
+      const initialMasked = card.classList.contains('case-is-masked');
+      const initialPressed = btn.getAttribute('aria-pressed');
+      btn.click();
+      const afterOnMasked = card.classList.contains('case-is-masked');
+      const afterOnPressed = btn.getAttribute('aria-pressed');
+      btn.click();
+      const afterOffMasked = card.classList.contains('case-is-masked');
+      const afterOffPressed = btn.getAttribute('aria-pressed');
+      return {
+        ok: !initialMasked && initialPressed === 'false'
+          && afterOnMasked && afterOnPressed === 'true'
+          && !afterOffMasked && afterOffPressed === 'false',
+        initialMasked,
+        initialPressed,
+        afterOnMasked,
+        afterOnPressed,
+        afterOffMasked,
+        afterOffPressed,
+      };
+    })()`);
+    assert(caseToggleCheck.ok, `#ch01 debug case mask toggle mismatch: ${JSON.stringify(caseToggleCheck)}`);
+
+    // g. #calculators deep-link with URL params & source banner
+    await cdp.evaluate(`window.location.hash = '#calculators?tab=sta&from=ch14&tClk=1.25&tComb=0.80'; true;`);
+    await waitForCondition(
+      cdp,
+      "(() => { const p = document.getElementById('calc-panel'); const tClk = p && p.querySelector('input[data-key=\"tClk\"]'); return p && !document.getElementById('view-calculators').hidden && tClk && Math.abs(parseFloat(tClk.value) - 1.25) < 1e-6 && Boolean(p.querySelector('.calc-param-banner')); })()",
+      '#calculators deep-link populates tClk=1.25 and displays .calc-param-banner'
+    );
+
+    const calcDeeplinkCheck = await cdp.evaluate(`(() => {
+      const panel = document.getElementById('calc-panel');
+      const tClkEl = panel?.querySelector('input[data-key="tClk"]');
+      const tCombEl = panel?.querySelector('input[data-key="tComb"]');
+      const banner = panel?.querySelector('.calc-param-banner');
+      const resultsText = document.getElementById('calc-results-box')?.textContent || '';
+      const bannerBox = banner ? banner.getBoundingClientRect() : { width: 0, height: 0 };
+      const tClkVal = tClkEl ? parseFloat(tClkEl.value) : NaN;
+      const tCombVal = tCombEl ? parseFloat(tCombEl.value) : NaN;
+      return {
+        ok: Math.abs(tClkVal - 1.25) < 1e-6
+          && Math.abs(tCombVal - 0.8) < 1e-6
+          && bannerBox.width > 0
+          && bannerBox.height > 0
+          && !/\\b(?:NaN|Infinity)\\b/.test(resultsText),
+        tClkVal,
+        tCombVal,
+        bannerWidth: bannerBox.width,
+        bannerHeight: bannerBox.height,
+      };
+    })()`);
+    assert(calcDeeplinkCheck.ok, `#calculators deep-link params/banner check failed: ${JSON.stringify(calcDeeplinkCheck)}`);
+
+    // h. #home portable progress export/import buttons & 3 role-track continue buttons
+    await cdp.evaluate(`window.location.hash = '#home'; true;`);
+    await waitForCondition(
+      cdp,
+      "!document.getElementById('view-home').hidden && Boolean(document.getElementById('progress-export-btn')) && Boolean(document.getElementById('progress-import-btn')) && document.querySelectorAll('#view-home .track-continue-btn').length === 3",
+      '#home renders progress export/import and 3 track continue buttons'
+    );
+
+    const homeControlsCheck = await cdp.evaluate(`(() => {
+      const isVisible = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const st = window.getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && st.display !== 'none' && st.visibility !== 'hidden';
+      };
+      const exportBtn = document.getElementById('progress-export-btn');
+      const importBtn = document.getElementById('progress-import-btn');
+      const trackBtns = Array.from(document.querySelectorAll('#view-home .track-continue-btn'));
+      const exportVisible = isVisible(exportBtn);
+      const importVisible = isVisible(importBtn);
+      const visibleTracks = trackBtns.filter(isVisible).length;
+      return {
+        ok: exportVisible && importVisible && trackBtns.length === 3 && visibleTracks === 3,
+        exportVisible,
+        importVisible,
+        trackBtnCount: trackBtns.length,
+        visibleTracks,
+      };
+    })()`);
+    assert(homeControlsCheck.ok, `#home progress IO or track continue buttons check failed: ${JSON.stringify(homeControlsCheck)}`);
+
     // Final error-free assertions
     assert(consoleErrors.length === 0, `Console errors detected: ${JSON.stringify(consoleErrors)}`);
     assert(pageErrors.length === 0, `Uncaught page errors detected: ${JSON.stringify(pageErrors)}`);
@@ -625,6 +725,9 @@ async function runSmokeTest() {
       stage06ZhMarginFit: st06Zh.ok,
       stageMarkerRefs: markerAudit.totalRefs,
       calcRovingTabindexOk: true,
+      ch01CaseMaskToggleOk: caseToggleCheck.ok,
+      calcDeeplinkParamsOk: calcDeeplinkCheck.ok,
+      homeProgressAndTracksOk: homeControlsCheck.ok,
     }, null, 2));
   } finally {
     clearTimeout(overallTimer);

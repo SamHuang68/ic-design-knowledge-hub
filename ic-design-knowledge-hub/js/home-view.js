@@ -35,6 +35,14 @@
       progressSuffix: '章',
       progressReset: '清除紀錄',
       progressResetConfirm: '確定清除？',
+      progressExport: '匯出進度 JSON',
+      progressImport: '匯入進度 JSON',
+      progressExportDone: '已匯出學習進度 JSON',
+      progressImportDone: '已匯入學習進度並更新畫面',
+      progressImportInvalid: '匯入失敗：JSON 格式或欄位不合法，未變更現有進度',
+      progressImportReadErr: '匯入失敗：無法讀取檔案',
+      continuePrefix: '繼續閱讀：',
+      completedPrefix: '已完成 · 複習 ',
       dirEyebrow: 'SIX-PILLAR CHAPTER DIRECTORY',
       dirTitle: '六大支柱視覺章節目錄（24 章）',
       dirLead: '每個支柱對應 4 個核心工程章節與業界黃金標準 EDA 工具，點選章節直接進入全文頁。',
@@ -68,6 +76,14 @@
       progressSuffix: 'Chapters',
       progressReset: 'Clear',
       progressResetConfirm: 'Clear progress?',
+      progressExport: 'Export JSON',
+      progressImport: 'Import JSON',
+      progressExportDone: 'Progress JSON exported',
+      progressImportDone: 'Progress imported and view updated',
+      progressImportInvalid: 'Import failed: invalid JSON format or fields; existing progress kept',
+      progressImportReadErr: 'Import failed: could not read file',
+      continuePrefix: 'Continue: ',
+      completedPrefix: 'Completed · Review ',
       dirEyebrow: 'SIX-PILLAR CHAPTER DIRECTORY',
       dirTitle: 'Six-Pillar Visual Chapter Directory (24 Chapters)',
       dirLead: 'Four dedicated engineering chapters per pillar paired with industry golden-standard EDA tools. Select any chapter to open its full technical page.',
@@ -170,6 +186,284 @@
       chapters: ['ch17', 'ch18', 'ch19', 'ch20', 'ch22', 'ch23'],
     },
   ];
+
+  /** @const {!Object<string, string>} Whitelisted localStorage keys for portable progress IO. */
+  const STORAGE_KEYS = {
+    readChapters: 'ic_hub_read_chapters',
+    signoffChecked: 'ic_hub_signoff_checklist_v24',
+    quizAnswers: 'ic_hub_quiz_v11',
+    theme: 'ic_hub_theme',
+    lang: 'ic_hub_lang',
+  };
+
+  /** @const {!RegExp} Valid chapter ID pattern (ch01-ch24). */
+  const CHAPTER_ID_RE = /^ch(0[1-9]|1[0-9]|2[0-4])$/;
+
+  /** @const {!RegExp} Valid signoff gate ID pattern (sg-01-sg-18). */
+  const SIGNOFF_ID_RE = /^sg-(0[1-9]|1[0-8])$/;
+
+  /** @const {!RegExp} Valid quiz question index pattern (0-11). */
+  const QUIZ_KEY_RE = /^(?:[0-9]|1[01])$/;
+
+  /** @const {number} Number of options per quiz question. */
+  const QUIZ_OPTION_COUNT = 3;
+
+  /** @const {number} Maximum accepted import file size in bytes (512 KB). */
+  const MAX_IMPORT_BYTES = 512 * 1024;
+
+  /** @const {!Set<string>} Allowed theme identifiers. */
+  const VALID_THEMES = new Set(['light', 'litho-amber']);
+
+  /** @const {!Set<string>} Allowed language identifiers. */
+  const VALID_LANGS = new Set(['zh', 'en']);
+
+  let ioCopyStatusTimer = 0;
+  let ioNoticeTimer = 0;
+  /** @type {?{text: string, isError: boolean}} */
+  let lastIoNotice = null;
+
+  /**
+   * Announces a message via the shared #copy-status live region.
+   * @param {string} message Localized status message.
+   */
+  function announceLiveStatus(message) {
+    if (typeof document === 'undefined') return;
+    const statusEl = document.getElementById('copy-status');
+    if (!statusEl) return;
+    statusEl.textContent = '';
+    global.clearTimeout(ioCopyStatusTimer);
+    ioCopyStatusTimer = global.setTimeout(() => {
+      statusEl.textContent = message;
+      ioCopyStatusTimer = global.setTimeout(() => {
+        statusEl.textContent = '';
+      }, 3000);
+    }, 80);
+  }
+
+  /**
+   * Updates both #copy-status and the inline #progress-io-status element.
+   * Keeps the notice briefly so it remains visible across a synchronous home re-render.
+   * @param {?HTMLElement} container Home view container.
+   * @param {string} message Status message text.
+   * @param {boolean} isError Whether the status represents an error.
+   */
+  function showIoNotice(container, message, isError) {
+    lastIoNotice = { text: message, isError: Boolean(isError) };
+    announceLiveStatus(message);
+    if (container) {
+      const el = container.querySelector('#progress-io-status');
+      if (el) {
+        el.textContent = message;
+        el.classList.toggle('is-error', Boolean(isError));
+        el.hidden = !message;
+      }
+    }
+    global.clearTimeout(ioNoticeTimer);
+    ioNoticeTimer = global.setTimeout(() => {
+      lastIoNotice = null;
+      if (typeof document !== 'undefined') {
+        const el = document.getElementById('progress-io-status');
+        if (el) {
+          el.textContent = '';
+          el.classList.remove('is-error');
+          el.hidden = true;
+        }
+      }
+    }, isError ? 5000 : 3500);
+  }
+
+  /**
+   * Reads whitelisted localStorage keys and builds a clean schema v1 export payload.
+   * @return {!Object} Exportable progress snapshot.
+   */
+  function buildProgressExportPayload() {
+    let readChapters = [];
+    let signoffChecked = [];
+    let quizAnswers = {};
+    let theme = 'light';
+    let lang = 'zh';
+
+    try {
+      const rawRead = JSON.parse(global.localStorage.getItem(STORAGE_KEYS.readChapters) || '[]');
+      if (Array.isArray(rawRead)) {
+        readChapters = Array.from(new Set(rawRead.filter((id) => typeof id === 'string' && CHAPTER_ID_RE.test(id))));
+      }
+      const rawSignoff = JSON.parse(global.localStorage.getItem(STORAGE_KEYS.signoffChecked) || '[]');
+      if (Array.isArray(rawSignoff)) {
+        signoffChecked = Array.from(new Set(rawSignoff.filter((id) => typeof id === 'string' && SIGNOFF_ID_RE.test(id))));
+      }
+      const rawQuiz = JSON.parse(global.localStorage.getItem(STORAGE_KEYS.quizAnswers) || '{}');
+      if (rawQuiz && typeof rawQuiz === 'object' && !Array.isArray(rawQuiz)) {
+        Object.keys(rawQuiz).forEach((k) => {
+          const v = rawQuiz[k];
+          if (QUIZ_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < QUIZ_OPTION_COUNT) {
+            quizAnswers[k] = v;
+          }
+        });
+      }
+      const savedTheme = global.localStorage.getItem(STORAGE_KEYS.theme);
+      if (VALID_THEMES.has(savedTheme)) theme = savedTheme;
+      const savedLang = global.localStorage.getItem(STORAGE_KEYS.lang);
+      if (VALID_LANGS.has(savedLang)) lang = savedLang;
+    } catch (e) {
+      // Fallback to safe defaults if localStorage is unavailable
+    }
+
+    return {
+      schema: 1,
+      exportedAt: new Date().toISOString(),
+      readChapters,
+      signoffChecked,
+      quizAnswers,
+      theme,
+      lang,
+    };
+  }
+
+  /**
+   * Strictly validates an imported JSON string against the progress whitelist schema.
+   * Rejects any malformed structure or out-of-range value without mutating storage.
+   * @param {string} rawText Raw JSON file contents.
+   * @return {{ok: boolean, data: (!Object|undefined)}} Validation result.
+   */
+  function validateProgressImportPayload(rawText) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      return { ok: false };
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false };
+    }
+    if (parsed.schema !== 1) return { ok: false };
+    if (parsed.exportedAt !== undefined && typeof parsed.exportedAt !== 'string') {
+      return { ok: false };
+    }
+    if (!Array.isArray(parsed.readChapters)) return { ok: false };
+    const readSetClean = new Set();
+    for (let i = 0; i < parsed.readChapters.length; i += 1) {
+      const chId = parsed.readChapters[i];
+      if (typeof chId !== 'string' || !CHAPTER_ID_RE.test(chId)) return { ok: false };
+      readSetClean.add(chId);
+    }
+
+    if (!Array.isArray(parsed.signoffChecked)) return { ok: false };
+    const signoffClean = new Set();
+    for (let i = 0; i < parsed.signoffChecked.length; i += 1) {
+      const sgId = parsed.signoffChecked[i];
+      if (typeof sgId !== 'string' || !SIGNOFF_ID_RE.test(sgId)) return { ok: false };
+      signoffClean.add(sgId);
+    }
+
+    if (!parsed.quizAnswers || typeof parsed.quizAnswers !== 'object' || Array.isArray(parsed.quizAnswers)) {
+      return { ok: false };
+    }
+    const quizClean = {};
+    const quizKeys = Object.keys(parsed.quizAnswers);
+    for (let i = 0; i < quizKeys.length; i += 1) {
+      const k = quizKeys[i];
+      const v = parsed.quizAnswers[k];
+      if (!QUIZ_KEY_RE.test(k) || !Number.isInteger(v) || v < 0 || v >= QUIZ_OPTION_COUNT) {
+        return { ok: false };
+      }
+      quizClean[k] = v;
+    }
+
+    if (typeof parsed.theme !== 'string' || !VALID_THEMES.has(parsed.theme)) {
+      return { ok: false };
+    }
+    if (typeof parsed.lang !== 'string' || !VALID_LANGS.has(parsed.lang)) {
+      return { ok: false };
+    }
+
+    return {
+      ok: true,
+      data: {
+        readChapters: Array.from(readSetClean),
+        signoffChecked: Array.from(signoffClean),
+        quizAnswers: quizClean,
+        theme: parsed.theme,
+        lang: parsed.lang,
+      },
+    };
+  }
+
+  /**
+   * Triggers an offline JSON file download for the current learning progress.
+   * @param {!Object} payload Export snapshot object.
+   */
+  function triggerJsonDownload(payload) {
+    if (typeof document === 'undefined' || !global.Blob || !global.URL) return;
+    const stamp = new Date().toISOString().slice(0, 10);
+    const blob = new global.Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = global.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ic-hub-progress-${stamp}.json`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    global.setTimeout(() => {
+      try { global.URL.revokeObjectURL(url); } catch (e) {}
+    }, 1000);
+  }
+
+  /**
+   * Writes validated progress data back to localStorage and notifies the app to re-render.
+   * @param {!Object} data Validated progress payload.
+   */
+  function applyImportedProgress(data) {
+    try {
+      global.localStorage.setItem(STORAGE_KEYS.readChapters, JSON.stringify(data.readChapters));
+      global.localStorage.setItem(STORAGE_KEYS.signoffChecked, JSON.stringify(data.signoffChecked));
+      global.localStorage.setItem(STORAGE_KEYS.quizAnswers, JSON.stringify(data.quizAnswers));
+      global.localStorage.setItem(STORAGE_KEYS.theme, data.theme);
+      global.localStorage.setItem(STORAGE_KEYS.lang, data.lang);
+    } catch (e) {
+      return;
+    }
+
+    if (typeof document !== 'undefined') {
+      const themeBtn = document.querySelector(`[data-theme-btn="${data.theme}"]`);
+      if (themeBtn && themeBtn.getAttribute('aria-pressed') !== 'true') {
+        themeBtn.click();
+      }
+    }
+
+    try {
+      global.dispatchEvent(new global.StorageEvent('storage', { key: STORAGE_KEYS.readChapters }));
+    } catch (e) {
+      try {
+        global.dispatchEvent(new global.Event('storage'));
+      } catch (err) {}
+    }
+
+    if (typeof document !== 'undefined') {
+      const langBtn = document.querySelector(`[data-lang-btn="${data.lang}"]`);
+      if (langBtn && langBtn.getAttribute('aria-pressed') !== 'true') {
+        langBtn.click();
+      }
+    }
+  }
+
+  /**
+   * Reads a selected File object as UTF-8 text with FileReader fallback.
+   * @param {!File} file Selected file.
+   * @return {!Promise<string>} File text content.
+   */
+  function readFileAsText(file) {
+    if (typeof file.text === 'function') {
+      return file.text();
+    }
+    return new Promise((resolve, reject) => {
+      const reader = new global.FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('File read error'));
+      reader.readAsText(file, 'utf-8');
+    });
+  }
 
   /**
    * Escapes HTML special characters for safe template interpolation.
@@ -302,6 +596,12 @@
               <div class="atlas-progress-fill" style="width:${pct}%;"></div>
             </div>
             ${readCount > 0 ? `<button type="button" class="atlas-pill" data-home-reset-read>${esc(copy.progressReset)}</button>` : ''}
+            <div class="progress-io-bar">
+              <button type="button" class="atlas-pill" id="progress-export-btn">${esc(copy.progressExport)}</button>
+              <button type="button" class="atlas-pill" id="progress-import-btn">${esc(copy.progressImport)}</button>
+              <input type="file" id="progress-import-input" accept="application/json,.json" hidden>
+            </div>
+            <span id="progress-io-status" class="progress-io-status${lastIoNotice && lastIoNotice.isError ? ' is-error' : ''}" role="status" aria-live="polite"${lastIoNotice ? '' : ' hidden'}>${lastIoNotice ? esc(lastIoNotice.text) : ''}</span>
           </div>
         </div>
       </section>
@@ -544,6 +844,11 @@
         .map((chId) => chapters.find((c) => c.id === chId))
         .filter(Boolean);
       const readInRole = list.filter((c) => readSet.has(c.id)).length;
+      const nextUnread = list.find((c) => !readSet.has(c.id));
+      const targetCh = nextUnread || list[0] || null;
+      const continueBtnHtml = targetCh
+        ? `<button type="button" class="track-continue-btn" data-home-open-ch="${esc(targetCh.id)}">${esc(nextUnread ? `${copy.continuePrefix}Ch${nextUnread.number}` : `${copy.completedPrefix}Ch${targetCh.number}`)}</button>`
+        : '';
       return `
         <article class="role-entry-card" style="--role-accent:${esc(role.accent)};">
           <div class="role-entry-head">
@@ -554,6 +859,7 @@
             <h3 class="role-entry-title">${esc(title)}</h3>
           </div>
           <p class="role-entry-desc">${esc(desc)}</p>
+          ${continueBtnHtml}
           <div class="pillar-ch-list">${renderChapterLinks(list, copy, lang, readSet)}</div>
         </article>
       `;
@@ -732,6 +1038,49 @@
         needsConfirm: () => true,
         question: () => copy.progressResetConfirm,
         onConfirm: handlers.onResetRead,
+      });
+    }
+
+    // Bind learning progress JSON export / import
+    const exportBtn = container.querySelector('#progress-export-btn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const payload = buildProgressExportPayload();
+        triggerJsonDownload(payload);
+        showIoNotice(container, copy.progressExportDone, false);
+      });
+    }
+
+    const importBtn = container.querySelector('#progress-import-btn');
+    const importInput = container.querySelector('#progress-import-input');
+    if (importBtn && importInput) {
+      importBtn.addEventListener('click', () => {
+        importInput.value = '';
+        importInput.click();
+      });
+      importInput.addEventListener('change', async () => {
+        const file = importInput.files && importInput.files[0];
+        importInput.value = '';
+        if (!file) return;
+        if (file.size > MAX_IMPORT_BYTES) {
+          showIoNotice(container, copy.progressImportInvalid, true);
+          return;
+        }
+        let rawText = '';
+        try {
+          rawText = await readFileAsText(file);
+        } catch (e) {
+          showIoNotice(container, copy.progressImportReadErr, true);
+          return;
+        }
+        const result = validateProgressImportPayload(rawText);
+        if (!result.ok || !result.data) {
+          showIoNotice(container, copy.progressImportInvalid, true);
+          return;
+        }
+        const targetCopy = COPY[result.data.lang === 'en' ? 'en' : 'zh'];
+        showIoNotice(container, targetCopy.progressImportDone, false);
+        applyImportedProgress(result.data);
       });
     }
 

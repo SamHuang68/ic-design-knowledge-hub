@@ -1,5 +1,30 @@
 # 修訂歷史（Revision History）
 
+## v2.60.0 · 2026-12-28 · 第五十三輪蜂群演進（三方向第一批：18/24 矽除錯案例與遮罩推演、計算器帶參深連結、進度可攜匯出／匯入與繼續閱讀）
+
+- **修改原因與內容**：
+  1. **路線 1 前半 — 矽除錯案例 12/24 → 18/24 ＋ 遮罩推演自測**（`js/chapter-scenarios.js`）：
+     - 新增 **Ch01、Ch03、Ch04、Ch05、Ch09、Ch11** 共 6 篇雙語實戰矽除錯案例（含手算自洽數值、線索、根因與修復步驟）。
+     - 案例卡預設維持展開不降規，頂部新增「遮罩根因自測 ↔ 揭曉根因與修復」切換鈕（`data-case-mask-toggle`、`aria-pressed`、`.case-is-masked`），列印時自動展開確保紙本完整。
+  2. **路線 2 — 章節範例 × 計算器帶參試算深連結**（`js/calculators.js`、`js/app.js`）：
+     - `IcCalculators.applyParams(calcId, paramObj)` 支援 URL query 參數預填與白名單／範圍防呆，頂部顯示來源提示列 `.calc-param-banner` 與「恢復預設 / Reset」按鈕。
+     - 於 Ch01、Ch08、Ch14、Ch15、Ch16、Ch17、Ch19、Ch21 的公式區塊加入 `.calc-deeplink-btn`（「帶入計算器試算」／`Try in Calculator`），直達對應計算器並預填該章範例數值。
+  3. **路線 3 — 進度與簽核表可攜化 ＋ 首頁繼續閱讀**（`js/signoff-checklist.js`、`js/home-view.js`）：
+     - 18 項 Tape-Out 簽核表新增 `#signoff-copy-md-btn`「複製 Markdown 摘要」按鈕（輸出完成進度與 18 項 `- [x]`/`- [ ]` 清單）。
+     - 首頁學習進度區新增純前端離線「匯出進度 JSON」與白名單驗證「匯入進度 JSON」（涵蓋已讀章節、簽核表、自檢題、主題與語言，非法 JSON 拒收不污染現有資料）。
+     - 首頁 3 條角色學習路徑卡片新增 `.track-continue-btn`「繼續閱讀：ChXX」直達鈕。
+  4. **樣式與 QA 閘門同步**（`css/views.css`、`scripts/verify-visual-qa.mjs`、`scripts/smoke-browser.mjs`）：
+     - 補齊雙主題／RWD／列印樣式；靜態 QA 更新 `caseZhCount=18` 與 `calcApplyParamsOk`；Edge L2 真瀏覽器冒煙測試新增 `#ch01` 遮罩切換、`#calculators` 帶參預填與 `#home` 匯出／匯入／繼續閱讀實測。
+  5. **版本同步**：同步至 `v2.60.0`／`v2.60`。
+- **實際驗證結果**：
+  - `build-hub-data.mjs`：BUILD OK `v2.60.0`。
+  - `node --check`：20/20 通過。
+  - `verify-visual-qa.mjs`：exit 0（`caseZhCount=18`、`caseEnCount=18`、`caseEnHan=0`、`calcApplyParamsOk=true`、`versionParityOk=true`）。
+  - `smoke-browser.mjs`（本機 headless `msedge.exe` L2）：PASS（`ch01CaseMaskToggleOk=true`、`calcDeeplinkParamsOk=true`、`homeProgressAndTracksOk=true`，0 console/page/HTTP 錯誤）。
+  - `research-swarm-helper.ps1 -Action Validate`：PASSED。
+- **交付狀態**：
+  - 本機已提交（`push=false`、`deploy=false`，發布授權：無）。
+
 ## v2.59.0 · 2026-12-28 · 第五十二輪蜂群精修（計算器與階段圖缺陷、內容誤譯、無障礙／列印、消除 708 KB 資料雙載與 Edge L2 實測閘門）
 
 - **修改原因與內容**：
