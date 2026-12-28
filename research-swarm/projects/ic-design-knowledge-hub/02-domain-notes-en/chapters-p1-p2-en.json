@@ -503,7 +503,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "HW/SW Co-Design and RISC-V IP Reuse Architecture",
-        "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, and finally on FPGA prototypes and silicon, with profiling results fed back into HW/SW partitioning.",
+        "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning.",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -1002,7 +1002,7 @@
           "title": "Misordered Power-Down/Up Sequences Causing X-Leakage and Crowbar Current",
           "symptom": "Entering sleep causes adjacent always-on domains to malfunction randomly or standby current to spike abnormally.",
           "rootCause": "The PMU cuts power switches before gating clocks and asserting isolation clamps, allowing floating voltages from powered-off outputs to drive always-on gates into simultaneous PMOS/NMOS conduction (crowbar current) and X-injection.",
-          "prevention": "Enforce the strict power-down sequence (1. Bus quiesce -> 2. Gate clocks -> 3. Assert isolation -> 4. Retention save -> 5. Turn off power switches) and its exact reverse on wake-up, verified via Power-Aware Simulation with X-corruption."
+          "prevention": "Enforce the strict power-down sequence (1. Bus quiesce -> 2. Gate clocks -> 3. Assert isolation -> 4. Retention save -> 5. Assert reset -> 6. Turn off power switches). Wake-up has its own sequence and is not simply the reverse (1. Keep reset and isolation asserted -> 2. Turn on power switches in stages -> 3. Wait for power-good/ack -> 4. Reset non-retention flops and restore retention state, in the order the retention cell specifies -> 5. Release isolation -> 6. Start clocks -> 7. Resume the bus). Verify both via Power-Aware Simulation with X-corruption."
         },
         {
           "title": "Simultaneous Power-Switch Turn-On Triggering Destructive Inrush Current",

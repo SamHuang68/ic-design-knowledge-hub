@@ -16,7 +16,7 @@
   'use strict';
 
   const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-  const FONT_MONO = "Consolas, 'SFMono-Regular', Menlo, monospace";
+  const FONT_MONO = "Consolas, 'SFMono-Regular', Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace";
 
   /**
    * Wraps inner SVG markup in the standard 860x280 responsive frame.
@@ -708,7 +708,8 @@
     let tsvLines = '';
     for (let t = 0; t < 10; t++) {
       const tx = 60 + t * 34;
-      tsvLines += '<line x1="' + tx + '" y1="138" x2="' + tx + '" y2="170" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.3"/>';
+      const ty = tx > 200 && tx < 290 ? 146 : 138; // Stops below the SoC-to-HBM link
+      tsvLines += '<line x1="' + tx + '" y1="' + ty + '" x2="' + tx + '" y2="170" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.3"/>';
     }
 
     const inner =
@@ -732,10 +733,6 @@
       '<text x="329" y="57" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">' + tHbm + '</text>' +
       '<text x="329" y="125" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--accent-pass, #165B3E)">Base Logic Die</text>' +
 
-      // SoC-to-HBM link callout (JEDEC HBM interface, not UCIe)
-      '<line x1="226" y1="106" x2="270" y2="106" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.5" marker-start="url(#st10-arr-blue)" marker-end="url(#st10-arr-blue)"/>' +
-      '<text x="248" y="98" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">HBM PHY</text>' +
-
       // u-Bumps
       uBumps +
       // Silicon Interposer
@@ -743,6 +740,12 @@
       tsvLines +
       '<rect x="116" y="145" width="200" height="18" rx="3" fill="var(--bg-surface, #FFFFFF)" opacity="0.92"/>' +
       '<text x="216" y="158" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9.5" font-weight="700" fill="var(--text-primary, #0F172A)">' + tInterposer + '</text>' +
+
+      // SoC-to-HBM link (JEDEC HBM interface, not UCIe): PHY -> micro-bump -> interposer RDL -> micro-bump
+      '<rect x="180" y="111" width="42" height="16" rx="3" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1"/>' +
+      '<text x="201" y="122" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">HBM PHY</text>' +
+      '<path d="M200 127 V141.5 H282 V130" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.8"/>' +
+      '<text x="248" y="134" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" font-weight="700" fill="var(--accent-primary, #0F4C81)">RDL</text>' +
 
       // C4 Bumps
       c4Bumps +
@@ -853,7 +856,7 @@
         subtitle: isEn
           ? 'Calibre DRC Spacing Fix, LVS Schematic-to-Layout Match, and Dynamic IR Drop Mitigation'
           : 'Calibre DRC 間距修正、LVS 電路與佈局一致性比對、動態 IR Drop 熱點改善',
-        goldenTool: 'Siemens Calibre / Ansys RedHawk-SC',
+        goldenTool: 'Siemens Calibre / Synopsys (Ansys) RedHawk-SC',
         inputLabel: isEn
           ? 'Routed .gds + Schematic Netlist + Power Grid'
           : '繞線 .gds + 電路網表 + 電源網格',

@@ -13,6 +13,8 @@
   const MIN_SCALE = 0.5;
   const MAX_SCALE = 3.0;
   const ZOOM_STEP = 0.25;
+  const NARROW_STAGE_PX = 768;
+  const READABLE_TEXT_PX = 12;
 
   const CONTAINER_SELECTORS = [
     '.diagram-svg-wrap',
@@ -42,6 +44,8 @@
       zoomIn: '放大 (+)',
       zoomOut: '縮小 (-)',
       reset: '重設 100%',
+      resetReading: '重設',
+      fit: '看全圖',
       exportSvg: '匯出 SVG',
       close: '關閉',
       hint: '滾輪、雙指或 +/- 縮放 · 拖曳或方向鍵平移 · 0 重設 · Esc 關閉',
@@ -56,6 +60,8 @@
       zoomIn: 'Zoom in (+)',
       zoomOut: 'Zoom out (-)',
       reset: 'Reset 100%',
+      resetReading: 'Reset',
+      fit: 'Whole figure',
       exportSvg: 'Export SVG',
       close: 'Close',
       hint: 'Wheel, pinch or +/- to zoom · Drag or Arrows to pan · 0 to reset · Esc to close',
@@ -83,11 +89,15 @@
   /** @type {?HTMLButtonElement} */
   let resetBtn = null;
   /** @type {?HTMLButtonElement} */
+  let fitBtn = null;
+  /** @type {?HTMLButtonElement} */
   let exportBtn = null;
   /** @type {?HTMLButtonElement} */
   let closeBtn = null;
 
   let currentScale = 1;
+  let startScale = 1; // Opening scale; above 1 where the whole figure is too small to read
+  let maxScale = MAX_SCALE;
   let panX = 0;
   let panY = 0;
   /** Pressed pointers on the stage: one pans, two pinch-zoom. */
@@ -120,12 +130,12 @@
   }
 
   /**
-   * Sets zoom scale clamped within [MIN_SCALE, MAX_SCALE].
+   * Sets zoom scale clamped within [MIN_SCALE, maxScale].
    * @param {number} nextScale Desired zoom factor.
    */
   function setScale(nextScale) {
     // Four decimals: slow trackpad gestures arrive in steps far smaller than 1%
-    currentScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(4))));
+    currentScale = Math.min(maxScale, Math.max(MIN_SCALE, Number(nextScale.toFixed(4))));
     applyTransform();
   }
 
@@ -168,13 +178,45 @@
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
   }
 
-  /**
-   * Resets zoom to 100% and pan to origin.
-   */
-  function resetView() {
+  /** Shows the whole figure, centred. */
+  function fitView() {
     currentScale = 1;
     panX = 0;
     panY = 0;
+    applyTransform();
+  }
+
+  /**
+   * Works out the opening scale. On a phone the whole figure would shrink its smallest text to
+   * a few pixels, so it opens large enough to read; wider screens open with the whole figure.
+   */
+  function measureStartScale() {
+    startScale = 1;
+    const svg = canvasEl.querySelector('svg');
+    const viewBoxWidth = svg && svg.viewBox.baseVal ? svg.viewBox.baseVal.width : 0;
+    if (viewBoxWidth > 0 && stageEl.clientWidth < NARROW_STAGE_PX) {
+      const sizes = Array.from(svg.querySelectorAll('[font-size]'), (el) => parseFloat(el.getAttribute('font-size')))
+        .filter((size) => size > 0);
+      const smallest = sizes.length > 0 ? Math.min(...sizes) : READABLE_TEXT_PX;
+      const fittedTextPx = smallest * (svg.clientWidth || canvasEl.clientWidth) / viewBoxWidth;
+      startScale = Math.max(1, READABLE_TEXT_PX / fittedTextPx);
+    }
+    maxScale = Math.max(MAX_SCALE, startScale * 2);
+    fitBtn.hidden = startScale === 1;
+    resetBtn.textContent = startScale === 1 ? t().reset : t().resetReading;
+  }
+
+  /** Returns to the opening view: the whole figure, or its upper left part where it opens enlarged. */
+  function resetView() {
+    fitView();
+    if (startScale === 1) return;
+    // Layout size: getBoundingClientRect() would still include the zoom that is easing out
+    const width = canvasEl.offsetWidth;
+    const height = canvasEl.offsetHeight;
+    currentScale = startScale;
+    panX = width * (startScale - 1) / 2;
+    panY = Math.max(0, (height * startScale - stageEl.clientHeight) / 2 + 20);
+    if (height * startScale <= stageEl.clientHeight) panY = 0;
     applyTransform();
   }
 
@@ -248,6 +290,7 @@
     if (zoomOutBtn) zoomOutBtn.setAttribute('aria-label', labels.zoomOut);
     if (zoomInBtn) zoomInBtn.setAttribute('aria-label', labels.zoomIn);
     if (resetBtn) resetBtn.textContent = labels.reset;
+    if (fitBtn) fitBtn.textContent = labels.fit;
     if (exportBtn) exportBtn.textContent = labels.exportSvg;
     if (closeBtn) closeBtn.textContent = labels.close;
     if (hintEl) hintEl.textContent = labels.hint;
@@ -273,6 +316,7 @@
       '    <span class="svg-insp-pct tabular-nums" id="svg-insp-pct" aria-live="polite">100%</span>',
       '    <button type="button" class="svg-insp-btn" data-insp-act="zoom-in" title="+">+</button>',
       '    <button type="button" class="svg-insp-btn" data-insp-act="reset"></button>',
+      '    <button type="button" class="svg-insp-btn" data-insp-act="fit" hidden></button>',
       '    <button type="button" class="svg-insp-btn svg-insp-btn-accent" data-insp-act="export"></button>',
       '    <button type="button" class="svg-insp-btn" data-insp-act="close"></button>',
       '  </div>',
@@ -293,12 +337,14 @@
     zoomOutBtn = dialogEl.querySelector('[data-insp-act="zoom-out"]');
     zoomInBtn = dialogEl.querySelector('[data-insp-act="zoom-in"]');
     resetBtn = dialogEl.querySelector('[data-insp-act="reset"]');
+    fitBtn = dialogEl.querySelector('[data-insp-act="fit"]');
     exportBtn = dialogEl.querySelector('[data-insp-act="export"]');
     closeBtn = dialogEl.querySelector('[data-insp-act="close"]');
 
     zoomOutBtn.addEventListener('click', () => zoomStep(-ZOOM_STEP));
     zoomInBtn.addEventListener('click', () => zoomStep(ZOOM_STEP));
     resetBtn.addEventListener('click', resetView);
+    fitBtn.addEventListener('click', fitView);
     exportBtn.addEventListener('click', exportCurrentSvg);
     closeBtn.addEventListener('click', () => dialogEl.close());
 
@@ -477,12 +523,14 @@
       .slice(0, 48)
       .replace(/^-+|-+$/g, '') || 'ic-engineering-diagram';
 
-    resetView();
     if (typeof dialogEl.showModal === 'function') {
       if (!dialogEl.open) dialogEl.showModal();
     } else {
       dialogEl.setAttribute('open', '');
     }
+    fitView();
+    measureStartScale(); // Needs the open dialog's real size
+    resetView();
   }
 
   /**

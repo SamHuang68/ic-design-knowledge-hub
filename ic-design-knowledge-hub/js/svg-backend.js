@@ -15,7 +15,7 @@
   'use strict';
 
   const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-  const FONT_MONO = "Consolas, 'SFMono-Regular', Menlo, monospace";
+  const FONT_MONO = "Consolas, 'SFMono-Regular', Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace";
 
   /**
    * Wraps inner SVG content in the standard 780x230 responsive container.
@@ -565,33 +565,33 @@
       <line x1="292" y1="92" x2="328" y2="92" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.5" marker-end="url(#${p}-arr-blue)"/>
 
       <!-- PFD -->
-      <rect x="332" y="70" width="76" height="54" rx="6" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.4"/>
-      <text x="370" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="11" font-weight="700" fill="var(--accent-primary, #0F4C81)">PFD</text>
-      <text x="370" y="110" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="var(--text-muted, #526071)">${isEn ? 'Phase/Freq' : '相位頻率檢波'}</text>
+      <rect x="332" y="70" width="68" height="54" rx="6" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.4"/>
+      <text x="366" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="11" font-weight="700" fill="var(--accent-primary, #0F4C81)">PFD</text>
+      <text x="366" y="110" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="var(--text-muted, #526071)">${isEn ? 'Phase/Freq' : '相位頻率檢波'}</text>
 
       <!-- UP/DN arrow -->
-      <line x1="408" y1="97" x2="432" y2="97" stroke="var(--text-muted, #526071)" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
-      <text x="420" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">UP/DN</text>
+      <line x1="400" y1="97" x2="434" y2="97" stroke="var(--text-muted, #526071)" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
+      <text x="418" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">UP/DN</text>
 
       <!-- Charge Pump -->
-      <rect x="436" y="70" width="76" height="54" rx="6" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.4"/>
-      <text x="474" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="11" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">CP</text>
-      <text x="474" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">I_cp</text>
+      <rect x="438" y="70" width="68" height="54" rx="6" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.4"/>
+      <text x="472" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="11" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">CP</text>
+      <text x="472" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">I_cp</text>
 
-      <line x1="512" y1="97" x2="534" y2="97" stroke="var(--text-muted, #526071)" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
+      <line x1="506" y1="97" x2="540" y2="97" stroke="var(--text-muted, #526071)" stroke-width="1.4" marker-end="url(#${p}-arr-slate)"/>
 
       <!-- Loop Filter -->
-      <rect x="538" y="70" width="76" height="54" rx="6" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--text-muted, #526071)" stroke-width="1.4"/>
-      <text x="576" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">LPF</text>
-      <text x="576" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">R-C Z(s)</text>
+      <rect x="544" y="70" width="68" height="54" rx="6" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--text-muted, #526071)" stroke-width="1.4"/>
+      <text x="578" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">LPF</text>
+      <text x="578" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">R-C Z(s)</text>
 
-      <line x1="614" y1="97" x2="638" y2="97" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
-      <text x="626" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">Vctrl</text>
+      <line x1="612" y1="97" x2="646" y2="97" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.5" marker-end="url(#${p}-arr-copper)"/>
+      <text x="630" y="89" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">Vctrl</text>
 
       <!-- VCO -->
-      <rect x="642" y="70" width="76" height="54" rx="6" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.5"/>
-      <text x="680" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="11" font-weight="700" fill="var(--accent-pass, #165B3E)">VCO</text>
-      <text x="680" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">K_vco</text>
+      <rect x="650" y="70" width="68" height="54" rx="6" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.5"/>
+      <text x="684" y="94" text-anchor="middle" font-family="${FONT_MONO}" font-size="11" font-weight="700" fill="var(--accent-pass, #165B3E)">VCO</text>
+      <text x="684" y="110" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--text-muted, #526071)">K_vco</text>
 
       <!-- F_out -->
       <line x1="718" y1="97" x2="754" y2="97" stroke="var(--accent-pass, #165B3E)" stroke-width="1.6" marker-end="url(#${p}-arr-green)"/>
@@ -683,13 +683,14 @@
       <rect x="26" y="188" width="304" height="20" rx="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--border-subtle, #D8E0EA)"/>
       <text x="178" y="201" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-primary, #0F172A)">V_DD = V_REF*(1 + R1/R2) | High PSRR</text>
 
+      <!-- Right Panel: Charge-Pump PLL Clocking (drawn first so it does not cover the V_DD bridge) -->
+      <rect x="354" y="14" width="412" height="202" rx="8" fill="var(--bg-surface, #FFFFFF)" stroke="var(--border-subtle, #D8E0EA)"/>
+
       <!-- Clean V_DD Bridge from LDO to PLL VCO -->
       <path d="M324 142 H346 V50 H674 V68" fill="none" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#${p}-arr-green)"/>
       <rect x="466" y="42" width="118" height="15" rx="3" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="0.8"/>
       <text x="525" y="52.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-pass, #165B3E)">${tClean} -&gt; VCO</text>
 
-      <!-- Right Panel: Charge-Pump PLL Clocking -->
-      <rect x="354" y="14" width="412" height="202" rx="8" fill="var(--bg-surface, #FFFFFF)" stroke="var(--border-subtle, #D8E0EA)"/>
       <text x="560" y="31" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="var(--accent-primary, #0F4C81)">${tRight}</text>
 
       <!-- Ref Clock Input -->
@@ -951,7 +952,7 @@
       <circle cx="202" cy="122" r="2.2" fill="var(--accent-pass, #165B3E)"/>
 
       <text x="216" y="204" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-muted, #526071)">
-        Beta Ratio (PD/PG) -&gt; Read SNM | Alpha (PU/PG) -&gt; Write Margin
+        Beta Ratio (PD/PG) -&gt; Read SNM | Gamma (PU/PG) -&gt; Write Margin
       </text>
 
       <!-- Right Panel: Common-Centroid ABBA + Dummy Ring -->
@@ -995,9 +996,9 @@
       uBumps += `<circle cx="${x}" cy="107" r="3" fill="var(--accent-secondary, #9A4A1C)"/>`;
     }
 
-    // TSVs inside Silicon Interposer (y=112..140)
+    // TSVs inside Silicon Interposer (y=112..140); the one under the SoC-to-HBM link stops below it
     const tsvs = [110, 166, 222, 278, 334, 412, 468, 524].map((x) =>
-      `<rect x="${x}" y="113" width="5" height="26" fill="var(--accent-secondary, #9A4A1C)" opacity="0.85"/>`
+      `<rect x="${x}" y="${x === 334 ? 120 : 113}" width="5" height="${x === 334 ? 19 : 26}" fill="var(--accent-secondary, #9A4A1C)" opacity="0.85"/>`
     ).join('');
 
     // C4 Bumps (y=146)
@@ -1031,11 +1032,6 @@
       <text x="467" y="62" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="var(--accent-pass, #165B3E)">HBM3E 3D Stack</text>
       <text x="467" y="95" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">HBM Base Die</text>
 
-      <!-- SoC-to-HBM link: JEDEC HBM interface through the HBM PHY, not UCIe -->
-      <path d="M332 88 H390" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2.2" stroke-dasharray="3 2"/>
-      <rect x="336" y="64" width="50" height="18" rx="4" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1"/>
-      <text x="361" y="76" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">HBM PHY</text>
-
       <!-- Micro-bumps -->
       ${uBumps}
 
@@ -1044,6 +1040,13 @@
       ${tsvs}
       <rect x="198" y="118" width="236" height="16" rx="3" fill="var(--bg-surface, #FFFFFF)" fill-opacity="0.9"/>
       <text x="316" y="129" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.2" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${tInterposer}</text>
+
+      <!-- SoC-to-HBM link: JEDEC HBM interface through the HBM PHY, not UCIe. It leaves the SoC die
+           through micro-bumps, runs sideways in the interposer RDL and climbs into the HBM base die -->
+      <rect x="282" y="76" width="46" height="18" rx="4" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1"/>
+      <text x="305" y="88" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">HBM PHY</text>
+      <path d="M300 94 V115 H398 V102" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2.2"/>
+      <text x="361" y="106" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'RDL link' : 'RDL 走線'}</text>
 
       <!-- C4 Bumps -->
       ${c4Bumps}

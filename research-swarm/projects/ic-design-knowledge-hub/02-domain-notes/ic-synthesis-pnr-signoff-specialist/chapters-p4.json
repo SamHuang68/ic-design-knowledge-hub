@@ -357,7 +357,7 @@
           "name": "分散式 RC 互連 Elmore 延遲與 Repeater 插入縮放關係",
           "formula": "tau_wire = 0.5 * r * c * L^2 + R_drv * (c * L + C_load) + r * L * C_load",
           "variables": "tau_wire 為互連網路之一階 Elmore 時間常數（fs，10^-15 s；若 c 與 C_load 以 F 代入則為 s）；r 與 c 分別為單位長度金屬電阻（ohm/um）與電容（fF/um，高度依賴金屬層別與製程節點）；L 為繞線長度（um）；R_drv 為驅動閘等效輸出電阻（ohm）；C_load 為接收端負載電容（fF）。關鍵特性在於純導線延遲與長度平方 L^2 成正比。",
-          "workedExample": "假設某中層金屬 r = 2.0 ohm/um、c = 0.2 fF/um，一條 L = 1000 um 的長互連線，其純導線本徵 Elmore 延遲為 0.5 * (2.0 * 1000) * (0.2e-15 * 1000) = 200 ps（乘上 ln(2) 約 139 ps 之 50% 延遲，且隨長度加倍增至 4 倍）。若在中央均勻插入 1 顆 Repeater（將線段切成兩段 500 um），每段純導線本徵延遲降為 0.5 * 1000 * 100e-15 = 50 ps，兩段合計僅 100 ps（再加上單顆 Repeater 本身約 25 ps 閘延遲），總延遲大幅縮減且訊號 Slew 獲得再生，避免長線引發嚴重 SI 耦合。"
+          "workedExample": "假設某中層金屬 r = 2.0 ohm/um、c = 0.2 fF/um，一條 L = 1000 um 的長互連線，其純導線本徵 Elmore 延遲為 0.5 * (2.0 * 1000) * (0.2e-15 * 1000) = 200 ps（分佈式 RC 線的 50% 延遲改用係數 0.38，即 0.38 * 2000 * 200e-15 約 152 ps；長度加倍時兩者都增至 4 倍）。若在中央均勻插入 1 顆 Repeater（將線段切成兩段 500 um），每段純導線本徵延遲降為 0.5 * 1000 * 100e-15 = 50 ps，兩段合計僅 100 ps（再加上單顆 Repeater 本身約 25 ps 閘延遲），總延遲大幅縮減且訊號 Slew 獲得再生，避免長線引發嚴重 SI 耦合。"
         },
         {
           "name": "半周長線長估計（Half-Perimeter Wirelength, HPWL）",

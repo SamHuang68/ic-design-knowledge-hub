@@ -9,7 +9,7 @@
   'use strict';
 
   const FONT_SANS = 'Inter, Segoe UI, Noto Sans TC, Microsoft JhengHei, sans-serif';
-  const FONT_MONO = 'Consolas, Cascadia Code, Courier New, monospace';
+  const FONT_MONO = 'Consolas, Cascadia Code, Courier New, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace';
 
   /**
    * Returns a finite number or a safe fallback.
@@ -742,7 +742,7 @@
         en: 'Estimate Gross Die Per Wafer (GDPW) for a given wafer diameter (typically 300 mm or 200 mm) and Poisson yield Y = exp(-D0 · A) to compare the die yield of large monolithic SoCs and chiplets.',
       },
       fields: [
-        { key: 'waferMm', label: { zh: '晶圓直徑 (mm，常用 300)', en: 'Wafer Diameter (mm, typ. 300)' }, value: 300, step: 50, min: 50 },
+        { key: 'waferMm', label: { zh: '晶圓直徑 (mm，常用 300；扣除邊緣後約 294)', en: 'Wafer Diameter (mm, typ. 300; about 294 net of edge)' }, value: 300, step: 50, min: 50 },
         { key: 'dieAreaMm2', label: { zh: '單顆晶粒面積 A (mm²)', en: 'Die Area A (mm²)' }, value: 120, step: 10, min: 0.1 },
         { key: 'd0', label: { zh: '缺陷密度 D0 (defects/cm²)', en: 'Defect Density D0 (defects/cm²)' }, value: 0.15, step: 0.02, min: 0 },
       ],
@@ -871,6 +871,63 @@
   let activeId = CALCULATORS[0].id;
 
   /**
+   * Values each chapter's calculator link loads: the numbers of its worked example, or an
+   * illustrative set where the chapter has none (`note` then says so in the banner).
+   * @const {!Object<string, {tab: string, params: !Object<string, number>, illustrative: (boolean|undefined),
+   *     note: ({zh: string, en: string}|undefined)}>}
+   */
+  const CHAPTER_EXAMPLES = {
+    ch01: { tab: 'yield', params: { waferMm: 294, dieAreaMm2: 100, d0: 0.25 } },
+    ch08: { tab: 'power', params: { alpha: 0.25, capNf: 2.0, vdd: 0.8, freqGhz: 1.5, ileakMa: 150 } },
+    ch14: { tab: 'sta', params: { tClk: 1.0, tCq: 0.065, tComb: 0.56, tSetup: 0.04, tHold: 0.015, tSkew: -0.02, tUncert: 0.05 } },
+    ch15: { tab: 'rc', params: { rPerMm: 2000, cPerMm: 200, lengthMm: 1.0, segments: 2 } },
+    ch16: { tab: 'rc', params: { rPerMm: 800, cPerMm: 250, lengthMm: 3.0, segments: 2 }, illustrative: true },
+    ch17: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 }, illustrative: true },
+    ch19: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 } },
+    ch21: {
+      tab: 'yield',
+      params: { waferMm: 300, dieAreaMm2: 800, d0: 0.15 },
+      note: {
+        zh: '。本計算器用 Poisson 模型（良率 30.1%），章節算例用負二項模型、α = 3（良率 36.4%），兩者不同是模型不同',
+        en: '. This calculator uses the Poisson model (30.1% yield); the chapter uses the negative binomial model with alpha = 3 (36.4%), so the two differ by model',
+      },
+    },
+  };
+
+  /**
+   * @param {string} chId Chapter ID.
+   * @return {?Object} Calculator tab and values its link loads, or null if it has none.
+   */
+  function getChapterExample(chId) {
+    return CHAPTER_EXAMPLES[chId] || null;
+  }
+
+  /**
+   * Says where the loaded values come from, and stops crediting the chapter once they are changed.
+   * @param {string} chId Source chapter ID.
+   * @param {!Object<string, number>} values Current inputs.
+   * @param {boolean} isEn Whether English text is wanted.
+   * @return {string} Banner text.
+   */
+  function sourceBannerText(chId, values, isEn) {
+    const ex = CHAPTER_EXAMPLES[chId];
+    const label = chId.toUpperCase();
+    if (Object.keys(ex.params).some((key) => ex.params[key] !== values[key])) {
+      if (ex.illustrative) return isEn ? `Adjusted from the illustrative values of the ${label} link` : `已從 ${label} 連結的示意參數調整`;
+      return isEn ? `Adjusted from the ${label} example; these are no longer the chapter's numbers` : `已從 ${label} 範例調整，目前數值不再是該章的例子`;
+    }
+    if (ex.illustrative) {
+      return isEn
+        ? `${label} has no matching worked example; these are illustrative values to explore trade-offs`
+        : `${label} 沒有對應的算例，這組是示意參數，可直接調整數值觀察權衡`;
+    }
+    const base = isEn
+      ? `Loaded ${label} example parameters — tweak values to explore trade-offs`
+      : `已帶入 ${label} 範例參數，可直接調整數值觀察權衡`;
+    return ex.note ? base + ex.note[isEn ? 'en' : 'zh'] : base;
+  }
+
+  /**
    * In-memory inputs per calculator, so tab and language switches keep user values.
    * @const {!Object<string, {values: !Object<string, number>, presetId: ?string, from: ?string}>}
    */
@@ -899,6 +956,7 @@
   // Shared by every mount: a language switch mounts again while a readout may be pending
   let announceTimer = 0;
   let announcedMessage = '';
+  let reportTimer = 0; // Delays address updates while a value is being typed
 
   /** Drops a pending result readout and removes one that is still in the live region. */
   function cancelAnnouncement() {
@@ -917,12 +975,21 @@
    * @param {!HTMLElement} panelEl Active calculator panel container.
    * @param {string} lang Active language ('zh' | 'en').
    * @param {function(string): void=} onJumpChapter Optional callback to jump to chapter ID.
-   * @param {function(string): void=} onTabChange Optional callback when user switches tabs.
+   * @param {function(string, ?Object): void=} onStateChange Optional callback when the shown
+   *     calculator or its inputs change; gets the calculator ID and the inputs (null = defaults).
    */
-  function mountCalculators(tabsEl, panelEl, lang, onJumpChapter, onTabChange) {
+  function mountCalculators(tabsEl, panelEl, lang, onJumpChapter, onStateChange) {
     const isEn = lang === 'en';
     const L = isEn ? 'en' : 'zh';
     const jumpChapter = typeof onJumpChapter === 'function' ? onJumpChapter : null;
+
+    /** Reports the shown calculator, its inputs and their source chapter. */
+    function reportState() {
+      global.clearTimeout(reportTimer);
+      if (typeof onStateChange !== 'function') return;
+      const saved = sessionInputs[activeId];
+      onStateChange(activeId, saved ? Object.assign(saved.from ? { from: saved.from } : {}, saved.values) : null);
+    }
 
     function renderActive() {
       const calc = CALCULATORS.find((c) => c.id === activeId) || CALCULATORS[0];
@@ -964,12 +1031,9 @@
       ` : '';
 
       const fromCh = saved && saved.from ? saved.from : null;
-      const fromLabel = fromCh ? fromCh.toUpperCase() : '';
       const paramBannerMarkup = fromCh ? `
         <div class="calc-param-banner" role="status">
-          <span class="calc-param-banner-text">${isEn
-            ? `Loaded ${fromLabel} example parameters — tweak values to explore trade-offs`
-            : `已帶入 ${fromLabel} 範例參數，可直接調整數值觀察權衡`}</span>
+          <span class="calc-param-banner-text">${sourceBannerText(fromCh, values, isEn)}</span>
           <button type="button" class="btn-outline calc-param-reset-btn">${isEn ? 'Reset' : '恢復預設'}</button>
         </div>
       ` : '';
@@ -1104,6 +1168,7 @@
           clearParamBanner();
           syncPresetButtons(preset.id);
           rememberInputs(preset.id, false);
+          reportState();
           updateResults();
           announceResults();
         });
@@ -1116,6 +1181,7 @@
           if (inp) inp.value = String(f.value);
         });
         delete sessionInputs[calc.id];
+        reportState();
         clearParamBanner();
         syncPresetButtons(null);
         updateResults();
@@ -1155,13 +1221,21 @@
           values[inp.dataset.key] = num;
           syncPresetButtons(null);
           rememberInputs(null, true);
+          const bannerText = panelEl.querySelector('.calc-param-banner-text');
+          if (bannerText) {
+            const nextText = sourceBannerText(sessionInputs[calc.id].from, values, isEn);
+            if (bannerText.textContent !== nextText) bannerText.textContent = nextText;
+          }
           updateResults();
           announceResults();
+          global.clearTimeout(reportTimer);
+          reportTimer = global.setTimeout(reportState, 300);
         });
         // Once editing ends, show the value actually used if the entry was blank, out of range or rounded
         inp.addEventListener('change', () => {
           const used = values[inp.dataset.key];
           if (parseFloat(inp.value) !== used) inp.value = String(used);
+          reportState(); // At once: a click on a link may be what ended the editing
         });
       });
 
@@ -1183,9 +1257,7 @@
       if (btn) {
         activeId = btn.dataset.calcId;
         renderActive();
-        if (typeof onTabChange === 'function') {
-          onTabChange(activeId);
-        }
+        reportState();
       }
     };
 
@@ -1207,13 +1279,12 @@
       activeId = nextBtn.dataset.calcId;
       renderActive();
       nextBtn.focus();
-      if (typeof onTabChange === 'function') {
-        onTabChange(activeId);
-      }
+      reportState();
     };
 
     activeRenderer = renderActive;
     renderActive();
+    if (sessionInputs[activeId]) reportState(); // The address may name only the calculator
   }
 
   /**
@@ -1255,15 +1326,16 @@
       let fromCh = null;
       if (typeof paramObj.from === 'string') {
         const cleaned = paramObj.from.trim().toLowerCase();
-        if (/^ch(?:0[1-9]|1\d|2[0-4])$/.test(cleaned)) {
-          fromCh = cleaned;
-        }
+        const example = getChapterExample(cleaned);
+        if (example && example.tab === calc.id) fromCh = cleaned;
       }
 
       if (appliedCount > 0 || fromCh) {
+        const preset = fromCh ? null : (calc.presets || []).find((p) =>
+          calc.fields.every((f) => (f.key in p.values ? p.values[f.key] : f.value) === nextValues[f.key]));
         sessionInputs[calc.id] = {
           values: nextValues,
-          presetId: null,
+          presetId: preset ? preset.id : null,
           from: fromCh,
         };
       }
@@ -1279,5 +1351,6 @@
     mountCalculators: mountCalculators,
     selectTab: selectTab,
     applyParams: applyParams,
+    getChapterExample: getChapterExample,
   };
 }(window));

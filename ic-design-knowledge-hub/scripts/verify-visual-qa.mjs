@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.61.0.
+ * for IC Design Knowledge Hub v2.62.0.
  */
 
 import fs from 'node:fs';
@@ -302,6 +302,7 @@ function main() {
   let calcPowerAxisDynamicOk = false;
   let calcRcUnitScaleOk = false;
   let calcApplyParamsOk = false;
+  const calcLinkMismatches = [];
   if (sandbox.IcCalculators && typeof sandbox.IcCalculators.mountCalculators === 'function') {
     const runCalc = (calcId, langKey) => {
       const chartBox = { innerHTML: '' };
@@ -368,6 +369,28 @@ function main() {
         && !/\b(?:NaN|Infinity)\b/.test(invalidApply.chartHtml + invalidApply.resultsHtml);
 
       calcApplyParamsOk = validOk && invalidOk;
+
+      // Each chapter link must give the numbers printed in that chapter's worked example
+      // (ch16 and ch17 have none; ch21 uses another yield model and says so in its banner)
+      const linkNumbers = {
+        ch01: [['613', '613'], ['477', '477']],
+        ch08: [['0.480 W', '0.480 W'], ['0.120 W', '0.120 W']],
+        ch14: [['0.265 ns', '265 ps']],
+        ch15: [['152.0 ps', '152 ps']],
+        ch19: [['11.00 bits', '11.00']],
+      };
+      for (const [chId, pairs] of Object.entries(linkNumbers)) {
+        const example = sandbox.IcCalculators.getChapterExample(chId);
+        sandbox.IcCalculators.applyParams(example.tab, { ...example.params, from: chId });
+        const shown = mountCurrentCalc('en').resultsHtml;
+        const chapter = hubData.chapters.find((c) => c.id === chId);
+        const printed = [chapter, chapter.en].map((c) => c.equations.map((eq) => eq.workedExample).join(' '));
+        for (const [calcText, chapterText] of pairs) {
+          if (!shown.includes(calcText) || !printed.every((text) => text.includes(chapterText))) {
+            calcLinkMismatches.push(`${chId}: ${calcText}`);
+          }
+        }
+      }
     }
   }
 
@@ -422,6 +445,7 @@ function main() {
     calcPowerAxisDynamicOk,
     calcRcUnitScaleOk,
     calcApplyParamsOk,
+    calcLinkMismatches,
   };
   console.log(JSON.stringify(summary, null, 2));
 
@@ -470,7 +494,8 @@ function main() {
     !calcRovingTabindexOk ||
     !calcPowerAxisDynamicOk ||
     !calcRcUnitScaleOk ||
-    !calcApplyParamsOk
+    !calcApplyParamsOk ||
+    calcLinkMismatches.length > 0
   ) {
     if (svgDupIds.length) console.error('Duplicate SVG IDs:', svgDupIds);
     if (svgDanglingUrls.length) console.error('Dangling SVG url(#...):', svgDanglingUrls);

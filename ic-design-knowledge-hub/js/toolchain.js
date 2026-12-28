@@ -428,13 +428,13 @@
           <line x1="${ax1}" y1="${ay}" x2="${ax2}" y2="${ay}" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.6" marker-end="url(#tc-fe-arrow)" />
           <line x1="${midX}" y1="${ay + 4}" x2="${midX}" y2="${startY + boxH + 8}" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" stroke-dasharray="2 2" />
           <rect x="${midX - 42}" y="${startY + boxH + 8}" width="84" height="17" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="${midX}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(meta.handoff)}</text>
+          <text x="${midX}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(meta.handoff)}</text>
         `;
       } else {
         const endCenter = x + boxW / 2;
         arrowSvg = `
           <rect x="${endCenter - 48}" y="${startY + boxH + 8}" width="96" height="17" rx="4" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-opacity="0.35" stroke-width="1" />
-          <text x="${endCenter}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(meta.handoff)}</text>
+          <text x="${endCenter}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(meta.handoff)}</text>
         `;
       }
 
@@ -443,12 +443,12 @@
           <title>${esc(`${code}: ${isEn ? st.stageEn : st.stageZh}`)}</title>
           <rect x="${x}" y="${startY}" width="${boxW}" height="${boxH}" rx="7" fill="var(--bg-surface, #FFFFFF)" stroke="${accent}" stroke-width="1.3" />
           <path d="M ${x + 7} ${startY} H ${x + boxW - 7} Q ${x + boxW} ${startY} ${x + boxW} ${startY + 7} V ${startY + 20} H ${x} V ${startY + 7} Q ${x} ${startY} ${x + 7} ${startY} Z" fill="${accentSoft}" />
-          <text x="${x + 8}" y="${startY + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
-          <text x="${x + boxW - 8}" y="${startY + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isLast ? '→ BE' : ''}</text>
+          <text x="${x + 8}" y="${startY + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
+          <text x="${x + boxW - 8}" y="${startY + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isLast ? '→ BE' : ''}</text>
           <text x="${x + 8}" y="${startY + 36}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[0])}</text>
           ${lines[1] ? `<text x="${x + 8}" y="${startY + 50}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[1])}</text>` : ''}
           <line x1="${x + 7}" y1="${startY + 59}" x2="${x + boxW - 7}" y2="${startY + 59}" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="${x + 8}" y="${startY + 73}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(toolLabel)}</text>
+          <text x="${x + 8}" y="${startY + 73}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(toolLabel)}</text>
         </g>
         ${arrowSvg}
       `;
@@ -464,7 +464,7 @@
           </defs>
           <rect x="0" y="0" width="1012" height="148" rx="8" fill="transparent" />
           <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
-          <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
+          <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
           ${nodesSvg}
         </svg>
       </div>
@@ -509,10 +509,10 @@
           <title>${esc(`${code}: ${isEn ? item.stageEn : item.stageZh}`)}</title>
           <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--bg-surface, #FFFFFF)" stroke="${accent}" stroke-width="1.35" />
           <path d="M ${x + 7} ${y} H ${x + w - 7} Q ${x + w} ${y} ${x + w} ${y + 7} V ${y + 20} H ${x} V ${y + 7} Q ${x} ${y} ${x + 7} ${y} Z" fill="${accentSoft}" />
-          <text x="${x + 9}" y="${y + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
-          ${sub ? `<text x="${x + w - 9}" y="${y + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(sub)}</text>` : ''}
+          <text x="${x + 9}" y="${y + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
+          ${sub ? `<text x="${x + w - 9}" y="${y + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(sub)}</text>` : ''}
           <text x="${x + 9}" y="${y + 35}" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(title)}</text>
-          <text x="${x + 9}" y="${y + h - 7}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(tool)}</text>
+          <text x="${x + 9}" y="${y + h - 7}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(tool)}</text>
         </g>
       `;
     };
@@ -601,14 +601,14 @@
         <title>${esc(`BE-0${pkg.order || 7}: ${isEn ? pkg.stageEn : pkg.stageZh}`)}</title>
         <rect x="756" y="34" width="212" height="126" rx="8" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.5" />
         <path d="M 764 34 H 960 Q 968 34 968 42 V 56 H 756 V 42 Q 756 34 764 34 Z" fill="var(--accent-pass-soft, #E6F4EC)" />
-        <text x="766" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">BE-0${esc(pkg.order || 7)}</text>
-        <text x="958" y="49" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'PKG &amp; TAPE-OUT' : '封裝與下線'}</text>
+        <text x="766" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">BE-0${esc(pkg.order || 7)}</text>
+        <text x="958" y="49" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'PKG &amp; TAPE-OUT' : '封裝與下線'}</text>
         <text x="766" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'Pkg & 2.5D / 3D-IC' : '封裝與 2.5D / 3D-IC'}</text>
         <text x="766" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="var(--text-muted, #526071)">${isEn ? 'Heterogeneous Co-Design' : '異質整合協同設計與簽核'}</text>
         <line x1="766" y1="104" x2="958" y2="104" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-        <text x="766" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(pkgTool)}</text>
+        <text x="766" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(pkgTool)}</text>
         <rect x="766" y="131" width="192" height="19" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-        <text x="862" y="144" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.3dblox · .gds · .oasis · CTM</text>
+        <text x="862" y="144" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.3dblox · .gds · .oasis · CTM</text>
       </g>
     `;
 
@@ -625,7 +625,7 @@
           </defs>
           <rect x="0" y="0" width="980" height="176" rx="8" fill="transparent" />
           <text x="12" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
-          <text x="968" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
+          <text x="968" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
 
           ${pnrSvg}
           ${analogSvg}
@@ -633,19 +633,19 @@
           <path d="M 226 59 H 262 V 133 H 226" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.6" />
           <circle cx="262" cy="96" r="3" fill="var(--accent-primary, #0F4C81)" />
           <line x1="262" y1="96" x2="293" y2="96" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.8" marker-end="url(#tc-be-arrow-blue)" />
-          <text x="260" y="51" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.def / .gds</text>
-          <text x="260" y="148" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--accent-secondary, #9A4A1C)">.oa / .cdl</text>
+          <text x="260" y="51" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.def / .gds</text>
+          <text x="260" y="148" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--accent-secondary, #9A4A1C)">.oa / .cdl</text>
 
           <rect x="296" y="25" width="408" height="145" rx="8" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.2" stroke-dasharray="4 3" />
-          <text x="500" y="39" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${isEn ? '4-WAY CONVERGENT SIGNOFF CLUSTER' : '四維匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)'}</text>
+          <text x="500" y="39" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${isEn ? '4-WAY CONVERGENT SIGNOFF CLUSTER' : '四維匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)'}</text>
           ${staSvg}
           ${pexSvg}
           ${pvSvg}
           ${piemSvg}
 
           <line x1="704" y1="96" x2="752" y2="96" stroke="var(--accent-pass, #165B3E)" stroke-width="2" marker-end="url(#tc-be-arrow-green)" />
-          <text x="729" y="87" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">GDS/OAS</text>
-          <text x="729" y="111" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">CTM/CPM</text>
+          <text x="729" y="87" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">GDS/OAS</text>
+          <text x="729" y="111" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">CTM/CPM</text>
 
           ${pkgSvg}
         </svg>
@@ -752,7 +752,7 @@
 
     const colHeadersSvg = cols.map((c) => `
       <rect x="${c.x}" y="28" width="${c.w}" height="24" rx="4" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-      <text x="${c.x + c.w / 2}" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(c.label)}</text>
+      <text x="${c.x + c.w / 2}" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(c.label)}</text>
     `).join('');
 
     const rowsSvg = adv.slice(0, 6).map((ck, idx) => {
@@ -796,7 +796,7 @@
           <text x="18" y="${y + 17.5}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(rowLabel)}</text>
           ${cellsSvg}
           <rect x="782" y="${y + 2}" width="188" height="24" rx="12" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-opacity="0.3" stroke-width="1" />
-          <text x="876" y="${y + 17.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(toolLabel)}</text>
+          <text x="876" y="${y + 17.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(toolLabel)}</text>
         </g>
       `;
     }).join('');
@@ -815,10 +815,10 @@
           <text x="832" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${isEn ? 'Mandatory Gate' : '強制簽核門禁'}</text>
 
           <rect x="10" y="28" width="248" height="24" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="18" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目'}</text>
+          <text x="18" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目'}</text>
           ${colHeadersSvg}
           <rect x="782" y="28" width="188" height="24" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="876" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'PRIMARY TOOL' : '主要簽核工具'}</text>
+          <text x="876" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'PRIMARY TOOL' : '主要簽核工具'}</text>
 
           ${rowsSvg}
         </svg>
@@ -846,7 +846,7 @@
             `<button type="button" class="track-chip" data-tc-jump="${esc(cid)}">${esc(cid.toUpperCase())}</button>`
           ).join('');
           const artifacts = (st.keyArtifacts || []).map((a) => `<code>${esc(a)}</code>`).join(' ');
-          const srcs = (st.sources || []).slice(0, 3).map((s) =>
+          const srcs = (st.sources || []).map((s) =>
             `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`
           ).join(' · ');
 
@@ -923,7 +923,7 @@
             }
             return `<span class="badge badge-core${stateCls}">${esc(t)}</span>`;
           }).join(' ');
-          const srcs = (ck.sources || []).slice(0, 3).map((s) =>
+          const srcs = (ck.sources || []).map((s) =>
             `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`
           ).join(' · ');
 

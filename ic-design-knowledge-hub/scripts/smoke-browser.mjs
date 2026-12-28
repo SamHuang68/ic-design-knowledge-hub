@@ -1,6 +1,6 @@
 /**
  * @fileoverview Zero-dependency L2 headless browser smoke test for
- * IC Design Knowledge Hub v2.61.0.
+ * IC Design Knowledge Hub v2.62.0.
  *
  * Uses Node.js built-in http, fetch, and WebSocket against local Edge/Chrome
  * CDP (--headless=new --remote-debugging-port=0) to verify:
@@ -31,7 +31,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const HUB_ROOT = path.resolve(__dirname, '..');
 
-const OVERALL_TIMEOUT_MS = 45000;
+// A CI runner's first browser start is cold and can take well over 10 s
+const LAUNCH_TIMEOUT_MS = 45000;
+const OVERALL_TIMEOUT_MS = 100000;
 const CDP_CALL_TIMEOUT_MS = 10000;
 
 const MIME_TYPES = {
@@ -42,6 +44,8 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
 };
@@ -149,7 +153,7 @@ function launchBrowser(browserPath, userDataDir) {
         settled = true;
         reject(new Error(`Timed out waiting for DevTools URL. stderr:\n${stderrBuf}`));
       }
-    }, 12000);
+    }, LAUNCH_TIMEOUT_MS);
 
     child.stderr.on('data', (chunk) => {
       stderrBuf += chunk.toString('utf8');

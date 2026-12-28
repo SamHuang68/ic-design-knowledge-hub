@@ -41,6 +41,13 @@
       progressImportDone: '已匯入學習進度並更新畫面',
       progressImportInvalid: '匯入失敗：JSON 格式或欄位不合法，未變更現有進度',
       progressImportReadErr: '匯入失敗：無法讀取檔案',
+      progressImportBlocked: '匯入失敗：瀏覽器封鎖了網站儲存，無法保存進度',
+      progressImportAsk: '檔案有已讀 {r} 章、簽核 {s} 項、自檢 {q} 題。合併會保留目前進度，再補上檔案裡的紀錄（已取消的簽核勾選可能重新出現），主題與語言不變。',
+      progressImportMerge: '合併',
+      progressImportReplace: '完全取代',
+      progressImportReplaceConfirm: '確定覆蓋目前的 {r} 章、{s} 項、{q} 題？',
+      progressImportCancel: '取消',
+      progressImportMerged: '已合併學習進度：新增 {r} 章、{s} 項簽核、{q} 題自檢',
       continuePrefix: '繼續閱讀：',
       completedPrefix: '已完成 · 複習 ',
       dirEyebrow: 'SIX-PILLAR CHAPTER DIRECTORY',
@@ -82,6 +89,13 @@
       progressImportDone: 'Progress imported and view updated',
       progressImportInvalid: 'Import failed: invalid JSON format or fields; existing progress kept',
       progressImportReadErr: 'Import failed: could not read file',
+      progressImportBlocked: 'Import failed: the browser blocks storage for this site, so progress cannot be saved',
+      progressImportAsk: 'The file has {r} read chapters, {s} signoff items and {q} quiz answers. Merging keeps your current progress and adds what the file has (signoff items you unticked may come back); theme and language stay as they are.',
+      progressImportMerge: 'Merge',
+      progressImportReplace: 'Replace all',
+      progressImportReplaceConfirm: 'Overwrite your {r} chapters, {s} items, {q} answers?',
+      progressImportCancel: 'Cancel',
+      progressImportMerged: 'Progress merged: {r} chapters, {s} signoff items and {q} quiz answers added',
       continuePrefix: 'Continue: ',
       completedPrefix: 'Completed · Review ',
       dirEyebrow: 'SIX-PILLAR CHAPTER DIRECTORY',
@@ -413,17 +427,33 @@
   /**
    * Writes validated progress data back to localStorage and notifies the app to re-render.
    * @param {!Object} data Validated progress payload.
+   * @param {string} doneMessage Notice to show once the data is saved.
+   * @param {?HTMLElement} container Home view container.
+   * @return {boolean} False if the browser refused to store the data; nothing is changed then.
    */
-  function applyImportedProgress(data) {
+  function applyImportedProgress(data, doneMessage, container) {
+    const entries = {
+      [STORAGE_KEYS.readChapters]: JSON.stringify(data.readChapters),
+      [STORAGE_KEYS.signoffChecked]: JSON.stringify(data.signoffChecked),
+      [STORAGE_KEYS.quizAnswers]: JSON.stringify(data.quizAnswers),
+      [STORAGE_KEYS.theme]: data.theme,
+      [STORAGE_KEYS.lang]: data.lang,
+    };
+    const before = {};
     try {
-      global.localStorage.setItem(STORAGE_KEYS.readChapters, JSON.stringify(data.readChapters));
-      global.localStorage.setItem(STORAGE_KEYS.signoffChecked, JSON.stringify(data.signoffChecked));
-      global.localStorage.setItem(STORAGE_KEYS.quizAnswers, JSON.stringify(data.quizAnswers));
-      global.localStorage.setItem(STORAGE_KEYS.theme, data.theme);
-      global.localStorage.setItem(STORAGE_KEYS.lang, data.lang);
+      Object.keys(entries).forEach((key) => { before[key] = global.localStorage.getItem(key); });
+      Object.keys(entries).forEach((key) => global.localStorage.setItem(key, entries[key]));
     } catch (e) {
-      return;
+      // Storage may fill up half way: put back what was there
+      Object.keys(before).forEach((key) => {
+        try {
+          if (before[key] === null) global.localStorage.removeItem(key);
+          else global.localStorage.setItem(key, before[key]);
+        } catch (err) {}
+      });
+      return false;
     }
+    showIoNotice(container, doneMessage, false); // Before the page is drawn again below
 
     if (typeof document !== 'undefined') {
       const themeBtn = document.querySelector(`[data-theme-btn="${data.theme}"]`);
@@ -446,6 +476,93 @@
         langBtn.click();
       }
     }
+    return true;
+  }
+
+  /**
+   * Fills {r}, {s} and {q} with numbers of read chapters, signoff items and quiz answers.
+   * @param {string} text Localized template.
+   * @param {number} r Read chapters.
+   * @param {number} s Signoff items.
+   * @param {number} q Quiz answers.
+   * @return {string} Finished text.
+   */
+  function fillCounts(text, r, s, q) {
+    return text.replace('{r}', String(r)).replace('{s}', String(s)).replace('{q}', String(q));
+  }
+
+  /**
+   * Adds imported records to the current ones. Current quiz answers, theme and language win.
+   * @param {!Object} current Current progress snapshot.
+   * @param {!Object} incoming Validated progress payload.
+   * @return {!Object} Merged progress.
+   */
+  function mergeProgress(current, incoming) {
+    return {
+      readChapters: Array.from(new Set(current.readChapters.concat(incoming.readChapters))),
+      signoffChecked: Array.from(new Set(current.signoffChecked.concat(incoming.signoffChecked))),
+      quizAnswers: Object.assign({}, incoming.quizAnswers, current.quizAnswers),
+      theme: current.theme,
+      lang: current.lang,
+    };
+  }
+
+  /**
+   * Lets the reader merge a valid file into the current progress or replace it.
+   * With no current progress there is nothing to lose, so the file is applied directly.
+   * @param {!HTMLElement} container Home view container.
+   * @param {!Object<string, string>} copy Localized UI strings.
+   * @param {!Object} incoming Validated progress payload.
+   */
+  function offerImport(container, copy, incoming) {
+    const count = (data) => [data.readChapters.length, data.signoffChecked.length, Object.keys(data.quizAnswers).length];
+    // Read when needed: the page stays usable while the choice is open, so progress can change
+    const current = () => buildProgressExportPayload();
+    const run = (data, message) => {
+      if (!applyImportedProgress(data, message, container)) {
+        showIoNotice(container, copy.progressImportBlocked, true);
+      }
+    };
+    const replaceAll = () => run(incoming, COPY[incoming.lang === 'en' ? 'en' : 'zh'].progressImportDone);
+    if (count(current()).every((n) => n === 0)) {
+      replaceAll();
+      return;
+    }
+
+    const box = container.querySelector('#progress-import-choice');
+    box.innerHTML = `
+      <p>${esc(fillCounts(copy.progressImportAsk, ...count(incoming)))}</p>
+      <button type="button" class="btn-primary" data-import-act="merge">${esc(copy.progressImportMerge)}</button>
+      <button type="button" class="btn-outline" data-import-act="replace">${esc(copy.progressImportReplace)}</button>
+      <button type="button" class="btn-outline" data-import-act="cancel">${esc(copy.progressImportCancel)}</button>
+    `;
+    box.hidden = false;
+    const close = () => {
+      box.hidden = true;
+      box.innerHTML = '';
+      const importBtn = document.getElementById('progress-import-btn');
+      if (importBtn) importBtn.focus({ preventScroll: true });
+    };
+    const act = (name) => box.querySelector(`[data-import-act="${name}"]`);
+    act('merge').addEventListener('click', () => {
+      const now = current();
+      const have = count(now);
+      const merged = mergeProgress(now, incoming);
+      const total = count(merged);
+      close();
+      run(merged, fillCounts(copy.progressImportMerged, ...total.map((n, i) => n - have[i])));
+    });
+    global.IcConfirmButton.bind(act('replace'), {
+      needsConfirm: () => true,
+      question: () => fillCounts(copy.progressImportReplaceConfirm, ...count(current())),
+      onConfirm: () => {
+        close();
+        replaceAll();
+      },
+    });
+    act('cancel').addEventListener('click', close);
+    act('merge').focus({ preventScroll: true });
+    box.scrollIntoView({ block: 'nearest' });
   }
 
   /**
@@ -491,6 +608,16 @@
   }
 
   /**
+   * Smaller WebP versions of a picture; the JPEG stays as the fallback.
+   * @param {string} jpgPath Path of the JPEG file.
+   * @return {string} <source> markup.
+   */
+  function webpSource(jpgPath) {
+    const base = esc(jpgPath.replace(/\.jpg$/, ''));
+    return `<source type="image/webp" srcset="${base}-880.webp 880w, ${base}-1344.webp 1344w" sizes="(max-width: 1024px) 92vw, 480px">`;
+  }
+
+  /**
    * Renders Band 1: Editorial Silicon Hero.
    * @param {!Object<string, string>} copy Localized UI strings.
    * @param {!Object} counts Dataset counts ({chapters, toolchain, glossary}).
@@ -525,14 +652,19 @@
 
         <div class="home-hero-art">
           <figure class="home-hero-figure">
-            <img
-              src="./assets/img/hero-silicon-wafer.jpg"
-              alt="${esc(copy.heroImageAlt)}"
-              class="home-hero-img"
-              width="640"
-              height="360"
-              decoding="async"
-            >
+            <picture>
+              <!-- Phones hide this picture, so give them an empty one instead of a download -->
+              <source media="(max-width: 640px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+              ${webpSource('./assets/img/hero-silicon-wafer.jpg')}
+              <img
+                src="./assets/img/hero-silicon-wafer.jpg"
+                alt="${esc(copy.heroImageAlt)}"
+                class="home-hero-img"
+                width="640"
+                height="360"
+                decoding="async"
+              >
+            </picture>
           </figure>
         </div>
       </section>
@@ -601,6 +733,7 @@
               <button type="button" class="atlas-pill" id="progress-import-btn">${esc(copy.progressImport)}</button>
               <input type="file" id="progress-import-input" accept="application/json,.json" hidden>
             </div>
+            <div id="progress-import-choice" class="progress-import-choice" role="group" aria-label="${esc(copy.progressImport)}" hidden></div>
             <span id="progress-io-status" class="progress-io-status${lastIoNotice && lastIoNotice.isError ? ' is-error' : ''}" role="status" aria-live="polite"${lastIoNotice ? '' : ' hidden'}>${lastIoNotice ? esc(lastIoNotice.text) : ''}</span>
           </div>
         </div>
@@ -795,7 +928,10 @@
               <div class="domain-links-row">${linksHtml}</div>
             </div>
             <figure class="domain-visual-media">
-              <img src="${esc(d.img)}" alt="${esc(d.alt)}" class="domain-visual-img" width="640" height="360" loading="lazy" decoding="async">
+              <picture>
+                ${webpSource(d.img)}
+                <img src="${esc(d.img)}" alt="${esc(d.alt)}" class="domain-visual-img" width="640" height="360" loading="lazy" decoding="async">
+              </picture>
             </figure>
           </div>
           <div class="domain-pillars-grid cols-${d.cols}">
@@ -1078,9 +1214,7 @@
           showIoNotice(container, copy.progressImportInvalid, true);
           return;
         }
-        const targetCopy = COPY[result.data.lang === 'en' ? 'en' : 'zh'];
-        showIoNotice(container, targetCopy.progressImportDone, false);
-        applyImportedProgress(result.data);
+        offerImport(container, copy, result.data);
       });
     }
 

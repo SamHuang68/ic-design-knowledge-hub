@@ -549,7 +549,7 @@
           "name": "Die-to-Die Shoreline Bandwidth Density and Interconnect Energy Efficiency",
           "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
           "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit); P_link is link power (mW); BW_total is link bandwidth (Gbps, equal to N_lanes * DataRate); both must cover the same directions (both unidirectional or both bidirectional).",
-          "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 1.0 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional shoreline bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s/mm. If one direction (transmitter plus receiver) consumes P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit (power and bandwidth must cover the same directions; if 512 mW were the bidirectional total, dividing by 2,048 Gbps would give 0.25 pJ/bit)—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
+          "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 0.3888 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s, so shoreline density is 128 / 0.3888 ≈ 329 GB/s/mm in one direction and about 658 GB/s/mm counting both; UCIe specification tables count both directions, so compare against the latter. If one direction (transmitter plus receiver) consumes P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit (power and bandwidth must cover the same directions; if 512 mW were the bidirectional total, dividing by 2,048 Gbps would give 0.25 pJ/bit)—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
         }
       ],
       "flowSteps": [
@@ -577,14 +577,14 @@
       "tradeoffs": [
         {
           "option": "Organic Substrate Flip-Chip / MCM (2D)",
-          "performance": "Lower interconnect density (e.g. UCIe Standard Package: ~28-224 GB/s/mm at 4-32 GT/s), longer traces with higher latency and energy",
+          "performance": "Lower interconnect density (e.g. UCIe Standard Package: ~28-224 GB/s/mm at 4-32 GT/s, both directions combined), longer traces with higher latency and energy",
           "power": "Moderate to high (requires stronger drivers and equalization)",
           "area": "Flexible substrate area without silicon interposer reticle constraints",
           "bestUseCase": "Consumer multi-chip modules and cost-sensitive server CPU chiplet interconnects"
         },
         {
           "option": "2.5D Silicon Interposer / Local Silicon Bridge (CoWoS-S / CoWoS-L / EMIB)",
-          "performance": "Very high planar bandwidth density (hundreds of GB/s/mm to TB/s class), ideal for short parallel buses and HBM",
+          "performance": "Very high planar bandwidth density (hundreds of GB/s/mm to TB/s class; UCIe Advanced Package alone spans ~165-1317 GB/s/mm at 4-32 GT/s, both directions combined), ideal for short parallel buses and HBM",
           "power": "Low (short, low-capacitance interconnects at ~0.25-0.5 pJ/bit)",
           "area": "Constrained by interposer reticle multiples and large-package warpage; high manufacturing cost",
           "bestUseCase": "Data-center AI training/inference GPUs, high-end network switches, and HPC processors"

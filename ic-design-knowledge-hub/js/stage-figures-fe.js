@@ -30,7 +30,7 @@
   const FONT_SANS = 'system-ui, -apple-system, Segoe UI, sans-serif';
 
   /** @const {string} Monospace font stack for code, signals, and metrics. */
-  const FONT_MONO = 'Consolas, Monaco, monospace';
+  const FONT_MONO = 'Consolas, Monaco, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace';
 
   /**
    * Escapes XML special characters for safe SVG text and attribute output.
