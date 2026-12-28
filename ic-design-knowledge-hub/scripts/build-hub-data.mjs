@@ -157,7 +157,7 @@ function main() {
 
   const unified = {
     schemaVersion: 3,
-    version: '2.66.0',
+    version: '2.67.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
@@ -187,7 +187,7 @@ function main() {
     console.error('BUILD ISSUES:\n' + issues.map((x) => `  - ${x}`).join('\n'));
     process.exit(2);
   }
-  console.log(`BUILD OK v2.66.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
+  console.log(`BUILD OK v2.67.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
 }
 
 main();

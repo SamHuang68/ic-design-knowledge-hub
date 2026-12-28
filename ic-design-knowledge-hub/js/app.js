@@ -24,6 +24,8 @@
       unknown_address: '找不到這個頁面，已帶你回首頁。原本的網址：#',
       theme_light: '亮色',
       theme_amber: '黃光',
+      theme_to_light: '切換為亮色主題',
+      theme_to_amber: '切換為黃光主題',
       sidebar_title: '6 大支柱 · 24 章目錄',
       tc_title: 'EDA 工具鏈矩陣：Front-End、Back-End 與先進製程門禁',
       fig_title: 'IC 設計十階段範例圖解（看圖秒懂每個 Stage 在做什麼）',
@@ -43,7 +45,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 94 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.66.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.67.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -102,6 +104,8 @@
       unknown_address: 'Page not found, so this is the home page. The address was: #',
       theme_light: 'Light',
       theme_amber: 'Amber',
+      theme_to_light: 'Switch to Light theme',
+      theme_to_amber: 'Switch to Amber theme',
       sidebar_title: '6 Pillars · 24 Chapters',
       tc_title: 'EDA Tool Chain Matrix: Front-End, Back-End & Advanced-Node Gates',
       fig_title: '10-Stage Visual Example Figures (What Each Stage Actually Does)',
@@ -121,7 +125,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 94 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.66.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.67.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -355,6 +359,16 @@
       document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-theme-btn') === theme ? 'true' : 'false');
       });
+      labelThemeSwap();
+    }
+
+    /** Names the phone theme button after the theme it switches to. */
+    function labelThemeSwap() {
+      const btn = document.getElementById('theme-swap-btn');
+      if (!btn) return;
+      const label = UI_I18N[lang][theme === 'light' ? 'theme_to_amber' : 'theme_to_light'];
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
     }
 
     function applyStaticI18n() {
@@ -374,6 +388,7 @@
       document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
       });
+      labelThemeSwap();
       const gs = document.getElementById('glossary-search');
       if (gs) gs.placeholder = dict.glossary_search_ph;
       sidebarProgress.textContent = `${readSet.size} / ${chapters.length}`;
@@ -1788,6 +1803,13 @@
         applyTheme();
       });
     });
+
+    const themeSwapBtn = document.getElementById('theme-swap-btn');
+    if (themeSwapBtn) {
+      themeSwapBtn.addEventListener('click', () => {
+        document.querySelector(`[data-theme-btn="${theme === 'light' ? 'litho-amber' : 'light'}"]`).click();
+      });
+    }
 
     document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {

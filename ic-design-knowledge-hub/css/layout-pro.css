@@ -37,7 +37,7 @@
   overflow: hidden;
 }
 
-/* Sidebar rows: single-line, number column + ellipsis title */
+/* Sidebar rows: number column + title that wraps in full */
 .side-pillar-group {
   gap: 1px;
 }
@@ -54,10 +54,10 @@
 
 .side-ch-link {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: baseline;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 6px 8px;
   font-size: 13.5px;
   line-height: 1.4;
 }
@@ -79,15 +79,13 @@
 
 .side-ch-text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* Read chapters carry a dot, so the state does not rely on the number color alone */
 .side-ch-link.is-read {
   position: relative; /* Contains the .sr-only status text */
-  grid-template-columns: 26px minmax(0, 1fr) 7px;
+  grid-template-columns: 18px minmax(0, 1fr) 7px;
 }
 
 .side-ch-link.is-read::after {
@@ -1163,10 +1161,6 @@
 
   .brand-mark {
     display: none;
-  }
-
-  .brand-name {
-    max-width: 120px;
   }
 
   .header-controls {
