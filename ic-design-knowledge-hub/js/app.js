@@ -21,6 +21,7 @@
       nav_calculators: '工程計算器',
       nav_glossary: '術語與自檢',
       search_btn: '搜尋',
+      unknown_address: '找不到這個頁面，已帶你回首頁。原本的網址：#',
       theme_light: '亮色',
       theme_amber: '黃光',
       sidebar_title: '6 大支柱 · 24 章目錄',
@@ -42,8 +43,8 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.61.0 · 積體電路設計工程知識中心',
-      footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
+      footer_left: 'IC Design Knowledge Hub v2.62.0 · 積體電路設計工程知識中心',
+      footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
       sec_diagram: '工程架構圖解',
@@ -93,6 +94,7 @@
       nav_calculators: 'Calculators',
       nav_glossary: 'Glossary & Quiz',
       search_btn: 'Search',
+      unknown_address: 'Page not found, so this is the home page. The address was: #',
       theme_light: 'Light',
       theme_amber: 'Amber',
       sidebar_title: '6 Pillars · 24 Chapters',
@@ -114,8 +116,8 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.61.0 · Silicon Engineering Knowledge Platform',
-      footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
+      footer_left: 'IC Design Knowledge Hub v2.62.0 · Silicon Engineering Knowledge Platform',
+      footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
       sec_diagram: 'Engineering Schematic',
@@ -498,7 +500,7 @@
 
     /**
      * Marks a chapter as read once its closing references stay on screen for a moment.
-     * The delay ignores the smooth scroll back to the top that follows a pager click.
+     * The delay ignores endings that only flash by, such as during a fast scroll.
      */
     function trackChapterRead(chId) {
       if (readSet.has(chId)) return;
@@ -549,17 +551,7 @@
         return lines.map((line) => line.trim()).filter(Boolean);
       };
 
-      const CH_CALC_DEEPLINK_MAP = {
-        ch01: { tab: 'yield', params: { waferMm: 300, dieAreaMm2: 100, d0: 0.25 } },
-        ch08: { tab: 'power', params: { alpha: 0.25, capNf: 2.0, vdd: 0.8, freqGhz: 1.5, ileakMa: 150 } },
-        ch14: { tab: 'sta', params: { tClk: 1.0, tCq: 0.065, tComb: 0.56, tSetup: 0.04, tHold: 0.015, tSkew: -0.02, tUncert: 0.05 } },
-        ch15: { tab: 'rc', params: { rPerMm: 2000, cPerMm: 200, lengthMm: 1.0, segments: 2 } },
-        ch16: { tab: 'rc', params: { rPerMm: 800, cPerMm: 250, lengthMm: 3.0, segments: 2 } },
-        ch17: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 } },
-        ch19: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 } },
-        ch21: { tab: 'yield', params: { waferMm: 300, dieAreaMm2: 800, d0: 0.15 } },
-      };
-      const calcDeeplinkCfg = CH_CALC_DEEPLINK_MAP[rawCh.id] || null;
+      const calcDeeplinkCfg = global.IcCalculators ? global.IcCalculators.getChapterExample(rawCh.id) : null;
       let calcDeeplinkHtml = '';
       if (calcDeeplinkCfg) {
         const dlParams = new URLSearchParams();
@@ -1222,6 +1214,52 @@
       global.history.replaceState(global.history.state, '', `#${route}${qs}`);
     }
 
+    /** Keeps the shown calculator and its inputs in the address, so reload, Back and sharing agree. */
+    function syncCalculatorHash(tab, params) {
+      if (!global.history || typeof global.history.replaceState !== 'function' || currentRoute !== 'calculators') return;
+      const query = new URLSearchParams({ tab });
+      Object.entries(params || {}).forEach(([key, val]) => query.set(key, String(val)));
+      global.history.replaceState(global.history.state, '', `#calculators?${query.toString()}`);
+    }
+
+    /**
+     * Repairs small slips in a typed or pasted address: upper case, an encoded query, extra
+     * slashes, trailing punctuation and one-digit chapter numbers.
+     * @param {string} hashBody Address part after "#".
+     * @return {{route: string, query: string}} Route name and raw query string.
+     */
+    function parseHash(hashBody) {
+      let body = hashBody;
+      if (/^[^?]*%3F/i.test(body)) {
+        try { body = decodeURIComponent(body); } catch (e) {}
+      }
+      const qIdx = body.indexOf('?');
+      let route = qIdx >= 0 ? body.slice(0, qIdx) : body;
+      try { route = decodeURIComponent(route); } catch (e) {}
+      route = route.trim().toLowerCase()
+        .replace(/^[/!]+/, '')
+        .replace(/[/.,;:!?)\]}'"，。、；：！？）」』]+$/, '')
+        .replace(/^ch([1-9])$/, 'ch0$1');
+      return { route: route || 'home', query: qIdx >= 0 ? body.slice(qIdx + 1) : '' };
+    }
+
+    /** Tells the reader that the address led nowhere and offers the search. */
+    function showUnknownAddress(address) {
+      const banner = document.getElementById('hub-error-banner');
+      if (!banner) return;
+      const dict = UI_I18N[lang];
+      banner.textContent = `${dict.unknown_address}${address.slice(0, 60)} `;
+      if (global.IcSearchPalette) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-outline error-banner-action';
+        btn.textContent = dict.search_btn;
+        btn.addEventListener('click', () => global.IcSearchPalette.open());
+        banner.appendChild(btn);
+      }
+      banner.hidden = false;
+    }
+
     const SCROLL_STORE_KEY = 'ic_hub_scroll_positions';
     const SCROLL_STORE_MAX = 80;
     let scrollPositions = new Map(); // History entry key -> scrollY
@@ -1362,9 +1400,9 @@
 
     function renderRoute() {
       const hashBody = (global.location.hash || '#home').replace(/^#/, '');
-      const qIdx = hashBody.indexOf('?');
-      const rawHash = qIdx >= 0 ? hashBody.slice(0, qIdx) : hashBody;
-      const hashParams = new URLSearchParams(qIdx >= 0 ? hashBody.slice(qIdx + 1) : '');
+      const parsedHash = parseHash(hashBody);
+      const rawHash = parsedHash.route;
+      const hashParams = new URLSearchParams(parsedHash.query);
 
       // Defense-in-depth: never let skip-link anchor #app-main hijack active route
       if (rawHash === 'app-main' && hasRenderedOnce) {
@@ -1378,6 +1416,15 @@
       // Back / Forward, or a search opened on top of the diagram inspector, can change the page
       // under an open dialog; close it so it does not cover the new page
       document.querySelectorAll('dialog[open]').forEach((dlg) => dlg.close());
+
+      const isKnownRoute = rawHash === 'app-main' || /^(?:home|figures|toolchain|calculators|glossary|ch(?:0[1-9]|1\d|2[0-4]))$/.test(rawHash);
+      const cleanHash = isKnownRoute ? `${rawHash}${parsedHash.query ? `?${parsedHash.query}` : ''}` : 'home';
+      const errorBanner = document.getElementById('hub-error-banner');
+      if (errorBanner) errorBanner.hidden = true;
+      if (!isKnownRoute) showUnknownAddress(hashBody);
+      if (global.location.hash && cleanHash !== hashBody) {
+        try { global.history.replaceState(global.history.state, '', `#${cleanHash}`); } catch (e) {}
+      }
 
       const revisitScrollY = enterHistoryEntry();
       // Language switches, Back / Forward and reloads keep the reader's place, so the URL's
@@ -1540,7 +1587,7 @@
           document.getElementById('calc-panel'),
           lang,
           (chId) => navigate(chId),
-          (nextTab) => replaceHashQuery('calculators', 'tab', nextTab)
+          syncCalculatorHash
         );
       } else if (viewKey === 'glossary') {
         const qParam = hashParams.get('q');
@@ -1569,7 +1616,8 @@
             global.scrollTo({ top: revisitScrollY, behavior: 'instant' });
             updateReadingProgress();
           } else {
-            global.scrollTo({ top: 0, behavior: 'auto' });
+            // 'auto' would follow the smooth scrolling set in CSS and slide through the whole new page
+            global.scrollTo({ top: 0, behavior: 'instant' });
           }
           if (hasRenderedOnce && appMain && typeof appMain.focus === 'function') {
             appMain.focus({ preventScroll: true });

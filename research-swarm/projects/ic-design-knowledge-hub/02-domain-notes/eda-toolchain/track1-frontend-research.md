@@ -112,7 +112,7 @@ DFT 是數位前端中單一供應商市佔優勢最為顯著的領域。[Siemen
 - **Golden Standard**：Synopsys Design Compiler NXT / Fusion Compiler；Cadence Genus Synthesis Solution
 
 ### 產業格局與主導地位分析
-邏輯合成將可合成 RTL（SystemVerilog/Verilog）依據標準元件庫（`.lib` / `.db`）與時序約束（`.sdc`）轉譯並最佳化為閘級網表（Gate-Level Netlist），是串接前端設計與後端實體實作的關鍵樞紐。自 1980 年代末以來，[Synopsys Design Compiler](https://www.synopsys.com/implementation-and-signoff/rtl-synthesis/design-compiler.html)（現行 DC NXT）長期主導邏輯合成市場，其指令語法、SDC 時序約束模型與拓撲感知（Topographical）技術已深刻塑形整個半導體產業的標準流程；在先進製程（5nm 以下）中，Synopsys 進一步推動 [Fusion Compiler](https://www.synopsys.com/implementation-and-signoff/rtl-to-gdsii-solution/fusion-compiler.html) 統一 RTL-to-GDSII 資料模型，將物理合成與實體繞線引擎融合以提升 PPA 收斂效率。[Cadence Genus Synthesis Solution](https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html) 憑藉大規模平行架構、物理感知最佳化與 Stylus Common UI，成為一線設計公司（特別是採用 Cadence Innovus 後端流程者）的主要競爭主力。Siemens EDA 則提供 [Oasys-RTL](https://www.sw.siemens.com/en-US/ic-design/oasys-rtl/)，採 PlaceFirst 實體感知策略主攻超大容量區塊的早期佈局與合成探索。開源生態以 [Yosys](https://github.com/YosysHQ/yosys)（Yosys Open Synthesis Suite）為絕對核心，與 OpenROAD 及 SkyWater 130nm / IHP 130nm 開源 PDK 結合，廣泛應用於學術研究、RISC-V 開源流片與 FPGA 工具鏈。
+邏輯合成將可合成 RTL（SystemVerilog/Verilog）依據標準元件庫（`.lib` / `.db`）與時序約束（`.sdc`）轉譯並最佳化為閘級網表（Gate-Level Netlist），是串接前端設計與後端實體實作的關鍵樞紐。自 1980 年代末以來，[Synopsys Design Compiler](https://www.synopsys.com/implementation-and-signoff/rtl-synthesis-test/design-compiler-nxt.html)（現行 DC NXT）長期主導邏輯合成市場，其指令語法、SDC 時序約束模型與拓撲感知（Topographical）技術已深刻塑形整個半導體產業的標準流程；在先進製程（5nm 以下）中，Synopsys 進一步推動 [Fusion Compiler](https://www.synopsys.com/implementation-and-signoff/physical-implementation/fusion-compiler.html) 統一 RTL-to-GDSII 資料模型，將物理合成與實體繞線引擎融合以提升 PPA 收斂效率。[Cadence Genus Synthesis Solution](https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html) 憑藉大規模平行架構、物理感知最佳化與 Stylus Common UI，成為一線設計公司（特別是採用 Cadence Innovus 後端流程者）的主要競爭主力。Siemens EDA 則提供 [Oasys-RTL](https://resources.sw.siemens.com/en-US/fact-sheet-oasys-rtl/)，採 PlaceFirst 實體感知策略主攻超大容量區塊的早期佈局與合成探索。開源生態以 [Yosys](https://github.com/YosysHQ/yosys)（Yosys Open Synthesis Suite）為絕對核心，與 OpenROAD 及 SkyWater 130nm / IHP 130nm 開源 PDK 結合，廣泛應用於學術研究、RISC-V 開源流片與 FPGA 工具鏈。
 
 ### 主要交付產物
 `.v`（Gate-Level Netlist）、`.sdc`（更新後時序約束）、`.ddc` / `.db`、`.svf`（LEC 指導檔）、`.def`（物理合成 Floorplan 資訊）、PPA（Timing / Area / Power）合成報告。
@@ -147,8 +147,8 @@ DFT 是數位前端中單一供應商市佔優勢最為顯著的領域。[Siemen
 24. Siemens EDA, *Tessent RTL Pro Announcement*: https://news.siemens.com/en-us/tessent-rtl-pro/
 25. Synopsys, *TestMAX Test Automation Solutions*: https://www.synopsys.com/implementation-and-signoff/test-automation.html
 26. Cadence, *Modus DFT Software Solution*: https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/test-automation/modus-dft-software.html
-27. Synopsys, *Design Compiler RTL Synthesis*: https://www.synopsys.com/implementation-and-signoff/rtl-synthesis/design-compiler.html
-28. Synopsys, *Fusion Compiler RTL-to-GDSII Solution*: https://www.synopsys.com/implementation-and-signoff/rtl-to-gdsii-solution/fusion-compiler.html
+27. Synopsys, *Design Compiler RTL Synthesis*: https://www.synopsys.com/implementation-and-signoff/rtl-synthesis-test/design-compiler-nxt.html
+28. Synopsys, *Fusion Compiler RTL-to-GDSII Solution*: https://www.synopsys.com/implementation-and-signoff/physical-implementation/fusion-compiler.html
 29. Cadence, *Genus Synthesis Solution*: https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html
-30. Siemens EDA, *Oasys-RTL Physical RTL Synthesis*: https://www.sw.siemens.com/en-US/ic-design/oasys-rtl/
+30. Siemens EDA, *Oasys-RTL Physical RTL Synthesis*: https://resources.sw.siemens.com/en-US/fact-sheet-oasys-rtl/
 31. YosysHQ, *Yosys Open Synthesis Suite (GitHub)*: https://github.com/YosysHQ/yosys

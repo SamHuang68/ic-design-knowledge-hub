@@ -252,13 +252,13 @@
       "marketDominanceZh": "TSMC 3DFabric/3Dblox 異質整合由 Synopsys 3DIC Compiler（含 Ansys 多物理場）與 Cadence Integrity 3D-IC/Allegro X 主導，跨晶粒實體簽核則仰賴 Calibre 3DSTACK。",
       "marketDominanceEn": "2.5D/3D-IC heterogeneous integration (TSMC CoWoS, InFO, SoIC) spans dies, interposers, and package substrates under TSMC 3Dblox. System planning and co-design are led by Synopsys 3DIC Compiler (with Ansys multiphysics) and Cadence Integrity 3D-IC/Allegro X, while cross-die DRC/LVS signoff relies on Siemens Calibre 3DSTACK.",
       "vendors": {
-        "synopsys": "3DIC Compiler (multi-die exploration/implementation) + Ansys RedHawk-SC Electrothermal / HFSS",
+        "synopsys": "3DIC Compiler (multi-die exploration/implementation) + RedHawk-SC Electrothermal / Ansys HFSS (via the July 2025 Ansys acquisition)",
         "cadence": "Integrity 3D-IC, Allegro X (IC package and PCB), Sigrity X (SI/PI), Clarity 3D, Celsius Thermal",
         "siemens": "Xpedition Package Designer / Enterprise, Calibre 3DSTACK (cross-die DRC/LVS), HyperLynx",
         "otherOpen": "Keysight ADS / PathWave SIPro & PIPro (high-speed interconnects); Open-Source: KiCad (PCB)"
       },
       "vendorsZh": {
-        "synopsys": "3DIC Compiler（多晶粒探索與實作）+ Ansys RedHawk-SC Electrothermal / HFSS",
+        "synopsys": "3DIC Compiler（多晶粒探索與實作）+ RedHawk-SC Electrothermal / Ansys HFSS（2025 年 7 月併購 Ansys 後納入）",
         "cadence": "Integrity 3D-IC、Allegro X（IC 封裝與 PCB）、Sigrity X (SI/PI)、Clarity 3D、Celsius Thermal",
         "siemens": "Xpedition Package Designer / Enterprise、Calibre 3DSTACK（跨晶粒 DRC/LVS）、HyperLynx",
         "otherOpen": "Keysight ADS / PathWave SIPro & PIPro（高速互連）；開源：KiCad (PCB)"

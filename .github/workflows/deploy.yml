@@ -30,6 +30,9 @@ jobs:
           done
           node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs
 
+      - name: Browser Smoke Test
+        run: node ic-design-knowledge-hub/scripts/smoke-browser.mjs
+
       - name: Upload Pages Artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

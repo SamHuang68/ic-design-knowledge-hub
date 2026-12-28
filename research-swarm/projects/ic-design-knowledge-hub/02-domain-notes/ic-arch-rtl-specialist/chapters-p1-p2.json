@@ -562,7 +562,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "軟硬體協同設計與 RISC-V IP 重用架構",
-        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，最後以 FPGA 原型與實體晶片驗證，並將效能剖析結果回饋至軟硬體切分。",
+        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，投片後再以實體晶片點亮與開機驗證，並將效能剖析結果回饋至軟硬體切分。",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -1133,7 +1133,7 @@
           "title": "斷電／復電序列順序錯置導致 X 態外洩與短路電流",
           "symptom": "可斷電區塊進入休眠瞬間，相鄰 Always-On 區塊發生隨機誤動作或晶片待機電流異常飆高。",
           "rootCause": "PMU 在切斷電源開關前未先關閉時脈並啟動 Isolation 鉗位，導致斷電區塊浮接（Floating）之未知電壓傳入 Always-On 邏輯閘，同時導通 PMOS 與 NMOS 形成大額穿通電流（Crowbar Current）並注入 X 態。",
-          "prevention": "嚴格遵守標準斷電順序（1. 匯流排靜默 → 2. 關閉時脈 → 3. 啟動 Isolation → 4. 觸發 Retention Save → 5. 關閉 Power Switch）與完全對稱之反向復電順序，並以 Power-Aware Simulation 搭配斷電 X 態腐化檢查全面驗證。"
+          "prevention": "嚴格遵守標準斷電順序（1. 匯流排靜默 → 2. 關閉時脈 → 3. 啟動 Isolation → 4. 觸發 Retention Save → 5. 啟動重置 → 6. 關閉 Power Switch）；復電順序另外列出，不是單純倒過來做（1. 保持重置與 Isolation 有效 → 2. 分段開啟 Power Switch → 3. 等待 power-good／ack 確認電源穩定 → 4. 重置非 Retention 正反器並還原（Restore）Retention 狀態，兩者先後依 Retention Cell 規格 → 5. 解除 Isolation → 6. 開啟時脈 → 7. 恢復匯流排），並以 Power-Aware Simulation 搭配斷電 X 態腐化檢查全面驗證。"
         },
         {
           "title": "電源開關同時開啟引發突波電流（Inrush Current）擊潰鄰近域",

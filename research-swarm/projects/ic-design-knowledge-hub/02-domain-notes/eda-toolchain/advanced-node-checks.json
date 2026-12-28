@@ -78,8 +78,8 @@
       "advancedRequirementZh": "7nm 以下低壓高電流使瞬態壓降直接劣化延遲，須將動態壓降場回灌 STA 逐胞元重算延遲（IR-Aware STA），並檢查 Fin／接點級電遷移（EM）。導入 TSMC A16 或 Intel 18A 背面供電（BSPDN）後，更須驗證背面金屬與垂直貫孔的 3D 電流密度與焦耳熱。",
       "advancedRequirementEn": "At 7nm and below, low supply voltages and high current densities make timing highly sensitive to transient droops, mandating dynamic IR-aware STA for per-instance delay recalculation plus fin- and contact-level EM signoff. With TSMC A16 Super Power Rail and Intel 18A PowerVia BSPDN, 3D electro-thermal and current-density verification across backside rails and vertical backside contacts becomes mandatory.",
       "mandatoryTools": [
-        "Ansys RedHawk-SC",
-        "Ansys Totem",
+        "Synopsys (Ansys) RedHawk-SC",
+        "Synopsys (Ansys) Totem",
         "Cadence Voltus IC Power Integrity Solution",
         "Synopsys PrimeTime / Cadence Tempus (IR-Aware STA)"
       ],
@@ -115,7 +115,7 @@
       "advancedRequirementEn": "In 16nm through 2nm FinFET and GAA nodes, ultra-thin gate oxides and dense multi-power-domain topologies expose failure paths that geometric DRC cannot see. Context-aware electrical reliability signoff linking layout and SPICE netlists is mandatory to verify ESD discharge path point-to-point resistance and current density, cross-domain EOS protection, and aggressor-victim latch-up guard-ring compliance.",
       "mandatoryTools": [
         "Siemens Calibre PERC",
-        "Ansys PathFinder-SC",
+        "Synopsys (Ansys) PathFinder-SC",
         "Cadence Voltus-XFi / Pegasus"
       ],
       "failureRiskZh": "漏跑將導致封測或終端靜電事件擊穿核心薄氧化層、跨電源域漏電損毀，或少數載子注入觸發晶片不可逆閂鎖燒毀。",
@@ -183,7 +183,7 @@
       "advancedRequirementEn": "When advanced compute exceeds reticle limits via CoWoS, SoIC, and chiplet integration, mandatory co-signoff spans electro-thermal coupling, thermo-mechanical warpage and stress, 3Dblox-based 3D LVS/DRC across stacked dies, die-to-die UCIe SI/PI, and multi-die DFT. Embedded Silicon Lifecycle Management (SLM) PVT and degradation monitors are also required for continuous in-field health telemetry.",
       "mandatoryTools": [
         "Synopsys 3DIC Compiler & SLM",
-        "Ansys RedHawk-SC Electrothermal",
+        "Synopsys (Ansys) RedHawk-SC Electrothermal",
         "Cadence Integrity 3D-IC Platform",
         "Siemens Calibre 3DSTACK & Tessent Multi-die"
       ],

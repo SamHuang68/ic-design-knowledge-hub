@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.61.0",
+  "version": "2.62.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-28T02:05:19.610Z",
+  "generatedUtc": "2026-12-28T03:59:18.050Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -333,20 +333,20 @@
         "confidence": "高",
         "sources": [
           {
-            "title": "Synopsys Design Compiler Official Page",
-            "url": "https://www.synopsys.com/implementation-and-signoff/rtl-synthesis/design-compiler.html"
+            "title": "Synopsys Design Compiler NXT Official Page",
+            "url": "https://www.synopsys.com/implementation-and-signoff/rtl-synthesis-test/design-compiler-nxt.html"
           },
           {
             "title": "Synopsys Fusion Compiler Official Page",
-            "url": "https://www.synopsys.com/implementation-and-signoff/rtl-to-gdsii-solution/fusion-compiler.html"
+            "url": "https://www.synopsys.com/implementation-and-signoff/physical-implementation/fusion-compiler.html"
           },
           {
             "title": "Cadence Genus Synthesis Solution Official Page",
             "url": "https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html"
           },
           {
-            "title": "Siemens Oasys-RTL Official Page",
-            "url": "https://www.sw.siemens.com/en-US/ic-design/oasys-rtl/"
+            "title": "Siemens Oasys-RTL Fact Sheet",
+            "url": "https://resources.sw.siemens.com/en-US/fact-sheet-oasys-rtl/"
           },
           {
             "title": "Yosys Open Synthesis Suite GitHub Repository",
@@ -681,13 +681,13 @@
         "marketDominanceZh": "TSMC 3DFabric/3Dblox 異質整合由 Synopsys 3DIC Compiler（含 Ansys 多物理場）與 Cadence Integrity 3D-IC/Allegro X 主導，跨晶粒實體簽核則仰賴 Calibre 3DSTACK。",
         "marketDominanceEn": "2.5D/3D-IC heterogeneous integration (TSMC CoWoS, InFO, SoIC) spans dies, interposers, and package substrates under TSMC 3Dblox. System planning and co-design are led by Synopsys 3DIC Compiler (with Ansys multiphysics) and Cadence Integrity 3D-IC/Allegro X, while cross-die DRC/LVS signoff relies on Siemens Calibre 3DSTACK.",
         "vendors": {
-          "synopsys": "3DIC Compiler (multi-die exploration/implementation) + Ansys RedHawk-SC Electrothermal / HFSS",
+          "synopsys": "3DIC Compiler (multi-die exploration/implementation) + RedHawk-SC Electrothermal / Ansys HFSS (via the July 2025 Ansys acquisition)",
           "cadence": "Integrity 3D-IC, Allegro X (IC package and PCB), Sigrity X (SI/PI), Clarity 3D, Celsius Thermal",
           "siemens": "Xpedition Package Designer / Enterprise, Calibre 3DSTACK (cross-die DRC/LVS), HyperLynx",
           "otherOpen": "Keysight ADS / PathWave SIPro & PIPro (high-speed interconnects); Open-Source: KiCad (PCB)"
         },
         "vendorsZh": {
-          "synopsys": "3DIC Compiler（多晶粒探索與實作）+ Ansys RedHawk-SC Electrothermal / HFSS",
+          "synopsys": "3DIC Compiler（多晶粒探索與實作）+ RedHawk-SC Electrothermal / Ansys HFSS（2025 年 7 月併購 Ansys 後納入）",
           "cadence": "Integrity 3D-IC、Allegro X（IC 封裝與 PCB）、Sigrity X (SI/PI)、Clarity 3D、Celsius Thermal",
           "siemens": "Xpedition Package Designer / Enterprise、Calibre 3DSTACK（跨晶粒 DRC/LVS）、HyperLynx",
           "otherOpen": "Keysight ADS / PathWave SIPro & PIPro（高速互連）；開源：KiCad (PCB)"
@@ -811,8 +811,8 @@
         "advancedRequirementZh": "7nm 以下低壓高電流使瞬態壓降直接劣化延遲，須將動態壓降場回灌 STA 逐胞元重算延遲（IR-Aware STA），並檢查 Fin／接點級電遷移（EM）。導入 TSMC A16 或 Intel 18A 背面供電（BSPDN）後，更須驗證背面金屬與垂直貫孔的 3D 電流密度與焦耳熱。",
         "advancedRequirementEn": "At 7nm and below, low supply voltages and high current densities make timing highly sensitive to transient droops, mandating dynamic IR-aware STA for per-instance delay recalculation plus fin- and contact-level EM signoff. With TSMC A16 Super Power Rail and Intel 18A PowerVia BSPDN, 3D electro-thermal and current-density verification across backside rails and vertical backside contacts becomes mandatory.",
         "mandatoryTools": [
-          "Ansys RedHawk-SC",
-          "Ansys Totem",
+          "Synopsys (Ansys) RedHawk-SC",
+          "Synopsys (Ansys) Totem",
           "Cadence Voltus IC Power Integrity Solution",
           "Synopsys PrimeTime / Cadence Tempus (IR-Aware STA)"
         ],
@@ -851,7 +851,7 @@
         "advancedRequirementEn": "In 16nm through 2nm FinFET and GAA nodes, ultra-thin gate oxides and dense multi-power-domain topologies expose failure paths that geometric DRC cannot see. Context-aware electrical reliability signoff linking layout and SPICE netlists is mandatory to verify ESD discharge path point-to-point resistance and current density, cross-domain EOS protection, and aggressor-victim latch-up guard-ring compliance.",
         "mandatoryTools": [
           "Siemens Calibre PERC",
-          "Ansys PathFinder-SC",
+          "Synopsys (Ansys) PathFinder-SC",
           "Cadence Voltus-XFi / Pegasus"
         ],
         "failureRiskZh": "漏跑將導致封測或終端靜電事件擊穿核心薄氧化層、跨電源域漏電損毀，或少數載子注入觸發晶片不可逆閂鎖燒毀。",
@@ -925,7 +925,7 @@
         "advancedRequirementEn": "When advanced compute exceeds reticle limits via CoWoS, SoIC, and chiplet integration, mandatory co-signoff spans electro-thermal coupling, thermo-mechanical warpage and stress, 3Dblox-based 3D LVS/DRC across stacked dies, die-to-die UCIe SI/PI, and multi-die DFT. Embedded Silicon Lifecycle Management (SLM) PVT and degradation monitors are also required for continuous in-field health telemetry.",
         "mandatoryTools": [
           "Synopsys 3DIC Compiler & SLM",
-          "Ansys RedHawk-SC Electrothermal",
+          "Synopsys (Ansys) RedHawk-SC Electrothermal",
           "Cadence Integrity 3D-IC Platform",
           "Siemens Calibre 3DSTACK & Tessent Multi-die"
         ],
@@ -1909,7 +1909,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "軟硬體協同設計與 RISC-V IP 重用架構",
-        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，最後以 FPGA 原型與實體晶片驗證，並將效能剖析結果回饋至軟硬體切分。",
+        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，投片後再以實體晶片點亮與開機驗證，並將效能剖析結果回饋至軟硬體切分。",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -2043,7 +2043,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "HW/SW Co-Design and RISC-V IP Reuse Architecture",
-          "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, and finally on FPGA prototypes and silicon, with profiling results fed back into HW/SW partitioning.",
+          "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning.",
           "nodes": [
             "Workload Profiling & Partitioning",
             "SystemRDL / IP-XACT Single Source",
@@ -2988,7 +2988,7 @@
           "title": "斷電／復電序列順序錯置導致 X 態外洩與短路電流",
           "symptom": "可斷電區塊進入休眠瞬間，相鄰 Always-On 區塊發生隨機誤動作或晶片待機電流異常飆高。",
           "rootCause": "PMU 在切斷電源開關前未先關閉時脈並啟動 Isolation 鉗位，導致斷電區塊浮接（Floating）之未知電壓傳入 Always-On 邏輯閘，同時導通 PMOS 與 NMOS 形成大額穿通電流（Crowbar Current）並注入 X 態。",
-          "prevention": "嚴格遵守標準斷電順序（1. 匯流排靜默 → 2. 關閉時脈 → 3. 啟動 Isolation → 4. 觸發 Retention Save → 5. 關閉 Power Switch）與完全對稱之反向復電順序，並以 Power-Aware Simulation 搭配斷電 X 態腐化檢查全面驗證。"
+          "prevention": "嚴格遵守標準斷電順序（1. 匯流排靜默 → 2. 關閉時脈 → 3. 啟動 Isolation → 4. 觸發 Retention Save → 5. 啟動重置 → 6. 關閉 Power Switch）；復電順序另外列出，不是單純倒過來做（1. 保持重置與 Isolation 有效 → 2. 分段開啟 Power Switch → 3. 等待 power-good／ack 確認電源穩定 → 4. 重置非 Retention 正反器並還原（Restore）Retention 狀態，兩者先後依 Retention Cell 規格 → 5. 解除 Isolation → 6. 開啟時脈 → 7. 恢復匯流排），並以 Power-Aware Simulation 搭配斷電 X 態腐化檢查全面驗證。"
         },
         {
           "title": "電源開關同時開啟引發突波電流（Inrush Current）擊潰鄰近域",
@@ -3131,7 +3131,7 @@
             "title": "Misordered Power-Down/Up Sequences Causing X-Leakage and Crowbar Current",
             "symptom": "Entering sleep causes adjacent always-on domains to malfunction randomly or standby current to spike abnormally.",
             "rootCause": "The PMU cuts power switches before gating clocks and asserting isolation clamps, allowing floating voltages from powered-off outputs to drive always-on gates into simultaneous PMOS/NMOS conduction (crowbar current) and X-injection.",
-            "prevention": "Enforce the strict power-down sequence (1. Bus quiesce -> 2. Gate clocks -> 3. Assert isolation -> 4. Retention save -> 5. Turn off power switches) and its exact reverse on wake-up, verified via Power-Aware Simulation with X-corruption."
+            "prevention": "Enforce the strict power-down sequence (1. Bus quiesce -> 2. Gate clocks -> 3. Assert isolation -> 4. Retention save -> 5. Assert reset -> 6. Turn off power switches). Wake-up has its own sequence and is not simply the reverse (1. Keep reset and isolation asserted -> 2. Turn on power switches in stages -> 3. Wait for power-good/ack -> 4. Reset non-retention flops and restore retention state, in the order the retention cell specifies -> 5. Release isolation -> 6. Start clocks -> 7. Resume the bus). Verify both via Power-Aware Simulation with X-corruption."
           },
           {
             "title": "Simultaneous Power-Switch Turn-On Triggering Destructive Inrush Current",
@@ -4904,7 +4904,7 @@
           "name": "分散式 RC 互連 Elmore 延遲與 Repeater 插入縮放關係",
           "formula": "tau_wire = 0.5 * r * c * L^2 + R_drv * (c * L + C_load) + r * L * C_load",
           "variables": "tau_wire 為互連網路之一階 Elmore 時間常數（fs，10^-15 s；若 c 與 C_load 以 F 代入則為 s）；r 與 c 分別為單位長度金屬電阻（ohm/um）與電容（fF/um，高度依賴金屬層別與製程節點）；L 為繞線長度（um）；R_drv 為驅動閘等效輸出電阻（ohm）；C_load 為接收端負載電容（fF）。關鍵特性在於純導線延遲與長度平方 L^2 成正比。",
-          "workedExample": "假設某中層金屬 r = 2.0 ohm/um、c = 0.2 fF/um，一條 L = 1000 um 的長互連線，其純導線本徵 Elmore 延遲為 0.5 * (2.0 * 1000) * (0.2e-15 * 1000) = 200 ps（乘上 ln(2) 約 139 ps 之 50% 延遲，且隨長度加倍增至 4 倍）。若在中央均勻插入 1 顆 Repeater（將線段切成兩段 500 um），每段純導線本徵延遲降為 0.5 * 1000 * 100e-15 = 50 ps，兩段合計僅 100 ps（再加上單顆 Repeater 本身約 25 ps 閘延遲），總延遲大幅縮減且訊號 Slew 獲得再生，避免長線引發嚴重 SI 耦合。"
+          "workedExample": "假設某中層金屬 r = 2.0 ohm/um、c = 0.2 fF/um，一條 L = 1000 um 的長互連線，其純導線本徵 Elmore 延遲為 0.5 * (2.0 * 1000) * (0.2e-15 * 1000) = 200 ps（分佈式 RC 線的 50% 延遲改用係數 0.38，即 0.38 * 2000 * 200e-15 約 152 ps；長度加倍時兩者都增至 4 倍）。若在中央均勻插入 1 顆 Repeater（將線段切成兩段 500 um），每段純導線本徵延遲降為 0.5 * 1000 * 100e-15 = 50 ps，兩段合計僅 100 ps（再加上單顆 Repeater 本身約 25 ps 閘延遲），總延遲大幅縮減且訊號 Slew 獲得再生，避免長線引發嚴重 SI 耦合。"
         },
         {
           "name": "半周長線長估計（Half-Perimeter Wirelength, HPWL）",
@@ -5051,7 +5051,7 @@
             "name": "Distributed RC Interconnect Elmore Delay and Repeater Scaling",
             "formula": "tau_wire = 0.5 * r * c * L^2 + R_drv * (c * L + C_load) + r * L * C_load",
             "variables": "tau_wire is the first-order Elmore time constant of the interconnect (fs, 10^-15 s; or s when c and C_load are converted to F); r and c are unit-length metal resistance (ohm/um) and capacitance (fF/um, strongly dependent on metal layer and process node); L is wire length (um); R_drv is the driver's equivalent output resistance (ohm); C_load is receiver load capacitance (fF). Critically, intrinsic wire delay scales quadratically with length (L^2).",
-            "workedExample": "Assume a mid-level metal layer with r = 2.0 ohm/um and c = 0.2 fF/um. A 1000 um long wire exhibits an intrinsic Elmore delay of 0.5 * (2.0 * 1000) * (0.2e-15 * 1000) = 200 ps (corresponding to approximately 139 ps 50% delay when multiplied by ln(2), and quadrupling if length doubles). Inserting a single repeater at the midpoint splits the wire into two 500 um segments, dropping each segment's intrinsic delay to 0.5 * 1000 * 100e-15 = 50 ps—100 ps total wire delay plus roughly 25 ps of repeater gate delay—sharply reducing total latency while regenerating signal slew to curb SI coupling."
+            "workedExample": "Assume a mid-level metal layer with r = 2.0 ohm/um and c = 0.2 fF/um. A 1000 um long wire exhibits an intrinsic Elmore delay of 0.5 * (2.0 * 1000) * (0.2e-15 * 1000) = 200 ps (the 50% delay of a distributed RC line uses the coefficient 0.38 instead: 0.38 * 2000 * 200e-15, about 152 ps; both quadruple if length doubles). Inserting a single repeater at the midpoint splits the wire into two 500 um segments, dropping each segment's intrinsic delay to 0.5 * 1000 * 100e-15 = 50 ps—100 ps total wire delay plus roughly 25 ps of repeater gate delay—sharply reducing total latency while regenerating signal slew to curb SI coupling."
           },
           {
             "name": "Half-Perimeter Wirelength (HPWL) Estimation",
@@ -6633,7 +6633,7 @@
           "name": "Die-to-Die 海岸線頻寬密度與互連能效",
           "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
           "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）；P_link 為鏈結功耗（mW）；BW_total 為鏈結頻寬（Gbps，即 N_lanes * DataRate）；兩者須採相同的方向範圍（同為單向或同為雙向）。",
-          "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 1.0 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。其單向海岸線頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s/mm。若單一方向（含發送與接收端）功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit（功耗與頻寬須採相同方向範圍；若 512 mW 為雙向總功耗，應除以雙向 2,048 Gbps，得 0.25 pJ/bit），遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
+          "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 0.3888 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。單向頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s，單向海岸線頻寬密度為 128 / 0.3888 ≈ 329 GB/s/mm，雙向合計約 658 GB/s/mm；UCIe 規格表列的是雙向合計，比較時要用後者。若單一方向（含發送與接收端）功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit（功耗與頻寬須採相同方向範圍；若 512 mW 為雙向總功耗，應除以雙向 2,048 Gbps，得 0.25 pJ/bit），遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
         }
       ],
       "flowSteps": [
@@ -6661,14 +6661,14 @@
       "tradeoffs": [
         {
           "option": "有機基板 Flip-Chip / MCM（2D）",
-          "performance": "互連密度較低（以 UCIe Standard Package 為例，4–32 GT/s 約 28–224 GB/s/mm），走線較長、延遲與能耗較高",
+          "performance": "互連密度較低（以 UCIe Standard Package 為例，4–32 GT/s 約 28–224 GB/s/mm，雙向合計），走線較長、延遲與能耗較高",
           "power": "中至高（需較強驅動器與等化）",
           "area": "封裝基板面積彈性大，無矽中介層面積限制",
           "bestUseCase": "消費性多晶片模組、成本敏感的伺服器 CPU Chiplet 互連"
         },
         {
           "option": "2.5D 矽中介層 / 局部矽橋（如 CoWoS-S / CoWoS-L / EMIB）",
-          "performance": "極高平面互連頻寬密度（數百 GB/s/mm 至 TB/s 級），適合短距平行匯流排與 HBM",
+          "performance": "極高平面互連頻寬密度（數百 GB/s/mm 至 TB/s 級；其中 UCIe Advanced Package 於 4–32 GT/s 約 165–1317 GB/s/mm，雙向合計），適合短距平行匯流排與 HBM",
           "power": "低（短距低電容互連，約 0.25–0.5 pJ/bit）",
           "area": "受限於中介層光罩倍數與大型封裝翹曲控制，成本高昂",
           "bestUseCase": "資料中心 AI 訓練/推論 GPU、高階網路交換晶片與 HPC 處理器"
@@ -6779,7 +6779,7 @@
             "name": "Die-to-Die Shoreline Bandwidth Density and Interconnect Energy Efficiency",
             "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
             "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit); P_link is link power (mW); BW_total is link bandwidth (Gbps, equal to N_lanes * DataRate); both must cover the same directions (both unidirectional or both bidirectional).",
-            "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 1.0 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional shoreline bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s/mm. If one direction (transmitter plus receiver) consumes P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit (power and bandwidth must cover the same directions; if 512 mW were the bidirectional total, dividing by 2,048 Gbps would give 0.25 pJ/bit)—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
+            "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 0.3888 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s, so shoreline density is 128 / 0.3888 ≈ 329 GB/s/mm in one direction and about 658 GB/s/mm counting both; UCIe specification tables count both directions, so compare against the latter. If one direction (transmitter plus receiver) consumes P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit (power and bandwidth must cover the same directions; if 512 mW were the bidirectional total, dividing by 2,048 Gbps would give 0.25 pJ/bit)—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
           }
         ],
         "flowSteps": [
@@ -6807,14 +6807,14 @@
         "tradeoffs": [
           {
             "option": "Organic Substrate Flip-Chip / MCM (2D)",
-            "performance": "Lower interconnect density (e.g. UCIe Standard Package: ~28-224 GB/s/mm at 4-32 GT/s), longer traces with higher latency and energy",
+            "performance": "Lower interconnect density (e.g. UCIe Standard Package: ~28-224 GB/s/mm at 4-32 GT/s, both directions combined), longer traces with higher latency and energy",
             "power": "Moderate to high (requires stronger drivers and equalization)",
             "area": "Flexible substrate area without silicon interposer reticle constraints",
             "bestUseCase": "Consumer multi-chip modules and cost-sensitive server CPU chiplet interconnects"
           },
           {
             "option": "2.5D Silicon Interposer / Local Silicon Bridge (CoWoS-S / CoWoS-L / EMIB)",
-            "performance": "Very high planar bandwidth density (hundreds of GB/s/mm to TB/s class), ideal for short parallel buses and HBM",
+            "performance": "Very high planar bandwidth density (hundreds of GB/s/mm to TB/s class; UCIe Advanced Package alone spans ~165-1317 GB/s/mm at 4-32 GT/s, both directions combined), ideal for short parallel buses and HBM",
             "power": "Low (short, low-capacitance interconnects at ~0.25-0.5 pJ/bit)",
             "area": "Constrained by interposer reticle multiples and large-package warpage; high manufacturing cost",
             "bestUseCase": "Data-center AI training/inference GPUs, high-end network switches, and HPC processors"
@@ -8277,10 +8277,10 @@
       "abbr": "PVT Corner",
       "zh": "製程－電壓－溫度角點",
       "pillar": "P5",
-      "definition": "涵蓋電晶體製程極值（SS/TT/FF/SF/FS）、供應電壓容差（如 +/-10%）與操作溫度範圍（如 -40°C 至 125°C）的組合條件，電路必須在所有簽核角下維持功能與規格達標。",
+      "definition": "涵蓋電晶體製程極值（SS/TT/FF/SF/FS，慣例先寫 NMOS、後寫 PMOS，SF 即慢 NMOS／快 PMOS，以所用 PDK 的定義為準）、供應電壓容差（如 +/-10%）與操作溫度範圍（如 -40°C 至 125°C）的組合條件，電路必須在所有簽核角下維持功能與規格達標。",
       "tier": "E2",
       "chapter": "ch14",
-      "definitionEn": "A signoff operating condition combining transistor process extremes (SS/TT/FF/SF/FS), supply voltage tolerances (e.g., +/-10%), and operating temperature bounds (e.g., -40 C to 125 C), across which a circuit must maintain full functionality and performance."
+      "definitionEn": "A signoff operating condition combining transistor process extremes (SS/TT/FF/SF/FS, conventionally NMOS first and PMOS second, so SF is slow NMOS with fast PMOS; the PDK definition governs), supply voltage tolerances (e.g., +/-10%), and operating temperature bounds (e.g., -40 C to 125 C), across which a circuit must maintain full functionality and performance."
     },
     {
       "term": "Signal-to-Noise and Distortion Ratio",

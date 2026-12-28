@@ -249,20 +249,20 @@
       "confidence": "高",
       "sources": [
         {
-          "title": "Synopsys Design Compiler Official Page",
-          "url": "https://www.synopsys.com/implementation-and-signoff/rtl-synthesis/design-compiler.html"
+          "title": "Synopsys Design Compiler NXT Official Page",
+          "url": "https://www.synopsys.com/implementation-and-signoff/rtl-synthesis-test/design-compiler-nxt.html"
         },
         {
           "title": "Synopsys Fusion Compiler Official Page",
-          "url": "https://www.synopsys.com/implementation-and-signoff/rtl-to-gdsii-solution/fusion-compiler.html"
+          "url": "https://www.synopsys.com/implementation-and-signoff/physical-implementation/fusion-compiler.html"
         },
         {
           "title": "Cadence Genus Synthesis Solution Official Page",
           "url": "https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html"
         },
         {
-          "title": "Siemens Oasys-RTL Official Page",
-          "url": "https://www.sw.siemens.com/en-US/ic-design/oasys-rtl/"
+          "title": "Siemens Oasys-RTL Fact Sheet",
+          "url": "https://resources.sw.siemens.com/en-US/fact-sheet-oasys-rtl/"
         },
         {
           "title": "Yosys Open Synthesis Suite GitHub Repository",

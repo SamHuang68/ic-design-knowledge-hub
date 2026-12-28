@@ -2009,9 +2009,20 @@ dialog.svg-inspector-modal::backdrop {
 }
 
 /* v2.4.0 Code Syntax Highlighting & Line Numbers (R04) */
-.snippet-code .code-line {
+.snippet-code code {
+  /* The inline-code chip style would add its own frame and font size to every template */
   display: block;
-  min-height: 1.55em;
+  width: max-content;
+  min-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+.snippet-code .code-line {
+  /* Inline on purpose: the newlines between the rows break the lines, so copying a selection
+     keeps them in every browser. As a block, each newline would also draw an empty row */
+  display: inline;
 }
 .snippet-code .code-ln {
   display: inline-block;
@@ -2019,6 +2030,7 @@ dialog.svg-inspector-modal::backdrop {
   margin-right: 12px;
   text-align: right;
   color: var(--text-muted, #64748b);
+  -webkit-user-select: none;
   user-select: none;
   border-right: 1px solid var(--border-subtle, #d8e0ea);
   padding-right: 8px;
@@ -2577,6 +2589,30 @@ summary:focus-visible {
   border-color: var(--accent-primary);
   background: var(--accent-primary-soft);
   color: var(--accent-primary);
+}
+
+.progress-import-choice {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-primary-soft);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.progress-import-choice[hidden] {
+  display: none;
+}
+
+.progress-import-choice p {
+  flex: 1 1 100%;
+  margin: 0;
 }
 
 .progress-io-status {

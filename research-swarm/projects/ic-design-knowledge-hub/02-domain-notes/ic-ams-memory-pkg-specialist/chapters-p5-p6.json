@@ -626,7 +626,7 @@
           "name": "Die-to-Die 海岸線頻寬密度與互連能效",
           "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
           "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）；P_link 為鏈結功耗（mW）；BW_total 為鏈結頻寬（Gbps，即 N_lanes * DataRate）；兩者須採相同的方向範圍（同為單向或同為雙向）。",
-          "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 1.0 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。其單向海岸線頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s/mm。若單一方向（含發送與接收端）功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit（功耗與頻寬須採相同方向範圍；若 512 mW 為雙向總功耗，應除以雙向 2,048 Gbps，得 0.25 pJ/bit），遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
+          "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 0.3888 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。單向頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s，單向海岸線頻寬密度為 128 / 0.3888 ≈ 329 GB/s/mm，雙向合計約 658 GB/s/mm；UCIe 規格表列的是雙向合計，比較時要用後者。若單一方向（含發送與接收端）功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit（功耗與頻寬須採相同方向範圍；若 512 mW 為雙向總功耗，應除以雙向 2,048 Gbps，得 0.25 pJ/bit），遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
         }
       ],
       "flowSteps": [
@@ -654,14 +654,14 @@
       "tradeoffs": [
         {
           "option": "有機基板 Flip-Chip / MCM（2D）",
-          "performance": "互連密度較低（以 UCIe Standard Package 為例，4–32 GT/s 約 28–224 GB/s/mm），走線較長、延遲與能耗較高",
+          "performance": "互連密度較低（以 UCIe Standard Package 為例，4–32 GT/s 約 28–224 GB/s/mm，雙向合計），走線較長、延遲與能耗較高",
           "power": "中至高（需較強驅動器與等化）",
           "area": "封裝基板面積彈性大，無矽中介層面積限制",
           "bestUseCase": "消費性多晶片模組、成本敏感的伺服器 CPU Chiplet 互連"
         },
         {
           "option": "2.5D 矽中介層 / 局部矽橋（如 CoWoS-S / CoWoS-L / EMIB）",
-          "performance": "極高平面互連頻寬密度（數百 GB/s/mm 至 TB/s 級），適合短距平行匯流排與 HBM",
+          "performance": "極高平面互連頻寬密度（數百 GB/s/mm 至 TB/s 級；其中 UCIe Advanced Package 於 4–32 GT/s 約 165–1317 GB/s/mm，雙向合計），適合短距平行匯流排與 HBM",
           "power": "低（短距低電容互連，約 0.25–0.5 pJ/bit）",
           "area": "受限於中介層光罩倍數與大型封裝翹曲控制，成本高昂",
           "bestUseCase": "資料中心 AI 訓練/推論 GPU、高階網路交換晶片與 HPC 處理器"
