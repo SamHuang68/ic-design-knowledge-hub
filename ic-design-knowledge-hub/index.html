@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.70.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.71.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IC Design Knowledge Hub | 積體電路設計工程知識中心</title>
-  <meta name="description" content="IC Design Knowledge Hub v2.70.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform with 25 unique zoomable SVGs, 24 aligned industry EDA snippets, 24 silicon debug case studies, 10 stage example figures, 18-gate Tape-Out Signoff Checklist, EDA Tool Chain with vendor and node filters, 6 preset calculators, and 94 glossary terms.">
+  <meta name="description" content="從規格、RTL、驗證、合成、時序、佈局到封裝測試：24 章中英對照的 IC 設計教材，附圖解、計算器與簽核檢查表。A bilingual guide to chip design, from spec to silicon.">
   <!-- For search engines and link previews. Each chapter also has a plain page (zh/ and en/), made by scripts/build-static-pages.mjs -->
   <link rel="canonical" href="https://samhuang68.github.io/ic-design-knowledge-hub/">
   <meta property="og:type" content="website">
@@ -27,11 +27,26 @@
   </script>
   <!-- Inline icon: works offline and stops the browser from requesting a missing /favicon.ico -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M9 1v22M15 1v22M1 9h22M1 15h22' stroke='%230B4A7E' stroke-width='2'/%3E%3Crect x='4' y='4' width='16' height='16' rx='2.5' fill='%230B4A7E'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <!-- Fetches the scripts and chapter texts each page needs; ahead of the styles, which would hold it up -->
-  <script src="./js/load-parts.js?v=2.70.0"></script>
-  <link rel="stylesheet" href="./css/design-system.css?v=2.70.0">
-  <link rel="stylesheet" href="./css/views.css?v=2.70.0">
-  <link rel="stylesheet" href="./css/layout-pro.css?v=2.70.0">
+  <script>
+    // For when the site's scripts do not arrive: 20 s, or the onerror of the ones it cannot start
+    // without. app.js stops the timer once it has what it needs, and calls this if it cannot start.
+    function showLoadFailure() {
+      var note = document.getElementById('hub-load-failure');
+      if (!note) {
+        document.addEventListener('DOMContentLoaded', showLoadFailure);
+        return;
+      }
+      document.getElementById('hub-loading').hidden = true;
+      note.hidden = false;
+    }
+    var loadFailureTimer = setTimeout(showLoadFailure, 20000);
+  </script>
+  <!-- Fetches the scripts and chapter texts each page needs; ahead of the styles, which would hold it up.
+       async, so that a stalled download does not leave the page blank; app.js waits for it -->
+  <script async fetchpriority="high" id="load-parts-script" src="./js/load-parts.js?v=2.71.0" onerror="showLoadFailure()"></script>
+  <link rel="stylesheet" href="./css/design-system.css?v=2.71.0">
+  <link rel="stylesheet" href="./css/views.css?v=2.71.0">
+  <link rel="stylesheet" href="./css/layout-pro.css?v=2.71.0">
 </head>
 <body>
   <a href="#app-main" class="skip-link" data-i18n="skip_to_main">跳至主要內容</a>
@@ -53,7 +68,7 @@
           </svg>
         </span>
         <span class="brand-name">IC Design <span class="brand-long">Knowledge </span>Hub</span>
-        <span class="version-pill tabular-nums">v2.70</span>
+        <span class="version-pill tabular-nums">v2.71</span>
       </a>
     </div>
 
@@ -104,6 +119,11 @@
     <main class="app-main" id="app-main" tabindex="-1">
       <div id="hub-error-banner" class="error-banner" role="alert" hidden></div>
       <p id="hub-loading" class="hub-loading" role="status">載入中… Loading…</p>
+      <div id="hub-load-failure" class="load-failure" role="alert" hidden>
+        <p>網站檔案沒有載入完成，請確認網路後重新載入；也可以改看不需要 JavaScript 的 <a href="./zh/index.html">24 章純網頁版</a>。</p>
+        <p lang="en">Some of the site's files could not be loaded. Check the connection and reload, or read the <a href="./en/index.html">plain pages of all 24 chapters</a>.</p>
+        <button type="button" class="btn-outline" onclick="location.reload()">重新載入 Reload</button>
+      </div>
       <noscript>
         <style>.hub-loading { display: none; }</style>
         <div class="view-container">
@@ -203,15 +223,19 @@
       </section>
 
       <footer class="app-footer">
-        <span data-i18n="footer_left">IC Design Knowledge Hub v2.70.0 · 積體電路設計工程知識中心</span>
+        <span data-i18n="footer_left">IC Design Knowledge Hub v2.71.0 · 積體電路設計工程知識中心</span>
         <span data-i18n="footer_right">無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）</span>
+        <span class="app-footer-links">
+          <a href="./zh/index.html" data-i18n="footer_plain_zh">24 章純網頁版</a>
+          <a href="./en/index.html" data-i18n="footer_plain_en">英文純網頁版</a>
+        </span>
       </footer>
     </main>
   </div>
 
-  <script src="./js/hub-data-index.js?v=2.70.0"></script>
-  <script src="./js/quiz-items.js?v=2.70.0"></script>
-  <script src="./js/confirm-button.js?v=2.70.0"></script>
-  <script src="./js/app.js?v=2.70.0"></script>
+  <script src="./js/hub-data-index.js?v=2.71.0"></script>
+  <script src="./js/quiz-items.js?v=2.71.0"></script>
+  <script src="./js/confirm-button.js?v=2.71.0"></script>
+  <script src="./js/app.js?v=2.71.0" onerror="showLoadFailure()"></script>
 </body>
 </html>

@@ -45,8 +45,10 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 94 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.70.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.71.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
+      footer_plain_zh: '24 章純網頁版',
+      footer_plain_en: '英文純網頁版',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
       sec_diagram: '工程架構圖解',
@@ -125,8 +127,10 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 94 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.70.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.71.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
+      footer_plain_zh: 'Plain Pages in Chinese',
+      footer_plain_en: 'Plain Pages of All 24 Chapters',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
       sec_diagram: 'Engineering Schematic',
@@ -760,6 +764,7 @@
           </button>
           ${calcRef ? `<button type="button" class="btn-outline btn-calc-jump" id="btn-ch-calc" data-calc-tab="${calcRef.tab}">${esc(lang === 'en' ? calcRef.en : calcRef.zh)} &rarr;</button>` : ''}
           ${signoffGatesForCh.length > 0 ? `<button type="button" class="btn-outline" id="btn-ch-signoff">${lang === 'en' ? `Signoff Gates (${signoffGatesForCh.length})` : `簽核門禁 (${signoffGatesForCh.length})`} &rarr;</button>` : ''}
+          <a class="btn-outline" id="ch-share-link" href="./${lang}/${esc(rawCh.id)}.html">${lang === 'en' ? 'Page to Share' : '本章分享網址'} &rarr;</a>
           <button type="button" class="btn-outline" id="btn-ch-print">
             ${lang === 'en' ? 'Print / Spec Sheet' : '列印工程規格頁'}
           </button>
@@ -2171,15 +2176,22 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    loadHubData()
-      .then(bootstrap)
+    // load-parts.js arrives in its own time; index.html tells the reader when it does not
+    const partsReady = new Promise((resolve) => {
+      if (global.IcParts) resolve();
+      else document.getElementById('load-parts-script').addEventListener('load', resolve);
+    });
+    Promise.all([loadHubData(), partsReady])
+      .then(([data]) => {
+        if (!QUIZ_ITEMS) throw new Error('quiz-items.js is missing');
+        // index.html may have given up already, 20 s after the page opened
+        global.clearTimeout(global.loadFailureTimer);
+        document.getElementById('hub-load-failure').hidden = true;
+        bootstrap(data);
+      })
       .catch((err) => {
-        document.getElementById('hub-loading').hidden = true;
-        const banner = document.getElementById('hub-error-banner');
-        if (banner) {
-          banner.hidden = false;
-          banner.textContent = `Failed to load IC Design Knowledge Hub dataset: ${err.message}`;
-        }
+        global.console.error('The site could not start:', err);
+        global.showLoadFailure();
       });
   });
 }(window));

@@ -508,6 +508,7 @@ function main() {
   wanted.forEach((name) => { if (!present.includes(name)) loadingIssues.push(`${name}.js is missing`); });
   const assetVersions = Array.from(html.matchAll(/(?:src|href)="\.\/(?:js|css)\/[^"]+"/g), (m) => m[0]);
   if (assetVersions.some((tag) => !tag.endsWith(`?v=${htmlVersion}"`))) loadingIssues.push('a script or style tag lacks the current version');
+  if (!/<script async [^>]*load-parts\.js/.test(html)) loadingIssues.push('load-parts.js must be async: stalled in <head>, it would leave the page blank');
 
   const sitemap = fs.readFileSync(path.join(HUB_ROOT, 'sitemap.xml'), 'utf8');
   const staticPageCount = ['zh', 'en'].reduce((sum, lang) => sum
@@ -527,9 +528,19 @@ function main() {
       const localLinks = Array.from(src.matchAll(/href="(?!https?:|#)([^"#?]+)/g), (m) => m[1]);
       const broken = localLinks.filter((href) => !fs.existsSync(path.join(HUB_ROOT, lang, href)));
       if (!isComplete || broken.length) loadingIssues.push(`${file}: incomplete or broken links ${broken.join(' ')}`);
+      const description = /<meta name="description" content="([^"]*)"/.exec(src)[1];
+      if (lang === 'zh' && description.length < Math.min(60, escaped(text.summary).length)) loadingIssues.push(`${file}: description cut to ${description.length} characters`);
+      const tocTargets = Array.from(src.matchAll(/href="#([^"]+)"/g), (m) => m[1]);
+      if (tocTargets.length < 9 || tocTargets.some((id) => src.split(` id="${id}"`).length !== 2)) loadingIssues.push(`${file}: section links`);
       if (lang === 'en' && /\p{Script=Han}/u.test(src.replaceAll(escaped(ch.titleZh), '').replaceAll('繁體中文', ''))) loadingIssues.push(`${file}: Han`);
     }
   }
+
+  // GitHub serves 404.html at any depth, so its links must be full paths
+  const siteRoot = new URL(SITE_URL).pathname;
+  Array.from(fs.readFileSync(path.join(HUB_ROOT, '404.html'), 'utf8').matchAll(/(?:href|src)="([^"#]+)/g), (m) => m[1])
+    .filter((href) => !href.startsWith(siteRoot) || !fs.existsSync(path.join(HUB_ROOT, href.slice(siteRoot.length))))
+    .forEach((href) => loadingIssues.push(`404.html: broken link ${href}`));
 
   const overview = { zh: sandbox.IcPhaseOverview.render('zh'), en: sandbox.IcPhaseOverview.render('en') };
   const overviewOk = ['zh', 'en'].every((lang) => (overview[lang].match(/<tr role="row">/g) || []).length === 13
