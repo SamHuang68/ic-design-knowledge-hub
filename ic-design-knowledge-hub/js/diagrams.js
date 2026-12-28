@@ -449,7 +449,7 @@
   }
 
   /**
-   * Renders a chapter's bespoke engineering SVG schematic with zoom toggle.
+   * Renders a chapter's bespoke engineering SVG schematics with zoom toggle.
    * @param {string} chapterId Chapter ID ('ch01'..'ch24').
    * @param {!Object} spec Chapter diagramSpec ({type, title, caption}).
    * @param {string} lang Active language ('zh' | 'en').
@@ -464,19 +464,22 @@
       bespokeSvg = global.IcSvgBackEnd.getDiagram(chapterId, lang) || '';
     }
 
-    const type = (spec && spec.type) ? String(spec.type).toUpperCase() : 'SCHEMATIC';
+    const extra = global.IcSvgFrontEnd && typeof global.IcSvgFrontEnd.getExtraDiagram === 'function'
+      ? global.IcSvgFrontEnd.getExtraDiagram(chapterId, lang)
+      : null;
     const note = lang === 'en' ? '(Engineering Schematic · Not to scale)' : '（工程架構示意圖 · 非實測比例）';
 
-    return `
-      <div class="diagram-box" id="chapter-diagram-box">
+    const renderBox = (info, svg, idAttr) => `
+      <div class="diagram-box"${idAttr}>
         <div class="diagram-head-bar">
-          <span class="badge badge-core">${esc(type)}</span>
-          <span class="diagram-title">${esc((spec && spec.title) || 'Engineering Schematic')}</span>
+          <span class="badge badge-core">${esc(String((info && info.type) || 'schematic').toUpperCase())}</span>
+          <span class="diagram-title">${esc((info && info.title) || 'Engineering Schematic')}</span>
         </div>
-        <div class="diagram-svg-wrap">${bespokeSvg}</div>
-        <p class="diagram-caption">${esc((spec && spec.caption) || '')} ${note}</p>
+        <div class="diagram-svg-wrap">${svg}</div>
+        <p class="diagram-caption">${esc((info && info.caption) || '')} ${note}</p>
       </div>
     `;
+    return renderBox(spec, bespokeSvg, ' id="chapter-diagram-box"') + (extra ? renderBox(extra, extra.svg, '') : '');
   }
 
   global.IcDiagrams = {

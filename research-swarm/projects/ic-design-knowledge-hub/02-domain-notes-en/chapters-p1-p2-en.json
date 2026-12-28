@@ -688,7 +688,7 @@
           "name": "Minimum Skid Buffer Depth to Absorb Downstream Backpressure",
           "formula": "D_skid ≥ L_ready_pipe + 1",
           "variables": "D_skid: number of data storage slots required in the elastic slice; L_ready_pipe: number of register cycles on the backward Ready path (typically 1 cycle for single-stage Ready isolation).",
-          "workedExample": "When a downstream consumer deasserts Ready in cycle T, an upstream producer seeing a 1-cycle registered Ready (L_ready_pipe = 1) still launches 1 in-flight transaction in cycle T+1. To absorb this transaction without data loss or throughput bubbles, the Skid Buffer requires at least D_skid = 1 + 1 = 2 storage slots (Main Buffer + Skid Buffer), achieving full-registered Valid/Data/Ready isolation at 100% bandwidth utilization."
+          "workedExample": "When a downstream consumer deasserts Ready in cycle T, an upstream producer seeing a 1-cycle registered Ready (L_ready_pipe = 1) learns of the stall only in cycle T+1, so it still launches 1 in-flight transaction in cycle T. To absorb this transaction without data loss or throughput bubbles, the Skid Buffer requires at least D_skid = 1 + 1 = 2 storage slots (Main Buffer + Skid Buffer), achieving full-registered Valid/Data/Ready isolation at 100% bandwidth utilization."
         }
       ],
       "flowSteps": [

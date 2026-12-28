@@ -759,12 +759,12 @@ async function runSmokeTest() {
     })()`);
     assert(mtbfDirectCheck.ok, `#calculators?tab=mtbf direct route check failed: ${JSON.stringify(mtbfDirectCheck)}`);
 
-    // h. #home portable progress export/import buttons & 3 role-track continue buttons
+    // h. #home portable progress export/import buttons & 5 role-track continue buttons
     await cdp.evaluate(`window.location.hash = '#home'; true;`);
     await waitForCondition(
       cdp,
-      "!document.getElementById('view-home').hidden && Boolean(document.getElementById('progress-export-btn')) && Boolean(document.getElementById('progress-import-btn')) && document.querySelectorAll('#view-home .track-continue-btn').length === 3",
-      '#home renders progress export/import and 3 track continue buttons'
+      "!document.getElementById('view-home').hidden && Boolean(document.getElementById('progress-export-btn')) && Boolean(document.getElementById('progress-import-btn')) && document.querySelectorAll('#view-home .track-continue-btn').length === 5",
+      '#home renders progress export/import and 5 track continue buttons'
     );
 
     const homeControlsCheck = await cdp.evaluate(`(() => {
@@ -781,7 +781,7 @@ async function runSmokeTest() {
       const importVisible = isVisible(importBtn);
       const visibleTracks = trackBtns.filter(isVisible).length;
       return {
-        ok: exportVisible && importVisible && trackBtns.length === 3 && visibleTracks === 3,
+        ok: exportVisible && importVisible && trackBtns.length === 5 && visibleTracks === 5,
         exportVisible,
         importVisible,
         trackBtnCount: trackBtns.length,
@@ -1088,6 +1088,25 @@ async function runSmokeTest() {
       await cdp.send('Emulation.clearDeviceMetricsOverride');
     }
 
+    // l. A linked term opens its definition card; the chapter-end self-check saves the answer
+    await cdp.evaluate(`window.location.hash = '#ch03'; true;`);
+    await waitForCondition(cdp, "document.querySelectorAll('#view-chapter .gloss-term').length > 3", '#ch03 links glossary terms');
+    const termCardCheck = await cdp.evaluate(`(() => {
+      document.querySelector('#view-chapter .gloss-term').click();
+      const card = document.getElementById('gloss-card');
+      const opened = Boolean(card && card.matches(':popover-open') && card.querySelector('.gloss-card-def').textContent.length > 20);
+      if (opened) card.hidePopover();
+      return { ok: opened && location.hash === '#ch03', hash: location.hash };
+    })()`);
+    assert(termCardCheck.ok, `Glossary term card check failed: ${JSON.stringify(termCardCheck)}`);
+    const chapterQuizCheck = await cdp.evaluate(`(() => {
+      document.querySelector('#chapter-quiz .quiz-opt-btn[data-q="12"][data-o="1"]').click();
+      const saved = JSON.parse(localStorage.getItem('ic_hub_quiz_v11') || '{}');
+      const marked = document.querySelectorAll('#chapter-quiz .quiz-opt-btn.is-correct').length;
+      return { ok: saved[12] === 1 && marked === 1, saved, marked };
+    })()`);
+    assert(chapterQuizCheck.ok, `Chapter self-check failed: ${JSON.stringify(chapterQuizCheck)}`);
+
     // Final error-free assertions
     assert(consoleErrors.length === 0, `Console errors detected: ${JSON.stringify(consoleErrors)}`);
     assert(pageErrors.length === 0, `Uncaught page errors detected: ${JSON.stringify(pageErrors)}`);
@@ -1116,6 +1135,8 @@ async function runSmokeTest() {
       lithoAmberSvgExportOk: svgExportResults.every((r) => r.ok),
       printMediaEmulationOk: Boolean(printMediaCheck && printMediaCheck.ok),
       progressIoErrorColorOk: errorColorCheck.ok,
+      termCardOk: termCardCheck.ok,
+      chapterQuizOk: chapterQuizCheck.ok,
       mobile390FitBtnOk: Boolean(mobileFitCheck && mobileFitCheck.ok),
     }, null, 2));
   } finally {

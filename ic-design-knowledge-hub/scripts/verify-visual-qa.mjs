@@ -28,7 +28,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/quiz-items.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -84,6 +84,32 @@ function main() {
     }
     if (/\p{Script=Han}/u.test(sEn)) enHan += 1;
   }
+
+  const extraFigures = ['zh', 'en'].map((lang) => sandbox.IcSvgFrontEnd.getExtraDiagram('ch06', lang));
+  const extraFigureOk = extraFigures.every((fig) => fig.svg.includes('<svg') && fig.title && fig.caption)
+    && !/\p{Script=Han}/u.test(JSON.stringify(extraFigures[1]));
+
+  // 1b. Self-check questions: valid indexes, every chapter covered, and no giveaway in where the
+  // correct option stands or in how long it is
+  const quizIssues = [];
+  const quizItems = sandbox.IcQuizItems;
+  const quizPositions = [0, 0, 0];
+  const quizLongest = { zh: 0, en: 0 };
+  quizItems.forEach((item, i) => {
+    const order = Array.from(item.order || [0, 1, 2]);
+    if (order.slice().sort().join() !== '0,1,2' || !(item.answer in item.options.zh)) quizIssues.push(`item ${i}: order or answer`);
+    quizPositions[order.indexOf(item.answer)] += 1;
+    for (const lang of ['zh', 'en']) {
+      const lengths = item.options[lang].map((text) => text.length);
+      if (lengths.length !== 3 || !item.q[lang] || !item.explain[lang]) quizIssues.push(`item ${i}: ${lang} text`);
+      if (lengths.every((n, o) => o === item.answer || n < lengths[item.answer])) quizLongest[lang] += 1;
+    }
+    if (/\p{Script=Han}/u.test(JSON.stringify([item.q.en, item.options.en, item.explain.en]))) quizIssues.push(`item ${i}: Han in EN`);
+  });
+  const quizChapters = new Set(quizItems.flatMap((item) => Array.from(item.chapters)));
+  if (quizChapters.size !== 24) quizIssues.push(`covers ${quizChapters.size} chapters`);
+  if (Math.max(...quizPositions) > quizItems.length / 2) quizIssues.push(`answer positions ${quizPositions.join('/')}`);
+  if (Math.max(quizLongest.zh, quizLongest.en) > quizItems.length / 3) quizIssues.push(`longest option correct ${quizLongest.zh}/${quizLongest.en}`);
 
   // 2. Verify IPO Strip & PPA Bars helpers
   const ipoOk = sandbox.IcDiagrams.renderHandoffStrip(
@@ -387,13 +413,14 @@ function main() {
         && mtbfFail.resultsHtml.includes('calc-status-fail');
 
       // Each chapter link must give the numbers printed in that chapter's worked example
-      // (ch16 and ch17 have none; ch21 uses another yield model and says so in its banner)
+      // (ch16 and ch17 have none)
       const linkNumbers = {
         ch01: [['613', '613'], ['477', '477']],
         ch08: [['0.480 W', '0.480 W'], ['0.120 W', '0.120 W']],
         ch14: [['0.265 ns', '265 ps']],
         ch15: [['152.0 ps', '152 ps']],
         ch19: [['11.00 bits', '11.00']],
+        ch21: [['36.4 %', '36.4%'], ['75.1 %', '75.1%']],
       };
       for (const [chId, pairs] of Object.entries(linkNumbers)) {
         const example = sandbox.IcCalculators.getChapterExample(chId);
@@ -437,6 +464,9 @@ function main() {
     caseEnHan,
     inspectorReady,
     quizCollapsed,
+    quizCount: quizItems.length,
+    quizIssues,
+    extraFigureOk,
     hasEmoji,
     cdnCount,
     undefinedCssVarCount: undefinedCssVars.size,
@@ -493,6 +523,8 @@ function main() {
     caseEnHan !== 0 ||
     !inspectorReady ||
     !quizCollapsed ||
+    quizIssues.length > 0 ||
+    !extraFigureOk ||
     hasEmoji ||
     cdnCount > 0 ||
     undefinedCssVars.size > 0 ||

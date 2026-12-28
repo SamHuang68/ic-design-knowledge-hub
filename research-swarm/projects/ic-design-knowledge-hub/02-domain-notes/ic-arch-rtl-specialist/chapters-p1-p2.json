@@ -783,7 +783,7 @@
           "name": "Skid Buffer 吸收下游反壓之最小緩衝深度",
           "formula": "D_skid ≥ L_ready_pipe + 1",
           "variables": "D_skid：彈性切片所需之資料暫存槽數量；L_ready_pipe：反向 Ready 訊號經過之暫存器拍數（一般單級 Ready 斷鏈為 1 拍）。",
-          "workedExample": "當下游模組於週期 T 拉低 Ready，因上游看到的 Ready 經 1 級正反器延遲（L_ready_pipe = 1），上游在週期 T+1 仍會送出 1 筆已在途（In-Flight）之資料。為確保滿載吞吐下不遺失資料亦不產生氣泡，Skid Buffer 至少需配置 D_skid = 1 + 1 = 2 個槽位（Main Buffer 與 Skid Buffer），藉此達成 Valid/Data 與 Ready 全暫存斷鏈且 100% 頻寬利用率。"
+          "workedExample": "當下游模組於週期 T 拉低 Ready，因上游看到的 Ready 經 1 級正反器延遲（L_ready_pipe = 1），上游到週期 T+1 才看到停頓，在週期 T 仍會多送出 1 筆已在途（In-Flight）之資料。為確保滿載吞吐下不遺失資料亦不產生氣泡，Skid Buffer 至少需配置 D_skid = 1 + 1 = 2 個槽位（Main Buffer 與 Skid Buffer），藉此達成 Valid/Data 與 Ready 全暫存斷鏈且 100% 頻寬利用率。"
         }
       ],
       "flowSteps": [

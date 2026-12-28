@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "version": "2.64.0",
+  "version": "2.65.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-28T08:04:43.203Z",
+  "generatedUtc": "2026-12-28T09:13:59.232Z",
   "chapterCount": 24,
   "enChapterCount": 24,
-  "glossaryCount": 72,
-  "enGlossaryCount": 72,
+  "glossaryCount": 92,
+  "enGlossaryCount": 92,
   "toolchainCounts": {
     "frontend": 7,
     "backend": 7,
@@ -2377,7 +2377,7 @@
           "name": "Skid Buffer 吸收下游反壓之最小緩衝深度",
           "formula": "D_skid ≥ L_ready_pipe + 1",
           "variables": "D_skid：彈性切片所需之資料暫存槽數量；L_ready_pipe：反向 Ready 訊號經過之暫存器拍數（一般單級 Ready 斷鏈為 1 拍）。",
-          "workedExample": "當下游模組於週期 T 拉低 Ready，因上游看到的 Ready 經 1 級正反器延遲（L_ready_pipe = 1），上游在週期 T+1 仍會送出 1 筆已在途（In-Flight）之資料。為確保滿載吞吐下不遺失資料亦不產生氣泡，Skid Buffer 至少需配置 D_skid = 1 + 1 = 2 個槽位（Main Buffer 與 Skid Buffer），藉此達成 Valid/Data 與 Ready 全暫存斷鏈且 100% 頻寬利用率。"
+          "workedExample": "當下游模組於週期 T 拉低 Ready，因上游看到的 Ready 經 1 級正反器延遲（L_ready_pipe = 1），上游到週期 T+1 才看到停頓，在週期 T 仍會多送出 1 筆已在途（In-Flight）之資料。為確保滿載吞吐下不遺失資料亦不產生氣泡，Skid Buffer 至少需配置 D_skid = 1 + 1 = 2 個槽位（Main Buffer 與 Skid Buffer），藉此達成 Valid/Data 與 Ready 全暫存斷鏈且 100% 頻寬利用率。"
         }
       ],
       "flowSteps": [
@@ -2520,7 +2520,7 @@
             "name": "Minimum Skid Buffer Depth to Absorb Downstream Backpressure",
             "formula": "D_skid ≥ L_ready_pipe + 1",
             "variables": "D_skid: number of data storage slots required in the elastic slice; L_ready_pipe: number of register cycles on the backward Ready path (typically 1 cycle for single-stage Ready isolation).",
-            "workedExample": "When a downstream consumer deasserts Ready in cycle T, an upstream producer seeing a 1-cycle registered Ready (L_ready_pipe = 1) still launches 1 in-flight transaction in cycle T+1. To absorb this transaction without data loss or throughput bubbles, the Skid Buffer requires at least D_skid = 1 + 1 = 2 storage slots (Main Buffer + Skid Buffer), achieving full-registered Valid/Data/Ready isolation at 100% bandwidth utilization."
+            "workedExample": "When a downstream consumer deasserts Ready in cycle T, an upstream producer seeing a 1-cycle registered Ready (L_ready_pipe = 1) learns of the stall only in cycle T+1, so it still launches 1 in-flight transaction in cycle T. To absorb this transaction without data loss or throughput bubbles, the Skid Buffer requires at least D_skid = 1 + 1 = 2 storage slots (Main Buffer + Skid Buffer), achieving full-registered Valid/Data/Ready isolation at 100% bandwidth utilization."
           }
         ],
         "flowSteps": [
@@ -7813,6 +7813,16 @@
       "definitionEn": "A system-level power management technique that dynamically scales supply voltage (V_dd) and operating frequency (f) according to real-time workload; because dynamic power scales proportionally to V_dd^2 * f, it yields substantial energy savings under light loads."
     },
     {
+      "term": "Transaction-Level Modeling",
+      "abbr": "TLM",
+      "zh": "交易層級建模",
+      "pillar": "P1",
+      "definition": "以函式呼叫傳遞整筆讀寫交易、不逐一模擬訊號腳位的建模方式（IEEE 1666 SystemC TLM-2.0），速度遠快於 RTL 模擬，用於早期架構探索與韌體開發。",
+      "tier": "E1",
+      "chapter": "ch02",
+      "definitionEn": "Modeling that passes whole read and write transactions through function calls instead of simulating individual signal pins (IEEE 1666 SystemC TLM-2.0). It runs far faster than RTL simulation and serves early architecture exploration and firmware development."
+    },
+    {
       "term": "Register-Transfer Level",
       "abbr": "RTL",
       "zh": "暫存器傳輸層",
@@ -7931,6 +7941,36 @@
       "tier": "E2",
       "chapter": "ch06",
       "definitionEn": "A sequential optimization technique that relocates registers across combinational logic boundaries without altering external input/output functional behavior, balancing pipeline stage delays to improve timing closure or reduce register count."
+    },
+    {
+      "term": "First-In, First-Out Buffer",
+      "abbr": "FIFO",
+      "zh": "先進先出緩衝器",
+      "pillar": "P2",
+      "definition": "依寫入順序讀出資料的緩衝記憶體，用來吸收兩端速率差異；非同步 FIFO 的讀寫端使用不同時脈，讀寫指標須以 Gray Code 跨域同步。",
+      "tier": "E2",
+      "chapter": "ch07",
+      "definitionEn": "A buffer memory that returns data in the order it was written, absorbing rate differences between two sides. In an asynchronous FIFO the two sides use different clocks, so the read and write pointers cross domains in Gray code."
+    },
+    {
+      "term": "Skid Buffer",
+      "abbr": "Skid Buffer",
+      "zh": "彈性暫存緩衝器",
+      "pillar": "P2",
+      "definition": "Valid/Ready 介面上的雙槽暫存器，讓 valid、data 與 ready 都經過正反器；下游停頓時，用第二個槽接住上游已送出的那一筆資料。",
+      "tier": "E3",
+      "chapter": "ch06",
+      "definitionEn": "A two-slot register stage on a valid/ready interface that registers valid, data, and ready. When the downstream side stalls, the second slot catches the word that upstream has already sent."
+    },
+    {
+      "term": "Switching Activity Interchange Format",
+      "abbr": "SAIF",
+      "zh": "切換活動交換格式",
+      "pillar": "P2",
+      "definition": "記錄各訊號翻轉次數與高低電位停留時間的檔案格式（定義於 IEEE 1801 附錄），供功耗分析計算平均動態功耗；不含逐時刻波形，檔案遠小於 VCD。",
+      "tier": "E1",
+      "chapter": "ch08",
+      "definitionEn": "A file format, defined in an annex of IEEE 1801, that records how often each signal toggles and how long it stays high or low. Power analysis uses it for average dynamic power; it holds no time-by-time waveform, so it is far smaller than VCD."
     },
     {
       "term": "Universal Verification Methodology",
@@ -8053,6 +8093,56 @@
       "definitionEn": "The two foundational structural fault models in ATPG: Stuck-At models static defects holding a node permanently at logic 0 or 1, whereas Transition Delay uses at-speed launch-capture clock pulses to detect resistive or dynamic timing defects."
     },
     {
+      "term": "Design Under Test",
+      "abbr": "DUT",
+      "zh": "受測設計",
+      "pillar": "P3",
+      "definition": "驗證平台所包圍並施加激勵的設計對象，可以是單一模組、子系統或整顆 SoC；在測試機台上則指受測晶片（Device Under Test）。",
+      "tier": "E2",
+      "chapter": "ch09",
+      "definitionEn": "The design that a testbench surrounds and stimulates: a single module, a subsystem, or a full SoC. On a tester it means the chip being measured (device under test)."
+    },
+    {
+      "term": "Verification IP",
+      "abbr": "VIP",
+      "zh": "驗證矽智財",
+      "pillar": "P3",
+      "definition": "針對標準協定（如 AXI、PCIe、DDR）預先寫好的驗證元件，包含激勵產生、監看、協定檢查與覆蓋率模型，可直接接到待驗證的介面。",
+      "tier": "E3",
+      "chapter": "ch09",
+      "definitionEn": "Prebuilt verification components for a standard protocol such as AXI, PCIe, or DDR, with stimulus generation, monitors, protocol checks, and coverage models that connect directly to the interface being verified."
+    },
+    {
+      "term": "Register Abstraction Layer",
+      "abbr": "RAL",
+      "zh": "暫存器抽象層",
+      "pillar": "P3",
+      "definition": "UVM（IEEE 1800.2）中以物件模型描述晶片暫存器的一層，測試程式以暫存器名稱讀寫，不必寫死位址，並可自動比對預期值。",
+      "tier": "E1",
+      "chapter": "ch10",
+      "definitionEn": "The UVM (IEEE 1800.2) layer that models chip registers as objects, so tests read and write them by name instead of fixed addresses and compare them with expected values automatically."
+    },
+    {
+      "term": "Value Change Dump",
+      "abbr": "VCD / FSDB",
+      "zh": "訊號變化波形檔",
+      "pillar": "P3",
+      "definition": "依時間記錄訊號每次變化的波形檔；VCD 是 IEEE 1800 定義的文字格式，FSDB 是業界常用的壓縮格式，可供除錯，也可供向量式功耗與動態 IR Drop 分析。",
+      "tier": "E1",
+      "chapter": "ch11",
+      "definitionEn": "A waveform file that records every signal change over time. VCD is the text format defined in IEEE 1800; FSDB is a widely used compressed format. Both serve debugging as well as vector-based power and dynamic IR drop analysis."
+    },
+    {
+      "term": "Field-Programmable Gate Array",
+      "abbr": "FPGA",
+      "zh": "現場可程式化邏輯閘陣列",
+      "pillar": "P3",
+      "definition": "出廠後仍可重新設定邏輯功能的晶片；在 IC 開發中用來在流片前以接近實機的速度執行設計原型，讓韌體與系統測試提早開始。",
+      "tier": "E2",
+      "chapter": "ch12",
+      "definitionEn": "A chip whose logic can be reconfigured after manufacturing. IC teams use it to run a design prototype near real speed before tape-out, so firmware and system testing can start early."
+    },
+    {
       "term": "Logic Synthesis",
       "abbr": "Synthesis",
       "zh": "邏輯合成",
@@ -8171,6 +8261,66 @@
       "tier": "E2",
       "chapter": "ch16",
       "definitionEn": "A long-term wear-out mechanism in which high current density induces momentum transfer from electrons to metal atoms, forming voids (opens) or hillocks (shorts); mitigated through wire width sizing, redundant vias, and EM signoff analysis."
+    },
+    {
+      "term": "Engineering Change Order",
+      "abbr": "ECO",
+      "zh": "工程變更",
+      "pillar": "P4",
+      "definition": "在設計後期只對網表或佈局做局部修改，用來修正時序、功能或壓降問題，避免重跑整個合成與佈局繞線流程；若只改金屬層，可沿用既有的底層光罩。",
+      "tier": "E2",
+      "chapter": "ch14",
+      "definitionEn": "A local change to the netlist or layout late in the design, made to fix timing, function, or voltage drop without rerunning the whole synthesis and place-and-route flow. A metal-only ECO keeps the existing base-layer masks."
+    },
+    {
+      "term": "Library Exchange Format / Design Exchange Format",
+      "abbr": "LEF / DEF",
+      "zh": "元件庫與設計交換格式",
+      "pillar": "P4",
+      "definition": "佈局繞線工具之間交換資料的文字格式：LEF 描述繞線層規則與元件外框、腳位；DEF 描述設計的擺放位置與繞線結果。",
+      "tier": "E3",
+      "chapter": "ch15",
+      "definitionEn": "Text formats that place-and-route tools exchange. LEF describes routing-layer rules and the outlines and pins of cells; DEF describes the placement and routing of a design."
+    },
+    {
+      "term": "Multi-Corner Multi-Mode",
+      "abbr": "MCMM",
+      "zh": "多角點多模式分析",
+      "pillar": "P4",
+      "definition": "同時對多組 PVT 角點與操作模式（功能、掃描、低功耗等）做時序分析與最佳化，避免修好一個情境卻破壞另一個情境。",
+      "tier": "E2",
+      "chapter": "ch14",
+      "definitionEn": "Timing analysis and optimization across several PVT corners and operating modes (functional, scan, low-power) at once, so that fixing one scenario does not break another."
+    },
+    {
+      "term": "Worst Negative Slack / Total Negative Slack",
+      "abbr": "WNS / TNS",
+      "zh": "最差與總負時序裕度",
+      "pillar": "P4",
+      "definition": "時序收斂的兩個指標：WNS 是裕度最差的那條路徑，代表離目標頻率多遠；TNS 是所有違規端點負裕度的總和，代表還有多少修復工作。",
+      "tier": "E2",
+      "chapter": "ch14",
+      "definitionEn": "Two measures of timing closure. WNS is the slack of the worst path and shows how far the design is from its target frequency; TNS sums the negative slack of all violating endpoints and shows how much repair work remains."
+    },
+    {
+      "term": "Clock Path Pessimism Removal",
+      "abbr": "CPPR",
+      "zh": "共同時脈路徑悲觀移除",
+      "pillar": "P4",
+      "definition": "STA 對發射與擷取時脈路徑分別套用最慢與最快延遲，但兩者的共同段不可能同時又慢又快；CPPR 把這段重複計入的悲觀量加回裕度。",
+      "tier": "E2",
+      "chapter": "ch14",
+      "definitionEn": "STA applies the slowest delay to one clock path and the fastest to the other, yet their shared segment cannot be both at once. CPPR credits that doubly counted pessimism back to the slack."
+    },
+    {
+      "term": "Power Distribution Network",
+      "abbr": "PDN",
+      "zh": "供電網路",
+      "pillar": "P4",
+      "definition": "從電路板電源、封裝、凸塊到晶片內金屬網格與去耦電容的整條供電路徑；阻抗過高時，負載電流變化會造成 IR Drop 與電壓驟降。",
+      "tier": "E2",
+      "chapter": "ch15",
+      "definitionEn": "The full supply path from board regulators through the package and bumps to the on-chip metal grid and decoupling capacitors. If its impedance is too high, load current changes cause IR drop and voltage droop."
     },
     {
       "term": "Metal-Oxide-Semiconductor Field-Effect Transistor",
@@ -8293,6 +8443,26 @@
       "definitionEn": "A comprehensive dynamic performance metric for ADCs and DACs defined as the ratio of fundamental signal power to the combined power of all noise and harmonic distortion components, convertible to Effective Number of Bits via ENOB = (SNDR - 1.76) / 6.02, with SNDR in dB."
     },
     {
+      "term": "Power Supply Rejection Ratio",
+      "abbr": "PSRR",
+      "zh": "電源抑制比",
+      "pillar": "P5",
+      "definition": "電路抑制電源漣波傳到輸出的能力，以 dB 表示；LDO 與 Bandgap 在低頻通常較高，頻率升高後隨迴路增益下降。",
+      "tier": "E2",
+      "chapter": "ch18",
+      "definitionEn": "How well a circuit keeps supply ripple from reaching its output, in dB. For LDOs and bandgaps it is usually high at low frequency and falls as loop gain rolls off."
+    },
+    {
+      "term": "Real Number Modeling",
+      "abbr": "RNM",
+      "zh": "實數建模",
+      "pillar": "P5",
+      "definition": "以實數訊號描述類比區塊的行為，讓混合訊號系統在數位模擬器中執行；速度遠快於 SPICE，適合全晶片連線與功能驗證，不能取代電晶體層級的精度驗證。",
+      "tier": "E3",
+      "chapter": "ch19",
+      "definitionEn": "Describing analog blocks with real-valued signals so that a mixed-signal system runs in a digital simulator. It is far faster than SPICE and suits full-chip connectivity and function checks, but it does not replace transistor-level accuracy checks."
+    },
+    {
       "term": "Chiplet",
       "abbr": "Chiplet",
       "zh": "小晶片架構",
@@ -8411,6 +8581,36 @@
       "tier": "E3",
       "chapter": "ch16",
       "definitionEn": "The culminating milestone of an IC design cycle in which—after completing all front-end verification and back-end timing, power, and physical signoff checks (DRC, LVS, STA, IR, EM, LEC)—the final encrypted GDSII/OASIS layout database is released to the foundry for photomask fabrication and wafer manufacturing."
+    },
+    {
+      "term": "High Bandwidth Memory",
+      "abbr": "HBM",
+      "zh": "高頻寬記憶體",
+      "pillar": "P6",
+      "definition": "以 TSV 垂直堆疊多層 DRAM 晶粒、並以超寬介面（HBM3 每堆疊 1024 位元）連到運算晶片的記憶體標準（JEDEC），通常與處理器一起放在矽中介層上。",
+      "tier": "E1",
+      "chapter": "ch21",
+      "definitionEn": "A JEDEC memory standard that stacks DRAM dies vertically with TSVs and connects to the compute die over a very wide interface (1024 bits per stack in HBM3), usually side by side on a silicon interposer."
+    },
+    {
+      "term": "Known Good Die",
+      "abbr": "KGD",
+      "zh": "已知良裸晶",
+      "pillar": "P6",
+      "definition": "封裝前已通過測試、確認可用的裸晶。多晶片封裝中只要一顆壞掉就可能報廢整個封裝，因此組裝前先篩選 KGD 對成本特別重要。",
+      "tier": "E3",
+      "chapter": "ch22",
+      "definitionEn": "A bare die that has passed testing before packaging. In a multi-die package one bad die can scrap the whole assembly, so screening for KGD before assembly matters greatly for cost."
+    },
+    {
+      "term": "Defective Parts Per Million",
+      "abbr": "DPPM",
+      "zh": "每百萬顆不良數",
+      "pillar": "P6",
+      "definition": "出貨產品中每一百萬顆的不良數量，衡量漏過測試的缺陷；取決於製程良率與測試的故障覆蓋率，車用產品要求遠低於消費性產品。",
+      "tier": "E2",
+      "chapter": "ch22",
+      "definitionEn": "The number of defective parts per million shipped, a measure of defects that escaped testing. It depends on process yield and test fault coverage, and automotive targets are far lower than consumer ones."
     }
   ]
 }

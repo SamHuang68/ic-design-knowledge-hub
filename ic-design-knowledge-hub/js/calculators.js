@@ -2,7 +2,7 @@
  * @fileoverview Bilingual Interactive IC Design Engineering Calculators (6 tools)
  * with live reactive SVG charts (Editorial Silicon-Light palette).
  * Covers STA Setup/Hold Slack, CMOS Dynamic/Static Power, RC Elmore Delay,
- * ADC ENOB/SNR, Wafer Yield (GDPW + Poisson), and CDC 2-FF Synchronizer MTBF.
+ * ADC ENOB/SNR, Wafer Yield (GDPW, Poisson + negative binomial), and CDC 2-FF Synchronizer MTBF.
  */
 
 (function initCalculatorsModule(global) {
@@ -76,14 +76,110 @@
     return `<svg viewBox="0 0 460 190" width="100%" role="img" aria-label="${ariaLabel}" style="display:block;height:auto;">${inner}</svg>`;
   }
 
+  /**
+   * Negative binomial die yield, which allows for clustered defects.
+   * @param {number} areaCm2 Die area in cm².
+   * @param {number} d0 Defect density in defects/cm².
+   * @param {number} alpha Clustering factor; large values approach the Poisson model.
+   * @return {number} Yield from 0 to 1.
+   */
+  function yieldNegBinomial(areaCm2, d0, alpha) {
+    const a = Math.max(0.1, alpha);
+    return Math.exp(-a * Math.log1p((Math.max(0, d0) * areaCm2) / a)); // Stays exact for a very large alpha
+  }
+
+  /**
+   * Total delay of a wire cut into n equal segments with a repeater between each pair.
+   * @param {number} wirePs Unbuffered 50% wire delay in ps.
+   * @param {number} n Segment count.
+   * @param {number} tBufPs Delay of one repeater in ps.
+   * @return {number} Total delay in ps.
+   */
+  function repeaterTotalPs(wirePs, n, tBufPs) {
+    return wirePs / n + tBufPs * (n - 1);
+  }
+
+  /**
+   * Segment count with the lowest total delay: the better whole number next to sqrt(wire / t_buf).
+   * @param {number} wirePs Unbuffered 50% wire delay in ps.
+   * @param {number} tBufPs Delay of one repeater in ps.
+   * @return {?number} Segment count, or null when free repeaters leave no optimum.
+   */
+  function bestSegmentCount(wirePs, tBufPs) {
+    if (wirePs <= 0) return 1;
+    if (tBufPs < 1e-6) return null;
+    const low = Math.max(1, Math.floor(Math.sqrt(wirePs / tBufPs)));
+    return repeaterTotalPs(wirePs, low + 1, tBufPs) < repeaterTotalPs(wirePs, low, tBufPs) ? low + 1 : low;
+  }
+
+  /**
+   * Draws total delay against segment count, marking the current and the fastest count.
+   * @param {number} wirePs Unbuffered 50% wire delay in ps.
+   * @param {number} n Current segment count.
+   * @param {number} tBufPs Delay of one repeater in ps.
+   * @param {boolean} isEn Whether English text is wanted.
+   * @return {string} SVG markup.
+   */
+  function repeaterCountChart(wirePs, n, tBufPs, isEn) {
+    const nOpt = bestSegmentCount(wirePs, tBufPs);
+    const nMax = Math.max(8, Math.ceil(1.25 * n), 2 * (nOpt || 1));
+    const total = (k) => repeaterTotalPs(wirePs, k, tBufPs);
+    const yMax = Math.max(1, total(1), total(nMax)) * 1.12;
+    const fmtPs = (ps) => (ps >= 1e6 ? `${(ps / 1e6).toPrecision(3)} µs` : (ps >= 1e4 ? `${(ps / 1e3).toPrecision(3)} ns` : `${ps.toFixed(ps < 100 ? 1 : 0)} ps`));
+    const px0 = 62;
+    const px1 = 442;
+    const py0 = 34;
+    const py1 = 142;
+    const toX = (k) => px0 + ((k - 1) / (nMax - 1)) * (px1 - px0);
+    const toY = (ps) => py1 - (clamp(ps, 0, yMax) / yMax) * (py1 - py0);
+    const line = (fn) => {
+      const pts = [];
+      for (let i = 0; i <= 60; i += 1) {
+        const k = 1 + ((nMax - 1) * i) / 60;
+        pts.push(`${f1(toX(k))},${f1(toY(fn(k)))}`);
+      }
+      return pts.join(' ');
+    };
+    const curText = `N=${n}: ${fmtPs(total(n))}`;
+    const optText = nOpt === null
+      ? (isEn ? 't_buf ≈ 0: no optimum' : 't_buf ≈ 0：沒有最佳段數')
+      : `N_opt=${nOpt}: ${fmtPs(total(nOpt))}`;
+    const title = isEn ? 'Total Delay vs. Segment Count N' : '總延遲與分段數 N';
+    const legTotal = isEn ? 'Wire + repeaters' : '導線＋Repeater';
+    const legWire = isEn ? 'Wire only' : '只含導線';
+    return wrapSvg(`${title}. ${curText}, ${optText}`, `
+      <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
+      <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
+      <text x="446" y="18" text-anchor="end" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${optText}</text>
+      <line x1="${px0}" y1="${f1((py0 + py1) / 2)}" x2="${px1}" y2="${f1((py0 + py1) / 2)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
+      <line x1="${px0}" y1="${py1}" x2="${px1}" y2="${py1}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+      <line x1="${px0}" y1="${py0}" x2="${px0}" y2="${py1}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+      <text x="56" y="${py0 + 4}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtPs(yMax)}</text>
+      <text x="56" y="${py1 + 3}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 ps</text>
+      <polyline points="${line((k) => wirePs / k)}" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
+      <polyline points="${line(total)}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4" stroke-linejoin="round"></polyline>
+      ${nOpt === null ? '' : `<line x1="${f1(toX(nOpt))}" y1="${py0}" x2="${f1(toX(nOpt))}" y2="${py1}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2" stroke-dasharray="3 3"></line>
+      <circle cx="${f1(toX(nOpt))}" cy="${f1(toY(total(nOpt)))}" r="4.5" fill="var(--accent-pass, #165B3E)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>`}
+      <circle cx="${f1(toX(n))}" cy="${f1(toY(total(n)))}" r="6.5" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2"></circle>
+      <text x="${px0}" y="156" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">N=1</text>
+      <text x="${px1}" y="156" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">N=${nMax}</text>
+      <line x1="62" y1="176" x2="82" y2="176" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4"></line>
+      <text x="87" y="179.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legTotal}</text>
+      <line x1="186" y1="176" x2="206" y2="176" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.6" stroke-dasharray="4 2"></line>
+      <text x="211" y="179.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legWire}</text>
+      <circle cx="292" cy="176" r="5" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2"></circle>
+      <text x="302" y="179.5" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${curText}</text>
+    `);
+  }
+
   const CALCULATORS = [
     {
       id: 'sta',
       relatedChapters: ['ch05', 'ch13', 'ch14'],
       name: { zh: 'STA Setup / Hold Slack', en: 'STA Setup / Hold Slack' },
       desc: {
-        zh: '計算同步正反器路徑的 Setup Slack 與 Hold Slack，判斷是否達成時序收斂（Timing Closure），並推算理論最高頻率 F_max。',
-        en: 'Compute synchronous register-to-register Setup and Hold slack to evaluate timing closure and F_max.',
+        zh: '計算同步正反器路徑的 Setup Slack 與 Hold Slack，判斷是否達成時序收斂（Timing Closure），並推算理論最高頻率 F_max。Setup 看最長路徑，Hold 看最短路徑：選「移位暫存器短路徑」會看到 Hold 違規，調整 T_clk 不會改善，加大 T_comb（插入延遲緩衝器）才會。',
+        en: 'Compute synchronous register-to-register Setup and Hold slack to evaluate timing closure and F_max. Setup is set by the longest path and Hold by the shortest: the shift-register preset fails Hold, and changing T_clk does not help, while adding T_comb (delay buffers) does.',
       },
       fields: [
         { key: 'tClk', label: { zh: '時脈週期 T_clk (ns)', en: 'Clock Period T_clk (ns)' }, value: 1.0, step: 0.05, min: 0.01 },
@@ -109,6 +205,12 @@
           id: 'sta-28nm-mcu',
           label: { zh: '28nm 車用 MCU 200MHz（寬裕）', en: '28nm Auto MCU 200MHz (Relaxed)' },
           values: { tClk: 5.0, tCq: 0.28, tComb: 2.85, tSetup: 0.18, tHold: 0.1, tSkew: 0.08, tUncert: 0.15 },
+        },
+        {
+          // Ch 14 Hold example: launch 180 ps, capture 225 ps, so skew is +45 ps
+          id: 'sta-shift-short',
+          label: { zh: '移位暫存器短路徑（Hold 違規）', en: 'Shift-Register Short Path (Hold Fails)' },
+          values: { tClk: 1.0, tCq: 0.028, tComb: 0.012, tSetup: 0.02, tHold: 0.015, tSkew: 0.045, tUncert: 0.01 },
         },
       ],
       compute: (v, isEn) => {
@@ -444,30 +546,31 @@
       relatedChapters: ['ch15', 'ch16'],
       name: { zh: 'RC 互連 Elmore 延遲', en: 'RC Interconnect Elmore Delay' },
       desc: {
-        zh: '以分散式 RC 模型估算金屬繞線的 50% 延遲（t_50% ≈ 0.38 · r · c · L²；Elmore 一階時間常數為 0.5 · r · c · L²），展現長度平方效應與 Repeater 分段效益。結果只含導線，不含 Repeater 本身延遲。',
-        en: 'Estimate distributed RC 50% wire delay (t_50% ≈ 0.38 · r · c · L²; the first-order Elmore time constant is 0.5 · r · c · L²) to visualize quadratic length scaling and repeater segmentation. Results cover the wire only and exclude repeater delay.',
+        zh: '以分散式 RC 模型估算金屬繞線的 50% 延遲（t_50% ≈ 0.38 · r · c · L²；Elmore 一階時間常數為 0.5 · r · c · L²），展現長度平方效應與 Repeater 分段效益。分 N 段需要 N − 1 顆 Repeater；總延遲再加上每顆固定的 t_buf，屬於簡化估算，未計驅動電阻與負載電容。',
+        en: 'Estimate distributed RC 50% wire delay (t_50% ≈ 0.38 · r · c · L²; the first-order Elmore time constant is 0.5 · r · c · L²) to visualize quadratic length scaling and repeater segmentation. N segments need N − 1 repeaters; the total adds a fixed t_buf for each one, a simplified estimate that ignores drive resistance and load capacitance.',
       },
       fields: [
         { key: 'rPerMm', label: { zh: '單位長度電阻 r (Ω/mm)', en: 'Resistance per mm r (Ω/mm)' }, value: 800, step: 50, min: 0 },
         { key: 'cPerMm', label: { zh: '單位長度電容 c (fF/mm)', en: 'Capacitance per mm c (fF/mm)' }, value: 200, step: 10, min: 0 },
         { key: 'lengthMm', label: { zh: '互連線長度 L (mm)', en: 'Wire Length L (mm)' }, value: 2.0, step: 0.2, min: 0 },
         { key: 'segments', label: { zh: '均分 Repeater 段數 N (1=無)', en: 'Repeater Segments N (1=None)' }, value: 1, step: 1, min: 1, integer: true },
+        { key: 'tBufPs', label: { zh: '單顆 Repeater 延遲 t_buf (ps)', en: 'Delay per Repeater t_buf (ps)' }, value: 25, step: 5, min: 0, addedLater: true },
       ],
       presets: [
         {
           id: 'rc-local-m2',
           label: { zh: 'Local M2 短距繞線', en: 'Local M2 Short Net' },
-          values: { rPerMm: 3200, cPerMm: 220, lengthMm: 0.25, segments: 1 },
+          values: { rPerMm: 3200, cPerMm: 220, lengthMm: 0.25, segments: 1, tBufPs: 25 },
         },
         {
           id: 'rc-mid-m5',
           label: { zh: 'Intermediate M5 中層匯流排', en: 'Intermediate M5 Bus' },
-          values: { rPerMm: 750, cPerMm: 200, lengthMm: 2.4, segments: 3 },
+          values: { rPerMm: 750, cPerMm: 200, lengthMm: 2.4, segments: 3, tBufPs: 25 },
         },
         {
           id: 'rc-global-m8',
           label: { zh: 'Global M8 長距時脈／資料線', en: 'Global M8 Long Clock/Data' },
-          values: { rPerMm: 180, cPerMm: 190, lengthMm: 8.0, segments: 6 },
+          values: { rPerMm: 180, cPerMm: 190, lengthMm: 8.0, segments: 6, tBufPs: 25 },
         },
       ],
       compute: (v, isEn) => {
@@ -477,11 +580,23 @@
         const cTotalFf = v.cPerMm * v.lengthMm;
         const delayNoRepPs = 0.38 * v.rPerMm * (v.cPerMm * 1e-15) * v.lengthMm * v.lengthMm * 1e12;
         const delayWithRepPs = n * (0.38 * v.rPerMm * (v.cPerMm * 1e-15) * lSeg * lSeg * 1e12);
+        const totalPs = repeaterTotalPs(delayNoRepPs, n, v.tBufPs);
+        const nOpt = bestSegmentCount(delayNoRepPs, v.tBufPs);
+        const optRow = { label: isEn ? 'Fastest Segment Count N_opt' : '總延遲最低的段數 N_opt' };
+        if (nOpt === null) {
+          optRow.value = isEn ? 'No limit (t_buf ≈ 0)' : '無上限（t_buf ≈ 0）';
+        } else {
+          optRow.value = isEn
+            ? `${nOpt} (${nOpt - 1} repeaters, ${repeaterTotalPs(delayNoRepPs, nOpt, v.tBufPs).toFixed(1)} ps)`
+            : `${nOpt} 段（${nOpt - 1} 顆，${repeaterTotalPs(delayNoRepPs, nOpt, v.tBufPs).toFixed(1)} ps）`;
+        }
         return [
           { label: isEn ? 'Total Wire Resistance R_wire' : '總金屬電阻 R_wire', value: `${rTotal.toFixed(0)} Ω` },
           { label: isEn ? 'Total Wire Capacitance C_wire' : '總金屬電容 C_wire', value: `${cTotalFf.toFixed(0)} fF` },
           { label: isEn ? 'Unbuffered Wire Delay (50%)' : '無 Repeater 繞線延遲 (50%)', value: `${delayNoRepPs.toFixed(1)} ps` },
           { label: isEn ? `Wire-Only Delay (${n} seg., excl. buffer)` : `分 ${n} 段後純繞線延遲（不含緩衝器）`, value: `${delayWithRepPs.toFixed(1)} ps` },
+          { label: isEn ? `Total Delay (${n} seg. + ${n - 1} repeaters)` : `總延遲（${n} 段 + ${n - 1} 顆 Repeater）`, value: `${totalPs.toFixed(1)} ps` },
+          optRow,
         ];
       },
       renderChart: (v, isEn) => {
@@ -581,7 +696,8 @@
           <text x="442" y="182.5" text-anchor="end" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">L=${fmtMm(len)} mm</text>
         `;
 
-        return wrapSvg(title, inner);
+        // The inspector opens one drawing per wrapper, so the second chart has its own
+        return `${wrapSvg(title, inner)}<div class="diagram-svg-wrap">${repeaterCountChart(delayUnbuf(len), n, Math.max(0, safeNum(v.tBufPs, 0)), isEn)}</div>`;
       },
     },
     {
@@ -738,29 +854,36 @@
       relatedChapters: ['ch01', 'ch21', 'ch22'],
       name: { zh: '晶圓良率與 GDPW 估算', en: 'Wafer Yield & GDPW' },
       desc: {
-        zh: '依指定晶圓直徑（常用 300mm / 200mm）估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，比較大型單晶片 SoC 與 Chiplet 的晶粒良率。',
-        en: 'Estimate Gross Die Per Wafer (GDPW) for a given wafer diameter (typically 300 mm or 200 mm) and Poisson yield Y = exp(-D0 · A) to compare the die yield of large monolithic SoCs and chiplets.',
+        zh: '依指定晶圓直徑（常用 300mm / 200mm）估算每片毛晶粒數（GDPW）與 Poisson 良率模型 Y = exp(-D0 · A)，並列缺陷群聚的負二項模型 Y = (1 + D0 · A / α)^(-α)。切分顆數 N 大於 1 時，比較同樣總面積做成一顆單晶片與 N 顆 Chiplet 的結果。',
+        en: 'Estimate Gross Die Per Wafer (GDPW) for a given wafer diameter (typically 300 mm or 200 mm) and Poisson yield Y = exp(-D0 · A) next to the negative binomial model Y = (1 + D0 · A / α)^(-α), which allows for clustered defects. With N above 1, the same total area is compared as one monolithic die and as N chiplets.',
       },
       fields: [
         { key: 'waferMm', label: { zh: '晶圓直徑 (mm，常用 300；扣除邊緣後約 294)', en: 'Wafer Diameter (mm, typ. 300; about 294 net of edge)' }, value: 300, step: 50, min: 50 },
         { key: 'dieAreaMm2', label: { zh: '單顆晶粒面積 A (mm²)', en: 'Die Area A (mm²)' }, value: 120, step: 10, min: 0.1 },
         { key: 'd0', label: { zh: '缺陷密度 D0 (defects/cm²)', en: 'Defect Density D0 (defects/cm²)' }, value: 0.15, step: 0.02, min: 0 },
+        { key: 'alpha', label: { zh: '缺陷群聚係數 α（負二項模型，典型 2–4）', en: 'Defect Clustering α (negative binomial, typ. 2–4)' }, value: 3, step: 0.5, min: 0.1, addedLater: true },
+        { key: 'chiplets', label: { zh: '切分成 N 顆 Chiplet（1＝不切分）', en: 'Split into N Chiplets (1 = no split)' }, value: 1, step: 1, min: 1, max: 64, integer: true, addedLater: true },
       ],
       presets: [
         {
           id: 'yield-ai-gpu',
           label: { zh: '光罩極限 AI GPU (800mm²)', en: 'Reticle-Limit AI GPU (800mm²)' },
-          values: { waferMm: 300, dieAreaMm2: 800, d0: 0.09 },
+          values: { waferMm: 300, dieAreaMm2: 800, d0: 0.09, alpha: 3, chiplets: 1 },
         },
         {
           id: 'yield-mobile-soc',
           label: { zh: '旗艦手機 SoC (120mm²)', en: 'Flagship Mobile SoC (120mm²)' },
-          values: { waferMm: 300, dieAreaMm2: 120, d0: 0.12 },
+          values: { waferMm: 300, dieAreaMm2: 120, d0: 0.12, alpha: 3, chiplets: 1 },
         },
         {
           id: 'yield-pmic-sensor',
           label: { zh: 'PMIC／感測器小晶粒 (12mm²)', en: 'PMIC / Sensor Small Die (12mm²)' },
-          values: { waferMm: 200, dieAreaMm2: 12, d0: 0.18 },
+          values: { waferMm: 200, dieAreaMm2: 12, d0: 0.18, alpha: 3, chiplets: 1 },
+        },
+        {
+          id: 'yield-split-4',
+          label: { zh: '800mm² 拆成 4 顆 Chiplet', en: '800mm² Split into 4 Chiplets' },
+          values: { waferMm: 300, dieAreaMm2: 800, d0: 0.15, alpha: 3, chiplets: 4 },
         },
       ],
       compute: (v, isEn) => {
@@ -768,24 +891,48 @@
         const safeWaferMm = Math.max(1, v.waferMm);
         const areaCm2 = safeAreaMm2 / 100;
         const r = safeWaferMm / 2;
-        const gdpw = Math.max(0, Math.floor((Math.PI * r * r) / safeAreaMm2 - (Math.PI * safeWaferMm) / Math.sqrt(2 * safeAreaMm2)));
+        const grossDies = (a) => Math.max(0, Math.floor((Math.PI * r * r) / a - (Math.PI * safeWaferMm) / Math.sqrt(2 * a)));
+        const gdpw = grossDies(safeAreaMm2);
         const yieldPoisson = Math.exp(-Math.max(0, v.d0) * areaCm2);
         const goodDies = Math.floor(gdpw * yieldPoisson);
         const yieldOk = Number((yieldPoisson * 100).toFixed(1)) >= 70; // judge the displayed (1-decimal) percentage
         const yieldVerdict = isEn
           ? (yieldOk ? 'Meets 70% reference target' : 'Below 70% reference target')
           : (yieldOk ? '達到 70% 參考目標' : '低於 70% 參考目標');
-        return [
+        const yieldNb = yieldNegBinomial(areaCm2, v.d0, v.alpha);
+        const pct = (y) => `${(y * 100).toFixed(1)} %`;
+        const rows = [
           { label: isEn ? 'Gross Dies Per Wafer (GDPW)' : '毛晶粒數 GDPW（估算）', value: `${gdpw} dies / wafer` },
           { label: isEn ? 'Poisson Yield Estimate Y' : 'Poisson 良率估算 Y', value: `${(yieldPoisson * 100).toFixed(1)} %`, status: yieldOk ? 'pass' : 'fail', verdict: yieldVerdict },
           { label: isEn ? 'Estimated Good Dies (model, untested)' : '預估良品晶粒數（模型估算，未經測試）', value: `${goodDies} dies / wafer` },
+          { label: isEn ? `Negative Binomial Yield (α = ${v.alpha})` : `負二項良率估算（α = ${v.alpha}）`, value: pct(yieldNb) },
+          { label: isEn ? 'Good Dies, Negative Binomial (untested)' : '預估良品晶粒數（負二項，未經測試）', value: `${Math.floor(gdpw * yieldNb)} dies / wafer` },
         ];
+        const n = Math.max(1, Math.round(v.chiplets));
+        if (n > 1) {
+          // Each die is tested first, so a product needs any n good dies, not n neighbours
+          const partYield = yieldNegBinomial(areaCm2 / n, v.d0, v.alpha);
+          const partGood = Math.floor(grossDies(safeAreaMm2 / n) * partYield);
+          rows.push(
+            { label: isEn ? `Yield per Chiplet (1/${n} area, negative binomial)` : `單顆 Chiplet 良率（面積 1/${n}，負二項）`, value: pct(partYield) },
+            {
+              label: isEn
+                ? `Complete Products per Wafer: 1 die → ${n} chiplets (good dies screened first; D2D area and assembly loss not included)`
+                : `每片可組成的產品數：單晶片 → ${n} 顆 Chiplet（先篩出良品再組裝；未計 D2D 面積與組裝良率）`,
+              value: `${Math.floor(gdpw * yieldNb)} → ${Math.floor(partGood / n)}`,
+            }
+          );
+        }
+        return rows;
       },
       renderChart: (v, isEn) => {
         const area = Math.max(0.01, safeNum(v.dieAreaMm2, 0.01));
         const d0 = Math.max(0, safeNum(v.d0, 0));
 
         const yieldPct = (a) => clamp(Math.exp(-d0 * (Math.max(0, a) / 100)) * 100, 0, 100);
+        const alpha = Math.max(0.1, safeNum(v.alpha, 3));
+        const nbPct = (a) => clamp(yieldNegBinomial(Math.max(0, a) / 100, d0, alpha) * 100, 0, 100);
+        const parts = Math.max(1, Math.round(safeNum(v.chiplets, 1)));
         const curY = yieldPct(area);
         const pass = Number(curY.toFixed(1)) >= 70; // same rounding as the result table
 
@@ -801,10 +948,12 @@
         const toY = (pct) => py1 - (clamp(pct, 0, 100) / 100) * ph;
 
         const pts = [];
+        const nbPts = [];
         const steps = 40;
         for (let i = 0; i <= steps; i += 1) {
           const a = (xMax * i) / steps;
           pts.push(`${f1(toX(a))},${f1(toY(yieldPct(a)))}`);
+          nbPts.push(`${f1(toX(a))},${f1(toY(nbPct(a)))}`);
         }
 
         const y70 = toY(70);
@@ -852,7 +1001,10 @@
           <line x1="${f1(xSoc)}" y1="${f1(py0)}" x2="${f1(xSoc)}" y2="${f1(py1)}" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1" stroke-dasharray="3 3"></line>
           <text x="${f1(Math.min(xSoc, px1 - 44))}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="var(--accent-secondary, #9A4A1C)">${socLabel}</text>
 
+          <polyline points="${nbPts.join(' ')}" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.8" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
           <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4" stroke-linejoin="round"></polyline>
+          <circle cx="${f1(curX)}" cy="${f1(toY(nbPct(area)))}" r="3.6" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.8"></circle>
+          ${parts > 1 ? `<circle cx="${f1(toX(area / parts))}" cy="${f1(toY(nbPct(area / parts)))}" r="5" fill="var(--accent-secondary, #9A4A1C)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>` : ''}
 
           <line x1="${f1(curX)}" y1="${f1(curPy)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.2" stroke-dasharray="2 2"></line>
           <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="7" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" fill-opacity="0.18"></circle>
@@ -860,6 +1012,12 @@
           <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${areaText} mm², ${curY.toFixed(1)}%</text>
 
           <text x="${f1(px0)}" y="179" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 mm²</text>
+          <line x1="104" y1="176" x2="122" y2="176" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4"></line>
+          <text x="126" y="179" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">Poisson</text>
+          <line x1="172" y1="176" x2="190" y2="176" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.8" stroke-dasharray="4 2"></line>
+          <text x="194" y="179" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">${isEn ? 'Neg. binomial' : '負二項'}</text>
+          ${parts > 1 ? `<circle cx="${isEn ? 274 : 240}" cy="176" r="4.5" fill="var(--accent-secondary, #9A4A1C)"></circle>
+          <text x="${isEn ? 282 : 248}" y="179" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">1/${parts} ${isEn ? 'area' : '面積'}, ${nbPct(area / parts).toFixed(1)}%</text>` : ''}
           <text x="${f1(px1)}" y="179" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax)} mm²</text>
         `;
 
@@ -1061,27 +1219,19 @@
 
   /**
    * Values each chapter's calculator link loads: the numbers of its worked example, or an
-   * illustrative set where the chapter has none (`note` then says so in the banner).
-   * @const {!Object<string, {tab: string, params: !Object<string, number>, illustrative: (boolean|undefined),
-   *     note: ({zh: string, en: string}|undefined)}>}
+   * illustrative set where the chapter has none (the banner then says so).
+   * @const {!Object<string, {tab: string, params: !Object<string, number>, illustrative: (boolean|undefined)}>}
    */
   const CHAPTER_EXAMPLES = {
     ch01: { tab: 'yield', params: { waferMm: 294, dieAreaMm2: 100, d0: 0.25 } },
     ch07: { tab: 'mtbf', params: { fClkGhz: 1.0, fDataMhz: 100, tauPs: 15, twPs: 20, trPs: 750 } },
     ch08: { tab: 'power', params: { alpha: 0.25, capNf: 2.0, vdd: 0.8, freqGhz: 1.5, ileakMa: 150 } },
     ch14: { tab: 'sta', params: { tClk: 1.0, tCq: 0.065, tComb: 0.56, tSetup: 0.04, tHold: 0.015, tSkew: -0.02, tUncert: 0.05 } },
-    ch15: { tab: 'rc', params: { rPerMm: 2000, cPerMm: 200, lengthMm: 1.0, segments: 2 } },
+    ch15: { tab: 'rc', params: { rPerMm: 2000, cPerMm: 200, lengthMm: 1.0, segments: 2, tBufPs: 25 } },
     ch16: { tab: 'rc', params: { rPerMm: 800, cPerMm: 250, lengthMm: 3.0, segments: 2 }, illustrative: true },
     ch17: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 }, illustrative: true },
     ch19: { tab: 'adc', params: { bits: 12, sinad: 68.0, vref: 1.2 } },
-    ch21: {
-      tab: 'yield',
-      params: { waferMm: 300, dieAreaMm2: 800, d0: 0.15 },
-      note: {
-        zh: '。本計算器用 Poisson 模型（良率 30.1%），章節算例用負二項模型、α = 3（良率 36.4%），兩者不同是模型不同',
-        en: '. This calculator uses the Poisson model (30.1% yield); the chapter uses the negative binomial model with alpha = 3 (36.4%), so the two differ by model',
-      },
-    },
+    ch21: { tab: 'yield', params: { waferMm: 300, dieAreaMm2: 800, d0: 0.15, alpha: 3, chiplets: 4 } },
   };
 
   /**
@@ -1111,10 +1261,9 @@
         ? `${label} has no matching worked example; these are illustrative values to explore trade-offs`
         : `${label} 沒有對應的算例，這組是示意參數，可直接調整數值觀察權衡`;
     }
-    const base = isEn
+    return isEn
       ? `Loaded ${label} example parameters — tweak values to explore trade-offs`
       : `已帶入 ${label} 範例參數，可直接調整數值觀察權衡`;
-    return ex.note ? base + ex.note[isEn ? 'en' : 'zh'] : base;
   }
 
   /**
@@ -1525,10 +1674,25 @@
         }
       });
 
+      let fromCh = null;
+      if (Object.prototype.hasOwnProperty.call(paramObj, 'from')) {
+        if (typeof paramObj.from === 'string') {
+          const cleaned = paramObj.from.trim().toLowerCase();
+          const example = getChapterExample(cleaned);
+          if (example && example.tab === calc.id) fromCh = cleaned;
+          else hadInvalidParam = true;
+        } else {
+          hadInvalidParam = true;
+        }
+      }
+
+      // A bare chapter link loads the whole example. A link saved before a field existed takes
+      // only that field from the example; other missing fields keep their usual default.
+      const base = fromCh ? getChapterExample(fromCh).params : {};
       const nextValues = {};
       let appliedCount = 0;
       calc.fields.forEach((f) => {
-        let val = f.value;
+        let val = f.key in base && (!hadFieldParam || f.addedLater) ? base[f.key] : f.value;
         if (Object.prototype.hasOwnProperty.call(paramObj, f.key)) {
           const raw = paramObj[f.key];
           const sanitized = sanitizeFieldValue(f, raw);
@@ -1544,18 +1708,6 @@
         nextValues[f.key] = val;
       });
 
-      let fromCh = null;
-      if (Object.prototype.hasOwnProperty.call(paramObj, 'from')) {
-        if (typeof paramObj.from === 'string') {
-          const cleaned = paramObj.from.trim().toLowerCase();
-          const example = getChapterExample(cleaned);
-          if (example && example.tab === calc.id) fromCh = cleaned;
-          else hadInvalidParam = true;
-        } else {
-          hadInvalidParam = true;
-        }
-      }
-
       if (appliedCount > 0) {
         const preset = fromCh ? null : (calc.presets || []).find((p) =>
           calc.fields.every((f) => (f.key in p.values ? p.values[f.key] : f.value) === nextValues[f.key]));
@@ -1565,17 +1717,8 @@
           from: fromCh,
         };
       } else if (fromCh && !hadFieldParam) {
-        const example = getChapterExample(fromCh);
-        const exValues = {};
-        calc.fields.forEach((f) => {
-          const rawEx = example && example.params && Object.prototype.hasOwnProperty.call(example.params, f.key)
-            ? example.params[f.key]
-            : f.value;
-          const sanitizedEx = sanitizeFieldValue(f, rawEx);
-          exValues[f.key] = sanitizedEx !== null ? sanitizedEx : f.value;
-        });
         sessionInputs[calc.id] = {
-          values: exValues,
+          values: nextValues,
           presetId: null,
           from: fromCh,
         };

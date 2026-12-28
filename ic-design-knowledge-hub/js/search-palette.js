@@ -1,7 +1,7 @@
 /**
  * @fileoverview Global Command-K Search Palette for IC Design Knowledge Hub v2.0.0.
  * Provides a native <dialog> modal indexing all 24 chapters, 20 EDA Toolchain items
- * (Front-End, Back-End, and Advanced-Node Gates), and 72 bilingual glossary terms.
+ * (Front-End, Back-End, and Advanced-Node Gates), and 92 bilingual glossary terms.
  * Supports Ctrl+K / Cmd+K / '/' shortcuts, fuzzy/substring ranking, full keyboard
  * navigation, and dynamic ZH/EN localization with zero Han characters in EN mode.
  */
@@ -46,10 +46,10 @@
       dialogLabel: '全域知識檢索',
       filterLabel: '搜尋分類篩選',
       resultsLabel: '搜尋結果',
-      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、24 除錯案例、工具鏈、計算器或 72 術語...',
+      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、24 除錯案例、工具鏈、計算器或 92 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 24 除錯案例 · 20 工具鏈 · 6 款計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 24 除錯案例 · 20 工具鏈 · 6 款計算器 · 簽核表 · 92 術語）— 顯示精選 {shown} 筆',
       statusCategory: '目前篩選分類：{cat}（共 {total} 筆）',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆，選擇分類可看該類全部）',
       statusFoundAll: '找到 {matched} 筆相符項目',
@@ -74,10 +74,10 @@
       dialogLabel: 'Global Knowledge Search',
       filterLabel: 'Search category filter',
       resultsLabel: 'Search results',
-      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 24 debug cases, tools, calculators, or 72 terms...',
+      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 24 debug cases, tools, calculators, or 92 terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 24 debug cases, 20 toolchain, 6 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 24 debug cases, 20 toolchain, 6 calculators, signoff checklist, 92 glossary) - showing {shown} quick jumps',
       statusCategory: 'Filtered category: {cat} ({total} items)',
       statusFound: 'Found {matched} matching items (showing top {shown}; pick a category to see all of its matches)',
       statusFoundAll: 'Matching items: {matched}',
@@ -362,7 +362,11 @@
           : [n && n.label, n && n.title, n && n.text, n && n.sub].filter(Boolean).join(' '))).join(' ')
         : '';
       const svgText = extractChapterSvgText(chId, langKey);
-      const body = [spec && spec.caption, nodesText, svgText].filter(Boolean).join(' ');
+      const extra = global.IcSvgFrontEnd && typeof global.IcSvgFrontEnd.getExtraDiagram === 'function'
+        ? global.IcSvgFrontEnd.getExtraDiagram(chId, langKey)
+        : null;
+      const body = [spec && spec.caption, nodesText, svgText, extra && extra.title, extra && extra.caption]
+        .filter(Boolean).join(' ');
       return { head: head, body: body, headKey: normalizeText(head), bodyKey: normalizeText(body) };
     };
     const zhDiag = readDiagram(ch.diagramSpec, 'zh');
@@ -660,7 +664,7 @@
       });
     });
 
-    // 4. Index 72 Bilingual Glossary Terms (#glossary)
+    // 4. Index 92 Bilingual Glossary Terms (#glossary)
     glossary.forEach((item, idx) => {
       const term = item.term || '';
       const abbr = item.abbr || '';
@@ -807,8 +811,8 @@
         badge: 'CALC',
         titleZh: 'RC 互連 Elmore 延遲計算器',
         titleEn: 'RC Interconnect Elmore Delay Calculator',
-        subZh: '估算分散式金屬線延遲與 Repeater 分段線性化效益',
-        subEn: 'Estimate distributed metal RC delay and N-segment repeater insertion savings',
+        subZh: '估算分散式金屬線延遲、Repeater 分段後的總延遲與最佳段數',
+        subEn: 'Estimate distributed metal RC delay, total delay with repeaters, and the best segment count',
         keys: ['rc', 'elmore', 'repeater', 'interconnect', 'wire', 'delay', 'calculator'],
       },
       {
@@ -825,9 +829,9 @@
         badge: 'CALC',
         titleZh: '晶圓良率與 GDPW 計算器',
         titleEn: 'Wafer Yield & GDPW Calculator',
-        subZh: '依晶圓直徑估算 GDPW，並以 Poisson 模型比較單晶片與 Chiplet 良率',
-        subEn: 'Estimate Gross Die Per Wafer for any wafer diameter and Poisson die yield for SoC vs. Chiplet',
-        keys: ['yield', 'gdpw', 'wafer', 'poisson', 'chiplet', 'reticle', 'calculator'],
+        subZh: '依晶圓直徑估算 GDPW，並以 Poisson 與負二項模型比較單晶片與 Chiplet 良率',
+        subEn: 'Estimate Gross Die Per Wafer for any wafer diameter; compare Poisson and negative binomial yield for SoC vs. Chiplet',
+        keys: ['yield', 'gdpw', 'wafer', 'poisson', 'negative binomial', 'alpha', '負二項', 'chiplet', 'kgd', 'reticle', 'calculator'],
       },
       {
         id: 'mtbf',
@@ -1640,7 +1644,7 @@
         }
         setActiveIndex(activeIndex + (ev.key === 'ArrowDown' ? 1 : -1), true);
       } else if ((ev.key === 'PageDown' || ev.key === 'PageUp') && currentMatches.length) {
-        // A category can list 72 rows; paging stops at the ends instead of wrapping around
+        // A category can list 92 rows; paging stops at the ends instead of wrapping around
         ev.preventDefault();
         if (inputEl && ev.target !== inputEl) {
           inputEl.focus();

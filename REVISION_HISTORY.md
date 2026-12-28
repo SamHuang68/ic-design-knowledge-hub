@@ -1,5 +1,29 @@
 # 修訂歷史（Revision History）
 
+## v2.65.0 · 2026-12-28 · 改善計算器、測驗、術語與閱讀順序（9 項）
+
+- **修改原因**：2026-12-28 唯讀評估的第 4 批。測驗可以靠「選最長的選項」答對；計算器算不出內文教的情境；術語要離開章節才查得到；摘要排在流程圖之後。括號內為評估報告的項目編號。
+- **修改內容**：
+  1. **測驗**（新增 `js/quiz-items.js`；`js/app.js`、`js/home-view.js`，C2、F7）：重寫原 12 題的干擾選項並新增 10 題，共 22 題；各章末新增「本章自檢」，與總測驗共用作答。原 12 題正確選項的儲存編號不變，舊作答照常計分。
+  2. **良率計算器**（`js/calculators.js`，B10、C5）：加入 α 負二項模型與 N 顆 Chiplet 切分，可直接算出第 21 章的 36.4% 與 75.1%；原 Poisson 結果不變。
+  3. **STA 計算器**（C3）：新增「移位暫存器短路徑」情境，Hold Slack 為 −30 ps。
+  4. **RC 計算器**（C4）：加入中繼器延遲與最佳段數。
+  5. **術語**（新增 `js/glossary-links.js`；`css/layout-pro.css` 與三份術語來源檔，F5）：各章首次出現的術語可點開定義卡；術語表新增 20 個，共 92 個。
+  6. **閱讀順序**（D7）：章節摘要移到標題下方，其他段落順序不變。
+  7. **學習路徑**（F6）：新增「功能驗證」與「DFT 與實體設計」兩條，共 5 條；首頁加「依角色選讀」按鈕。
+  8. **圖面**（`js/svg-frontend.js`、`js/diagrams.js`）：Ch06 新增 Skid Buffer 圖，原圖保留（A10）；Ch07 非同步 FIFO 補上讀出資料路徑（A9）。
+  9. **九項以外的內容更正**：Ch06 數值範例原寫上游在 T+1 週期仍送出資料，改為 T 週期送出、T+1 才得知停止，中英文同步，與新圖一致。
+  10. `verify-visual-qa.mjs`、`smoke-browser.mjs` 加入測驗、術語卡、新圖與第 21 章連結檢查；學習路徑按鈕數的期望值由 3 改為 5。
+  11. **審查後修正**：隔離的唯讀審查（同供應商模型）找出 10 個問題，查證屬實後全部修正：第 3 章 AMAT 題的錯因說明；舊的第 21 章連結誤顯示「已調整」；RC 第二張圖無法放大與匯出；α 極大時負二項良率變成 100%；開啟中的術語卡會印在紙上；Tab 離開術語卡時頁面跳回頂端；手機轉向後術語卡超出畫面；t_buf 極小時顯示 Infinity；Ch08 的「供電網路」誤連 PDN；Skid Buffer 圖的 Ready 條件不完整。
+- **實際驗證結果**：
+  - Chromium、WebKit、Firefox 新舊對照 82 項：81 項通過，另 1 項是第 9 點刻意更正的 Ch06 句子；24 章中英文其餘原有文字、按鈕與連結都還在。審查修正另查三種瀏覽器，全部通過。
+  - 測驗：正確選項的位置分布 8／4／0 → 8／7／7；中文正確選項最長的題數 12 題中 10 題 → 22 題中 1 題（英文 22 題中 5 題）。
+  - 11 組舊計算器網址的原有結果列不變；第 21 章連結得到 30.1%（Poisson）、36.4%、75.1%。
+  - `build-hub-data.mjs`：BUILD OK `v2.65.0`；`node --check` 全部通過；`verify-visual-qa.mjs`、`smoke-browser.mjs`（本機 Edge）：exit 0。
+- **已知限制**：搜尋不含測驗題目與學習路徑；良率計算器不輸出晶圓價格；STA 計算器沒有獨立的最短路徑欄位，Hold 以同一路徑估算；「原理移到公式之前」（F4）只做對照圖，程式未改。
+- **尚未驗證**：實體手機。
+- **交付狀態**：與 v2.64.0（`d36de62`）經 PR 3 一起合併至 main，由 GitHub Pages 自動部署；合併與部署結果以 GitHub 紀錄為準。
+
 ## v2.64.0 · 2026-12-28 · 第五十五輪蜂群演進（接手 v2.63.0：搜尋同義詞／詞邊界／圖內標籤索引、第 6 款 CDC MTBF 計算器、SVG 匯出底框與中文字型後備、黃光／列印實測補齊）
 
 - **修改原因與內容**：
@@ -26,7 +50,7 @@
   - `smoke-browser.mjs`（本機 headless `msedge.exe` L2）：PASS（`searchQueriesOk=15`、`calcMtbfTabAndDirectOk=true`、`lithoAmberSvgExportOk=true`、`printMediaEmulationOk=true`、`progressIoErrorColorOk=true`、`mobile390FitBtnOk=true`，0 console/page/HTTP 錯誤）。
   - `research-swarm-helper.ps1 -Action Validate`：PASSED。
 - **交付狀態與已知限制**：
-  - 狀態：本機已提交（`push=false`、`deploy=false`，發布授權：無）。
+  - 狀態：本機已提交（`push=false`、`deploy=false`，發布授權：無）。2026-12-28 取得授權，隨 v2.65.0 的 PR 3 一起發布。
   - 尚未驗證：實體手機。
 
 ## v2.63.0 · 2026-12-28 · 改善站內搜尋（3 項）

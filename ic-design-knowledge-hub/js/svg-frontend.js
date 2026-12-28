@@ -59,10 +59,10 @@
    * @param {string} body Inner SVG elements.
    * @return {string} Complete inline SVG string.
    */
-  function wrapSvg(ariaLabel, body) {
+  function wrapSvg(ariaLabel, body, height = 230) {
     return [
-      `<svg viewBox="0 0 780 230" width="100%" style="min-width:560px;display:block;" role="img" aria-label="${esc(ariaLabel)}">`,
-      `  <rect x="0" y="0" width="780" height="230" rx="8" fill="${PALETTE.canvas}" stroke="${PALETTE.border}" stroke-width="1"/>`,
+      `<svg viewBox="0 0 780 ${height}" width="100%" style="min-width:560px;display:block;" role="img" aria-label="${esc(ariaLabel)}">`,
+      `  <rect x="0" y="0" width="780" height="${height}" rx="8" fill="${PALETTE.canvas}" stroke="${PALETTE.border}" stroke-width="1"/>`,
       body,
       '</svg>',
     ].join('\n');
@@ -771,11 +771,11 @@
   function renderCh07CdcAsyncFifo(isEn) {
     const body = `
       <!-- Domain Backgrounds -->
-      <rect x="12" y="12" width="356" height="206" rx="7" fill="${PALETTE.blueSoft}" fill-opacity="0.38" stroke="${PALETTE.border}" stroke-width="1"/>
-      <rect x="386" y="12" width="382" height="206" rx="7" fill="${PALETTE.greenSoft}" fill-opacity="0.38" stroke="${PALETTE.border}" stroke-width="1"/>
+      <rect x="12" y="12" width="356" height="238" rx="7" fill="${PALETTE.blueSoft}" fill-opacity="0.38" stroke="${PALETTE.border}" stroke-width="1"/>
+      <rect x="386" y="12" width="382" height="238" rx="7" fill="${PALETTE.greenSoft}" fill-opacity="0.38" stroke="${PALETTE.border}" stroke-width="1"/>
 
       <!-- Async Boundary Dashed Line -->
-      <line x1="377" y1="10" x2="377" y2="220" stroke="${PALETTE.copper}" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="377" y1="10" x2="377" y2="252" stroke="${PALETTE.copper}" stroke-width="2" stroke-dasharray="6 4"/>
       <rect x="322" y="14" width="110" height="19" rx="4" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="1"/>
       <text x="377" y="26.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.copper}">${t(isEn, 'ASYNC BOUNDARY', '非同步時脈邊界')}</text>
 
@@ -844,6 +844,14 @@
 
       ${arrowRight(580, 616, 177, PALETTE.green)}
 
+      <!-- Read data path: the word is stable before the synchronized pointer reports it -->
+      <path d="M84 202 V230 H606" fill="none" stroke="${PALETTE.text}" stroke-width="2.4"/>
+      <polygon points="605,225 614,230 605,235" fill="${PALETTE.text}"/>
+      <text x="232" y="243" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'RData[N:0]: stable before EMPTY clears', 'RData[N:0]：EMPTY 解除前已穩定')}</text>
+      <text x="496" y="243" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" font-weight="700" fill="${PALETTE.text}">${t(isEn, 'so it needs no 2-FF', '因此不需 2-FF')}</text>
+      <rect x="616" y="216" width="138" height="28" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.4"/>
+      <text x="685" y="233" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.green}">${t(isEn, 'RData FF (CLK_B)', '讀出暫存器 (CLK_B)')}</text>
+
       <rect x="616" y="152" width="138" height="50" rx="6" fill="${PALETTE.canvas}" stroke="${PALETTE.green}" stroke-width="1.4"/>
       <text x="685" y="172" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.2" font-weight="700" fill="${PALETTE.text}">Rd Ctrl / EMPTY</text>
       <text x="685" y="188" text-anchor="middle" font-family="${FONT_SANS}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'Synced WrPtr vs. RdPtr', '同步後寫指標比對讀指標')}</text>
@@ -851,7 +859,8 @@
 
     return wrapSvg(
       isEn ? 'CDC 2-FF Synchronizer and Gray-Code Async FIFO Schematic' : 'CDC 雙級同步器與格雷碼非同步 FIFO 架構圖',
-      body
+      body,
+      262
     );
   }
 
@@ -1329,6 +1338,109 @@
     );
   }
 
+  /**
+   * Second diagram of ch06: two-slot skid buffer and what each slot holds through a stall.
+   * @param {boolean} isEn True for English labels.
+   * @return {string} Inline SVG markup.
+   */
+  function renderCh06SkidBuffer(isEn) {
+    const label = (x, y, text, color, size = 9.5) => (
+      `<text x="${x}" y="${y}" text-anchor="middle" font-family="${FONT_MONO}" font-size="${size}" font-weight="700" fill="${color}">${esc(text)}</text>`
+    );
+    const box = (x, y, w, h, fill, stroke) => (
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`
+    );
+
+    // One column per cycle; the downstream block stalls in cycles T and T+1
+    const cycles = ['T-1', 'T', 'T+1', 'T+2', 'T+3', 'T+4'];
+    const rows = [
+      ['out_ready', ['1', '0', '0', '1', '1', '1']],
+      ['in_ready', ['1', '1', '0', '0', '1', '1']],
+      ['in_data', ['D1', 'D2', 'D3', 'D3', 'D3', 'D4']],
+      ['Main', ['D0', 'D1', 'D1', 'D1', 'D2', 'D3']],
+      ['Skid', ['-', '-', 'D2', 'D2', '-', '-']],
+      [t(isEn, 'Delivered', '下游收到'), ['D0', '-', '-', 'D1', 'D2', 'D3']],
+    ];
+    const colX = (i) => 588 + i * 32;
+    const tableHtml = rows.map(([name, cells], r) => {
+      const y = 78 + r * 21;
+      const cellsHtml = cells.map((cell, i) => {
+        const isStall = cell === '0';
+        const isSkid = name === 'Skid' && cell !== '-';
+        const mark = isStall || isSkid
+          ? `<rect x="${colX(i) - 14}" y="${y - 12}" width="28" height="17" rx="3" fill="${PALETTE.copperSoft}" stroke="${PALETTE.copper}" stroke-width="0.9"/>`
+          : '';
+        return mark + label(colX(i), y, cell, isStall || isSkid ? PALETTE.copper : PALETTE.text);
+      }).join('');
+      return `<text x="488" y="${y}" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.muted}">${esc(name)}</text>${cellsHtml}`;
+    }).join('\n');
+
+    const body = `
+      <text x="18" y="21" font-family="${FONT_MONO}" font-size="10.2" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'TWO-SLOT SKID BUFFER: EVERY PATH IS REGISTERED', '雙槽 Skid Buffer：valid、data 與 ready 全部經過正反器')}</text>
+      <text x="762" y="21" text-anchor="end" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.copper}">${t(isEn, 'Depth = 1 ready register + 1 = 2', '深度 = Ready 1 拍 + 1 = 2')}</text>
+      <line x1="18" y1="29" x2="762" y2="29" stroke="${PALETTE.border}" stroke-width="1"/>
+
+      <!-- Forward path: upstream -> (skid) -> mux -> main -> downstream -->
+      ${box(18, 62, 74, 58, PALETTE.canvas, PALETTE.blue)}
+      ${label(55, 95, t(isEn, 'Upstream', '上游'), PALETTE.blue)}
+      ${arrowRight(92, 244, 78, PALETTE.blue)}
+      <text x="168" y="70" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">in_valid / in_data</text>
+      <path d="M114 78 V113 H130" fill="none" stroke="${PALETTE.copper}" stroke-width="1.6"/>
+      <polygon points="129,109 136,113 129,117" fill="${PALETTE.copper}"/>
+      ${box(136, 94, 76, 38, PALETTE.copperSoft, PALETTE.copper)}
+      ${label(174, 117, 'Skid FF', PALETTE.copper)}
+      ${arrowRight(212, 244, 113, PALETTE.copper)}
+      <path d="M244 64 L266 76 V115 L244 127 Z" fill="${PALETTE.canvas}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      ${label(255, 99, 'MUX', PALETTE.blue, 9)}
+      ${arrowRight(266, 292, 95, PALETTE.blue)}
+      ${box(292, 72, 70, 46, PALETTE.blueSoft, PALETTE.blue)}
+      ${label(327, 99, 'Main FF', PALETTE.blue)}
+      ${arrowRight(362, 392, 95, PALETTE.blue)}
+      ${box(392, 62, 74, 58, PALETTE.canvas, PALETTE.green)}
+      ${label(429, 95, t(isEn, 'Downstream', '下游'), PALETTE.green)}
+
+      <!-- Backward path: ready is registered too, so upstream sees a stall one cycle late -->
+      <path d="M429 120 V175 H218" fill="none" stroke="${PALETTE.green}" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <polygon points="219,171 212,175 219,179" fill="${PALETTE.green}"/>
+      <text x="320" y="167" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">${t(isEn, 'out_ready or Skid empty next', 'out_ready 或下一拍 Skid 為空')}</text>
+      ${box(136, 156, 76, 38, PALETTE.greenSoft, PALETTE.green)}
+      ${label(174, 179, 'Ready FF', PALETTE.green)}
+      <path d="M136 175 H55 V126" fill="none" stroke="${PALETTE.green}" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <polygon points="51,127 55,120 59,127" fill="${PALETTE.green}"/>
+      <text x="95" y="167" text-anchor="middle" font-family="${FONT_MONO}" font-size="9" fill="${PALETTE.muted}">in_ready</text>
+      <text x="242" y="215" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" fill="${PALETTE.text}">${t(isEn, 'Upstream sees the stall one cycle late, so one more word needs a slot.', '上游晚一拍才看到停頓，多送出的那一筆要有地方放。')}</text>
+
+      <!-- Cycle table -->
+      <line x1="477" y1="40" x2="477" y2="218" stroke="${PALETTE.border}" stroke-width="1"/>
+      <rect x="484" y="40" width="278" height="19" rx="4" fill="${PALETTE.blueSoft}"/>
+      <text x="488" y="53" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${PALETTE.blue}">${t(isEn, 'Cycle', '週期')}</text>
+      ${cycles.map((c, i) => label(colX(i), 53, c, PALETTE.blue)).join('')}
+      ${tableHtml}
+      <text x="623" y="215" text-anchor="middle" font-family="${FONT_SANS}" font-size="9.5" fill="${PALETTE.text}">${t(isEn, 'After the stall: D1, D2, D3 back to back.', '恢復後連續送出 D1、D2、D3，沒有遺失或空拍。')}</text>
+    `;
+
+    return wrapSvg(
+      isEn ? 'Two-slot skid buffer structure and its contents cycle by cycle through a stall' : '雙槽 Skid Buffer 的結構，以及停頓期間各週期的內容',
+      body
+    );
+  }
+
+  /** @const {!Object<string, !Object>} Second diagram of a chapter, shown after its main one. */
+  const EXTRA_DIAGRAMS = {
+    ch06: {
+      type: 'timing',
+      render: renderCh06SkidBuffer,
+      zh: {
+        title: 'Skid Buffer 結構與停頓時的逐週期內容',
+        caption: '下游在週期 T 停頓時，上游仍看到 Ready 為 1，多送出的 D2 存入 Skid；下游恢復後先送出 Main，再送出 Skid。',
+      },
+      en: {
+        title: 'Skid Buffer Structure and Cycle-by-Cycle Contents',
+        caption: 'When the downstream block stalls in cycle T, upstream still sees Ready = 1, so its extra word D2 goes into Skid. After the stall, Main is delivered first, then Skid.',
+      },
+    },
+  };
+
   /** @const {!Object<string, function(boolean): string>} Chapter-to-renderer lookup table. */
   const CHAPTER_MAP = {
     ch01: renderCh01ValueChain,
@@ -1359,7 +1471,21 @@
     return renderer(lang === 'en');
   }
 
+  /**
+   * Returns the second diagram of a chapter.
+   * @param {string} chapterId Chapter identifier.
+   * @param {string} lang Active UI language ('zh' | 'en').
+   * @return {?{type: string, title: string, caption: string, svg: string}} Null if it has none.
+   */
+  function getExtraDiagram(chapterId, lang) {
+    const extra = EXTRA_DIAGRAMS[chapterId];
+    if (!extra) return null;
+    const isEn = lang === 'en';
+    return Object.assign({ type: extra.type, svg: extra.render(isEn) }, isEn ? extra.en : extra.zh);
+  }
+
   global.IcSvgFrontEnd = {
     getDiagram: getDiagram,
+    getExtraDiagram: getExtraDiagram,
   };
 }(typeof window !== 'undefined' ? window : globalThis));
