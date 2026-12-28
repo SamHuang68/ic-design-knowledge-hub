@@ -256,7 +256,7 @@
    * Lists the blocks of a chapter page that a result can open: where each one sits and its text.
    * `nth` counts blocks within a section in page order, as app.js finds them.
    * @param {!Object} ch Chapter content in Chinese, with the English content under `en`.
-   * @return {!Array<!Object>} Blocks as {sec, nth, zh: {head, body}, en: {head, body}}.
+   * @return {!Array<!Object>} Blocks as {sec, nth, zh, en}, each language as {head, body, headKey, bodyKey}.
    */
   function listChapterParts(ch) {
     const sources = [
@@ -272,9 +272,12 @@
     const parts = [];
     sources.forEach(([sec, listKey, headKey, bodyKeys]) => {
       // Handoff items are plain strings without a heading
-      const read = (item) => (typeof item === 'string'
-        ? { head: '', body: item }
-        : { head: (item && item[headKey]) || '', body: bodyKeys.map((key) => (item && item[key]) || '').join(' ') });
+      const read = (item) => {
+        const head = (typeof item !== 'string' && item && item[headKey]) || '';
+        const body = typeof item === 'string' ? item : bodyKeys.map((key) => (item && item[key]) || '').join(' ');
+        // Queries are normalized, so they are compared with normalized text (（PDK） = (pdk), cm² = cm2)
+        return { head: head, body: body, headKey: normalizeText(head), bodyKey: normalizeText(body) };
+      };
       const list = (content) => (content && (content[listKey] || (content.handoff && content.handoff[listKey]))) || [];
       const enList = list(ch.en);
       list(ch).forEach((item, idx) => {
@@ -290,14 +293,14 @@
    * letter group somewhere, so a Latin word must start where a word starts, and up to three
    * letters must be the whole word ("eco" must not find "second" or "economy").
    * @param {string} token Normalized query word.
-   * @return {!RegExp} Case-insensitive pattern that ignores hyphens.
+   * @return {!RegExp} Pattern for normalized text that ignores hyphens.
    */
   function bodyPattern(token) {
     const chars = Array.from(dropHyphens(token) || token);
     const core = chars.map((ch) => ch.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('[-\u2010-\u2015]?');
-    const start = /[a-z0-9]/.test(chars[0]) ? '(?<![a-z0-9])' : '';
+    const start = /[a-z0-9]/.test(chars[0]) ? '(?:^|[^a-z0-9])' : '';
     const end = /^[a-z0-9]{1,3}$/.test(chars.join('')) ? 's?(?![a-z0-9])' : '';
-    return new RegExp(start + core + end, 'i');
+    return new RegExp(start + core + end);
   }
 
   /**
@@ -323,27 +326,31 @@
    * title and tagline already show every word, or for a chapter number: those open at the top.
    * @param {!Object} item Search index entry.
    * @param {string} lang Active language ('zh' | 'en').
-   * @param {!Array<string>} tokens Query words.
+   * @param {{phrase: string, tokens: !Array<string>}} query Parsed query.
    * @return {?{part: !Object, subtitle: string}} Best block and the second line to show for it.
    */
-  function pickPart(item, lang, tokens) {
-    if (!item.parts) return null;
+  function pickPart(item, lang, query) {
+    if (!item.parts || item.exactKeys.indexOf(query.phrase) >= 0) return null;
     const isEn = lang === 'en';
-    const fold = (text) => dropHyphens(normalizeText(text));
-    const shown = fold(isEn ? [item.titleEn, item.subEn] : [item.titleZh, item.subZh]);
-    const hidden = tokens.filter((token) => (
-      token.length >= 2 && item.exactKeys.indexOf(token) < 0 && shown.indexOf(fold(token)) < 0));
+    const otherLang = isEn ? 'zh' : 'en';
+    const shown = normalizeText([item.titleZh, item.titleEn, isEn ? item.subEn : item.subZh]);
+    const hidden = query.tokens.filter((token) => (
+      token.length >= 2 && item.exactKeys.indexOf(token) < 0 && !bodyPattern(token).test(shown)));
     if (!hidden.length) return null;
 
     const patterns = hidden.map(bodyPattern);
+    const scorePart = (text, isLoose) => hidden.reduce((sum, token, i) => {
+      if (patterns[i].test(text.headKey)) return sum + 3;
+      if (patterns[i].test(text.bodyKey)) return sum + 2;
+      return sum + (isLoose && dropHyphens(text.headKey).indexOf(dropHyphens(token)) >= 0 ? 1 : 0);
+    }, 0);
+    // Words typed in the other language lead to the same block. Letters inside a longer heading
+    // word ("ddr" in "Address") only count when no block holds the word itself.
     let best = null;
-    // Words typed in the other language still lead to the same block
-    [lang, isEn ? 'zh' : 'en'].some((textLang) => {
+    [[lang, false], [otherLang, false], [lang, true], [otherLang, true]].some(([textLang, isLoose]) => {
       let bestScore = 0;
       item.parts.forEach((part) => {
-        const head = fold(part[textLang].head);
-        const score = hidden.reduce((sum, token, i) => (
-          sum + (head.indexOf(fold(token)) >= 0 ? 3 : (patterns[i].test(part[textLang].body) ? 2 : 0))), 0);
+        const score = scorePart(part[textLang], isLoose);
         if (score > bestScore) {
           bestScore = score;
           best = part;
@@ -354,17 +361,21 @@
     if (!best) return null;
 
     const text = best[lang];
-    const head = fold(text.head);
-    const inBody = hidden.some((token) => head.indexOf(fold(token)) >= 0)
+    const inBody = patterns.some((pattern) => pattern.test(text.headKey))
       ? null
-      : patterns.map((pattern) => pattern.exec(text.body)).find(Boolean);
+      : patterns.map((pattern) => pattern.exec(text.bodyKey)).find(Boolean);
     if (!inBody) return { part: best, subtitle: text.head || text.body };
 
+    // Normalizing can change the length (… becomes ...), so find the same place in the shown text
+    let from = 0;
+    for (let length = 0; from < text.body.length && length < inBody.index; from++) {
+      length += normalizeText(text.body[from]).length;
+    }
     // A few words before the hit, so it stays visible on the second line
-    let from = Math.max(0, inBody.index - (isEn ? 30 : 12));
+    from = Math.max(0, from - (isEn ? 30 : 12));
     if (from > 0 && isEn) from = text.body.indexOf(' ', from) + 1;
     const excerpt = `${from > 0 ? '…' : ''}${text.body.slice(from)}`;
-    return { part: best, subtitle: text.head ? `${text.head}${isEn ? ': ' : '：'}${excerpt}` : text.body };
+    return { part: best, subtitle: text.head ? `${clampText(text.head, 80)}${isEn ? ': ' : '：'}${excerpt}` : text.body };
   }
 
   /**
@@ -841,7 +852,7 @@
     if (score <= 0 && entry.parts) {
       // Chapter text ranks below every other field; more blocks about the word rank higher
       const pattern = bodyPattern(token);
-      const hits = entry.parts.filter((part) => pattern.test(part.zh.body) || pattern.test(part.en.body)).length;
+      const hits = entry.parts.filter((part) => pattern.test(part.zh.bodyKey) || pattern.test(part.en.bodyKey)).length;
       score = hits ? Math.min(BODY_SCORE_MAX, 6 + hits) : 0;
     }
     if (score <= 0 && allowFuzzy) {
@@ -1152,8 +1163,8 @@
     const dict = UI_TEXT[lang];
     const rawQuery = inputEl.value || '';
     const result = queryIndex(rawQuery);
-    const tokens = parseQuery(rawQuery).tokens;
-    const marks = tokens.join(' ');
+    const query = parseQuery(rawQuery);
+    const marks = query.tokens.join(' ');
     const othersCount = result.counts.all - result.totalMatched; // Matches the filter hides
 
     if (filterBarEl) {
@@ -1241,7 +1252,7 @@
       items.forEach((item) => {
         const idx = flatIdx++;
         const title = lang === 'en' ? item.titleEn : item.titleZh;
-        const hit = pickPart(item, lang, tokens);
+        const hit = pickPart(item, lang, query);
         const sub = clampText(hit ? hit.subtitle : (lang === 'en' ? item.subEn : item.subZh), 128);
         htmlParts.push(
           `<button type="button" class="search-modal-item" id="search-opt-${idx}" role="option" tabindex="-1" aria-selected="false" data-idx="${idx}">` +
@@ -1278,7 +1289,7 @@
     if (!item) {
       return;
     }
-    const hit = pickPart(item, getActiveLang(), parseQuery(inputEl.value).tokens);
+    const hit = pickPart(item, getActiveLang(), parseQuery(inputEl.value));
     closeModal();
     onNavigateFn(item.route, hit
       ? Object.assign({}, item.meta, { sec: hit.part.sec, item: hit.part.nth })

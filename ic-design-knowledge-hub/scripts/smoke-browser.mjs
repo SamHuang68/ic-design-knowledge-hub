@@ -765,6 +765,7 @@ async function runSmokeTest() {
       { query: '類比電路', badge: 'FIG 09', within: 1 },
       { query: 'finfet', badge: 'GLOSSARY', within: 5 },
       { query: 'ch14', badge: 'CH 14', within: 1 },
+      { query: '製程設計套件（PDK）', badge: 'CH 01', within: 1 },
     ];
     for (const sc of searchCases) {
       const found = await searchFor(sc.query);
@@ -780,6 +781,16 @@ async function runSmokeTest() {
       "window.location.hash === '#ch14?sec=principles&item=2' && document.activeElement.matches('.principle-card') && document.activeElement.textContent.includes('溫度反轉')",
       'search result opens the matching principle card'
     );
+    const openChapter = async (query, badge) => {
+      await cdp.evaluate(`window.IcSearchPalette.open(); true;`);
+      await searchFor(query);
+      await cdp.evaluate(`Array.from(document.querySelectorAll('.search-modal-item')).find((el) => el.querySelector('.search-modal-badge').textContent === '${badge}').click(); true;`);
+    };
+    // "ddr" also sits inside "Address", which must not win over a block about DDR
+    await openChapter('DDR', 'CH 03');
+    await waitForCondition(cdp, "window.location.hash.startsWith('#ch03?sec=') && /\\bDDR/i.test(document.activeElement.textContent)", 'search for DDR opens a block about DDR');
+    await openChapter('ch 14', 'CH 14');
+    await waitForCondition(cdp, "window.location.hash === '#ch14'", 'a chapter number opens the chapter top');
 
     // Final error-free assertions
     assert(consoleErrors.length === 0, `Console errors detected: ${JSON.stringify(consoleErrors)}`);
@@ -802,7 +813,7 @@ async function runSmokeTest() {
       calcRovingTabindexOk: true,
       ch01CaseMaskToggleOk: caseToggleCheck.ok,
       ch24CaseMaskToggleOk: ch24CaseToggleCheck.ok,
-      searchQueriesOk: searchCases.length + 2,
+      searchQueriesOk: searchCases.length + 4,
       calcDeeplinkParamsOk: calcDeeplinkCheck.ok,
       homeProgressAndTracksOk: homeControlsCheck.ok,
     }, null, 2));
