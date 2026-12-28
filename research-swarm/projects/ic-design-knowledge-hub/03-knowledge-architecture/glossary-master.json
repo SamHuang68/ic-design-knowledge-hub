@@ -98,6 +98,14 @@
       "tier": "E2"
     },
     {
+      "term": "Transaction-Level Modeling",
+      "abbr": "TLM",
+      "zh": "交易層級建模",
+      "pillar": "P1",
+      "definition": "以函式呼叫傳遞整筆讀寫交易、不逐一模擬訊號腳位的建模方式（IEEE 1666 SystemC TLM-2.0），速度遠快於 RTL 模擬，用於早期架構探索與韌體開發。",
+      "tier": "E1"
+    },
+    {
       "term": "Register-Transfer Level",
       "abbr": "RTL",
       "zh": "暫存器傳輸層",
@@ -194,6 +202,30 @@
       "tier": "E2"
     },
     {
+      "term": "First-In, First-Out Buffer",
+      "abbr": "FIFO",
+      "zh": "先進先出緩衝器",
+      "pillar": "P2",
+      "definition": "依寫入順序讀出資料的緩衝記憶體，用來吸收兩端速率差異；非同步 FIFO 的讀寫端使用不同時脈，讀寫指標須以 Gray Code 跨域同步。",
+      "tier": "E2"
+    },
+    {
+      "term": "Skid Buffer",
+      "abbr": "Skid Buffer",
+      "zh": "彈性暫存緩衝器",
+      "pillar": "P2",
+      "definition": "Valid/Ready 介面上的雙槽暫存器，讓 valid、data 與 ready 都經過正反器；下游停頓時，用第二個槽接住上游已送出的那一筆資料。",
+      "tier": "E3"
+    },
+    {
+      "term": "Switching Activity Interchange Format",
+      "abbr": "SAIF",
+      "zh": "切換活動交換格式",
+      "pillar": "P2",
+      "definition": "記錄各訊號翻轉次數與高低電位停留時間的檔案格式（定義於 IEEE 1801 附錄），供功耗分析計算平均動態功耗；不含逐時刻波形，檔案遠小於 VCD。",
+      "tier": "E1"
+    },
+    {
       "term": "Universal Verification Methodology",
       "abbr": "UVM",
       "zh": "通用驗證方法學",
@@ -287,6 +319,46 @@
       "zh": "固定型與轉換延遲故障模型",
       "pillar": "P3",
       "definition": "ATPG 最核心的兩類結構故障模型：Stuck-At 模擬節點永久卡在 0 或 1 的靜態缺陷；Transition Delay 則透過全速雙脈衝（At-Speed Launch-Capture）偵測阻值異常導致的動態時序缺陷。",
+      "tier": "E2"
+    },
+    {
+      "term": "Design Under Test",
+      "abbr": "DUT",
+      "zh": "受測設計",
+      "pillar": "P3",
+      "definition": "驗證平台所包圍並施加激勵的設計對象，可以是單一模組、子系統或整顆 SoC；在測試機台上則指受測晶片（Device Under Test）。",
+      "tier": "E2"
+    },
+    {
+      "term": "Verification IP",
+      "abbr": "VIP",
+      "zh": "驗證矽智財",
+      "pillar": "P3",
+      "definition": "針對標準協定（如 AXI、PCIe、DDR）預先寫好的驗證元件，包含激勵產生、監看、協定檢查與覆蓋率模型，可直接接到待驗證的介面。",
+      "tier": "E3"
+    },
+    {
+      "term": "Register Abstraction Layer",
+      "abbr": "RAL",
+      "zh": "暫存器抽象層",
+      "pillar": "P3",
+      "definition": "UVM（IEEE 1800.2）中以物件模型描述晶片暫存器的一層，測試程式以暫存器名稱讀寫，不必寫死位址，並可自動比對預期值。",
+      "tier": "E1"
+    },
+    {
+      "term": "Value Change Dump",
+      "abbr": "VCD / FSDB",
+      "zh": "訊號變化波形檔",
+      "pillar": "P3",
+      "definition": "依時間記錄訊號每次變化的波形檔；VCD 是 IEEE 1800 定義的文字格式，FSDB 是業界常用的壓縮格式，可供除錯，也可供向量式功耗與動態 IR Drop 分析。",
+      "tier": "E1"
+    },
+    {
+      "term": "Field-Programmable Gate Array",
+      "abbr": "FPGA",
+      "zh": "現場可程式化邏輯閘陣列",
+      "pillar": "P3",
+      "definition": "出廠後仍可重新設定邏輯功能的晶片；在 IC 開發中用來在流片前以接近實機的速度執行設計原型，讓韌體與系統測試提早開始。",
       "tier": "E2"
     },
     {
@@ -386,6 +458,54 @@
       "tier": "E2"
     },
     {
+      "term": "Engineering Change Order",
+      "abbr": "ECO",
+      "zh": "工程變更",
+      "pillar": "P4",
+      "definition": "在設計後期只對網表或佈局做局部修改，用來修正時序、功能或壓降問題，避免重跑整個合成與佈局繞線流程；若只改金屬層，可沿用既有的底層光罩。",
+      "tier": "E2"
+    },
+    {
+      "term": "Library Exchange Format / Design Exchange Format",
+      "abbr": "LEF / DEF",
+      "zh": "元件庫與設計交換格式",
+      "pillar": "P4",
+      "definition": "佈局繞線工具之間交換資料的文字格式：LEF 描述繞線層規則與元件外框、腳位；DEF 描述設計的擺放位置與繞線結果。",
+      "tier": "E3"
+    },
+    {
+      "term": "Multi-Corner Multi-Mode",
+      "abbr": "MCMM",
+      "zh": "多角點多模式分析",
+      "pillar": "P4",
+      "definition": "同時對多組 PVT 角點與操作模式（功能、掃描、低功耗等）做時序分析與最佳化，避免修好一個情境卻破壞另一個情境。",
+      "tier": "E2"
+    },
+    {
+      "term": "Worst Negative Slack / Total Negative Slack",
+      "abbr": "WNS / TNS",
+      "zh": "最差與總負時序裕度",
+      "pillar": "P4",
+      "definition": "時序收斂的兩個指標：WNS 是裕度最差的那條路徑，代表離目標頻率多遠；TNS 是所有違規端點負裕度的總和，代表還有多少修復工作。",
+      "tier": "E2"
+    },
+    {
+      "term": "Clock Path Pessimism Removal",
+      "abbr": "CPPR",
+      "zh": "共同時脈路徑悲觀移除",
+      "pillar": "P4",
+      "definition": "STA 對發射與擷取時脈路徑分別套用最慢與最快延遲，但兩者的共同段不可能同時又慢又快；CPPR 把這段重複計入的悲觀量加回裕度。",
+      "tier": "E2"
+    },
+    {
+      "term": "Power Distribution Network",
+      "abbr": "PDN",
+      "zh": "供電網路",
+      "pillar": "P4",
+      "definition": "從電路板電源、封裝、凸塊到晶片內金屬網格與去耦電容的整條供電路徑；阻抗過高時，負載電流變化會造成 IR Drop 與電壓驟降。",
+      "tier": "E2"
+    },
+    {
       "term": "Metal-Oxide-Semiconductor Field-Effect Transistor",
       "abbr": "MOSFET / FinFET / GAA",
       "zh": "金氧半場效電晶體",
@@ -482,6 +602,22 @@
       "tier": "E2"
     },
     {
+      "term": "Power Supply Rejection Ratio",
+      "abbr": "PSRR",
+      "zh": "電源抑制比",
+      "pillar": "P5",
+      "definition": "電路抑制電源漣波傳到輸出的能力，以 dB 表示；LDO 與 Bandgap 在低頻通常較高，頻率升高後隨迴路增益下降。",
+      "tier": "E2"
+    },
+    {
+      "term": "Real Number Modeling",
+      "abbr": "RNM",
+      "zh": "實數建模",
+      "pillar": "P5",
+      "definition": "以實數訊號描述類比區塊的行為，讓混合訊號系統在數位模擬器中執行；速度遠快於 SPICE，適合全晶片連線與功能驗證，不能取代電晶體層級的精度驗證。",
+      "tier": "E3"
+    },
+    {
       "term": "Chiplet",
       "abbr": "Chiplet",
       "zh": "小晶片架構",
@@ -576,6 +712,30 @@
       "pillar": "P6",
       "definition": "IC 設計完成所有前端驗證、後端時序／功耗／實體簽核（DRC/LVS/STA/IR/EM/LEC）後，將最終加密之 GDSII/OASIS 佈局資料庫正式交付晶圓廠製作光罩（Mask）與投片製造的關鍵里程碑。",
       "tier": "E3"
+    },
+    {
+      "term": "High Bandwidth Memory",
+      "abbr": "HBM",
+      "zh": "高頻寬記憶體",
+      "pillar": "P6",
+      "definition": "以 TSV 垂直堆疊多層 DRAM 晶粒、並以超寬介面（HBM3 每堆疊 1024 位元）連到運算晶片的記憶體標準（JEDEC），通常與處理器一起放在矽中介層上。",
+      "tier": "E1"
+    },
+    {
+      "term": "Known Good Die",
+      "abbr": "KGD",
+      "zh": "已知良裸晶",
+      "pillar": "P6",
+      "definition": "封裝前已通過測試、確認可用的裸晶。多晶片封裝中只要一顆壞掉就可能報廢整個封裝，因此組裝前先篩選 KGD 對成本特別重要。",
+      "tier": "E3"
+    },
+    {
+      "term": "Defective Parts Per Million",
+      "abbr": "DPPM",
+      "zh": "每百萬顆不良數",
+      "pillar": "P6",
+      "definition": "出貨產品中每一百萬顆的不良數量，衡量漏過測試的缺陷；取決於製程良率與測試的故障覆蓋率，車用產品要求遠低於消費性產品。",
+      "tier": "E2"
     }
   ]
 }

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Merges all Research Swarm specialist outputs (24 ZH chapters +
- * 24 EN chapters + 72 bilingual glossary terms) into unified JSON and offline
+ * 24 EN chapters + 92 bilingual glossary terms) into unified JSON and offline
  * JS bundle for IC Design Knowledge Hub v1.1.0, and runs automated quality gates.
  */
 
@@ -152,7 +152,7 @@ function main() {
 
   const unified = {
     schemaVersion: 3,
-    version: '2.63.0',
+    version: '2.65.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
@@ -182,7 +182,7 @@ function main() {
     console.error('BUILD ISSUES:\n' + issues.map((x) => `  - ${x}`).join('\n'));
     process.exit(2);
   }
-  console.log(`BUILD OK v2.63.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
+  console.log(`BUILD OK v2.65.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv) -> ${jsonOut}`);
 }
 
 main();

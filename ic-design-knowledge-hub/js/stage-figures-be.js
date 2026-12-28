@@ -15,7 +15,7 @@
 (function initStageFiguresBE(global) {
   'use strict';
 
-  const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif";
   const FONT_MONO = "Consolas, 'SFMono-Regular', Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace";
 
   /**

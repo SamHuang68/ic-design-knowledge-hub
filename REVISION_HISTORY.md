@@ -1,5 +1,58 @@
 # 修訂歷史（Revision History）
 
+## v2.65.0 · 2026-12-28 · 改善計算器、測驗、術語與閱讀順序（9 項）
+
+- **修改原因**：2026-12-28 唯讀評估的第 4 批。測驗可以靠「選最長的選項」答對；計算器算不出內文教的情境；術語要離開章節才查得到；摘要排在流程圖之後。括號內為評估報告的項目編號。
+- **修改內容**：
+  1. **測驗**（新增 `js/quiz-items.js`；`js/app.js`、`js/home-view.js`，C2、F7）：重寫原 12 題的干擾選項並新增 10 題，共 22 題；各章末新增「本章自檢」，與總測驗共用作答。原 12 題正確選項的儲存編號不變，舊作答照常計分。
+  2. **良率計算器**（`js/calculators.js`，B10、C5）：加入 α 負二項模型與 N 顆 Chiplet 切分，可直接算出第 21 章的 36.4% 與 75.1%；原 Poisson 結果不變。
+  3. **STA 計算器**（C3）：新增「移位暫存器短路徑」情境，Hold Slack 為 −30 ps。
+  4. **RC 計算器**（C4）：加入中繼器延遲與最佳段數。
+  5. **術語**（新增 `js/glossary-links.js`；`css/layout-pro.css` 與三份術語來源檔，F5）：各章首次出現的術語可點開定義卡；術語表新增 20 個，共 92 個。
+  6. **閱讀順序**（D7）：章節摘要移到標題下方，其他段落順序不變。
+  7. **學習路徑**（F6）：新增「功能驗證」與「DFT 與實體設計」兩條，共 5 條；首頁加「依角色選讀」按鈕。
+  8. **圖面**（`js/svg-frontend.js`、`js/diagrams.js`）：Ch06 新增 Skid Buffer 圖，原圖保留（A10）；Ch07 非同步 FIFO 補上讀出資料路徑（A9）。
+  9. **九項以外的內容更正**：Ch06 數值範例原寫上游在 T+1 週期仍送出資料，改為 T 週期送出、T+1 才得知停止，中英文同步，與新圖一致。
+  10. `verify-visual-qa.mjs`、`smoke-browser.mjs` 加入測驗、術語卡、新圖與第 21 章連結檢查；學習路徑按鈕數的期望值由 3 改為 5。
+  11. **審查後修正**：隔離的唯讀審查（同供應商模型）找出 10 個問題，查證屬實後全部修正：第 3 章 AMAT 題的錯因說明；舊的第 21 章連結誤顯示「已調整」；RC 第二張圖無法放大與匯出；α 極大時負二項良率變成 100%；開啟中的術語卡會印在紙上；Tab 離開術語卡時頁面跳回頂端；手機轉向後術語卡超出畫面；t_buf 極小時顯示 Infinity；Ch08 的「供電網路」誤連 PDN；Skid Buffer 圖的 Ready 條件不完整。
+- **實際驗證結果**：
+  - Chromium、WebKit、Firefox 新舊對照 82 項：81 項通過，另 1 項是第 9 點刻意更正的 Ch06 句子；24 章中英文其餘原有文字、按鈕與連結都還在。審查修正另查三種瀏覽器，全部通過。
+  - 測驗：正確選項的位置分布 8／4／0 → 8／7／7；中文正確選項最長的題數 12 題中 10 題 → 22 題中 1 題（英文 22 題中 5 題）。
+  - 11 組舊計算器網址的原有結果列不變；第 21 章連結得到 30.1%（Poisson）、36.4%、75.1%。
+  - `build-hub-data.mjs`：BUILD OK `v2.65.0`；`node --check` 全部通過；`verify-visual-qa.mjs`、`smoke-browser.mjs`（本機 Edge）：exit 0。
+- **已知限制**：搜尋不含測驗題目與學習路徑；良率計算器不輸出晶圓價格；STA 計算器沒有獨立的最短路徑欄位，Hold 以同一路徑估算；「原理移到公式之前」（F4）只做對照圖，程式未改。
+- **尚未驗證**：實體手機。
+- **交付狀態**：與 v2.64.0（`d36de62`）經 PR 3 一起合併至 main，由 GitHub Pages 自動部署；合併與部署結果以 GitHub 紀錄為準。
+
+## v2.64.0 · 2026-12-28 · 第五十五輪蜂群演進（接手 v2.63.0：搜尋同義詞／詞邊界／圖內標籤索引、第 6 款 CDC MTBF 計算器、SVG 匯出底框與中文字型後備、黃光／列印實測補齊）
+
+- **修改原因與內容**：
+  1. **搜尋已知限制收口與導覽修復**（`js/search-palette.js`、`js/app.js`）：
+     - 新增單層 IC 工程同義詞表（下線／流片／設計定案／tape-out、異步／非同步、帶隙／能隙、佈線／繞線、閾值／臨界電壓、失調／偏移電壓），原詞直接命中優先，同義詞折扣計分且不觸發精確／片語加成，同步支援段落挑選與高亮。
+     - 修正短縮寫字首誤配：`bodyPattern()` 與內文／詳細欄位對 1–4 字元純英數詞強制全詞邊界，並於 `highlightText()` 檢查詞邊界，解決「STIL」誤跳「still」公式段或斷字標記（同時保留標題字首比對如 `STA`→`Static`）。
+     - 輕量索引 24 章 SVG 圖內標籤（`diagramSpec` 與 `IcSvgFrontEnd`/`IcSvgBackEnd` `<text>`）排在章節文字之後，搜尋 `VGA` 可直接命中並跳至 `#ch19?sec=diagram`。
+     - 修正未知網址解碼顯示（`decodeURIComponent`＋`…`）並於 `#hub-error-banner` 補手動關閉鈕；`#app-main` 直接開啟正規化為 `#home`；收斂段落跳轉計時器為單一 `pendingJumpTimer` 避免競態。
+  2. **新增第 6 款計算器 — Ch07 CDC 雙級同步器 MTBF**（`js/calculators.js`、`js/home-view.js`、`js/search-palette.js`、`js/app.js`）：
+     - 新增 `mtbf` 計算器（採對數運算防 `Math.exp` 溢位），內建 Ch07 安全範例（`t_r=750 ps` → `8.21 × 10^7 yr` PASS）、危險範例（`t_r=450 ps` → `61.8 天` FAIL）與 2.5 GHz 高速跨時脈預設，附對數尺度 SVG 曲線與 `100 yr` 門檻線，並串接 Ch07 帶參深連結。
+     - 修正計算器 URL 同步與連結邊界：`adc.relatedChapters` 補 `'ch17'` 達成雙向回連；`applyParams()` 處理僅帶 `from` 或非法參數時不再誤報或殘留髒網址；`mountCalculators()`／`renderActive()` 開頭清除 `reportTimer`；純 `#calculators?tab=xxx` 支援還原預設。
+     - 首頁、搜尋面板、計算器標題與文件同步為 6 款計算器（搜尋索引共 181 筆）。
+  3. **SVG 匯出、字型、黃光主題與列印收口**（`js/svg-inspector.js`、`js/svg-frontend.js`、`js/svg-backend.js`、`js/stage-figures-fe.js`、`js/stage-figures-be.js`、`js/toolchain.js`、`css/views.css`、`css/design-system.css`）：
+     - `svg-inspector.js` `buildExportMarkup()` 偵測透明底圖（如首頁全景圖、工具鏈 3 圖）時自動補入 `--bg-surface` 滿版實色底 `<rect>`。
+     - 5 支 SVG 產生器補齊 `FONT_SANS` 中文字型後備（`Noto Sans TC`, `Microsoft JhengHei`, `PingFang TC`）。
+     - 補 `.progress-io-status.is-error` 錯誤警示色（`--accent-hold`）；`tr.is-search-target` 改用內嵌 `box-shadow` 與淺底避免表格外框裁切；`@media print` 補隱藏 `.error-banner`、重設 `.is-search-target` 外框並加 `.snippet-code code { width: auto; min-width: 0; }`。
+  4. **QA 與真實瀏覽器 L2 閘門擴充**（`scripts/verify-visual-qa.mjs`、`scripts/smoke-browser.mjs`）：
+     - 靜態 QA 新增 `calcMtbfVmOk`；本機 Edge L2 冒煙測試補齊第 6 款 `mtbf` 計算器、15 組搜尋查詢（含「下線」「STIL」「VGA」）、黃光主題 SVG 匯出 `Blob` 檢核、`@media print` 模擬、`.progress-io-status.is-error` 計算色與 390px 手機檢視器「看全圖」實測。
+  5. **版本同步**：同步至 `v2.64.0`／`v2.64`。
+- **實際驗證結果**：
+  - `build-hub-data.mjs`：BUILD OK `v2.64.0`。
+  - `node --check`：20/20 通過。
+  - `verify-visual-qa.mjs`：exit 0（`calcMtbfVmOk=true`、`calcLinkMismatches=[]`、`svgDupIdCount=0`、`sub9SvgFontCount=0`、`versionParityOk=true`）。
+  - `smoke-browser.mjs`（本機 headless `msedge.exe` L2）：PASS（`searchQueriesOk=15`、`calcMtbfTabAndDirectOk=true`、`lithoAmberSvgExportOk=true`、`printMediaEmulationOk=true`、`progressIoErrorColorOk=true`、`mobile390FitBtnOk=true`，0 console/page/HTTP 錯誤）。
+  - `research-swarm-helper.ps1 -Action Validate`：PASSED。
+- **交付狀態與已知限制**：
+  - 狀態：本機已提交（`push=false`、`deploy=false`，發布授權：無）。2026-12-28 取得授權，隨 v2.65.0 的 PR 3 一起發布。
+  - 尚未驗證：實體手機。
+
 ## v2.63.0 · 2026-12-28 · 改善站內搜尋（3 項）
 
 - **修改原因**：2026-12-28 唯讀評估的第 3 批。內文裡有的詞搜尋不到；章節結果只能開到章首；搜尋「finfet」時，前 14 筆全是除錯案例。括號內為評估報告的項目編號。

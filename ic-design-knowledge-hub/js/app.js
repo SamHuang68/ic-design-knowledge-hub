@@ -29,21 +29,21 @@
       fig_title: 'IC 設計十階段範例圖解（看圖秒懂每個 Stage 在做什麼）',
       fig_lead: '以具體工程實例圖解每個階段的實際輸入、轉換動作與產出——從 RTL 程式碼變硬體電路、UVM 波形抓蟲、DFT 掃描鏈、STA 違規修復到 P&R、Calibre DRC/LVS、動態 IR Drop、Common-Centroid 佈局，以及 CoWoS 封裝與 Shmoo 測試。',
       tc_lead: '依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選下方圖中的節點即可直達對應項目。',
-      calc_title: '五大 IC 設計即時圖表計算器',
-      calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW），圖表隨輸入同步重繪。',
-      glossary_title: 'IC 設計雙語術語表（72 詞條）',
+      calc_title: '六大 IC 設計即時圖表計算器',
+      calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB、晶圓良率（GDPW）與 CDC 同步器 MTBF，圖表隨輸入同步重繪。',
+      glossary_title: 'IC 設計雙語術語表（92 詞條）',
       glossary_lead: '統一跨支柱中英術語口徑並標註 E1–E3 證據等級；工程自檢題庫預設收合於下方。',
       glossary_search_ph: '搜尋中英術語、縮寫或定義...',
-      quiz_drawer_title: '工程自檢題庫（12 題，預設收合 — 點擊展開）',
-      quiz_sub: '每支柱 2 題實務檢核，點選選項即時顯示工程解析；作答進度自動保存。',
+      quiz_drawer_title: '工程自檢題庫（22 題，預設收合 — 點擊展開）',
+      quiz_sub: '涵蓋全部 24 章，各章末也附該章題目；點選選項即時顯示工程解析，作答進度自動保存。',
       quiz_reset: '重置自檢',
       th_term: '英文術語 / 縮寫',
       th_zh: '繁體中文',
       th_pillar: '支柱 / 章節',
       th_tier: '證據',
       th_def: '工程定義',
-      all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.63.0 · 積體電路設計工程知識中心',
+      all_terms: '全部 92 詞條',
+      footer_left: 'IC Design Knowledge Hub v2.65.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -54,6 +54,7 @@
       sec_case: '實務矽除錯與設計審查案例',
       sec_principles: '核心物理與架構原理',
       sec_ppa: 'PPA 權衡與實務地雷',
+      sec_check: '本章自檢',
       sec_refs: '權威來源（E1–E3）',
       var_label: '變數定義：',
       ex_label: '數值範例：',
@@ -102,21 +103,21 @@
       fig_title: '10-Stage Visual Example Figures (What Each Stage Actually Does)',
       fig_lead: 'Concrete visual examples of every IC design transformation—from RTL code to gates, UVM waveform bug catching, DFT scan chains, STA violation fixing, 4-step P&R, Calibre DRC/LVS, dynamic IR Drop, Common-Centroid layout, to CoWoS & Shmoo testing.',
       tc_lead: 'Separates Front-End, Back-End, and Advanced-Node (≤7nm / GAA / 2nm BSPDN / 3D-IC) golden standards and 4-vendor options. Click any SVG node to jump to its card.',
-      calc_title: 'Five Live-Chart IC Design Calculators',
-      calc_lead: 'Compute STA Setup/Hold slack, CMOS power, RC interconnect delay, ADC ENOB, and wafer yield (GDPW) with reactive engineering plots.',
-      glossary_title: 'Unified Bilingual IC Design Glossary (72 Terms)',
+      calc_title: 'Six Live-Chart IC Design Calculators',
+      calc_lead: 'Compute STA Setup/Hold slack, CMOS power, RC interconnect delay, ADC ENOB, wafer yield (GDPW), and CDC synchronizer MTBF with reactive engineering plots.',
+      glossary_title: 'Unified Bilingual IC Design Glossary (92 Terms)',
       glossary_lead: 'Consistent English/Chinese IC terminology tagged with E1–E3 evidence tiers; optional self-check remains collapsed below.',
       glossary_search_ph: 'Search English/Chinese terms, acronyms, or definitions...',
-      quiz_drawer_title: 'Engineering Self-Check (12 Items, Collapsed — Click to Expand)',
-      quiz_sub: 'Two practical checks per pillar with instant engineering notes; progress saves locally.',
+      quiz_drawer_title: 'Engineering Self-Check (22 Items, Collapsed — Click to Expand)',
+      quiz_sub: 'Covers all 24 chapters, and each chapter ends with its own questions. Instant engineering notes; progress saves locally.',
       quiz_reset: 'Reset',
       th_term: 'English Term / Acronym',
       th_zh: 'Traditional Chinese',
       th_pillar: 'Pillar / Chapter',
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
-      all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.63.0 · Silicon Engineering Knowledge Platform',
+      all_terms: 'All 92 Terms',
+      footer_left: 'IC Design Knowledge Hub v2.65.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -127,6 +128,7 @@
       sec_case: 'Silicon Debug Case Study',
       sec_principles: 'Core Principles',
       sec_ppa: 'PPA Trade-Offs & Pitfalls',
+      sec_check: 'Chapter Self-Check',
       sec_refs: 'References (E1–E3)',
       var_label: 'Variables: ',
       ex_label: 'Worked Example: ',
@@ -178,20 +180,7 @@
     },
   };
 
-  const QUIZ_ITEMS = [
-    { pillar: 'P1', q: { zh: '為何高效能運算晶片從超大單晶片轉向 Chiplet？', en: 'Why are high-performance chips shifting from monolithic SoCs to Chiplets?' }, options: { zh: ['單晶片面積愈大良率呈指數下降且逼近光罩上限', 'Chiplet 不需任何時序驗證', '單晶片無法使用 AXI'], en: ['Monolithic yield drops exponentially with area and hits reticle limits', 'Chiplets eliminate timing signoff', 'Monolithic SoCs cannot use AXI'] }, answer: 0, explain: { zh: '詳見 Ch 01 與 Ch 21：依 Poisson 模型 Y = exp(-D0·A)，晶粒愈小單顆良率愈高；封裝前先篩出良品（KGD）再以 CoWoS/UCIe 互連，只需報廢壞的小晶粒，並可避開光罩上限。', en: 'See Ch 01 & Ch 21: By the Poisson model Y = exp(-D0·A), smaller dies yield better individually. Screening for known good dies before CoWoS/UCIe assembly scraps only the bad small dies, and splitting avoids the reticle limit.' } },
-    { pillar: 'P1', q: { zh: 'Roofline 模型中，運算強度低於 Ridge Point 時的瓶頸為何？', en: 'In the Roofline model, what limits performance below the Ridge Point?' }, options: { zh: ['受限於記憶體頻寬（Memory-Bound）', '受限於峰值算力（Compute-Bound）', '受限於 ATE 測試時間'], en: ['Memory-Bound bandwidth bottleneck', 'Compute-Bound ALU limit', 'ATE test-time limit'] }, answer: 0, explain: { zh: '詳見 Ch 02：應優先優化資料重用（Tiling / SRAM）或提升 HBM 頻寬。', en: 'See Ch 02: Optimize data reuse (tiling/SRAM) or boost memory bandwidth.' } },
-    { pillar: 'P2', q: { zh: '跨非同步時脈域（CDC）傳輸多位元指標的標準防護為何？', en: 'What is the standard protection for multi-bit pointers across async CDC boundaries?' }, options: { zh: ['每 bit 直接加獨立兩級 DFF', 'Gray Code 編碼後同步或採非同步 FIFO', '單純拉高時脈頻率'], en: ['Independent 2-FF per binary bit', 'Gray-coded pointers + 2-FF sync or async FIFO', 'Raise clock frequency'] }, answer: 1, explain: { zh: '詳見 Ch 07：Gray Code 每次僅變動 1 bit，可避免多 bit 偏斜造成錯誤中間碼。', en: 'See Ch 07: Gray code changes 1 bit per step, preventing incoherent multi-bit sampling.' } },
-    { pillar: 'P2', q: { zh: 'UPF 電源域斷電輸出送往常開域前須插入何種元件？', en: 'What UPF cell must sit between a power-gated domain output and an always-on receiver?' }, options: { zh: ['Isolation Cell（隔離單元）', '一般高驅動 Buffer', 'Clock Divider'], en: ['Isolation Cell', 'High-drive buffer', 'Clock divider'] }, answer: 0, explain: { zh: '詳見 Ch 08：Isolation Cell 鉗位浮接輸出，防止短路電流與 X 態傳播。', en: 'See Ch 08: Isolation cells clamp floating nets to prevent crowbar current and X-propagation.' } },
-    { pillar: 'P3', q: { zh: 'DFT 掃描鏈（Scan Chain）搭配 ATPG 的核心價值為何？', en: 'What is the core engineering value of Scan Chains + ATPG in DFT?' }, options: { zh: ['將內部循序邏輯轉化為高度可控與可觀測的組合邏輯故障測試', '取代所有 UVM 功能驗證', '降低晶片動態功耗'], en: ['Turns sequential logic into controllable/observable combinational fault testing', 'Replaces UVM verification', 'Reduces dynamic power'] }, answer: 0, explain: { zh: '詳見 Ch 12：Scan Chain 讓 ATPG 能以高覆蓋率篩除製造缺陷。', en: 'See Ch 12: Scan chains allow ATPG to screen manufacturing faults with high coverage.' } },
-    { pillar: 'P3', q: { zh: '為何 Formal Verification 與 UVM 模擬在先進 SoC 驗證中是互補的？', en: 'Why are Formal Verification and UVM Simulation complementary in SoC verification?' }, options: { zh: ['Formal 擅長控制邏輯窮舉證明；UVM 擅長長週期系統場景', 'Formal 只能檢查語法', 'UVM 無法量測覆蓋率'], en: ['Formal proves control invariants exhaustively; UVM scales to long system scenarios', 'Formal only checks syntax', 'UVM cannot track coverage'] }, answer: 0, explain: { zh: '詳見 Ch 10 與 Ch 11：Formal 證明仲裁器/FIFO/LEC，UVM 驗證端到端系統資料流。', en: 'See Ch 10 & Ch 11: Formal proves arbiters/FIFOs/LEC while UVM covers system-level transactions.' } },
-    { pillar: 'P4', q: { zh: '關於 STA 中的 Hold Time 違規，下列哪一項正確？', en: 'Which statement about STA Hold Time violations is correct?' }, options: { zh: ['降低操作頻率即可修復 Hold Violation', 'Hold 與時脈週期無關，降頻無效，流片前須以延遲緩衝器或偏斜修復', 'Hold 只發生在 SS Corner'], en: ['Slowing clock fixes Hold violations', 'Hold is independent of T_clk, so slowing down does not help; fix it with delay buffers or skew before tape-out', 'Hold only fails at SS corner'] }, answer: 1, explain: { zh: '詳見 Ch 14：Hold 為 0-cycle 檢查且通常在 FF Corner 最嚴峻，流片後無法降頻補救。', en: 'See Ch 14: Hold is a 0-cycle check (usually worst at the FF corner); silicon with hold failures fails at any frequency.' } },
-    { pillar: 'P4', q: { zh: '動態 IR Drop 過大為何會直接引發晶片功能失效？', en: 'Why can excessive dynamic IR Drop cause functional silicon failure?' }, options: { zh: ['局部壓降增加元件與時脈延遲，導致原本通過 STA 的路徑實機違規', '只會讓封裝雷射字模糊', '會刪除合成網表暫存器'], en: ['Local supply droop slows cells/clocks, breaking STA-clean paths on silicon', 'Only affects package markings', 'Deletes netlist flip-flops'] }, answer: 0, explain: { zh: '詳見 Ch 16：需透過 Power Grid 強化、Decap 與 IR-Aware STA 聯動簽核解決。', en: 'See Ch 16: Mitigated via power grid reinforcement, decaps, and IR-aware STA signoff.' } },
-    { pillar: 'P5', q: { zh: '類比客製佈局為何採用 Common-Centroid 與 Dummy 元件？', en: 'Why do analog layouts use Common-Centroid and Dummy devices?' }, options: { zh: ['縮短合成時間', '抵銷晶圓線性製程/溫度梯度並統一邊界蝕刻環境', '最大化金屬電阻'], en: ['Speed up synthesis', 'Cancel first-order process/thermal gradients and equalize boundary etch', 'Maximize metal resistance'] }, answer: 1, explain: { zh: '詳見 Ch 17 與 Ch 20：類比差動對與電流鏡高度依賴元件匹配以壓低輸入偏移。', en: 'See Ch 17 & Ch 20: Cancels gradients and boundary effects to minimize offset and mismatch.' } },
-    { pillar: 'P5', q: { zh: '依 Pelgrom 定律，要將隨機 Vth 失配標準差縮小一半，面積 W·L 須如何調整？', en: 'By Pelgrom’s law, how must W·L area change to halve random Vth mismatch?' }, options: { zh: ['放大為 4 倍（4x）', '放大為 2 倍（2x）', '縮小一半'], en: ['Increase area by 4x', 'Increase area by 2x', 'Halve area'] }, answer: 0, explain: { zh: '詳見 Ch 20：失配與 1/√(W·L) 成正比，σ 減半需 4x 面積。', en: 'See Ch 20: Mismatch scales as 1/√(W·L), so halving σ requires 4x area.' } },
-    { pillar: 'P6', q: { zh: '矽後驗證繪製 Shmoo Plot（V_DD vs. 頻率）的主要目的為何？', en: 'What is the main purpose of a Shmoo Plot (VDD vs. frequency) in Silicon Bring-Up?' }, options: { zh: ['檢視標準元件面積利用率', '量測實際操作邊界裕度並定位 Setup/Hold/IR Drop 失效特徵', '自動產生 RTL'], en: ['Check cell utilization', 'Measure real operating margins and diagnose Setup/Hold/IR Drop signatures', 'Auto-generate RTL'] }, answer: 1, explain: { zh: '詳見 Ch 23：Shmoo 牆與凹洞能清楚區分時序、Hold 與供電雜訊問題。', en: 'See Ch 23: Shmoo walls and holes pinpoint timing, hold, and power-delivery failures.' } },
-    { pillar: 'P6', q: { zh: '量產測試為何須在封裝前先做 Wafer Sort（CP）？', en: 'Why is Wafer Sort (CP) performed before packaging and Final Test?' }, options: { zh: ['剔除不良晶粒避免浪費先進封裝成本，並即時回饋晶圓良率圖', '封裝後無法供電', 'CP 可取代 HTOL 認證'], en: ['Screens bad dies before expensive packaging and feeds back wafer-map yield', 'Packaged chips cannot power on', 'CP replaces HTOL qualification'] }, answer: 0, explain: { zh: '詳見 Ch 22：KGD（已知良裸晶）是 CoWoS 與多晶片封裝良率與成本關鍵防線。', en: 'See Ch 22: Known Good Die (KGD) screening prevents compounding multi-die assembly loss.' } },
-  ];
+  const QUIZ_ITEMS = global.IcQuizItems;
 
   function esc(val) {
     return String(val || '')
@@ -265,6 +254,7 @@
     let tocPinnedId = ''; // Section last jumped to; settles ties at the end of the page
     let readObserver = null;
     let readTimer = 0;
+    let pendingJumpTimer = 0;
     let hasRenderedOnce = false;
     let pendingReadingAnchor = null; // Set only while a language switch re-renders the view
 
@@ -630,6 +620,7 @@
         ch01: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
         ch02: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
         ch05: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
+        ch07: { tab: 'mtbf', zh: '開啟 CDC 同步器 MTBF 計算器', en: 'Open CDC MTBF Calculator' },
         ch08: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
         ch13: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
         ch14: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
@@ -778,6 +769,7 @@
         ['ch-sec-principles', dict.sec_principles],
         ['ch-sec-ppa', dict.sec_ppa],
         debugCase && ['ch-sec-case', dict.sec_case],
+        ['ch-sec-check', dict.sec_check],
         ['ch-sec-refs', dict.sec_refs],
       ].filter(Boolean)
         // Full route links, so opening one in a new tab lands on the section instead of home
@@ -805,6 +797,7 @@
                 <h1>${esc(ch.titleMain)}</h1>
                 <p class="chapter-sub-en" lang="${lang === 'en' ? 'zh-Hant' : 'en'}">${esc(ch.titleSub)}</p>
                 <p class="chapter-tagline">${esc(ch.tagline)}</p>
+                <p class="chapter-summary-note">${esc(ch.summary)}</p>
                 ${siblingBarHtml}
                 ${crossBarHtml}
                 <details class="collapsible-drawer chapter-toc-compact">
@@ -825,7 +818,6 @@
                 <ol class="flow-ol">
                   ${(ch.flowSteps || []).map((fs) => `<li><strong>${esc(fs.step)}</strong> — ${esc(fs.detail)}</li>`).join('')}
                 </ol>
-                <p class="chapter-summary-note">${esc(ch.summary)}</p>
               </section>
 
               <section id="ch-sec-math" class="chapter-section">
@@ -870,6 +862,11 @@
 
               ${debugCaseHtml}
 
+              <section id="ch-sec-check" class="chapter-section">
+                <h2>${esc(dict.sec_check)}</h2>
+                <div id="chapter-quiz" class="quiz-grid"></div>
+              </section>
+
               <section id="ch-sec-refs" class="chapter-section">
                 <h2>${esc(dict.sec_refs)}</h2>
                 <ul class="ref-list">${refHtml}</ul>
@@ -888,6 +885,9 @@
           </div>
         </div>
       `;
+
+      renderChapterQuiz(rawCh.id);
+      global.IcGlossaryLinks.annotate(views.chapter, glossary, rawCh.id, lang);
 
       const copySnipBtn = document.getElementById('btn-copy-snippet');
       if (copySnipBtn && snippet) {
@@ -1078,51 +1078,72 @@
       });
     }
 
-    /** Turns "Ch NN" mentions in already-escaped text into chapter links. */
-    function linkChapterRefs(safeHtml) {
-      return safeHtml.replace(/\bCh (0[1-9]|1\d|2[0-4])\b/g, '<a href="#ch$1">Ch $1</a>');
+    /**
+     * Turns "Ch NN" mentions in already-escaped text into chapter links.
+     * @param {string} safeHtml Escaped text.
+     * @param {string=} openChapterId Chapter on screen, which needs no link to itself.
+     * @return {string} HTML with links.
+     */
+    function linkChapterRefs(safeHtml, openChapterId) {
+      return safeHtml.replace(/\bCh (0[1-9]|1\d|2[0-4])\b/g, (text, no) => (
+        `ch${no}` === openChapterId ? text : `<a href="#ch${no}">${text}</a>`
+      ));
+    }
+
+    /**
+     * Renders one self-check question with its saved answer.
+     * @param {number} qIdx Index in QUIZ_ITEMS.
+     * @param {string} label Question number shown before the text, or ''.
+     * @param {string=} openChapterId Set when the question is shown inside a chapter.
+     * @return {string} Question card markup.
+     */
+    function quizCardHtml(qIdx, label, openChapterId) {
+      const item = QUIZ_ITEMS[qIdx];
+      const dict = UI_I18N[lang];
+      const chosen = quizAnswers[qIdx];
+      const hasAns = typeof chosen === 'number';
+      const idPrefix = openChapterId ? 'cq' : 'quiz'; // Both copies can be in the page at once
+      const optionsHtml = (item.order || [0, 1, 2]).map((oIdx) => {
+        let cls = '';
+        let mark = ''; // Text label, so the result does not rely on color alone
+        if (hasAns) {
+          if (oIdx === item.answer) {
+            cls = 'is-correct';
+            mark = lang === 'en' ? 'Correct answer' : '正確答案';
+          } else if (oIdx === chosen) {
+            cls = 'is-wrong';
+            mark = lang === 'en' ? 'Your answer' : '你的答案';
+          }
+        }
+        const isChosen = hasAns && oIdx === chosen;
+        return `<button type="button" class="quiz-opt-btn ${cls}" data-q="${qIdx}" data-o="${oIdx}" aria-pressed="${isChosen}" ${isChosen ? `aria-describedby="${idPrefix}-feedback-${qIdx}"` : ''}>${esc(item.options[lang][oIdx])}${mark ? ` <span class="quiz-opt-mark">${esc(mark)}</span>` : ''}</button>`;
+      }).join('');
+      return `
+        <div class="quiz-card">
+          ${openChapterId ? '' : `<span class="badge badge-specialist">${esc(item.pillar)}</span>`}
+          <div class="quiz-q" id="${idPrefix}-q-${qIdx}">${label}${esc(item.q[lang])}</div>
+          <div class="quiz-opts" role="group" aria-labelledby="${idPrefix}-q-${qIdx}">${optionsHtml}</div>
+          <div class="quiz-feedback" id="${idPrefix}-feedback-${qIdx}" ${hasAns ? '' : 'hidden'}>
+            ${hasAns ? linkChapterRefs(esc((chosen === item.answer ? dict.correct_prefix : dict.explain_prefix) + item.explain[lang]), openChapterId) : ''}
+          </div>
+        </div>
+      `;
     }
 
     function renderQuiz() {
-      const quizEl = document.getElementById('quiz-container');
-      const scoreEl = document.getElementById('quiz-score');
-      const dict = UI_I18N[lang];
       const answered = Object.keys(quizAnswers).length;
       const correct = Object.keys(quizAnswers).filter((k) => quizAnswers[k] === QUIZ_ITEMS[Number(k)].answer).length;
-      scoreEl.textContent = lang === 'en'
+      document.getElementById('quiz-score').textContent = lang === 'en'
         ? `Answered ${answered} / ${QUIZ_ITEMS.length} · Score ${correct}`
         : `已答 ${answered} / ${QUIZ_ITEMS.length} · 答對 ${correct}`;
+      document.getElementById('quiz-container').innerHTML = QUIZ_ITEMS
+        .map((item, qIdx) => quizCardHtml(qIdx, `${qIdx + 1}. `)).join('');
+    }
 
-      quizEl.innerHTML = QUIZ_ITEMS.map((item, qIdx) => {
-        const chosen = quizAnswers[qIdx];
-        const hasAns = typeof chosen === 'number';
-        return `
-          <div class="quiz-card">
-            <span class="badge badge-specialist">${esc(item.pillar)}</span>
-            <div class="quiz-q" id="quiz-q-${qIdx}">${qIdx + 1}. ${esc(item.q[lang])}</div>
-            <div class="quiz-opts" role="group" aria-labelledby="quiz-q-${qIdx}">
-              ${item.options[lang].map((opt, oIdx) => {
-                let cls = '';
-                let mark = ''; // Text label, so the result does not rely on color alone
-                if (hasAns) {
-                  if (oIdx === item.answer) {
-                    cls = 'is-correct';
-                    mark = lang === 'en' ? 'Correct answer' : '正確答案';
-                  } else if (oIdx === chosen) {
-                    cls = 'is-wrong';
-                    mark = lang === 'en' ? 'Your answer' : '你的答案';
-                  }
-                }
-                const isChosen = hasAns && oIdx === chosen;
-                return `<button type="button" class="quiz-opt-btn ${cls}" data-q="${qIdx}" data-o="${oIdx}" aria-pressed="${isChosen}" ${isChosen ? `aria-describedby="quiz-feedback-${qIdx}"` : ''}>${esc(opt)}${mark ? ` <span class="quiz-opt-mark">${esc(mark)}</span>` : ''}</button>`;
-              }).join('')}
-            </div>
-            <div class="quiz-feedback" id="quiz-feedback-${qIdx}" ${hasAns ? '' : 'hidden'}>
-              ${hasAns ? linkChapterRefs(esc((chosen === item.answer ? dict.correct_prefix : dict.explain_prefix) + item.explain[lang])) : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
+    /** Renders the questions about a chapter at its end; they share their answers with the full quiz. */
+    function renderChapterQuiz(chId) {
+      document.getElementById('chapter-quiz').innerHTML = QUIZ_ITEMS
+        .map((item, qIdx) => (item.chapters.includes(chId) ? quizCardHtml(qIdx, '', chId) : '')).join('');
     }
 
     function resetGlossaryFilters() {
@@ -1244,12 +1265,17 @@
       return { route: route || 'home', query: qIdx >= 0 ? body.slice(qIdx + 1) : '' };
     }
 
-    /** Tells the reader that the address led nowhere and offers the search. */
+    /** Tells the reader that the address led nowhere and offers the search and a dismiss button. */
     function showUnknownAddress(address) {
       const banner = document.getElementById('hub-error-banner');
       if (!banner) return;
       const dict = UI_I18N[lang];
-      banner.textContent = `${dict.unknown_address}${address.slice(0, 60)} `;
+      let displayAddr = String(address || '');
+      try {
+        displayAddr = decodeURIComponent(displayAddr);
+      } catch (e) {}
+      const clipped = displayAddr.length > 60 ? `${displayAddr.slice(0, 60)}…` : displayAddr;
+      banner.textContent = `${dict.unknown_address}${clipped} `;
       if (global.IcSearchPalette) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1258,6 +1284,15 @@
         btn.addEventListener('click', () => global.IcSearchPalette.open());
         banner.appendChild(btn);
       }
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-outline error-banner-close';
+      closeBtn.setAttribute('aria-label', lang === 'en' ? 'Dismiss notice' : '關閉提示');
+      closeBtn.textContent = '×';
+      closeBtn.addEventListener('click', () => {
+        banner.hidden = true;
+      });
+      banner.appendChild(closeBtn);
       banner.hidden = false;
     }
 
@@ -1336,7 +1371,8 @@
       const isChapterSec = /^ch(?:0[1-9]|1\d|2[0-4])$/.test(route)
         && Boolean(meta && (meta.sec || meta.scrollToId === 'ch-sec-snippet' || meta.scrollToId === 'ch-sec-case'));
       if (meta && meta.scrollToId && route !== 'toolchain' && route !== 'figures' && meta.scrollToId !== 'signoff-checklist-drawer' && !isChapterSec) {
-        setTimeout(() => {
+        global.clearTimeout(pendingJumpTimer);
+        pendingJumpTimer = global.setTimeout(() => {
           const el = document.getElementById(meta.scrollToId);
           if (el) el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
         }, 70);
@@ -1408,6 +1444,9 @@
     }
 
     function renderRoute() {
+      global.clearTimeout(pendingJumpTimer);
+      pendingJumpTimer = 0;
+
       const hashBody = (global.location.hash || '#home').replace(/^#/, '');
       const parsedHash = parseHash(hashBody);
       const rawHash = parsedHash.route;
@@ -1426,8 +1465,10 @@
       // under an open dialog; close it so it does not cover the new page
       document.querySelectorAll('dialog[open]').forEach((dlg) => dlg.close());
 
-      const isKnownRoute = rawHash === 'app-main' || /^(?:home|figures|toolchain|calculators|glossary|ch(?:0[1-9]|1\d|2[0-4]))$/.test(rawHash);
-      const cleanHash = isKnownRoute ? `${rawHash}${parsedHash.query ? `?${parsedHash.query}` : ''}` : 'home';
+      const isAppMainInitial = rawHash === 'app-main';
+      const isKnownRoute = isAppMainInitial || /^(?:home|figures|toolchain|calculators|glossary|ch(?:0[1-9]|1\d|2[0-4]))$/.test(rawHash);
+      const cleanRoute = isAppMainInitial ? 'home' : rawHash;
+      const cleanHash = isKnownRoute ? `${cleanRoute}${!isAppMainInitial && parsedHash.query ? `?${parsedHash.query}` : ''}` : 'home';
       const errorBanner = document.getElementById('hub-error-banner');
       if (errorBanner) errorBanner.hidden = true;
       if (!isKnownRoute) showUnknownAddress(hashBody);
@@ -1492,7 +1533,7 @@
         if (targetParams.get('open') === 'signoff') {
           hasInPageTarget = true;
           const chParam = targetParams.get('ch');
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             const drawer = document.getElementById('signoff-checklist-drawer');
             if (drawer) {
               drawer.open = true;
@@ -1510,7 +1551,7 @@
           const pillarParam = targetParams.get('pillar');
           if (pillarParam && /^P[1-6]$/.test(pillarParam)) {
             hasInPageTarget = true;
-            setTimeout(() => {
+            pendingJumpTimer = global.setTimeout(() => {
               if (typeof global.IcHomeView.focusPillarCard === 'function') {
                 global.IcHomeView.focusPillarCard(views.home, pillarParam);
               }
@@ -1527,7 +1568,7 @@
         const stageParam = targetParams.get('stage');
         if (stageParam) {
           hasInPageTarget = true;
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             if (typeof global.IcStageFigures.focusStage === 'function') {
               global.IcStageFigures.focusStage(stageParam);
             } else {
@@ -1544,7 +1585,7 @@
         if (secParam && document.getElementById(targetId)) {
           hasInPageTarget = true;
           const takesFocus = hasRenderedOnce; // Leave focus alone on the initial page load
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             const section = document.getElementById(targetId);
             if (!section) return;
             const blocks = SECTION_BLOCKS[secParam] ? section.querySelectorAll(SECTION_BLOCKS[secParam]) : [];
@@ -1553,7 +1594,7 @@
             tocPinnedId = targetId;
             if (block) {
               block.classList.add('is-search-target');
-              setTimeout(() => block.classList.remove('is-search-target'), 2500);
+              global.setTimeout(() => block.classList.remove('is-search-target'), 2500);
             }
             if (takesFocus) {
               // Otherwise focus stays in the header and the next Tab misses the section
@@ -1577,7 +1618,7 @@
         const tcCard = targetParams.get('card');
         if (tcCard) {
           hasInPageTarget = true;
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             if (typeof global.IcToolchain.focusCard === 'function') {
               global.IcToolchain.focusCard(tcCard);
             }
@@ -1596,7 +1637,10 @@
         if (calcTab && hasExtra && !pendingReadingAnchor && typeof global.IcCalculators.applyParams === 'function') {
           global.IcCalculators.applyParams(calcTab, extraParams);
         } else if (calcTab && typeof global.IcCalculators.selectTab === 'function') {
-          global.IcCalculators.selectTab(calcTab);
+          global.IcCalculators.selectTab(
+            calcTab,
+            !pendingReadingAnchor ? { resetIfBare: true, resetToDefault: true } : undefined
+          );
         }
         global.IcCalculators.mountCalculators(
           document.getElementById('calc-tabs'),
@@ -1759,14 +1803,20 @@
       renderGlossaryView();
     });
 
-    document.getElementById('quiz-container').addEventListener('click', (ev) => {
+    /** Saves the clicked answer, then redraws the list it was clicked in. */
+    const answerQuiz = (ev, listId, redraw) => {
       const btn = ev.target.closest('.quiz-opt-btn');
-      if (btn) {
-        quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
-        persistQuiz();
-        renderQuiz();
-        restoreFocus(`.quiz-opt-btn[data-q="${btn.dataset.q}"][data-o="${btn.dataset.o}"]`);
-      }
+      if (!btn) return;
+      quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+      persistQuiz();
+      redraw();
+      restoreFocus(`#${listId} .quiz-opt-btn[data-q="${btn.dataset.q}"][data-o="${btn.dataset.o}"]`);
+    };
+    document.getElementById('quiz-container').addEventListener('click', (ev) => {
+      answerQuiz(ev, 'quiz-container', renderQuiz);
+    });
+    views.chapter.addEventListener('click', (ev) => {
+      answerQuiz(ev, 'chapter-quiz', () => renderChapterQuiz(currentRoute));
     });
 
     global.IcConfirmButton.bind(document.getElementById('quiz-reset-btn'), {
@@ -1835,6 +1885,8 @@
       });
       if (currentRoute === 'glossary') {
         renderQuiz();
+      } else if (!views.chapter.hidden) {
+        renderChapterQuiz(currentRoute);
       } else if (currentRoute === 'home' && !document.querySelector('dialog[open]')) {
         pendingReadingAnchor = captureReadingAnchor();
         try {

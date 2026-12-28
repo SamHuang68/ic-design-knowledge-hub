@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.63.0">
+<html lang="zh-Hant" data-lang="zh" data-theme="light" data-version="2.65.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IC Design Knowledge Hub | 積體電路設計工程知識中心</title>
-  <meta name="description" content="IC Design Knowledge Hub v2.63.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform with 24 unique zoomable SVGs, 24 aligned industry EDA snippets, 24 silicon debug case studies, 10 stage example figures, 18-gate Tape-Out Signoff Checklist, EDA Tool Chain with vendor and node filters, 5 preset calculators, and 72 glossary terms.">
+  <meta name="description" content="IC Design Knowledge Hub v2.65.0: Multi-view bilingual (ZH/EN) silicon engineering knowledge platform with 25 unique zoomable SVGs, 24 aligned industry EDA snippets, 24 silicon debug case studies, 10 stage example figures, 18-gate Tape-Out Signoff Checklist, EDA Tool Chain with vendor and node filters, 6 preset calculators, and 92 glossary terms.">
   <script>
     // Apply the saved theme before first paint; app.js only runs after the dataset has loaded
     try {
@@ -37,7 +37,7 @@
           </svg>
         </span>
         <span class="brand-name">IC Design Knowledge Hub</span>
-        <span class="version-pill tabular-nums">v2.63</span>
+        <span class="version-pill tabular-nums">v2.65</span>
       </a>
     </div>
 
@@ -120,7 +120,7 @@
         <div class="view-container">
           <div class="view-header">
             <span class="eyebrow">Live SVG Engineering Workbench</span>
-            <h1 class="view-title" data-i18n="calc_title">五大 IC 設計即時圖表計算器</h1>
+            <h1 class="view-title" data-i18n="calc_title">六大 IC 設計即時圖表計算器</h1>
             <p class="view-lead" data-i18n="calc_lead">即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW），圖表隨輸入同步重繪。</p>
           </div>
           <div id="calc-tabs" class="filter-bar" role="tablist" aria-label="計算器分頁" data-i18n-aria="aria_calc_tabs"></div>
@@ -133,7 +133,7 @@
         <div class="view-container">
           <div class="view-header">
             <span class="eyebrow">Unified Bilingual Glossary &amp; Reference</span>
-            <h1 class="view-title" data-i18n="glossary_title">IC 設計雙語術語表（72 詞條）</h1>
+            <h1 class="view-title" data-i18n="glossary_title">IC 設計雙語術語表（92 詞條）</h1>
             <p class="view-lead" data-i18n="glossary_lead">統一跨支柱中英術語口徑並標註 E1–E3 證據等級；工程自檢題庫預設收合於下方。</p>
           </div>
           <div class="glossary-toolbar">
@@ -159,12 +159,12 @@
 
           <details id="quiz-drawer" class="collapsible-drawer" style="margin-top:28px;">
             <summary class="drawer-summary">
-              <span class="drawer-title" data-i18n="quiz_drawer_title">工程自檢題庫（12 題，預設收合 — 點擊展開）</span>
-              <span id="quiz-score" class="badge badge-core tabular-nums">已答 0 / 12</span>
+              <span class="drawer-title" data-i18n="quiz_drawer_title">工程自檢題庫（22 題，預設收合 — 點擊展開）</span>
+              <span id="quiz-score" class="badge badge-core tabular-nums">已答 0 / 22</span>
             </summary>
             <div class="drawer-body">
               <div class="quiz-header">
-                <p class="quiz-sub" data-i18n="quiz_sub">每支柱 2 題實務檢核，點選選項即時顯示工程解析；作答進度自動保存。</p>
+                <p class="quiz-sub" data-i18n="quiz_sub">涵蓋全部 24 章，各章末也附該章題目；點選選項即時顯示工程解析，作答進度自動保存。</p>
                 <button id="quiz-reset-btn" type="button" class="btn-outline" data-i18n="quiz_reset">重置自檢</button>
               </div>
               <div id="quiz-container" class="quiz-grid"></div>
@@ -174,7 +174,7 @@
       </section>
 
       <footer class="app-footer">
-        <span data-i18n="footer_left">IC Design Knowledge Hub v2.63.0 · 積體電路設計工程知識中心</span>
+        <span data-i18n="footer_left">IC Design Knowledge Hub v2.65.0 · 積體電路設計工程知識中心</span>
         <span data-i18n="footer_right">無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟</span>
       </footer>
     </main>
@@ -188,6 +188,8 @@
   <script src="./js/stage-figures-view.js"></script>
   <script src="./js/eda-snippets.js"></script>
   <script src="./js/chapter-scenarios.js"></script>
+  <script src="./js/quiz-items.js"></script>
+  <script src="./js/glossary-links.js"></script>
   <script src="./js/confirm-button.js"></script>
   <script src="./js/signoff-checklist.js"></script>
   <script src="./js/svg-inspector.js"></script>

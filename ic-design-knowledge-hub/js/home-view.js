@@ -18,10 +18,11 @@
       heroSubtitle: '從 SoC 架構、RTL 與 UVM 驗證、P&R 簽核到類比客製與矽後驗證的端到端工程圖譜。',
       ctaPrimary: '開始閱讀 Ch 01',
       ctaSecondary: '檢視 EDA 工具鏈',
+      ctaRoles: '依角色選讀',
       metricChapters: '24 章完整圖譜',
       metricToolchain: '20 項 EDA 階段與門禁',
-      metricCalculators: '5 組即時計算器',
-      metricGlossary: '72 條雙語術語',
+      metricCalculators: '6 組即時計算器',
+      metricGlossary: '92 條雙語術語',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: '晶片實現全景指令圖譜',
       atlasHint: '點選 P1–P6 節點定位支柱，或點選 FRONT-END、BACK-END、先進製程色塊進入 EDA 工具鏈',
@@ -58,6 +59,7 @@
       readUnreadAria: '尚未閱讀',
       rolesEyebrow: 'ROLE-BASED LEARNING PATHS',
       rolesTitle: '依工程師角色快速切入',
+      rolesHint: '不確定自己適合哪個角色？先看 {ch24} 的工程師能力地圖。',
     },
     en: {
       heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS',
@@ -66,10 +68,11 @@
       heroSubtitle: 'End-to-end silicon engineering atlas from SoC architecture, RTL/UVM, and P&R signoff to custom analog and post-silicon bring-up.',
       ctaPrimary: 'Start with Ch 01',
       ctaSecondary: 'Explore EDA Tool Chain',
+      ctaRoles: 'Choose by role',
       metricChapters: '24 Chapters',
       metricToolchain: '20 EDA Stages & Gates',
-      metricCalculators: '5 Live Calculators',
-      metricGlossary: '72 Glossary Terms',
+      metricCalculators: '6 Live Calculators',
+      metricGlossary: '92 Glossary Terms',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: 'Whole-Picture Silicon Realization Command Atlas',
       atlasHint: 'Click a P1–P6 node to locate its pillar, or the FRONT-END, BACK-END, or Advanced-Node block to open the EDA Tool Chain',
@@ -106,6 +109,7 @@
       readUnreadAria: 'Unread',
       rolesEyebrow: 'ROLE-BASED LEARNING PATHS',
       rolesTitle: 'Role-Based Engineering Entry Paths',
+      rolesHint: 'Not sure which role fits you? Start with the engineer competency map in {ch24}.',
     },
   };
 
@@ -199,6 +203,26 @@
       descEn: 'Spans Op-Amp/PLL, ADC/SerDes, SRAM/eNVM layout matching, ATE testing, and Shmoo debug.',
       chapters: ['ch17', 'ch18', 'ch19', 'ch20', 'ch22', 'ch23'],
     },
+    {
+      id: 'role-verification',
+      tag: 'TRACK 04',
+      accent: 'var(--accent-warn)',
+      titleZh: '功能驗證工程師',
+      titleEn: 'Design Verification',
+      descZh: '從 RTL 基礎與 CDC 出發，涵蓋驗證計畫、SVA、UVM 覆蓋率收斂、Formal/LEC 與 FPGA 原型驗證。',
+      descEn: 'Starts from RTL basics and CDC, then covers planning, SVA, UVM coverage closure, Formal/LEC, and FPGA prototyping.',
+      chapters: ['ch05', 'ch06', 'ch07', 'ch09', 'ch10', 'ch11', 'ch12'],
+    },
+    {
+      id: 'role-physical',
+      tag: 'TRACK 05',
+      accent: 'var(--text-secondary)',
+      titleZh: 'DFT 與實體設計工程師',
+      titleEn: 'DFT & Physical Design',
+      descZh: '串起時序基礎、掃描鏈與 ATPG、合成約束、STA、P&R 到 DRC/LVS 與 IR Drop 簽核。',
+      descEn: 'Links timing basics, scan and ATPG, synthesis constraints, STA, and P&R to DRC/LVS and IR drop signoff.',
+      chapters: ['ch05', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16'],
+    },
   ];
 
   /** @const {!Object<string, string>} Whitelisted localStorage keys for portable progress IO. */
@@ -216,8 +240,8 @@
   /** @const {!RegExp} Valid signoff gate ID pattern (sg-01-sg-18). */
   const SIGNOFF_ID_RE = /^sg-(0[1-9]|1[0-8])$/;
 
-  /** @const {!RegExp} Valid quiz question index pattern (0-11). */
-  const QUIZ_KEY_RE = /^(?:[0-9]|1[01])$/;
+  /** @const {!RegExp} Valid quiz question index pattern (0-21). */
+  const QUIZ_KEY_RE = /^(?:[0-9]|1[0-9]|2[01])$/;
 
   /** @const {number} Number of options per quiz question. */
   const QUIZ_OPTION_COUNT = 3;
@@ -628,7 +652,7 @@
     const eyebrow = version ? `${copy.heroEyebrow} · v${version}` : copy.heroEyebrow;
     const chLabel = copy.metricChapters.replace('24', String(counts.chapters));
     const tcLabel = copy.metricToolchain.replace('20', String(counts.toolchain));
-    const glLabel = copy.metricGlossary.replace('72', String(counts.glossary));
+    const glLabel = copy.metricGlossary.replace('92', String(counts.glossary));
 
     return `
       <section class="home-hero" aria-labelledby="home-hero-h1">
@@ -640,6 +664,7 @@
           <div class="home-hero-actions">
             <button type="button" class="btn-primary" data-home-open-ch="ch01">${esc(copy.ctaPrimary)}</button>
             <button type="button" class="btn-outline" data-home-open-route="toolchain" data-home-subtab="frontend">${esc(copy.ctaSecondary)}</button>
+            <button type="button" class="btn-outline" data-home-roles>${esc(copy.ctaRoles)}</button>
           </div>
 
           <div class="home-hero-metrics hero-pills">
@@ -895,7 +920,7 @@
           { label: isEn ? 'Analog & 3D-IC Tools' : '類比與封裝工具', route: 'toolchain', subtab: 'backend' },
           { label: isEn ? 'Stage Figures 09–10' : '類比封裝圖 09–10', route: 'figures', scrollToId: 'stage-fig-card-st09' },
           { label: isEn ? 'ADC / Yield Calculators' : 'ADC / 良率計算器', route: 'calculators', subtab: 'adc' },
-          { label: isEn ? '72 Bilingual Terms' : '72 筆雙語術語表', route: 'glossary' },
+          { label: isEn ? '92 Bilingual Terms' : '92 筆雙語術語表', route: 'glossary' },
         ],
       },
     ];
@@ -964,7 +989,7 @@
   }
 
   /**
-   * Renders the compact 3-Track Role-Based Engineering Entry Strip.
+   * Renders the compact Role-Based Engineering Entry Strip.
    * @param {!Object<string, string>} copy Localized UI strings.
    * @param {!Array<!Object>} chapters Full chapter list.
    * @param {string} lang Active language ('zh'|'en').
@@ -1007,6 +1032,7 @@
           <div>
             <span class="eyebrow">${esc(copy.rolesEyebrow)}</span>
             <h2 id="home-roles-title" class="section-title">${esc(copy.rolesTitle)}</h2>
+            <p class="role-entry-hint">${esc(copy.rolesHint).replace('{ch24}', '<a href="#ch24">Ch 24</a>')}</p>
           </div>
         </div>
         <div class="role-entry-strip">${cards}</div>
@@ -1063,7 +1089,7 @@
    */
   function getDatasetCounts(data) {
     const chapters = Array.isArray(data && data.chapters) ? data.chapters.length : 24;
-    const glossary = Array.isArray(data && data.glossary) ? data.glossary.length : 72;
+    const glossary = Array.isArray(data && data.glossary) ? data.glossary.length : 92;
     let toolchain = 20;
     if (data && data.toolchain) {
       const fe = Array.isArray(data.toolchain.frontend) ? data.toolchain.frontend.length : 0;
@@ -1144,6 +1170,17 @@
         (pillarId) => focusPillarCard(container, pillarId),
         (tabKey) => onOpenRoute('toolchain', tabKey)
       );
+    }
+
+    const rolesBtn = container.querySelector('[data-home-roles]');
+    if (rolesBtn) {
+      rolesBtn.addEventListener('click', () => {
+        const heading = container.querySelector('#home-roles-title');
+        // Move keyboard focus too, so the next Tab reaches the role cards
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
+      });
     }
 
     // Bind chapter links & buttons

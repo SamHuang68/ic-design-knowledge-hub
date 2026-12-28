@@ -237,8 +237,41 @@
   }
 
   /**
+   * Checks whether the SVG root already contains a direct-child full-bleed solid
+   * background <rect> covering the entire viewBox.
+   * @param {!SVGElement} svgCopy Cloned SVG element (after CSS var resolution).
+   * @param {number} vbX ViewBox min-x.
+   * @param {number} vbY ViewBox min-y.
+   * @param {number} vbW ViewBox width.
+   * @param {number} vbH ViewBox height.
+   * @return {boolean} True if a solid full-bleed backdrop rect already exists.
+   */
+  function hasSolidBackdrop(svgCopy, vbX, vbY, vbW, vbH) {
+    return Array.from(svgCopy.children).some((el) => {
+      if (el.tagName.toLowerCase() !== 'rect') return false;
+      const fill = (el.getAttribute('fill') || '').trim().toLowerCase();
+      if (!fill || fill === 'none' || fill === 'transparent') return false;
+      if (/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)$/.test(fill)) return false;
+      const fillOpacity = el.getAttribute('fill-opacity');
+      if (fillOpacity !== null && parseFloat(fillOpacity) <= 0) return false;
+
+      const rx = parseFloat(el.getAttribute('x') || '0');
+      const ry = parseFloat(el.getAttribute('y') || '0');
+      const rawW = (el.getAttribute('width') || '').trim();
+      const rawH = (el.getAttribute('height') || '').trim();
+      const rw = rawW === '100%' ? vbW : parseFloat(rawW);
+      const rh = rawH === '100%' ? vbH : parseFloat(rawH);
+      return Number.isFinite(rx) && Number.isFinite(ry)
+        && Number.isFinite(rw) && Number.isFinite(rh)
+        && rx <= vbX && ry <= vbY && rw >= vbW && rh >= vbH;
+    });
+  }
+
+  /**
    * Builds standalone SVG markup. Page CSS variables and inherited fonts do not
    * exist outside this site, so they are written into the file as plain values.
+   * Transparent-canvas SVGs receive a solid --bg-surface backdrop rect so they
+   * remain legible in dark image viewers and under the 500nm Litho Amber theme.
    * @param {!SVGElement} svgEl Source inline SVG element.
    * @return {string} Well-formed SVG XML.
    */
@@ -262,6 +295,30 @@
         }
       });
     });
+
+    if (box.length === 4) {
+      const vbX = Number(box[0]);
+      const vbY = Number(box[1]);
+      const vbW = Number(box[2]);
+      const vbH = Number(box[3]);
+      if (Number.isFinite(vbX) && Number.isFinite(vbY)
+        && Number.isFinite(vbW) && Number.isFinite(vbH)
+        && vbW > 0 && vbH > 0
+        && !hasSolidBackdrop(copy, vbX, vbY, vbW, vbH)) {
+        const computedBgSurface = rootStyle.getPropertyValue('--bg-surface').trim() || '#FFFFFF';
+        const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bgRect.setAttribute('x', String(vbX));
+        bgRect.setAttribute('y', String(vbY));
+        bgRect.setAttribute('width', String(vbW));
+        bgRect.setAttribute('height', String(vbH));
+        bgRect.setAttribute('fill', computedBgSurface);
+        const nonVisual = ['defs', 'title', 'desc', 'metadata', 'style'];
+        const firstVisual = Array.from(copy.children)
+          .find((el) => !nonVisual.includes(el.tagName.toLowerCase())) || null;
+        copy.insertBefore(bgRect, firstVisual);
+      }
+    }
+
     return new XMLSerializer().serializeToString(copy);
   }
 
