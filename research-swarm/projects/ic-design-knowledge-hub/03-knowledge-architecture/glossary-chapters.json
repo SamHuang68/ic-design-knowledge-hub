@@ -93,6 +93,8 @@
     "Tape-Out": "ch16",
     "High Bandwidth Memory": "ch21",
     "Known Good Die": "ch22",
-    "Defective Parts Per Million": "ch22"
+    "Defective Parts Per Million": "ch22",
+    "Error-Correcting Code": "ch20",
+    "Automotive Safety Integrity Level": "ch12"
   }
 }

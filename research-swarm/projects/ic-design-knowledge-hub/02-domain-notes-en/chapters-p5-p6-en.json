@@ -410,6 +410,10 @@
         {
           "heading": "Custom Analog and Memory Layout Matching and Lithography Control",
           "explanation": "In transistor-level custom layout, process gradients (oxide thickness and doping), shallow trench isolation stress (STI / LOD), and well proximity effects (WPE) degrade pair matching. Designers use common-centroid placement (e.g., ABBA) to cancel first-order linear gradients, interdigitation to average local variation, surrounding dummy structures to keep lithographic etching uniform, and guard rings with Deep N-Well isolation to block digital switching noise injected through the silicon substrate."
+        },
+        {
+          "heading": "How Redundancy Repair and ECC Divide the Work",
+          "explanation": "The two handle different errors. Redundancy repair deals with hard defects present from manufacturing: MBIST finds the bad rows or columns, BIRA works out the replacement, and the result is usually stored in eFuse or OTP, then loaded by BISR at power-on so that spare rows or columns take over. ECC deals with random flips that appear in use, such as radiation-induced soft errors: extra check bits are stored on a write, and an error is corrected on the read. For single-error correction and double-error detection (SECDED), the number of check bits r must satisfy 2^(r-1) >= data bits + r. A 32-bit word needs 7 check bits and is stored as 39 bits (about 22% more); a 64-bit word needs 8 and is stored as 72 bits (12.5% more). If ECC is used to hide a hard defect, that word has no correction margin left, so one more soft error becomes a double-bit error that can be detected but not corrected. The common practice is therefore to repair hard defects with redundancy, keep ECC for errors in use, and add bit interleaving so that several flips from one particle strike land in different words."
         }
       ],
       "equations": [
@@ -536,6 +540,14 @@
         {
           "heading": "The Open UCIe Standard and Cross-Die System Co-Design",
           "explanation": "To prevent fragmented proprietary die-to-die links, UCIe (Universal Chiplet Interconnect Express) standardizes a layered stack: the physical layer (PHY) defines both Standard Package (organic substrate) and Advanced Package (silicon interposer/bridge) profiles with clear shoreline bandwidth density (GB/s/mm) and energy (pJ/bit) targets, and also performs link initialization and training; the Die-to-Die Adapter handles link state management, parameter negotiation, CRC protection, and retry; and the protocol layer natively maps PCIe, CXL, and streaming protocols to enable multi-vendor chiplet interoperability."
+        },
+        {
+          "heading": "UCIe Versions: Double the Rate First, Then Raise Efficiency",
+          "explanation": "UCIe 1.x and 2.0 top out at 32 GT/s per data lane; 2.0 added 3D packaging (UCIe-3D) and a common manageability architecture. UCIe 3.0 (August 2025) added 48 and 64 GT/s for 2D and 2.5D packages, doubling the top rate. UCIe 4.0 (November 2026) keeps the same top rate. Its focus is a standard on-package link between an SoC and the logic die of a memory stack, with up to 93.75% data efficiency and about 2.5 TB/s/mm of edge bandwidth density, plus an improved bump map for standard packages. New versions are backward compatible, so first check which version the partner die and the package support, then choose the rate. The 4-32 GT/s figures in the trade-off table below cover the 1.x and 2.0 rates."
+        },
+        {
+          "heading": "From HBM3E to HBM4: Twice the Interface Width",
+          "explanation": "HBM gets its bandwidth mainly from a very wide interface, not only from fast pins. HBM3 and HBM3E use 1024 data lines per stack in 16 channels. HBM4 (JEDEC JESD270-4, published in April 2025) doubles this to 2048 lines in 32 channels; each channel is still 64 bits wide and split into two pseudo-channels. The standard defines up to 8 Gb/s per pin, so 2048 x 8 / 8 gives about 2 TB/s. HBM3E products reach about 1.2 TB/s with faster pins, at roughly 9.2-9.8 Gb/s. This compares product figures with a standard figure; HBM4 products may also run faster than 8 Gb/s. For the package, twice the signals means more interposer routing and denser bumps, with harder thermal and signal-integrity work. The HBM4 interface definition lets one controller support both HBM3 and HBM4, which lowers the cost of moving between generations."
         }
       ],
       "equations": [
@@ -595,6 +607,13 @@
           "power": "Lowest interconnect energy, but stacked thermal resistance creates severe localized thermal hotspots",
           "area": "Smallest planar footprint",
           "bestUseCase": "3D V-Cache memory stacking, CIS pixel-on-logic stacking, and ultra-dense compute fabrics"
+        },
+        {
+          "option": "HBM3E vs HBM4 (per Stack)",
+          "performance": "HBM3E: about 1.2 TB/s (1024 bits at roughly 9.2-9.8 Gb/s, product figures); HBM4: up to 2 TB/s (2048 bits at 8 Gb/s, JEDEC figures)",
+          "power": "HBM4 offers I/O voltages from 0.7 to 0.9 V, which helps energy per bit; total heat in the stack and interposer must still be re-evaluated at the higher bandwidth",
+          "area": "HBM4 doubles the signal count, so interposer routing and bumps are denser; stacks of 4, 8, 12, or 16 dies reach up to 64 GB",
+          "bestUseCase": "Keep HBM3E on existing platforms; choose HBM4 for new AI and HPC designs limited by memory bandwidth, after confirming controller, interposer, and package support."
         }
       ],
       "pitfalls": [

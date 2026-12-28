@@ -142,15 +142,41 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Clause 16: Assertions)."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Clause 16: Assertions).",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Chris Spear & Greg Tumbush, SystemVerilog for Verification: A Guide to Learning the Testbench Language Features, 3rd Edition, Springer."
+          "citation": "Chris Spear & Greg Tumbush, SystemVerilog for Verification: A Guide to Learning the Testbench Language Features, 3rd Edition, Springer.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-1-4614-0715-7"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "lowRISC OpenTitan Project, Design Verification (DV) Methodology & Assertion Guidelines (opentitan.org/book/doc/contributing/dv)."
+          "citation": "lowRISC OpenTitan Project, Design Verification (DV) Methodology & Assertion Guidelines (opentitan.org/book/doc/contributing/dv).",
+          "links": [
+            {
+              "label": "OpenTitan DV methodology",
+              "url": "https://opentitan.org/book/doc/contributing/dv/methodology/index.html"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "EDA Playground：線上執行 SystemVerilog 與 SVA",
+          "labelEn": "EDA Playground: run SystemVerilog and SVA online",
+          "url": "https://www.edaplayground.com/"
         }
       ]
     },
@@ -292,15 +318,41 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800.2-2020, IEEE Standard for Universal Verification Methodology Language Reference Manual."
+          "citation": "IEEE Std 1800.2-2020, IEEE Standard for Universal Verification Methodology Language Reference Manual.",
+          "links": [
+            {
+              "label": "IEEE 1800.2-2020",
+              "url": "https://standards.ieee.org/ieee/1800.2/7567/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Accellera Systems Initiative, Universal Verification Methodology (UVM) 1.2 User's Guide."
+          "citation": "Accellera Systems Initiative, Universal Verification Methodology (UVM) 1.2 User's Guide.",
+          "links": [
+            {
+              "label": "Accellera UVM",
+              "url": "https://www.accellera.org/downloads/standards/uvm"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "lowRISC OpenTitan Project, UVM Common IP Verification Library (cip_lib) & Coverage Closure Guidelines."
+          "citation": "lowRISC OpenTitan Project, UVM Common IP Verification Library (cip_lib) & Coverage Closure Guidelines.",
+          "links": [
+            {
+              "label": "OpenTitan cip_lib",
+              "url": "https://opentitan.org/book/hw/dv/sv/cip_lib/index.html"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "EDA Playground：線上執行 UVM 測試平台",
+          "labelEn": "EDA Playground: run UVM testbenches online",
+          "url": "https://www.edaplayground.com/"
         }
       ]
     },
@@ -441,15 +493,45 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Annex F: Formal Semantics of Concurrent Assertions); IEEE Std 1801-2018 (UPF 3.1), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Annex F: Formal Semantics of Concurrent Assertions); IEEE Std 1801-2024 (UPF 4.0), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            },
+            {
+              "label": "IEEE 1801-2024",
+              "url": "https://standards.ieee.org/ieee/1801/7466/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Erik Seligman, Tom Schubert & M. V. Achutha Kiran Kumar, Formal Verification: An Essential Toolkit for Modern VLSI Design, Morgan Kaufmann."
+          "citation": "Erik Seligman, Tom Schubert & M. V. Achutha Kiran Kumar, Formal Verification: An Essential Toolkit for Modern VLSI Design, Morgan Kaufmann.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/formal-verification/seligman/978-0-323-95612-3"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Edmund M. Clarke Jr., Orna Grumberg, Daniel Kroening, Doron Peled & Helmut Veith, Model Checking, 2nd Edition, MIT Press."
+          "citation": "Edmund M. Clarke Jr., Orna Grumberg, Daniel Kroening, Doron Peled & Helmut Veith, Model Checking, 2nd Edition, MIT Press.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://mitpress.mit.edu/9780262038836/model-checking/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "SymbiYosys：開放原始碼的形式驗證工具",
+          "labelEn": "SymbiYosys: open-source formal verification",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/en/latest/"
         }
       ]
     },
@@ -493,6 +575,10 @@
         {
           "heading": "記憶體內建自測與 JTAG/IJTAG 分層存取（MBIST & IEEE 1149.1/1687）",
           "explanation": "先進製程 SoC 晶片面積常有超過 50% 為高密度嵌入式 SRAM，因結構緊湊且易受鄰近單元耦合與動態讀寫干擾影響，無法以一般邏輯掃描測試涵蓋，須透過記憶體內建自測（MBIST）控制器以實速執行 March 演算法（如 March C-、March SS）偵測卡死、耦合與位址解碼缺陷，並搭配冗餘修補（BIRA / BISR）提升良率。晶片內所有 DFT 儀器（MBIST、Scan 壓縮、PLL/SerDes 監控器與熔絲燒錄介面）則統一透過 IEEE 1149.1（JTAG TAP 控制器）與 IEEE 1687（IJTAG 動態可重組掃描網路）進行標準化存取與診斷。"
+        },
+        {
+          "heading": "功能安全：ASIL、診斷覆蓋率與系統內測試（ISO 26262）",
+          "explanation": "車用晶片除了出廠測試，還要說明行駛中發生故障時如何保持安全。ISO 26262 依傷害嚴重度、暴露機率與可控性評定 ASIL A–D，再要求硬體能偵測隨機故障，或在時限內進入安全狀態。常用三個指標：單點故障指標（SPFM）、潛伏故障指標（LFM）與隨機硬體失效率（PMHF）；ASIL D 常引用的目標值依序為 ≥99%、≥90% 與低於 10 FIT（每 10 億小時少於 10 次）。PMHF 是整個系統的目標，單顆晶片只能分到其中一部分。診斷覆蓋率（DC）是安全機制能攔下的失效率比例，與 ATPG 的故障覆蓋率不同：後者只說明出廠測試能抓到多少故障。實作上，單點故障多由 ECC、雙核鎖步（Lockstep）與看門狗在運作中攔截；潛伏故障則靠系統內測試（In-System Test），在開機、關機或閒置時段重跑 LBIST 與 MBIST。"
         }
       ],
       "equations": [
@@ -590,15 +676,63 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1149.1-2013 (JTAG), IEEE Std 1687-2014 (IJTAG), and IEEE Std 1450 (Standard Test Interface Language, STIL)."
+          "citation": "IEEE Std 1149.1-2013 (JTAG), IEEE Std 1687-2014 (IJTAG; listed by IEEE as Inactive-Reserved since March 27, 2025), and IEEE Std 1450 (Standard Test Interface Language, STIL).",
+          "links": [
+            {
+              "label": "IEEE 1149.1-2013",
+              "url": "https://standards.ieee.org/ieee/1149.1/4484/"
+            },
+            {
+              "label": "IEEE 1687-2014",
+              "url": "https://standards.ieee.org/ieee/1687/3931/"
+            },
+            {
+              "label": "IEEE 1450-1999",
+              "url": "https://doi.org/10.1109/IEEESTD.1999.90563"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Laung-Terng Wang, Cheng-Wen Wu & Xiaoqing Wen, VLSI Test Principles and Architectures: Design for Testability, Morgan Kaufmann."
+          "citation": "Laung-Terng Wang, Cheng-Wen Wu & Xiaoqing Wen, VLSI Test Principles and Architectures: Design for Testability, Morgan Kaufmann.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/vlsi-test-principles-and-architectures/wang/978-0-12-370597-6"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Michael L. Bushnell & Vishwani D. Agrawal, Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer, 2000."
+          "citation": "Michael L. Bushnell & Vishwani D. Agrawal, Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer, 2000.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/b117406"
+            }
+          ]
+        },
+        {
+          "tier": "E1",
+          "citation": "ISO 26262-5:2018, Road Vehicles—Functional Safety—Part 5: Product Development at the Hardware Level; and ISO 26262-11:2018, Part 11: Guidelines on Application of ISO 26262 to Semiconductors.",
+          "links": [
+            {
+              "label": "ISO 26262-5",
+              "url": "https://www.iso.org/standard/68387.html"
+            },
+            {
+              "label": "ISO 26262-11",
+              "url": "https://www.iso.org/standard/69604.html"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "Fault：開放原始碼的掃描鏈與 ATPG 工具（研究用途）",
+          "labelEn": "Fault: open-source scan insertion and ATPG (research use)",
+          "url": "https://github.com/AUCOHL/Fault"
         }
       ]
     }

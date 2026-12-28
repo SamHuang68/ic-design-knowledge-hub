@@ -16,18 +16,20 @@
 | :---: | :---: | :--- | :--- | :--- |
 | S-01 | E1 | **IEEE Std 1800-2023** — *IEEE Standard for SystemVerilog: Unified Hardware Design, Specification, and Verification Language* | P2, P3 | RTL 設計語法、可合成子集、SystemVerilog Assertions (SVA)、介面（Interface）與驗證語言核心標準。 |
 | S-02 | E1 | **IEEE Std 1800.2-2020** (Accellera UVM 1.2 / 2020) — *IEEE Standard for Universal Verification Methodology Language Reference Manual* | P3 | 工業界標準動態驗證框架：Sequence、Driver、Monitor、Scoreboard、Register Abstraction Layer (RAL) 與覆蓋率驅動驗證。 |
-| S-03 | E1 | **IEEE Std 1801-2018 (UPF 3.1)** — *IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems* | P1, P2, P4 | 電源域（Power Domain）、電源開關（Power Switch）、隔離單元（Isolation）、電位轉換器（Level Shifter）與保留暫存器（Retention）之低功耗意圖描述。 |
+| S-03 | E1 | **IEEE Std 1801-2024 (UPF 4.0)** — *IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems* | P1, P2, P4 | 電源域（Power Domain）、電源開關（Power Switch）、隔離單元（Isolation）、電位轉換器（Level Shifter）與保留暫存器（Retention）之低功耗意圖描述。 |
 | S-04 | E1 | **IEEE Std 1149.1-2013** — *IEEE Standard for Test Access Port and Boundary-Scan Architecture (JTAG)* | P3, P6 | TAP 控制器狀態機、邊界掃描（Boundary Scan）、板級互連測試與晶片除錯存取介面標準。 |
 | S-05 | E1 | **IEEE Std 1500-2022** — *IEEE Standard Testability Method for Embedded Core-based Integrated Circuits* | P3, P6 | 嵌入式核心測試封裝（Core Test Wrapper, WBR/WIR）、階層式 SoC 與 2.5D/3D Chiplet 測試隔離與壓縮架構。 |
-| S-06 | E1 | **IEEE Std 1687-2014 (IJTAG)** — *IEEE Standard for Access and Control of Instrumentation Embedded within a Semiconductor Device* | P3, P6 | 晶片內部嵌入儀器（MBIST、PVT 感測器、SerDes 眼圖監測）之動態可重組掃描網路（SIB）存取標準。 |
+| S-06 | E1 | **IEEE Std 1687-2014 (IJTAG)** — *IEEE Standard for Access and Control of Instrumentation Embedded within a Semiconductor Device* | P3, P6 | 晶片內部嵌入儀器（MBIST、PVT 感測器、SerDes 眼圖監測）之動態可重組掃描網路（SIB）存取標準。IEEE 網站自 2025-03-27 起列為 Inactive-Reserved。 |
 | S-07 | E1 | **Arm AMBA Protocol Specifications** — *AXI5 / ACE5 (IHI 0022), CHI Issue E (IHI 0050), APB5 (IHI 0024)* | P1, P2 | 現代 SoC 晶片內匯流排與快取一致性協定、Burst 傳輸、Outstanding Transactions、QoS 與介面訊號交握規範。 |
 | S-08 | E1 | **RISC-V Instruction Set Manual** — *Volume I: Unprivileged ISA & Volume II: Privileged Architecture (RISC-V International)* | P1, P2 | 開放指令集架構、特權模式（M/S/U）、CSR、中斷與虛擬記憶體分頁架構，作為 SoC 處理器微架構教學基準。 |
-| S-09 | E1 | **UCIe 1.1 / 2.0 Specification** — *Universal Chiplet Interconnect Express Consortium* | P1, P5, P6 | 小晶片（Chiplet）裸晶對裸晶（Die-to-Die）實體層、協定層（PCIe/CXL/Streaming）、標準封裝與先進封裝（2.5D/3D）互連頻寬與測試規範。 |
-| S-10 | E1 | **JEDEC JESD47** — *Stress-Test-Driven Qualification of Integrated Circuits* | P6 | 積體電路量產可靠度驗證流程與抽樣準則，定義環境應力、壽命評估與失效率（FIT / DPM）計算框架。 |
+| S-09 | E1 | **UCIe 1.1 / 2.0 / 3.0 / 4.0 Specification** — *Universal Chiplet Interconnect Express Consortium* | P1, P5, P6 | 小晶片（Chiplet）裸晶對裸晶（Die-to-Die）實體層、協定層（PCIe/CXL/Streaming）、標準封裝與先進封裝（2.5D/3D）互連頻寬與測試規範。 |
+| S-10 | E1 | **JEDEC JESD47N** — *Stress-Test-Driven Qualification of Integrated Circuits* | P6 | 積體電路量產可靠度驗證流程與抽樣準則，定義環境應力、壽命評估與失效率（FIT / DPM）計算框架。 |
 | S-11 | E1 | **JEDEC JESD22 Series** — *Reliability Test Methods (HTOL JESD22-A108, TC JESD22-A104, uHAST JESD22-A118, Latch-Up JESD78)* | P6 | 高溫操作壽命（HTOL）、溫度循環（TC）、加速應力與 CMOS 閂鎖效應（Latch-Up）標準測試條件與判定門檻。 |
 | S-12 | E1 | **ANSI/ESDA/JEDEC JS-001 (HBM) & JS-002 (CDM)** — *Electrostatic Discharge Sensitivity Testing* | P5, P6 | 人體放電模型（HBM）與元件充電模型（CDM）靜電放電測試波形、防護等級與 I/O Clamp 設計驗證標準。 |
 | S-13 | E1 | **IEEE ISSCC & IEEE JSSC** — *International Solid-State Circuits Conference / Journal of Solid-State Circuits* | P1, P5, P6 | 類比／混合訊號、資料轉換器（ADC/DAC）、高速 SerDes、PLL、記憶體（SRAM/eNVM）與先進封裝領域最前沿之實測矽晶（Silicon-Measured）基準。 |
 | S-14 | E1 | **ACM/IEEE DAC & ICCAD Proceedings** — *Design Automation Conference / International Conference on Computer-Aided Design* | P2, P3, P4 | 邏輯合成、靜態時序分析（POCV/SSTA）、實體繞線、形式驗證、IR Drop 與電子設計自動化（EDA）演算法權威發表平台。 |
+| S-31 | E1 | **ISO 26262-5:2018 / ISO 26262-11:2018** — *Road Vehicles: Functional Safety (Hardware Level; Semiconductors)* | P3, P6 | 車用安全等級 ASIL、硬體指標（SPFM／LFM／PMHF）、診斷覆蓋率與系統內測試。標準全文需付費，本站數值依多份公開二手資料互相核對，未直接讀取標準內文。 |
+| S-32 | E1 | **JEDEC JESD270-4A (HBM4)、JESD209-6 (LPDDR6)** — *High Bandwidth Memory / Low Power Double Data Rate* | P1, P6 | HBM4 的介面寬度、通道數、速率與堆疊容量；數值取自 JEDEC 公開新聞稿。 |
 
 ---
 

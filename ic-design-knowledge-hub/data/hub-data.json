@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "version": "2.65.0",
+  "version": "2.66.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-28T09:13:59.232Z",
+  "generatedUtc": "2026-12-28T10:03:04.262Z",
   "chapterCount": 24,
   "enChapterCount": 24,
-  "glossaryCount": 92,
-  "enGlossaryCount": 92,
+  "glossaryCount": 94,
+  "enGlossaryCount": 94,
   "toolchainCounts": {
     "frontend": 7,
     "backend": 7,
@@ -222,10 +222,10 @@
           "ch12"
         ],
         "goldenStandard": "Cadence Palladium Z Series + Protium; Synopsys ZeBu + HAPS; Siemens Veloce Strato",
-        "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium/Protium 以企業級編譯速度見長，Synopsys ZeBu/HAPS 主攻高吞吐硬體模擬與 FPGA 原型，另有 Siemens Veloce Strato/Primo。",
-        "marketDominanceEn": "Hyperscale AI and SoC hardware-assisted verification is concentrated among three dual-tier platforms: Cadence Palladium/Protium for enterprise compile speed, Synopsys ZeBu/HAPS for high-throughput emulation and FPGA prototyping, and Siemens Veloce Strato/Primo.",
+        "marketDominanceZh": "超大規模 AI 與 SoC 驗證由三大雙層平台主導：Cadence Palladium/Protium 強調編譯速度（廠商自述），Synopsys ZeBu/HAPS 主攻高吞吐硬體模擬與 FPGA 原型，另有 Siemens Veloce Strato/Primo。",
+        "marketDominanceEn": "Hyperscale AI and SoC hardware-assisted verification is concentrated among three dual-tier platforms: Cadence Palladium/Protium, which Cadence promotes for compile speed, Synopsys ZeBu/HAPS for high-throughput emulation and FPGA prototyping, and Siemens Veloce Strato/Primo.",
         "vendors": {
-          "synopsys": "ZeBu Server / ZeBu EP, HAPS-100 Prototyping",
+          "synopsys": "ZeBu Server / ZeBu EP / ZeBu-200, HAPS-100 / HAPS-200 Prototyping",
           "cadence": "Palladium Z2 / Z3, Protium X2 / X3",
           "siemens": "Veloce Strato / Veloce CS, Veloce Primo / proFPGA",
           "otherOpen": "Commercial FPGA dev boards (AMD/Intel) with custom partitioning (no hyperscale open-source equivalent)"
@@ -261,8 +261,8 @@
           "ch22"
         ],
         "goldenStandard": "Siemens EDA Tessent (EDT / ATPG / MBIST / IJTAG)",
-        "marketDominanceZh": "Siemens EDA Tessent 憑藉 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 系統內測試（In-System Test）方案，在大型複雜 SoC 擁有壓倒性市佔，經常跨廠導入於他牌合成與實體流程。",
-        "marketDominanceEn": "Siemens EDA Tessent holds a commanding market lead in complex SoC DFT through EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, frequently deployed across third-party implementation flows.",
+        "marketDominanceZh": "Siemens 稱 Tessent 是 DFT 市場領導者（廠商自述，本站未找到第三方市佔數據）。它提供 EDT 掃描壓縮、階層式 DFT、原生 IEEE 1687 IJTAG 自動化與車用 ISO 26262 系統內測試（In-System Test）方案，可搭配其他廠牌的合成與驗證工具使用。",
+        "marketDominanceEn": "Siemens calls Tessent the DFT market leader (a vendor statement; this site found no third-party market-share data). It offers EDT scan compression, hierarchical DFT, native IEEE 1687 IJTAG automation, and automotive ISO 26262 in-system test, and works with synthesis and verification tools from other vendors.",
         "vendors": {
           "synopsys": "TestMAX (DFT / ATPG / MBIST / Manager)",
           "cadence": "Modus DFT Software Solution (2D Elastic Compression)",
@@ -279,7 +279,7 @@
           "Scan DEF",
           "Fault Coverage Report"
         ],
-        "confidence": "高",
+        "confidence": "中",
         "sources": [
           {
             "title": "Siemens EDA Tessent DFT and the Competitive Edge",
@@ -1095,15 +1095,50 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010.",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "SEMI Standards (SEMI E142 Substrate Mapping, SEMI P39 OASIS Format) and IEEE 1685 IP-XACT Standard."
+          "citation": "SEMI Standards (SEMI E142 Substrate Mapping, SEMI P39 OASIS Format) and IEEE 1685 IP-XACT Standard.",
+          "links": [
+            {
+              "label": "SEMI E142",
+              "url": "https://store-us.semi.org/products/e14200-semi-e142-specification-for-substrate-mapping"
+            },
+            {
+              "label": "IEEE 1685-2022",
+              "url": "https://standards.ieee.org/ieee/1685/10583/"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "The OpenROAD Project and OpenTitan Silicon Lifecycle Documentation, lowRISC / UCSD Open Silicon Ecosystem."
+          "citation": "The OpenROAD Project and OpenTitan Silicon Lifecycle Documentation, lowRISC / UCSD Open Silicon Ecosystem.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            },
+            {
+              "label": "OpenTitan",
+              "url": "https://opentitan.org/book/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：「幾奈米」是什麼意思",
+          "labelEn": "Semiconductor Knowledge Hub: what \"3 nm\" really means",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch14/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch14/"
         }
       ],
       "en": {
@@ -1374,15 +1409,41 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Morgan Kaufmann, 2017."
+          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Morgan Kaufmann, 2017.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "S. Williams, A. Waterman, and D. Patterson, 'Roofline: An Insightful Visual Performance Model for Multicore Architectures,' Communications of the ACM, vol. 52, no. 4, pp. 65-76, 2009."
+          "citation": "S. Williams, A. Waterman, and D. Patterson, 'Roofline: An Insightful Visual Performance Model for Multicore Architectures,' Communications of the ACM, vol. 52, no. 4, pp. 65-76, 2009.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1145/1498765.1498785"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "IEEE Std 1666-2023, IEEE Standard for Standard SystemC Language Reference Manual."
+          "citation": "IEEE Std 1666-2023, IEEE Standard for Standard SystemC Language Reference Manual.",
+          "links": [
+            {
+              "label": "IEEE 1666-2023",
+              "url": "https://standards.ieee.org/ieee/1666/7293/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "gem5：開放原始碼的系統架構模擬器",
+          "labelEn": "gem5: open-source computer-system architecture simulator",
+          "url": "https://www.gem5.org/"
         }
       ],
       "en": {
@@ -1652,15 +1713,53 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "Arm Limited, AMBA AXI and ACE Protocol Specification (IHI 0022) and AMBA 5 CHI Architecture Specification (IHI 0050)."
+          "citation": "Arm Limited, AMBA AXI and ACE Protocol Specification (IHI 0022) and AMBA 5 CHI Architecture Specification (IHI 0050).",
+          "links": [
+            {
+              "label": "Arm IHI 0022",
+              "url": "https://developer.arm.com/documentation/ihi0022/latest/"
+            },
+            {
+              "label": "Arm IHI 0050",
+              "url": "https://developer.arm.com/documentation/ihi0050/latest/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Ch. 2 & Ch. 5, Morgan Kaufmann, 2017."
+          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Ch. 2 & Ch. 5, Morgan Kaufmann, 2017.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "JEDEC Solid State Technology Association, DDR5 SDRAM (JESD79-5), LPDDR5 (JESD209-5), and HBM3 (JESD238) Standards."
+          "citation": "JEDEC Solid State Technology Association, DDR5 SDRAM (JESD79-5), LPDDR5 (JESD209-5), and HBM3 (JESD238) Standards; newer generations: LPDDR6 (JESD209-6) and HBM4 (JESD270-4A).",
+          "links": [
+            {
+              "label": "DDR5",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd79-5d"
+            },
+            {
+              "label": "LPDDR5",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd209-5c"
+            },
+            {
+              "label": "HBM3",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd238b01"
+            },
+            {
+              "label": "LPDDR6",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd209-6"
+            },
+            {
+              "label": "HBM4",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd270-4a"
+            }
+          ]
         }
       ],
       "en": {
@@ -1921,15 +2020,45 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "RISC-V International, The RISC-V Instruction Set Manual, Volume I (Unprivileged ISA) and Volume II (Privileged Architecture)."
+          "citation": "RISC-V International, The RISC-V Instruction Set Manual, Volume I (Unprivileged ISA) and Volume II (Privileged Architecture).",
+          "links": [
+            {
+              "label": "RISC-V ratified specifications",
+              "url": "https://riscv.org/specifications/ratified/"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "Accellera Systems Initiative, SystemRDL 2.0 Register Description Language Specification, and IEEE Std 1685-2022 IP-XACT."
+          "citation": "Accellera Systems Initiative, SystemRDL 2.0 Register Description Language Specification, and IEEE Std 1685-2022 IP-XACT.",
+          "links": [
+            {
+              "label": "SystemRDL",
+              "url": "https://www.accellera.org/downloads/standards/systemrdl"
+            },
+            {
+              "label": "IEEE 1685-2022",
+              "url": "https://standards.ieee.org/ieee/1685/10583/"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "lowRISC CIC, OpenTitan Open-Source Silicon Root of Trust Architecture and Comportable IP Specification."
+          "citation": "lowRISC CIC, OpenTitan Open-Source Silicon Root of Trust Architecture and Comportable IP Specification.",
+          "links": [
+            {
+              "label": "OpenTitan",
+              "url": "https://opentitan.org/book/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "NVM 知識中心：開放矽信任根 Caliptra 與 OpenTitan",
+          "labelEn": "NVM Knowledge Hub: Open silicon roots of trust, Caliptra and OpenTitan",
+          "url": "https://hub.samhuang68.org/security-rot-caliptra-opentitan"
         }
       ],
       "en": {
@@ -2186,7 +2315,13 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 4 & Ch. 10, Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 4 & Ch. 10, Addison-Wesley, 2010.",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E2",
@@ -2194,7 +2329,21 @@
         },
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "HDLBits：在瀏覽器裡練習組合與循序邏輯",
+          "labelEn": "HDLBits: practise combinational and sequential logic in the browser",
+          "url": "https://hdlbits.01xz.net/wiki/Main_Page"
         }
       ],
       "en": {
@@ -2460,15 +2609,35 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "S. Sutherland, RTL Modeling with SystemVerilog for Simulation and Synthesis: Using SystemVerilog for ASIC and FPGA Design, Sutherland HDL, 2017."
+          "citation": "S. Sutherland, RTL Modeling with SystemVerilog for Simulation and Synthesis: Using SystemVerilog for ASIC and FPGA Design, Sutherland HDL, 2017.",
+          "links": [
+            {
+              "label": "Sutherland HDL",
+              "url": "https://sutherland-hdl.com/"
+            }
+          ]
         },
         {
           "tier": "E2",
           "citation": "W. J. Dally and R. C. Harting, Digital Design: A Systems Approach, Cambridge University Press, 2012."
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "HDLBits：在瀏覽器裡寫 RTL 並自動評分",
+          "labelEn": "HDLBits: write RTL in the browser with automatic checking",
+          "url": "https://hdlbits.01xz.net/wiki/Main_Page"
         }
       ],
       "en": {
@@ -2739,15 +2908,33 @@
       "references": [
         {
           "tier": "E3",
-          "citation": "C. E. Cummings, 'Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog,' SNUG Boston, 2008."
+          "citation": "C. E. Cummings, 'Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog,' SNUG Boston, 2008.",
+          "links": [
+            {
+              "label": "Paradigm Works technical library",
+              "url": "https://www.paradigm-works.com/technical-library"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "R. Ginosar, 'Metastability and Synchronizers: A Tutorial,' IEEE Design & Test of Computers, vol. 28, no. 5, pp. 23-35, Sept.-Oct. 2011."
+          "citation": "R. Ginosar, 'Metastability and Synchronizers: A Tutorial,' IEEE Design & Test of Computers, vol. 28, no. 5, pp. 23-35, Sept.-Oct. 2011.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1109/MDT.2011.113"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Sequential Circuit Design: Synchronizers), Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Sequential Circuit Design: Synchronizers), Addison-Wesley, 2010.",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         }
       ],
       "en": {
@@ -3018,15 +3205,33 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1801-2018 (UPF 3.1), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems."
+          "citation": "IEEE Std 1801-2024 (UPF 4.0), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems.",
+          "links": [
+            {
+              "label": "IEEE 1801-2024",
+              "url": "https://standards.ieee.org/ieee/1801/7466/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "M. Keating, D. Flynn, R. Aitken, A. Gibbons, and K. Shi, Low Power Methodology Manual: For System-on-Chip Design, Springer, 2007."
+          "citation": "M. Keating, D. Flynn, R. Aitken, A. Gibbons, and K. Shi, Low Power Methodology Manual: For System-on-Chip Design, Springer, 2007.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-0-387-71819-4"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "J. M. Rabaey, Low Power Design Essentials, Springer, 2009."
+          "citation": "J. M. Rabaey, Low Power Design Essentials, Springer, 2009.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-0-387-71713-5"
+            }
+          ]
         }
       ],
       "en": {
@@ -3298,15 +3503,41 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Clause 16: Assertions)."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Clause 16: Assertions).",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Chris Spear & Greg Tumbush, SystemVerilog for Verification: A Guide to Learning the Testbench Language Features, 3rd Edition, Springer."
+          "citation": "Chris Spear & Greg Tumbush, SystemVerilog for Verification: A Guide to Learning the Testbench Language Features, 3rd Edition, Springer.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-1-4614-0715-7"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "lowRISC OpenTitan Project, Design Verification (DV) Methodology & Assertion Guidelines (opentitan.org/book/doc/contributing/dv)."
+          "citation": "lowRISC OpenTitan Project, Design Verification (DV) Methodology & Assertion Guidelines (opentitan.org/book/doc/contributing/dv).",
+          "links": [
+            {
+              "label": "OpenTitan DV methodology",
+              "url": "https://opentitan.org/book/doc/contributing/dv/methodology/index.html"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "EDA Playground：線上執行 SystemVerilog 與 SVA",
+          "labelEn": "EDA Playground: run SystemVerilog and SVA online",
+          "url": "https://www.edaplayground.com/"
         }
       ],
       "en": {
@@ -3580,15 +3811,41 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800.2-2020, IEEE Standard for Universal Verification Methodology Language Reference Manual."
+          "citation": "IEEE Std 1800.2-2020, IEEE Standard for Universal Verification Methodology Language Reference Manual.",
+          "links": [
+            {
+              "label": "IEEE 1800.2-2020",
+              "url": "https://standards.ieee.org/ieee/1800.2/7567/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Accellera Systems Initiative, Universal Verification Methodology (UVM) 1.2 User's Guide."
+          "citation": "Accellera Systems Initiative, Universal Verification Methodology (UVM) 1.2 User's Guide.",
+          "links": [
+            {
+              "label": "Accellera UVM",
+              "url": "https://www.accellera.org/downloads/standards/uvm"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "lowRISC OpenTitan Project, UVM Common IP Verification Library (cip_lib) & Coverage Closure Guidelines."
+          "citation": "lowRISC OpenTitan Project, UVM Common IP Verification Library (cip_lib) & Coverage Closure Guidelines.",
+          "links": [
+            {
+              "label": "OpenTitan cip_lib",
+              "url": "https://opentitan.org/book/hw/dv/sv/cip_lib/index.html"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "EDA Playground：線上執行 UVM 測試平台",
+          "labelEn": "EDA Playground: run UVM testbenches online",
+          "url": "https://www.edaplayground.com/"
         }
       ],
       "en": {
@@ -3861,15 +4118,45 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Annex F: Formal Semantics of Concurrent Assertions); IEEE Std 1801-2018 (UPF 3.1), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language (Annex F: Formal Semantics of Concurrent Assertions); IEEE Std 1801-2024 (UPF 4.0), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            },
+            {
+              "label": "IEEE 1801-2024",
+              "url": "https://standards.ieee.org/ieee/1801/7466/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Erik Seligman, Tom Schubert & M. V. Achutha Kiran Kumar, Formal Verification: An Essential Toolkit for Modern VLSI Design, Morgan Kaufmann."
+          "citation": "Erik Seligman, Tom Schubert & M. V. Achutha Kiran Kumar, Formal Verification: An Essential Toolkit for Modern VLSI Design, Morgan Kaufmann.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/formal-verification/seligman/978-0-323-95612-3"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Edmund M. Clarke Jr., Orna Grumberg, Daniel Kroening, Doron Peled & Helmut Veith, Model Checking, 2nd Edition, MIT Press."
+          "citation": "Edmund M. Clarke Jr., Orna Grumberg, Daniel Kroening, Doron Peled & Helmut Veith, Model Checking, 2nd Edition, MIT Press.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://mitpress.mit.edu/9780262038836/model-checking/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "SymbiYosys：開放原始碼的形式驗證工具",
+          "labelEn": "SymbiYosys: open-source formal verification",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/en/latest/"
         }
       ],
       "en": {
@@ -4044,6 +4331,10 @@
         {
           "heading": "記憶體內建自測與 JTAG/IJTAG 分層存取（MBIST & IEEE 1149.1/1687）",
           "explanation": "先進製程 SoC 晶片面積常有超過 50% 為高密度嵌入式 SRAM，因結構緊湊且易受鄰近單元耦合與動態讀寫干擾影響，無法以一般邏輯掃描測試涵蓋，須透過記憶體內建自測（MBIST）控制器以實速執行 March 演算法（如 March C-、March SS）偵測卡死、耦合與位址解碼缺陷，並搭配冗餘修補（BIRA / BISR）提升良率。晶片內所有 DFT 儀器（MBIST、Scan 壓縮、PLL/SerDes 監控器與熔絲燒錄介面）則統一透過 IEEE 1149.1（JTAG TAP 控制器）與 IEEE 1687（IJTAG 動態可重組掃描網路）進行標準化存取與診斷。"
+        },
+        {
+          "heading": "功能安全：ASIL、診斷覆蓋率與系統內測試（ISO 26262）",
+          "explanation": "車用晶片除了出廠測試，還要說明行駛中發生故障時如何保持安全。ISO 26262 依傷害嚴重度、暴露機率與可控性評定 ASIL A–D，再要求硬體能偵測隨機故障，或在時限內進入安全狀態。常用三個指標：單點故障指標（SPFM）、潛伏故障指標（LFM）與隨機硬體失效率（PMHF）；ASIL D 常引用的目標值依序為 ≥99%、≥90% 與低於 10 FIT（每 10 億小時少於 10 次）。PMHF 是整個系統的目標，單顆晶片只能分到其中一部分。診斷覆蓋率（DC）是安全機制能攔下的失效率比例，與 ATPG 的故障覆蓋率不同：後者只說明出廠測試能抓到多少故障。實作上，單點故障多由 ECC、雙核鎖步（Lockstep）與看門狗在運作中攔截；潛伏故障則靠系統內測試（In-System Test），在開機、關機或閒置時段重跑 LBIST 與 MBIST。"
         }
       ],
       "equations": [
@@ -4141,15 +4432,63 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1149.1-2013 (JTAG), IEEE Std 1687-2014 (IJTAG), and IEEE Std 1450 (Standard Test Interface Language, STIL)."
+          "citation": "IEEE Std 1149.1-2013 (JTAG), IEEE Std 1687-2014 (IJTAG; listed by IEEE as Inactive-Reserved since March 27, 2025), and IEEE Std 1450 (Standard Test Interface Language, STIL).",
+          "links": [
+            {
+              "label": "IEEE 1149.1-2013",
+              "url": "https://standards.ieee.org/ieee/1149.1/4484/"
+            },
+            {
+              "label": "IEEE 1687-2014",
+              "url": "https://standards.ieee.org/ieee/1687/3931/"
+            },
+            {
+              "label": "IEEE 1450-1999",
+              "url": "https://doi.org/10.1109/IEEESTD.1999.90563"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Laung-Terng Wang, Cheng-Wen Wu & Xiaoqing Wen, VLSI Test Principles and Architectures: Design for Testability, Morgan Kaufmann."
+          "citation": "Laung-Terng Wang, Cheng-Wen Wu & Xiaoqing Wen, VLSI Test Principles and Architectures: Design for Testability, Morgan Kaufmann.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/vlsi-test-principles-and-architectures/wang/978-0-12-370597-6"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Michael L. Bushnell & Vishwani D. Agrawal, Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer, 2000."
+          "citation": "Michael L. Bushnell & Vishwani D. Agrawal, Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer, 2000.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/b117406"
+            }
+          ]
+        },
+        {
+          "tier": "E1",
+          "citation": "ISO 26262-5:2018, Road Vehicles—Functional Safety—Part 5: Product Development at the Hardware Level; and ISO 26262-11:2018, Part 11: Guidelines on Application of ISO 26262 to Semiconductors.",
+          "links": [
+            {
+              "label": "ISO 26262-5",
+              "url": "https://www.iso.org/standard/68387.html"
+            },
+            {
+              "label": "ISO 26262-11",
+              "url": "https://www.iso.org/standard/69604.html"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "Fault：開放原始碼的掃描鏈與 ATPG 工具（研究用途）",
+          "labelEn": "Fault: open-source scan insertion and ATPG (research use)",
+          "url": "https://github.com/AUCOHL/Fault"
         }
       ],
       "en": {
@@ -4188,6 +4527,10 @@
           {
             "heading": "Memory Built-In Self-Test and JTAG/IJTAG Hierarchical Access (MBIST & IEEE 1149.1/1687)",
             "explanation": "Embedded SRAM often occupies over 50% of die area in advanced SoCs. Because dense bitcells are susceptible to neighborhood coupling and dynamic read/write disturb faults that logic scan cannot cover, Memory Built-In Self-Test (MBIST) controllers execute at-speed March algorithms (such as March C- and March SS) to detect stuck, coupling, and address-decoder defects, paired with Built-In Redundancy Analysis and Self-Repair (BIRA / BISR) to boost yield. All on-chip DFT instruments (MBIST, scan compression, PLL/SerDes monitors, and eFuse interfaces) are accessed and diagnosed uniformly through IEEE 1149.1 (JTAG TAP) and IEEE 1687 (IJTAG dynamically reconfigurable scan networks)."
+          },
+          {
+            "heading": "Functional Safety: ASIL, Diagnostic Coverage, and In-System Test (ISO 26262)",
+            "explanation": "Beyond production test, an automotive chip must show how it stays safe when a fault occurs on the road. ISO 26262 assigns ASIL A to D from the severity, exposure, and controllability of a hazard, then requires the hardware to detect random faults or reach a safe state in time. Three metrics are common: the single-point fault metric (SPFM), the latent-fault metric (LFM), and the probabilistic metric for random hardware failures (PMHF). The targets usually quoted for ASIL D are at least 99%, at least 90%, and below 10 FIT (fewer than 10 failures per billion hours). PMHF is a target for the whole system, so one chip receives only a share of it. Diagnostic coverage (DC) is the fraction of the failure rate that safety mechanisms catch. It is not the same number as ATPG fault coverage, which only says how many faults production test detects. In practice, ECC, dual-core lockstep, and watchdogs catch single-point faults during operation, while in-system test reruns LBIST and MBIST at power-on, at power-off, or in idle windows to find latent faults."
           }
         ],
         "equations": [
@@ -4425,15 +4768,41 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language; IEEE Std 1801-2018 (UPF), Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language; IEEE Std 1801-2024 (UPF 4.0), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            },
+            {
+              "label": "IEEE 1801-2024",
+              "url": "https://standards.ieee.org/ieee/1801/7466/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 4 Delay & Logical Effort; Ch. 5 Power)."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 4 Delay & Logical Effort; Ch. 5 Power).",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "Liberty Open Source Standard (.lib Format Reference) and The OpenROAD / Yosys Open-Source RTL-to-Gate Synthesis Documentation."
+          "citation": "Liberty Open Source Standard (.lib Format Reference) and The OpenROAD / Yosys Open-Source RTL-to-Gate Synthesis Documentation.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            },
+            {
+              "label": "Yosys docs",
+              "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/"
+            }
+          ]
         }
       ],
       "en": {
@@ -4710,15 +5079,33 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "J. Bhasker and R. Chadha, Static Timing Analysis for Nanometer Designs: A Practical Approach, Springer, 2009."
+          "citation": "J. Bhasker and R. Chadha, Static Timing Analysis for Nanometer Designs: A Practical Approach, Springer, 2009.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-0-387-93820-2"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 10 Sequential Circuit Design & Timing)."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 10 Sequential Circuit Design & Timing).",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "OpenSTA Open-Source Static Timing Analyzer Documentation, The OpenROAD Project (Liberty, SDC, SPEF, and OCV/CPPR Modeling)."
+          "citation": "OpenSTA Open-Source Static Timing Analyzer Documentation, The OpenROAD Project (Liberty, SDC, SPEF, and OCV/CPPR Modeling).",
+          "links": [
+            {
+              "label": "OpenSTA",
+              "url": "https://github.com/The-OpenROAD-Project/OpenSTA"
+            }
+          ]
         }
       ],
       "en": {
@@ -4897,6 +5284,20 @@
         {
           "heading": "時脈樹合成（CTS）與多層金屬繞線（Global / Detailed Routing）",
           "explanation": "CTS 在 Placement 完成後，自 Clock Root 出發建構對稱的緩衝器拓樸（如 Balanced Buffer Tree、H-Tree 或 Hybrid Clock Mesh），目標是在控制 Clock Insertion Delay 與時脈功耗的前提下，將各正反器間的 Clock Skew 壓縮至最小；高頻時脈網路常採用 NDR（Non-Default Rule，如雙倍線寬與雙倍間距）並置於高層低阻值金屬。接著 Global Routing 將金屬軌道分配至各 GCell 並執行 Layer Assignment 與 Via 最佳化；Detailed Routing 則在嚴格遵守 DRC 間距、線寬與多重曝光著色（Multi-Patterning Coloring）規則下完成實體繞線，最後插入 Decap/Filler Cell 並執行 Post-Route 增量時序與 SI 修補。"
+        },
+        {
+          "heading": "正面供電與背面供電（BSPDN）",
+          "explanation": "傳統晶片的電源線與訊號線共用正面金屬層。電流要穿過一層層越來越細的金屬才到電晶體，既造成 IR Drop，也佔掉繞線軌道。背面供電（Backside Power Delivery Network, BSPDN）把電源網格移到晶圓背面，用較寬、電阻較低的金屬經奈米級貫孔供電，正面金屬則留給訊號，壓降與繞線擁塞都能改善。Intel 的 PowerVia 測試晶片（2023 年）量到平台電壓下陷改善 30% 以上、頻率提升 6%；這是單一測試晶片的結果，不能直接套用到其他設計。代價是晶圓要磨薄並翻面加工、散熱路徑變差，電晶體夾在兩面金屬之間也讓除錯與失效分析更難。背面供電與 GAA 是兩件事：Intel 18A 同時採用兩者；TSMC N2／N2P 採用奈米片電晶體（GAA），但仍由正面供電，A16 才加入背面供電。",
+          "links": [
+            {
+              "label": "工具鏈：背面供電簽核",
+              "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+            },
+            {
+              "label": "第 16 章：背面供電的 IR／EM 簽核",
+              "url": "#ch16?sec=principles&item=4"
+            }
+          ]
         }
       ],
       "equations": [
@@ -4956,6 +5357,14 @@
           "power": "略增對地電容，但減少因耦合雜訊或大延遲而需追加的高驅動 Buffer",
           "area": "消耗 2 至 3 倍金屬軌道資源，過度使用將引發嚴重的繞線擁塞",
           "bestUseCase": "僅限用於時脈樹（CTS）、長距離關鍵匯流排與高敏感度類比／重置訊號，不應濫用於一般資料路徑。"
+        },
+        {
+          "option": "背面供電（BSPDN）vs 正面供電 PDN",
+          "addedLater": true,
+          "performance": "背面供電的壓降較低，正面軌道可留給訊號，有利於提高頻率或 Utilization",
+          "power": "供電路徑電阻較低、IR 損耗較小；但薄矽基板不易散熱，局部溫度可能更高（imec 模擬一顆 80 核心伺服器晶片，最高多約 14 °C）",
+          "area": "釋出正面繞線資源，有助縮小標準元件高度；需額外的晶圓鍵合、磨薄與背面製程，成本較高",
+          "bestUseCase": "適合高電流密度的 HPC／AI 運算晶片。能否採用由製程節點決定（例如 Intel 18A、TSMC A16），不是設計端單獨可選。"
         }
       ],
       "pitfalls": [
@@ -4994,15 +5403,67 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022."
+          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-3-030-96415-3"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 6 Interconnect; Ch. 13 Special-Purpose Subsystems: Power Distribution & Clocks)."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010 (Ch. 6 Interconnect; Ch. 13 Special-Purpose Subsystems: Power Distribution & Clocks).",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "The OpenROAD Project Documentation and Cadence LEF/DEF 5.8 Language Reference Manual."
+          "citation": "The OpenROAD Project Documentation and Cadence LEF/DEF 5.8 Language Reference Manual.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            }
+          ]
+        },
+        {
+          "tier": "E3",
+          "citation": "Backside power delivery industry sources: Intel, PowerVia Test Shows Industry-Leading Performance (2023); imec, Backside Power Delivery; TSMC, A16 Technology; Tom's Hardware, TSMC N2P without backside power (2024); and IEEE Spectrum (imec thermal simulation figures).",
+          "links": [
+            {
+              "label": "Intel",
+              "url": "https://newsroom.intel.com/client-computing/powervia-test-shows-industry-leading-performance"
+            },
+            {
+              "label": "imec",
+              "url": "https://www.imec-int.com/en/articles/how-power-chips-backside"
+            },
+            {
+              "label": "TSMC",
+              "url": "https://www.tsmc.com/english/dedicatedFoundry/technology/logic/l_A16"
+            },
+            {
+              "label": "Tom's Hardware",
+              "url": "https://www.tomshardware.com/tech-industry/tsmcs-2nm-nodes-get-nanoflex-n2p-loses-backside-power-delivery"
+            },
+            {
+              "label": "IEEE Spectrum",
+              "url": "https://spectrum.ieee.org/hot-chips"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "OpenROAD Flow Scripts：跑一次從 RTL 到 GDS 的流程",
+          "labelEn": "OpenROAD Flow Scripts: run an RTL-to-GDS flow",
+          "url": "https://openroad-flow-scripts.readthedocs.io/en/latest/"
         }
       ],
       "en": {
@@ -5044,6 +5505,20 @@
           {
             "heading": "Clock Tree Synthesis (CTS) and Multi-Layer Metal Routing (Global / Detailed)",
             "explanation": "Following placement, CTS constructs symmetrical buffer topologies (balanced buffer trees, H-trees, or hybrid clock meshes) from the clock root to minimize clock skew while restraining insertion delay and clock power; high-speed clocks routinely use Non-Default Rules (NDRs, such as double width and double spacing) on upper low-resistance layers. Global routing then allocates metal tracks per GCell and performs layer assignment and via optimization, while detailed routing completes physical wires under strict DRC spacing, width, and multi-patterning coloring rules, followed by decap/filler insertion and post-route incremental timing and SI repair."
+          },
+          {
+            "heading": "Front-Side and Backside Power Delivery (BSPDN)",
+            "explanation": "In a conventional chip, power and signal wires share the front-side metal stack. Current passes through successively finer layers before it reaches the transistors, which causes IR drop and also uses up routing tracks. A backside power delivery network (BSPDN) moves the power grid to the back of the wafer, where wider, lower-resistance metal feeds the transistors through nanoscale vias. The front side is left to signals, so both IR drop and routing congestion improve. Intel's PowerVia test chip (2023) measured more than 30% less platform voltage droop and 6% higher frequency; this is one test chip and cannot be applied directly to other designs. The costs are wafer thinning and processing on both sides, a worse heat path, and harder debug and failure analysis because the transistors sit between two metal stacks. Backside power and GAA are separate choices: Intel 18A uses both, while TSMC N2 and N2P use nanosheet (GAA) transistors with front-side power, and A16 adds backside power.",
+            "links": [
+              {
+                "label": "Toolchain: backside power signoff",
+                "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+              },
+              {
+                "label": "Chapter 16: IR/EM signoff for backside power",
+                "url": "#ch16?sec=principles&item=4"
+              }
+            ]
           }
         ],
         "equations": [
@@ -5103,6 +5578,13 @@
             "power": "Slightly increases ground capacitance while reducing high-drive buffering needed to overcome noise or delay",
             "area": "Consumes 2x to 3x metal track resources, risking severe congestion if overused",
             "bestUseCase": "Reserve strictly for clock trees (CTS), long critical buses, and sensitive analog/reset signals rather than general data paths."
+          },
+          {
+            "option": "Backside Power (BSPDN) vs Front-Side PDN",
+            "performance": "Backside power has lower IR drop and leaves front-side tracks to signals, which helps frequency or utilization",
+            "power": "Lower supply-path resistance and IR loss, but thinned silicon spreads heat poorly, so local temperature can rise (an imec simulation of an 80-core server chip showed up to about 14 °C more)",
+            "area": "Frees front-side routing resources and helps reduce standard-cell height; needs extra wafer bonding, thinning, and backside processing, which raises cost",
+            "bestUseCase": "Suits HPC and AI compute chips with high current density. Availability is set by the process node (for example Intel 18A or TSMC A16), not chosen by the design team alone."
           }
         ],
         "pitfalls": [
@@ -5184,6 +5666,20 @@
         {
           "heading": "訊號完整性（SI Crosstalk）與可製造性設計（DFM）良率強化",
           "explanation": "在深次微米製程中，金屬導線高寬比（Aspect Ratio）大幅提高，導致相鄰導線間的耦合電容 C_c 經常超越對地電容 C_g。當相鄰 Aggressor 線與 Victim 線同向或反向切換時，Miller 效應會分別加速或延緩 Victim 訊號（Crosstalk Delta Delay，同時衝擊 Hold 與 Setup）；若 Victim 處於靜止狀態，則會被感應出脈衝雜訊（Crosstalk Glitch），嚴重時導致鎖存器誤翻轉。DFM 則在 Tape-out 前透過均勻插入 Dummy Metal/Poly Fill 以滿足化學機械研磨（CMP）平坦化要求、將單一 Via 替換為 Redundant Double-Cut Via 降低斷路率，並修復微影熱點（Litho Hotspot）以確保量產良率。"
+        },
+        {
+          "heading": "背面供電（BSPDN）的 IR／EM 簽核多了哪些項目",
+          "explanation": "採用背面供電時，電源網格不再位於正面金屬，簽核的對象也跟著改變：① 背面厚金屬與連到電晶體的奈米級貫孔要納入壓降與 EM 檢查；這些貫孔截面小、電流集中，是最需要注意的位置。② 寄生萃取要同時涵蓋正、背兩面的金屬與貫孔。③ 矽基板磨薄後，熱不易橫向散開，EM 與時序應使用含自熱的溫度分布，不能只用單一晶片溫度。④ 熱要經過正面金屬與承載晶圓才散得出去，因此封裝與晶片的熱、電模型要一起分析。仍由正面供電的設計（包括 TSMC N2／N2P）不需要這些追加項目。",
+          "links": [
+            {
+              "label": "工具鏈：背面供電簽核",
+              "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+            },
+            {
+              "label": "第 15 章：正面供電與背面供電",
+              "url": "#ch15?sec=principles&item=4"
+            }
+          ]
         }
       ],
       "equations": [
@@ -5281,15 +5777,54 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "JEDEC JEP122H, Failure Mechanisms and Models for Semiconductor Devices (Electromigration Black's Equation & TDDB); IEEE Std 1481-2019, IEEE Standard for Integrated Circuit (IC) Open Library Architecture (OLA) (includes SPEF)."
+          "citation": "JEDEC JEP122H, Failure Mechanisms and Models for Semiconductor Devices (Electromigration Black's Equation & TDDB); IEEE Std 1481-2019, IEEE Standard for Integrated Circuit (IC) Open Library Architecture (OLA) (includes SPEF).",
+          "links": [
+            {
+              "label": "JEP122H",
+              "url": "https://www.jedec.org/standards-documents/docs/jep-122e"
+            },
+            {
+              "label": "IEEE 1481-2019",
+              "url": "https://doi.org/10.1109/IEEESTD.2020.9034549"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022 (Ch. 7 Specialized Routing; Ch. 8 Timing Closure)."
+          "citation": "A. B. Kahng, J. Lienig, I. L. Markov, and J. Hu, VLSI Physical Design: From Graph Partitioning to Timing Closure, 2nd ed., Springer, 2022 (Ch. 7 Specialized Routing; Ch. 8 Timing Closure).",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-3-030-96415-3"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "The OpenROAD Project, Magic VLSI Layout Tool (DRC/Extraction), and Netgen LVS Open-Source Physical Verification Reference Flows."
+          "citation": "The OpenROAD Project, Magic VLSI Layout Tool (DRC/Extraction), and Netgen LVS Open-Source Physical Verification Reference Flows.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            },
+            {
+              "label": "Magic",
+              "url": "https://opencircuitdesign.com/magic/"
+            },
+            {
+              "label": "Netgen",
+              "url": "https://opencircuitdesign.com/netgen/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：良率與故障分析",
+          "labelEn": "Semiconductor Knowledge Hub: yield and failure analysis",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch16/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch16/"
         }
       ],
       "en": {
@@ -5332,6 +5867,20 @@
           {
             "heading": "Signal Integrity (SI Crosstalk) and Design for Manufacturability (DFM) Yield Enhancement",
             "explanation": "In deep-submicron interconnects, tall metal aspect ratios cause inter-wire coupling capacitance C_c to rival or exceed ground capacitance C_g. When an adjacent aggressor switches in the same or opposite direction as a victim net, the Miller effect accelerates or slows the victim transition (crosstalk delta delay impacting both hold and setup), while a quiet victim experiences induced noise pulses (crosstalk glitches) capable of corrupting sequential storage. Before tape-out, DFM inserts uniform Dummy Metal/Poly Fill to meet Chemical Mechanical Planarization (CMP) flatness rules, promotes single vias to redundant double-cut vias to curb open defects, and repairs lithography hotspots to protect production yield."
+          },
+          {
+            "heading": "What Backside Power (BSPDN) Adds to IR/EM Signoff",
+            "explanation": "With backside power, the grid no longer sits in the front-side metal, so the objects to sign off change. (1) Thick backside metal and the nanoscale vias to the transistors join the IR-drop and EM checks; these vias have small cross-sections and carry concentrated current, so they need the most attention. (2) Parasitic extraction must cover metal and vias on both sides. (3) A thinned silicon substrate spreads heat poorly, so EM and timing should use a temperature map that includes self-heating instead of one chip temperature. (4) Heat leaves through the front-side metal and the carrier wafer, so package and chip thermal and electrical models must be analyzed together. Designs that keep front-side power, including TSMC N2 and N2P, do not need these extra items.",
+            "links": [
+              {
+                "label": "Toolchain: backside power signoff",
+                "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+              },
+              {
+                "label": "Chapter 15: front-side and backside power",
+                "url": "#ch15?sec=principles&item=4"
+              }
+            ]
           }
         ],
         "equations": [
@@ -5569,15 +6118,45 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "Razavi, B., Design of Analog CMOS Integrated Circuits, 2nd Ed., McGraw-Hill, 2017."
+          "citation": "Razavi, B., Design of Analog CMOS Integrated Circuits, 2nd Ed., McGraw-Hill, 2017.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://www.mheducation.com/highered/product/design-of-analog-cmos-integrated-circuits-razavi.html"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Jespers, P. G. A., and Murmann, B., Systematic Design of Analog CMOS Circuits: Using Pre-Computed Lookup Tables, Cambridge University Press, 2017."
+          "citation": "Jespers, P. G. A., and Murmann, B., Systematic Design of Analog CMOS Circuits: Using Pre-Computed Lookup Tables, Cambridge University Press, 2017.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1017/9781108125840"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "BSIM Group, UC Berkeley, BSIM-CMG & BSIM4 Technical Manuals (Industry-Standard Compact MOSFET Models)."
+          "citation": "BSIM Group, UC Berkeley, BSIM-CMG & BSIM4 Technical Manuals (Industry-Standard Compact MOSFET Models).",
+          "links": [
+            {
+              "label": "BSIM-CMG",
+              "url": "https://bsim.berkeley.edu/models/bsimcmg/"
+            },
+            {
+              "label": "BSIM4",
+              "url": "https://bsim.berkeley.edu/models/bsim4/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "SiliWiz：在瀏覽器裡畫佈局並看到電晶體怎麼形成",
+          "labelEn": "SiliWiz: draw a layout in the browser and see the transistor form",
+          "url": "https://tinytapeout.com/siliwiz/"
         }
       ],
       "en": {
@@ -5857,15 +6436,33 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "Razavi, B., Design of CMOS Phase-Locked Loops: From Circuit Level to Architecture Level, Cambridge University Press, 2020."
+          "citation": "Razavi, B., Design of CMOS Phase-Locked Loops: From Circuit Level to Architecture Level, Cambridge University Press, 2020.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1017/9781108626200"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Rincon-Mora, G. A., Analog IC Design with Low-Dropout Regulators, 2nd Ed., McGraw-Hill, 2014."
+          "citation": "Rincon-Mora, G. A., Analog IC Design with Low-Dropout Regulators, 2nd Ed., McGraw-Hill, 2014.",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://rincon-mora.gatech.edu/"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "IEEE Std 1139-2022, IEEE Standard Definitions of Physical Quantities for Fundamental Frequency and Time Metrology—Random Instabilities."
+          "citation": "IEEE Std 1139-2022, IEEE Standard Definitions of Physical Quantities for Fundamental Frequency and Time Metrology—Random Instabilities.",
+          "links": [
+            {
+              "label": "IEEE 1139-2022",
+              "url": "https://standards.ieee.org/ieee/1139/7585/"
+            }
+          ]
         }
       ],
       "en": {
@@ -6144,15 +6741,45 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1241-2023, IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters."
+          "citation": "IEEE Std 1241-2023, IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters.",
+          "links": [
+            {
+              "label": "IEEE 1241-2023",
+              "url": "https://doi.org/10.1109/IEEESTD.2023.10269815"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Maloberti, F., Data Converters, Springer, 2007; and Murmann, B., ADC Performance Survey (Public Academic Benchmark)."
+          "citation": "Maloberti, F., Data Converters, Springer, 2007; and Murmann, B., ADC Performance Survey (Public Academic Benchmark).",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-0-387-32486-9"
+            },
+            {
+              "label": "ADC survey",
+              "url": "https://github.com/bmurmann/ADC-survey"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "IEEE Std 802.3ck / 802.3dj (100Gb/s and 200Gb/s per Lane Electrical Interfaces) & PCI-SIG PCIe Base Specification."
+          "citation": "IEEE Std 802.3ck-2022 (100 Gb/s per Lane) and IEEE Std 802.3dj-2026 (200 Gb/s per Lane, approved December 2026), Electrical Interfaces; and PCI-SIG PCIe Base Specification.",
+          "links": [
+            {
+              "label": "IEEE 802.3ck-2022",
+              "url": "https://standards.ieee.org/ieee/802.3ck/7322/"
+            },
+            {
+              "label": "802.3dj approval notice",
+              "url": "https://www.ieee802.org/3/B400G/email/msg02026.html"
+            },
+            {
+              "label": "PCI-SIG",
+              "url": "https://pcisig.com/specifications"
+            }
+          ]
         }
       ],
       "en": {
@@ -6334,6 +6961,10 @@
         {
           "heading": "客製類比與記憶體佈局匹配（Layout Matching）與微影效應控制",
           "explanation": "在電晶體級客製佈局中，製程梯度（如氧化層厚度與摻雜濃度漸變）、淺溝槽隔離應力（STI / LOD 效應）與鄰近效應（WPE）會破壞成對元件的一致性。工程師透過 Common-Centroid（共質心排列，如 ABBA）抵銷一階線性梯度、Interdigitation（指叉交錯）均勻化局部變異、在陣列四周放置 Dummy 元件維持一致的微影蝕刻環境，並以 Guard Ring 與 Deep N-Well 阻隔數位切換經由矽基板注入的雜訊，從物理層面保障設計精度。"
+        },
+        {
+          "heading": "冗餘修復與 ECC 的分工",
+          "explanation": "兩者處理不同的錯誤。冗餘修復對付製造時就存在的硬缺陷：MBIST 找出壞掉的行或列，BIRA 算出如何替換，結果通常寫進 eFuse 或 OTP，開機時由 BISR 載入，改用備用的行或列。ECC 對付使用中才出現的隨機翻轉，例如輻射造成的軟錯誤：寫入時多存幾個檢查位元，讀出時即時更正。單錯更正、雙錯偵測（SECDED）所需的檢查位元數 r 要滿足 2^(r−1) ≥ 資料位元數 + r：32 位元資料需要 7 個，共存 39 位元（約多 22%）；64 位元資料需要 8 個，共存 72 位元（多 12.5%）。若拿 ECC 去遮蓋硬缺陷，那個字組就失去更正餘裕，再來一次軟錯誤便成為只能偵測、無法更正的雙位元錯誤。因此常見做法是先用冗餘修掉硬缺陷，把 ECC 留給使用中的錯誤，再用位元交錯（Bit Interleaving）讓一次粒子撞擊造成的多個翻轉落在不同字組。"
         }
       ],
       "equations": [
@@ -6431,7 +7062,13 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "Weste, N. H. E., and Harris, D. M., CMOS VLSI Design: A Circuits and Systems Perspective, 4th Ed., Addison-Wesley, 2010 (Chapter 12: Array Subsystems)."
+          "citation": "Weste, N. H. E., and Harris, D. M., CMOS VLSI Design: A Circuits and Systems Perspective, 4th Ed., Addison-Wesley, 2010 (Chapter 12: Array Subsystems).",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E2",
@@ -6440,6 +7077,36 @@
         {
           "tier": "E2",
           "citation": "Rabaey, J. M., Chandrakasan, A., and Nikolic, B., Digital Integrated Circuits: A Design Perspective, 2nd Ed., Prentice Hall, 2003."
+        },
+        {
+          "tier": "E1",
+          "citation": "R. W. Hamming, 'Error Detecting and Error Correcting Codes,' The Bell System Technical Journal, vol. 29, no. 2, pp. 147-160, 1950.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1002/j.1538-7305.1950.tb00463.x"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "NVM 知識中心：SRAM 修復容量估算器",
+          "labelEn": "NVM Knowledge Hub: SRAM repair capacity estimator",
+          "url": "https://hub.samhuang68.org/sram-repair"
+        },
+        {
+          "kind": "read",
+          "labelZh": "NVM 知識中心：位元單元冗餘與 ECC",
+          "labelEn": "NVM Knowledge Hub: Bit-cell redundancy and ECC",
+          "url": "https://hub.samhuang68.org/reliability-nvm"
+        },
+        {
+          "kind": "read",
+          "labelZh": "NVM 知識中心：AntiFuse、eFuse、eFlash 與 MRAM 取捨表",
+          "labelEn": "NVM Knowledge Hub: AntiFuse, eFuse, eFlash and MRAM trade-offs",
+          "url": "https://hub.samhuang68.org/technology-comparison"
         }
       ],
       "en": {
@@ -6482,6 +7149,10 @@
           {
             "heading": "Custom Analog and Memory Layout Matching and Lithography Control",
             "explanation": "In transistor-level custom layout, process gradients (oxide thickness and doping), shallow trench isolation stress (STI / LOD), and well proximity effects (WPE) degrade pair matching. Designers use common-centroid placement (e.g., ABBA) to cancel first-order linear gradients, interdigitation to average local variation, surrounding dummy structures to keep lithographic etching uniform, and guard rings with Deep N-Well isolation to block digital switching noise injected through the silicon substrate."
+          },
+          {
+            "heading": "How Redundancy Repair and ECC Divide the Work",
+            "explanation": "The two handle different errors. Redundancy repair deals with hard defects present from manufacturing: MBIST finds the bad rows or columns, BIRA works out the replacement, and the result is usually stored in eFuse or OTP, then loaded by BISR at power-on so that spare rows or columns take over. ECC deals with random flips that appear in use, such as radiation-induced soft errors: extra check bits are stored on a write, and an error is corrected on the read. For single-error correction and double-error detection (SECDED), the number of check bits r must satisfy 2^(r-1) >= data bits + r. A 32-bit word needs 7 check bits and is stored as 39 bits (about 22% more); a 64-bit word needs 8 and is stored as 72 bits (12.5% more). If ECC is used to hide a hard defect, that word has no correction margin left, so one more soft error becomes a double-bit error that can be detected but not corrected. The common practice is therefore to repair hard defects with redundancy, keep ECC for errors in use, and add bit interleaving so that several flips from one particle strike land in different words."
           }
         ],
         "equations": [
@@ -6620,6 +7291,14 @@
         {
           "heading": "UCIe 開放標準與跨晶片系統級協同設計",
           "explanation": "為避免各家小晶片互連協議碎片化，UCIe（Universal Chiplet Interconnect Express）定義了標準化的 Die-to-Die 分層架構：最底層實體層（PHY）區分對應有機基板的 Standard Package 與對應矽中介層/矽橋的 Advanced Package，提供明確的海岸線頻寬密度（Shoreline Bandwidth Density，單位 GB/s/mm）與能效指標（pJ/bit）；PHY 並負責鏈結初始化與訓練；中層 Die-to-Die Adapter 負責鏈結狀態管理、參數協商、CRC 保護與錯誤重傳；頂層則原生映射 PCIe、CXL 與串流協議，實現跨供應商小晶片生態互通。"
+        },
+        {
+          "heading": "UCIe 版本演進：先加倍速率，再提高效率",
+          "explanation": "UCIe 1.x 與 2.0 的最高速率是每條資料線 32 GT/s；2.0 加入 3D 封裝（UCIe-3D）與統一的管理架構。3.0（2025 年 8 月）為 2D 與 2.5D 封裝新增 48 與 64 GT/s，最高速率加倍。4.0（2026 年 11 月）沒有再提高最高速率，重點是 SoC 與記憶體邏輯晶粒之間的標準化封裝內連接，資料效率最高 93.75%、邊緣頻寬密度約 2.5 TB/s/mm，並改良標準封裝的凸塊排列。新版都向後相容，因此選用時先確認對接的晶粒與封裝支援到哪一版，再決定速率。下方取捨表中的 4–32 GT/s 數字，對應 1.x 與 2.0 的速率範圍。"
+        },
+        {
+          "heading": "從 HBM3E 到 HBM4：介面寬度加倍",
+          "explanation": "HBM 主要靠極寬的介面取得頻寬，而不是只靠每腳高速。HBM3 與 HBM3E 每個堆疊有 1024 條資料線、分成 16 個通道；HBM4（JEDEC JESD270-4，2025 年 4 月發布）加倍為 2048 條、32 個通道，每個通道仍為 64 位元並分成 2 個虛擬通道。標準定義的每腳速率最高 8 Gb/s，因此 2048 × 8 ÷ 8 約為 2 TB/s。HBM3E 產品則以約 9.2–9.8 Gb/s 的較高腳速達到約 1.2 TB/s。這裡是拿產品值與標準值相比，HBM4 產品的腳速也可能高於 8 Gb/s。對封裝的影響是訊號數加倍，中介層需要更多繞線與更密的凸塊，也更考驗散熱與訊號完整性。HBM4 的介面定義讓同一個控制器可以同時支援 HBM3 與 HBM4，降低換代成本。"
         }
       ],
       "equations": [
@@ -6679,6 +7358,15 @@
           "power": "互連功耗最低，但垂直熱阻疊加導致極高的局部熱通量密度（Thermal Hotspot）",
           "area": "平面佔用面積最小，大幅縮減晶片足跡",
           "bestUseCase": "3D V-Cache 記憶體堆疊、CIS 影像感測器像素/邏輯堆疊與超高密度運算架構"
+        },
+        {
+          "option": "HBM3E vs HBM4（每個堆疊）",
+          "addedLater": true,
+          "tableOnly": true,
+          "performance": "HBM3E 約 1.2 TB/s（1024 位元、約 9.2–9.8 Gb/s，產品值）；HBM4 最高 2 TB/s（2048 位元、8 Gb/s，JEDEC 標準值）",
+          "power": "HBM4 的 I/O 電壓可選 0.7–0.9 V，有助降低每位元能耗；頻寬提高後，堆疊與中介層的總發熱仍需重新評估",
+          "area": "HBM4 訊號數加倍，中介層繞線與凸塊更密；可堆疊 4、8、12 或 16 層，每個堆疊最高 64 GB",
+          "bestUseCase": "既有平台沿用 HBM3E；受限於記憶體頻寬的新 AI／HPC 設計選 HBM4，並先確認控制器、中介層與封裝都支援。"
         }
       ],
       "pitfalls": [
@@ -6717,15 +7405,67 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "UCIe Consortium, Universal Chiplet Interconnect Express (UCIe) Specification, Rev. 1.1 / 2.0."
+          "citation": "UCIe Consortium, Universal Chiplet Interconnect Express (UCIe) Specification, Rev. 1.1 / 2.0 / 3.0 / 4.0.",
+          "links": [
+            {
+              "label": "UCIe specifications",
+              "url": "https://www.uciexpress.org/specifications"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "IEEE Std 1838-2019, IEEE Standard for Test Access Architecture for Three-Dimensional Stacked Integrated Circuits."
+          "citation": "IEEE Std 1838-2019, IEEE Standard for Test Access Architecture for Three-Dimensional Stacked Integrated Circuits.",
+          "links": [
+            {
+              "label": "IEEE 1838-2019",
+              "url": "https://doi.org/10.1109/IEEESTD.2020.9036129"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Lau, J. H., Semiconductor Advanced Packaging, Springer, 2021."
+          "citation": "Lau, J. H., Semiconductor Advanced Packaging, Springer, 2021.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-981-16-1376-0"
+            }
+          ]
+        },
+        {
+          "tier": "E1",
+          "citation": "JEDEC Solid State Technology Association, JESD270-4A, High Bandwidth Memory (HBM4) DRAM; HBM3E bandwidth from the Micron product page.",
+          "links": [
+            {
+              "label": "HBM4 standard",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd270-4a"
+            },
+            {
+              "label": "JEDEC press release",
+              "url": "https://www.jedec.org/news/pressreleases/jedec%C2%AE-and-industry-leaders-collaborate-release-jesd270-4-hbm4-standard-advancing"
+            },
+            {
+              "label": "Micron HBM3E",
+              "url": "https://www.micron.com/products/memory/hbm/hbm3e"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：封裝：讓晶片能被使用",
+          "labelEn": "Semiconductor Knowledge Hub: packaging",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch20/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch20/"
+        },
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：先進封裝：把多顆晶片整合在一起",
+          "labelEn": "Semiconductor Knowledge Hub: advanced packaging",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch21/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch21/"
         }
       ],
       "en": {
@@ -6766,6 +7506,14 @@
           {
             "heading": "The Open UCIe Standard and Cross-Die System Co-Design",
             "explanation": "To prevent fragmented proprietary die-to-die links, UCIe (Universal Chiplet Interconnect Express) standardizes a layered stack: the physical layer (PHY) defines both Standard Package (organic substrate) and Advanced Package (silicon interposer/bridge) profiles with clear shoreline bandwidth density (GB/s/mm) and energy (pJ/bit) targets, and also performs link initialization and training; the Die-to-Die Adapter handles link state management, parameter negotiation, CRC protection, and retry; and the protocol layer natively maps PCIe, CXL, and streaming protocols to enable multi-vendor chiplet interoperability."
+          },
+          {
+            "heading": "UCIe Versions: Double the Rate First, Then Raise Efficiency",
+            "explanation": "UCIe 1.x and 2.0 top out at 32 GT/s per data lane; 2.0 added 3D packaging (UCIe-3D) and a common manageability architecture. UCIe 3.0 (August 2025) added 48 and 64 GT/s for 2D and 2.5D packages, doubling the top rate. UCIe 4.0 (November 2026) keeps the same top rate. Its focus is a standard on-package link between an SoC and the logic die of a memory stack, with up to 93.75% data efficiency and about 2.5 TB/s/mm of edge bandwidth density, plus an improved bump map for standard packages. New versions are backward compatible, so first check which version the partner die and the package support, then choose the rate. The 4-32 GT/s figures in the trade-off table below cover the 1.x and 2.0 rates."
+          },
+          {
+            "heading": "From HBM3E to HBM4: Twice the Interface Width",
+            "explanation": "HBM gets its bandwidth mainly from a very wide interface, not only from fast pins. HBM3 and HBM3E use 1024 data lines per stack in 16 channels. HBM4 (JEDEC JESD270-4, published in April 2025) doubles this to 2048 lines in 32 channels; each channel is still 64 bits wide and split into two pseudo-channels. The standard defines up to 8 Gb/s per pin, so 2048 x 8 / 8 gives about 2 TB/s. HBM3E products reach about 1.2 TB/s with faster pins, at roughly 9.2-9.8 Gb/s. This compares product figures with a standard figure; HBM4 products may also run faster than 8 Gb/s. For the package, twice the signals means more interposer routing and denser bumps, with harder thermal and signal-integrity work. The HBM4 interface definition lets one controller support both HBM3 and HBM4, which lowers the cost of moving between generations."
           }
         ],
         "equations": [
@@ -6825,6 +7573,13 @@
             "power": "Lowest interconnect energy, but stacked thermal resistance creates severe localized thermal hotspots",
             "area": "Smallest planar footprint",
             "bestUseCase": "3D V-Cache memory stacking, CIS pixel-on-logic stacking, and ultra-dense compute fabrics"
+          },
+          {
+            "option": "HBM3E vs HBM4 (per Stack)",
+            "performance": "HBM3E: about 1.2 TB/s (1024 bits at roughly 9.2-9.8 Gb/s, product figures); HBM4: up to 2 TB/s (2048 bits at 8 Gb/s, JEDEC figures)",
+            "power": "HBM4 offers I/O voltages from 0.7 to 0.9 V, which helps energy per bit; total heat in the stack and interposer must still be re-evaluated at the higher bandwidth",
+            "area": "HBM4 doubles the signal count, so interposer routing and bumps are denser; stacks of 4, 8, 12, or 16 dies reach up to 64 GB",
+            "bestUseCase": "Keep HBM3E on existing platforms; choose HBM4 for new AI and HPC designs limited by memory bandwidth, after confirming controller, interposer, and package support."
           }
         ],
         "pitfalls": [
@@ -7001,15 +7756,49 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "Bushnell, M. L., and Agrawal, V. D., Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer, 2000."
+          "citation": "Bushnell, M. L., and Agrawal, V. D., Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits, Springer, 2000.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/b117406"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "AEC-Q001 Rev-D, Guidelines for Part Average Testing (Automotive Electronics Council)."
+          "citation": "AEC-Q001 Rev-D, Guidelines for Part Average Testing (Automotive Electronics Council).",
+          "links": [
+            {
+              "label": "AEC documents",
+              "url": "http://www.aecouncil.com/AECDocuments.html"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "SEMI E142 / Teradyne STDF V4 Specification (Standard Test Data Format & Substrate Mapping Standards)."
+          "citation": "SEMI E142 / Teradyne STDF V4 Specification (Standard Test Data Format & Substrate Mapping Standards).",
+          "links": [
+            {
+              "label": "SEMI E142",
+              "url": "https://store-us.semi.org/products/e14200-semi-e142-specification-for-substrate-mapping"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：晶圓測試：WAT 與 CP",
+          "labelEn": "Semiconductor Knowledge Hub: wafer test, WAT and CP",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch19/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch19/"
+        },
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：最終測試與可靠度",
+          "labelEn": "Semiconductor Knowledge Hub: final test and reliability",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch22/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch22/"
         }
       ],
       "en": {
@@ -7279,15 +8068,61 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "JEDEC JESD47L, Stress-Test-Driven Qualification of Integrated Circuits; and JESD91A, Method for Developing Acceleration Models for Electronic Component Failure Mechanisms."
+          "citation": "JEDEC JESD47N, Stress-Test-Driven Qualification of Integrated Circuits; and JESD91B, Method for Developing Acceleration Models for Electronic Device Failure Mechanisms.",
+          "links": [
+            {
+              "label": "JESD47N",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd-47g"
+            },
+            {
+              "label": "JESD91B",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd-91"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "ANSI/ESDA/JEDEC JS-001 (HBM ESD) and JS-002 (CDM ESD); JEDEC JESD78 (IC Latch-Up Test)."
+          "citation": "ANSI/ESDA/JEDEC JS-001 (HBM ESD) and JS-002 (CDM ESD); JEDEC JESD78 (IC Latch-Up Test).",
+          "links": [
+            {
+              "label": "JS-001",
+              "url": "https://www.jedec.org/standards-documents/docs/js-001-2023"
+            },
+            {
+              "label": "ESDA standards",
+              "url": "https://www.esda.org/standards/"
+            },
+            {
+              "label": "JESD78",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd-78b"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "AEC-Q100 Rev-J, Failure Mechanism Based Stress Test Qualification for Integrated Circuits (Automotive Electronics Council)."
+          "citation": "AEC-Q100 Rev-J1, Failure Mechanism Based Stress Test Qualification for Integrated Circuits (Automotive Electronics Council).",
+          "links": [
+            {
+              "label": "AEC documents",
+              "url": "http://www.aecouncil.com/AECDocuments.html"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：最終測試與可靠度",
+          "labelEn": "Semiconductor Knowledge Hub: final test and reliability",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch22/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch22/"
+        },
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：良率與故障分析",
+          "labelEn": "Semiconductor Knowledge Hub: yield and failure analysis",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch16/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch16/"
         }
       ],
       "en": {
@@ -7551,15 +8386,41 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "Ajayi, T., et al., Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project, Proc. 56th Annual Design Automation Conference (DAC), 2019."
+          "citation": "Ajayi, T., et al., Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project, Proc. 56th Annual Design Automation Conference (DAC), 2019.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1145/3316781.3326334"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "Mirhoseini, A., et al., A Graph Placement Methodology for Fast Chip Design, Nature, Vol. 594, pp. 207–212, 2021."
+          "citation": "Mirhoseini, A., et al., A Graph Placement Methodology for Fast Chip Design, Nature, Vol. 594, pp. 207–212, 2021.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1038/s41586-021-03544-w"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "Lavagno, L., Markov, I. L., Martin, G., and Scheffer, L. K., Electronic Design Automation for IC Implementation, Circuit Design, and Process Technology, 2nd Ed., CRC Press, 2016."
+          "citation": "Lavagno, L., Markov, I. L., Martin, G., and Scheffer, L. K., Electronic Design Automation for IC Implementation, Circuit Design, and Process Technology, 2nd Ed., CRC Press, 2016.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1201/b19714"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "LibreLane：開放原始碼的 RTL 到 GDSII 流程",
+          "labelEn": "LibreLane: open-source RTL-to-GDSII flow",
+          "url": "https://librelane.readthedocs.io/en/latest/"
         }
       ],
       "en": {
@@ -8587,10 +9448,10 @@
       "abbr": "HBM",
       "zh": "高頻寬記憶體",
       "pillar": "P6",
-      "definition": "以 TSV 垂直堆疊多層 DRAM 晶粒、並以超寬介面（HBM3 每堆疊 1024 位元）連到運算晶片的記憶體標準（JEDEC），通常與處理器一起放在矽中介層上。",
+      "definition": "以 TSV 垂直堆疊多層 DRAM 晶粒、並以超寬介面（HBM3 每堆疊 1024 位元，HBM4 加倍為 2048 位元）連到運算晶片的記憶體標準（JEDEC），通常與處理器一起放在矽中介層上。",
       "tier": "E1",
       "chapter": "ch21",
-      "definitionEn": "A JEDEC memory standard that stacks DRAM dies vertically with TSVs and connects to the compute die over a very wide interface (1024 bits per stack in HBM3), usually side by side on a silicon interposer."
+      "definitionEn": "A JEDEC memory standard that stacks DRAM dies vertically with TSVs and connects to the compute die over a very wide interface (1024 bits per stack in HBM3, doubled to 2048 in HBM4), usually side by side on a silicon interposer."
     },
     {
       "term": "Known Good Die",
@@ -8611,6 +9472,26 @@
       "tier": "E2",
       "chapter": "ch22",
       "definitionEn": "The number of defective parts per million shipped, a measure of defects that escaped testing. It depends on process yield and test fault coverage, and automotive targets are far lower than consumer ones."
+    },
+    {
+      "term": "Error-Correcting Code",
+      "abbr": "ECC",
+      "zh": "錯誤更正碼",
+      "pillar": "P5",
+      "definition": "寫入資料時多存幾個檢查位元，讀出時用來找出並更正錯誤的編碼。記憶體常用 SECDED（更正單一位元、偵測兩個位元）：32 位元資料需要 7 個檢查位元，64 位元需要 8 個。",
+      "tier": "E1",
+      "chapter": "ch20",
+      "definitionEn": "A code that stores extra check bits with the data on a write and uses them to locate and correct errors on a read. Memories often use SECDED (correct one bit, detect two): 32 data bits need 7 check bits and 64 data bits need 8."
+    },
+    {
+      "term": "Automotive Safety Integrity Level",
+      "abbr": "ASIL",
+      "zh": "車用安全完整性等級",
+      "pillar": "P3",
+      "definition": "ISO 26262 依傷害嚴重度、暴露機率與可控性評定的車用安全等級，由低到高為 A 到 D；等級越高，對故障偵測與硬體失效率的要求越嚴。",
+      "tier": "E1",
+      "chapter": "ch12",
+      "definitionEn": "The automotive safety level that ISO 26262 assigns from the severity, exposure, and controllability of a hazard, from A (lowest) to D (highest). Higher levels set stricter requirements for fault detection and hardware failure rate."
     }
   ]
 }

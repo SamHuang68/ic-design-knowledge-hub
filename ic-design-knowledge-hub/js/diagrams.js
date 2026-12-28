@@ -404,6 +404,7 @@
   /**
    * Renders PPA comparison bars above the Trade-Off table. A dimension appears only when
    * at least two options state a level for it; other chapters rely on the table alone.
+   * Rows marked `tableOnly` compare something else (HBM generations) and get no card.
    * @param {!Array<!Object>} tradeoffs Localized tradeoff rows (option names).
    * @param {string} lang Active language ('zh' | 'en').
    * @param {!Array<!Object>=} levelRows Chinese rows the levels are read from, so both
@@ -435,12 +436,12 @@
 
     return `
       <div class="ppa-visual-grid">
-        ${tradeoffs.map((t, idx) => `
+        ${tradeoffs.map((t, idx) => (source[idx] && source[idx].tableOnly ? '' : `
           <div class="ppa-vis-card">
             <div class="ppa-vis-title">${esc(t.option)}</div>
             ${dims.map((dim) => renderRow(dim, idx)).join('')}
           </div>
-        `).join('')}
+        `)).join('')}
       </div>
       <p class="ppa-note">${isEn
         ? 'Longer bars mean a higher or larger value, not a better one. Levels are relative and come from the table below.'

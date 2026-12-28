@@ -307,6 +307,20 @@
         {
           "heading": "Clock Tree Synthesis (CTS) and Multi-Layer Metal Routing (Global / Detailed)",
           "explanation": "Following placement, CTS constructs symmetrical buffer topologies (balanced buffer trees, H-trees, or hybrid clock meshes) from the clock root to minimize clock skew while restraining insertion delay and clock power; high-speed clocks routinely use Non-Default Rules (NDRs, such as double width and double spacing) on upper low-resistance layers. Global routing then allocates metal tracks per GCell and performs layer assignment and via optimization, while detailed routing completes physical wires under strict DRC spacing, width, and multi-patterning coloring rules, followed by decap/filler insertion and post-route incremental timing and SI repair."
+        },
+        {
+          "heading": "Front-Side and Backside Power Delivery (BSPDN)",
+          "explanation": "In a conventional chip, power and signal wires share the front-side metal stack. Current passes through successively finer layers before it reaches the transistors, which causes IR drop and also uses up routing tracks. A backside power delivery network (BSPDN) moves the power grid to the back of the wafer, where wider, lower-resistance metal feeds the transistors through nanoscale vias. The front side is left to signals, so both IR drop and routing congestion improve. Intel's PowerVia test chip (2023) measured more than 30% less platform voltage droop and 6% higher frequency; this is one test chip and cannot be applied directly to other designs. The costs are wafer thinning and processing on both sides, a worse heat path, and harder debug and failure analysis because the transistors sit between two metal stacks. Backside power and GAA are separate choices: Intel 18A uses both, while TSMC N2 and N2P use nanosheet (GAA) transistors with front-side power, and A16 adds backside power.",
+          "links": [
+            {
+              "label": "Toolchain: backside power signoff",
+              "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+            },
+            {
+              "label": "Chapter 16: IR/EM signoff for backside power",
+              "url": "#ch16?sec=principles&item=4"
+            }
+          ]
         }
       ],
       "equations": [
@@ -366,6 +380,13 @@
           "power": "Slightly increases ground capacitance while reducing high-drive buffering needed to overcome noise or delay",
           "area": "Consumes 2x to 3x metal track resources, risking severe congestion if overused",
           "bestUseCase": "Reserve strictly for clock trees (CTS), long critical buses, and sensitive analog/reset signals rather than general data paths."
+        },
+        {
+          "option": "Backside Power (BSPDN) vs Front-Side PDN",
+          "performance": "Backside power has lower IR drop and leaves front-side tracks to signals, which helps frequency or utilization",
+          "power": "Lower supply-path resistance and IR loss, but thinned silicon spreads heat poorly, so local temperature can rise (an imec simulation of an 80-core server chip showed up to about 14 °C more)",
+          "area": "Frees front-side routing resources and helps reduce standard-cell height; needs extra wafer bonding, thinning, and backside processing, which raises cost",
+          "bestUseCase": "Suits HPC and AI compute chips with high current density. Availability is set by the process node (for example Intel 18A or TSMC A16), not chosen by the design team alone."
         }
       ],
       "pitfalls": [
@@ -442,6 +463,20 @@
         {
           "heading": "Signal Integrity (SI Crosstalk) and Design for Manufacturability (DFM) Yield Enhancement",
           "explanation": "In deep-submicron interconnects, tall metal aspect ratios cause inter-wire coupling capacitance C_c to rival or exceed ground capacitance C_g. When an adjacent aggressor switches in the same or opposite direction as a victim net, the Miller effect accelerates or slows the victim transition (crosstalk delta delay impacting both hold and setup), while a quiet victim experiences induced noise pulses (crosstalk glitches) capable of corrupting sequential storage. Before tape-out, DFM inserts uniform Dummy Metal/Poly Fill to meet Chemical Mechanical Planarization (CMP) flatness rules, promotes single vias to redundant double-cut vias to curb open defects, and repairs lithography hotspots to protect production yield."
+        },
+        {
+          "heading": "What Backside Power (BSPDN) Adds to IR/EM Signoff",
+          "explanation": "With backside power, the grid no longer sits in the front-side metal, so the objects to sign off change. (1) Thick backside metal and the nanoscale vias to the transistors join the IR-drop and EM checks; these vias have small cross-sections and carry concentrated current, so they need the most attention. (2) Parasitic extraction must cover metal and vias on both sides. (3) A thinned silicon substrate spreads heat poorly, so EM and timing should use a temperature map that includes self-heating instead of one chip temperature. (4) Heat leaves through the front-side metal and the carrier wafer, so package and chip thermal and electrical models must be analyzed together. Designs that keep front-side power, including TSMC N2 and N2P, do not need these extra items.",
+          "links": [
+            {
+              "label": "Toolchain: backside power signoff",
+              "url": "#toolchain?tab=advanced&card=adv-ir-em-bspdn"
+            },
+            {
+              "label": "Chapter 15: front-side and backside power",
+              "url": "#ch15?sec=principles&item=4"
+            }
+          ]
         }
       ],
       "equations": [

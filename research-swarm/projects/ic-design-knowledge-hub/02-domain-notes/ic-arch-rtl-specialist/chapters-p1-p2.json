@@ -139,15 +139,50 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2010.",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "SEMI Standards (SEMI E142 Substrate Mapping, SEMI P39 OASIS Format) and IEEE 1685 IP-XACT Standard."
+          "citation": "SEMI Standards (SEMI E142 Substrate Mapping, SEMI P39 OASIS Format) and IEEE 1685 IP-XACT Standard.",
+          "links": [
+            {
+              "label": "SEMI E142",
+              "url": "https://store-us.semi.org/products/e14200-semi-e142-specification-for-substrate-mapping"
+            },
+            {
+              "label": "IEEE 1685-2022",
+              "url": "https://standards.ieee.org/ieee/1685/10583/"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "The OpenROAD Project and OpenTitan Silicon Lifecycle Documentation, lowRISC / UCSD Open Silicon Ecosystem."
+          "citation": "The OpenROAD Project and OpenTitan Silicon Lifecycle Documentation, lowRISC / UCSD Open Silicon Ecosystem.",
+          "links": [
+            {
+              "label": "OpenROAD docs",
+              "url": "https://openroad.readthedocs.io/en/latest/"
+            },
+            {
+              "label": "OpenTitan",
+              "url": "https://opentitan.org/book/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "半導體製造知識中心：「幾奈米」是什麼意思",
+          "labelEn": "Semiconductor Knowledge Hub: what \"3 nm\" really means",
+          "url": "https://samhuang68.github.io/semiconductor-knowledge-hub/zh/ch14/",
+          "urlEn": "https://samhuang68.github.io/semiconductor-knowledge-hub/en/ch14/"
         }
       ]
     },
@@ -287,15 +322,41 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Morgan Kaufmann, 2017."
+          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Morgan Kaufmann, 2017.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "S. Williams, A. Waterman, and D. Patterson, 'Roofline: An Insightful Visual Performance Model for Multicore Architectures,' Communications of the ACM, vol. 52, no. 4, pp. 65-76, 2009."
+          "citation": "S. Williams, A. Waterman, and D. Patterson, 'Roofline: An Insightful Visual Performance Model for Multicore Architectures,' Communications of the ACM, vol. 52, no. 4, pp. 65-76, 2009.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1145/1498765.1498785"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "IEEE Std 1666-2023, IEEE Standard for Standard SystemC Language Reference Manual."
+          "citation": "IEEE Std 1666-2023, IEEE Standard for Standard SystemC Language Reference Manual.",
+          "links": [
+            {
+              "label": "IEEE 1666-2023",
+              "url": "https://standards.ieee.org/ieee/1666/7293/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "gem5：開放原始碼的系統架構模擬器",
+          "labelEn": "gem5: open-source computer-system architecture simulator",
+          "url": "https://www.gem5.org/"
         }
       ]
     },
@@ -435,15 +496,53 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "Arm Limited, AMBA AXI and ACE Protocol Specification (IHI 0022) and AMBA 5 CHI Architecture Specification (IHI 0050)."
+          "citation": "Arm Limited, AMBA AXI and ACE Protocol Specification (IHI 0022) and AMBA 5 CHI Architecture Specification (IHI 0050).",
+          "links": [
+            {
+              "label": "Arm IHI 0022",
+              "url": "https://developer.arm.com/documentation/ihi0022/latest/"
+            },
+            {
+              "label": "Arm IHI 0050",
+              "url": "https://developer.arm.com/documentation/ihi0050/latest/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Ch. 2 & Ch. 5, Morgan Kaufmann, 2017."
+          "citation": "J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Ch. 2 & Ch. 5, Morgan Kaufmann, 2017.",
+          "links": [
+            {
+              "label": "Publisher",
+              "url": "https://shop.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "JEDEC Solid State Technology Association, DDR5 SDRAM (JESD79-5), LPDDR5 (JESD209-5), and HBM3 (JESD238) Standards."
+          "citation": "JEDEC Solid State Technology Association, DDR5 SDRAM (JESD79-5), LPDDR5 (JESD209-5), and HBM3 (JESD238) Standards; newer generations: LPDDR6 (JESD209-6) and HBM4 (JESD270-4A).",
+          "links": [
+            {
+              "label": "DDR5",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd79-5d"
+            },
+            {
+              "label": "LPDDR5",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd209-5c"
+            },
+            {
+              "label": "HBM3",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd238b01"
+            },
+            {
+              "label": "LPDDR6",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd209-6"
+            },
+            {
+              "label": "HBM4",
+              "url": "https://www.jedec.org/standards-documents/docs/jesd270-4a"
+            }
+          ]
         }
       ]
     },
@@ -574,15 +673,45 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "RISC-V International, The RISC-V Instruction Set Manual, Volume I (Unprivileged ISA) and Volume II (Privileged Architecture)."
+          "citation": "RISC-V International, The RISC-V Instruction Set Manual, Volume I (Unprivileged ISA) and Volume II (Privileged Architecture).",
+          "links": [
+            {
+              "label": "RISC-V ratified specifications",
+              "url": "https://riscv.org/specifications/ratified/"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "Accellera Systems Initiative, SystemRDL 2.0 Register Description Language Specification, and IEEE Std 1685-2022 IP-XACT."
+          "citation": "Accellera Systems Initiative, SystemRDL 2.0 Register Description Language Specification, and IEEE Std 1685-2022 IP-XACT.",
+          "links": [
+            {
+              "label": "SystemRDL",
+              "url": "https://www.accellera.org/downloads/standards/systemrdl"
+            },
+            {
+              "label": "IEEE 1685-2022",
+              "url": "https://standards.ieee.org/ieee/1685/10583/"
+            }
+          ]
         },
         {
           "tier": "E3",
-          "citation": "lowRISC CIC, OpenTitan Open-Source Silicon Root of Trust Architecture and Comportable IP Specification."
+          "citation": "lowRISC CIC, OpenTitan Open-Source Silicon Root of Trust Architecture and Comportable IP Specification.",
+          "links": [
+            {
+              "label": "OpenTitan",
+              "url": "https://opentitan.org/book/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "read",
+          "labelZh": "NVM 知識中心：開放矽信任根 Caliptra 與 OpenTitan",
+          "labelEn": "NVM Knowledge Hub: Open silicon roots of trust, Caliptra and OpenTitan",
+          "url": "https://hub.samhuang68.org/security-rot-caliptra-opentitan"
         }
       ]
     },
@@ -718,7 +847,13 @@
       "references": [
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 4 & Ch. 10, Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 4 & Ch. 10, Addison-Wesley, 2010.",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         },
         {
           "tier": "E2",
@@ -726,7 +861,21 @@
         },
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "HDLBits：在瀏覽器裡練習組合與循序邏輯",
+          "labelEn": "HDLBits: practise combinational and sequential logic in the browser",
+          "url": "https://hdlbits.01xz.net/wiki/Main_Page"
         }
       ]
     },
@@ -866,15 +1015,35 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language."
+          "citation": "IEEE Std 1800-2023, IEEE Standard for SystemVerilog—Unified Hardware Design, Specification, and Verification Language.",
+          "links": [
+            {
+              "label": "IEEE 1800-2023",
+              "url": "https://standards.ieee.org/ieee/1800/7743/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "S. Sutherland, RTL Modeling with SystemVerilog for Simulation and Synthesis: Using SystemVerilog for ASIC and FPGA Design, Sutherland HDL, 2017."
+          "citation": "S. Sutherland, RTL Modeling with SystemVerilog for Simulation and Synthesis: Using SystemVerilog for ASIC and FPGA Design, Sutherland HDL, 2017.",
+          "links": [
+            {
+              "label": "Sutherland HDL",
+              "url": "https://sutherland-hdl.com/"
+            }
+          ]
         },
         {
           "tier": "E2",
           "citation": "W. J. Dally and R. C. Harting, Digital Design: A Systems Approach, Cambridge University Press, 2012."
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "HDLBits：在瀏覽器裡寫 RTL 並自動評分",
+          "labelEn": "HDLBits: write RTL in the browser with automatic checking",
+          "url": "https://hdlbits.01xz.net/wiki/Main_Page"
         }
       ]
     },
@@ -1015,15 +1184,33 @@
       "references": [
         {
           "tier": "E3",
-          "citation": "C. E. Cummings, 'Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog,' SNUG Boston, 2008."
+          "citation": "C. E. Cummings, 'Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog,' SNUG Boston, 2008.",
+          "links": [
+            {
+              "label": "Paradigm Works technical library",
+              "url": "https://www.paradigm-works.com/technical-library"
+            }
+          ]
         },
         {
           "tier": "E1",
-          "citation": "R. Ginosar, 'Metastability and Synchronizers: A Tutorial,' IEEE Design & Test of Computers, vol. 28, no. 5, pp. 23-35, Sept.-Oct. 2011."
+          "citation": "R. Ginosar, 'Metastability and Synchronizers: A Tutorial,' IEEE Design & Test of Computers, vol. 28, no. 5, pp. 23-35, Sept.-Oct. 2011.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1109/MDT.2011.113"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Sequential Circuit Design: Synchronizers), Addison-Wesley, 2010."
+          "citation": "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Ch. 10 (Sequential Circuit Design: Synchronizers), Addison-Wesley, 2010.",
+          "links": [
+            {
+              "label": "Author page",
+              "url": "https://pages.hmc.edu/harris/cmosvlsi/4e/index.html"
+            }
+          ]
         }
       ]
     },
@@ -1163,15 +1350,33 @@
       "references": [
         {
           "tier": "E1",
-          "citation": "IEEE Std 1801-2018 (UPF 3.1), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems."
+          "citation": "IEEE Std 1801-2024 (UPF 4.0), IEEE Standard for Design and Verification of Low-Power, Energy-Aware Electronic Systems.",
+          "links": [
+            {
+              "label": "IEEE 1801-2024",
+              "url": "https://standards.ieee.org/ieee/1801/7466/"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "M. Keating, D. Flynn, R. Aitken, A. Gibbons, and K. Shi, Low Power Methodology Manual: For System-on-Chip Design, Springer, 2007."
+          "citation": "M. Keating, D. Flynn, R. Aitken, A. Gibbons, and K. Shi, Low Power Methodology Manual: For System-on-Chip Design, Springer, 2007.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-0-387-71819-4"
+            }
+          ]
         },
         {
           "tier": "E2",
-          "citation": "J. M. Rabaey, Low Power Design Essentials, Springer, 2009."
+          "citation": "J. M. Rabaey, Low Power Design Essentials, Springer, 2009.",
+          "links": [
+            {
+              "label": "DOI",
+              "url": "https://doi.org/10.1007/978-0-387-71713-5"
+            }
+          ]
         }
       ]
     }

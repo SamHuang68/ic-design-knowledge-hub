@@ -22,7 +22,7 @@
       metricChapters: '24 章完整圖譜',
       metricToolchain: '20 項 EDA 階段與門禁',
       metricCalculators: '6 組即時計算器',
-      metricGlossary: '92 條雙語術語',
+      metricGlossary: '94 條雙語術語',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: '晶片實現全景指令圖譜',
       atlasHint: '點選 P1–P6 節點定位支柱，或點選 FRONT-END、BACK-END、先進製程色塊進入 EDA 工具鏈',
@@ -72,7 +72,7 @@
       metricChapters: '24 Chapters',
       metricToolchain: '20 EDA Stages & Gates',
       metricCalculators: '6 Live Calculators',
-      metricGlossary: '92 Glossary Terms',
+      metricGlossary: '94 Glossary Terms',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: 'Whole-Picture Silicon Realization Command Atlas',
       atlasHint: 'Click a P1–P6 node to locate its pillar, or the FRONT-END, BACK-END, or Advanced-Node block to open the EDA Tool Chain',
@@ -652,7 +652,7 @@
     const eyebrow = version ? `${copy.heroEyebrow} · v${version}` : copy.heroEyebrow;
     const chLabel = copy.metricChapters.replace('24', String(counts.chapters));
     const tcLabel = copy.metricToolchain.replace('20', String(counts.toolchain));
-    const glLabel = copy.metricGlossary.replace('92', String(counts.glossary));
+    const glLabel = copy.metricGlossary.replace('94', String(counts.glossary));
 
     return `
       <section class="home-hero" aria-labelledby="home-hero-h1">
@@ -920,7 +920,7 @@
           { label: isEn ? 'Analog & 3D-IC Tools' : '類比與封裝工具', route: 'toolchain', subtab: 'backend' },
           { label: isEn ? 'Stage Figures 09–10' : '類比封裝圖 09–10', route: 'figures', scrollToId: 'stage-fig-card-st09' },
           { label: isEn ? 'ADC / Yield Calculators' : 'ADC / 良率計算器', route: 'calculators', subtab: 'adc' },
-          { label: isEn ? '92 Bilingual Terms' : '92 筆雙語術語表', route: 'glossary' },
+          { label: isEn ? '94 Bilingual Terms' : '94 筆雙語術語表', route: 'glossary' },
         ],
       },
     ];
@@ -1089,7 +1089,7 @@
    */
   function getDatasetCounts(data) {
     const chapters = Array.isArray(data && data.chapters) ? data.chapters.length : 24;
-    const glossary = Array.isArray(data && data.glossary) ? data.glossary.length : 92;
+    const glossary = Array.isArray(data && data.glossary) ? data.glossary.length : 94;
     let toolchain = 20;
     if (data && data.toolchain) {
       const fe = Array.isArray(data.toolchain.frontend) ? data.toolchain.frontend.length : 0;

@@ -31,7 +31,7 @@
       tc_lead: '依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選下方圖中的節點即可直達對應項目。',
       calc_title: '六大 IC 設計即時圖表計算器',
       calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB、晶圓良率（GDPW）與 CDC 同步器 MTBF，圖表隨輸入同步重繪。',
-      glossary_title: 'IC 設計雙語術語表（92 詞條）',
+      glossary_title: 'IC 設計雙語術語表（94 詞條）',
       glossary_lead: '統一跨支柱中英術語口徑並標註 E1–E3 證據等級；工程自檢題庫預設收合於下方。',
       glossary_search_ph: '搜尋中英術語、縮寫或定義...',
       quiz_drawer_title: '工程自檢題庫（22 題，預設收合 — 點擊展開）',
@@ -42,9 +42,9 @@
       th_pillar: '支柱 / 章節',
       th_tier: '證據',
       th_def: '工程定義',
-      all_terms: '全部 92 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.65.0 · 積體電路設計工程知識中心',
-      footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟',
+      all_terms: '全部 94 詞條',
+      footer_left: 'IC Design Knowledge Hub v2.66.0 · 積體電路設計工程知識中心',
+      footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
       sec_diagram: '工程架構圖解',
@@ -56,6 +56,10 @@
       sec_ppa: 'PPA 權衡與實務地雷',
       sec_check: '本章自檢',
       sec_refs: '權威來源（E1–E3）',
+      refs_note: '連結會在新分頁開啟，需要網路。沒有連結的條目，是還找不到可確認的公開網頁。',
+      further_reading: '延伸閱讀與動手練習',
+      further_read: '閱讀',
+      further_do: '動手做',
       var_label: '變數定義：',
       ex_label: '數值範例：',
       sym_label: '現象',
@@ -105,7 +109,7 @@
       tc_lead: 'Separates Front-End, Back-End, and Advanced-Node (≤7nm / GAA / 2nm BSPDN / 3D-IC) golden standards and 4-vendor options. Click any SVG node to jump to its card.',
       calc_title: 'Six Live-Chart IC Design Calculators',
       calc_lead: 'Compute STA Setup/Hold slack, CMOS power, RC interconnect delay, ADC ENOB, wafer yield (GDPW), and CDC synchronizer MTBF with reactive engineering plots.',
-      glossary_title: 'Unified Bilingual IC Design Glossary (92 Terms)',
+      glossary_title: 'Unified Bilingual IC Design Glossary (94 Terms)',
       glossary_lead: 'Consistent English/Chinese IC terminology tagged with E1–E3 evidence tiers; optional self-check remains collapsed below.',
       glossary_search_ph: 'Search English/Chinese terms, acronyms, or definitions...',
       quiz_drawer_title: 'Engineering Self-Check (22 Items, Collapsed — Click to Expand)',
@@ -116,9 +120,9 @@
       th_pillar: 'Pillar / Chapter',
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
-      all_terms: 'All 92 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.65.0 · Silicon Engineering Knowledge Platform',
-      footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded',
+      all_terms: 'All 94 Terms',
+      footer_left: 'IC Design Knowledge Hub v2.66.0 · Silicon Engineering Knowledge Platform',
+      footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
       sec_diagram: 'Engineering Schematic',
@@ -130,6 +134,10 @@
       sec_ppa: 'PPA Trade-Offs & Pitfalls',
       sec_check: 'Chapter Self-Check',
       sec_refs: 'References (E1–E3)',
+      refs_note: 'Links open in a new tab and need a network. Entries without a link have no public page that could be confirmed.',
+      further_reading: 'Further Reading and Hands-On Practice',
+      further_read: 'Read',
+      further_do: 'Hands-on',
       var_label: 'Variables: ',
       ex_label: 'Worked Example: ',
       sym_label: 'Symptom',
@@ -235,6 +243,17 @@
       diagramSpec: ch.diagramSpec,
       references: ch.references || [],
     };
+  }
+
+  /**
+   * Renders links; routes inside the site stay in this tab, web pages open in a new one.
+   * @param {!Array<{label: string, url: string}>} links Link list.
+   * @return {string} HTML markup.
+   */
+  function linksHtml(links) {
+    return links.map(({ label, url }) => (url.startsWith('#')
+      ? `<a href="${esc(url)}">${esc(label)}</a>`
+      : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`)).join(' · ');
   }
 
   function bootstrap(data) {
@@ -567,8 +586,8 @@
         </div>
       `).join('');
 
-      const tradeoffRows = (ch.tradeoffs || []).map((t) => `
-        <tr role="row">
+      const tradeoffRows = (ch.tradeoffs || []).map((t, idx) => `
+        <tr role="row"${rawCh.tradeoffs[idx].addedLater ? ' data-added-later' : ''}>
           <td role="cell"><strong>${esc(t.option)}</strong></td>
           <td role="cell" data-label="${esc(dict.tr_perf)}">${esc(t.performance)}</td>
           <td role="cell" data-label="${esc(dict.tr_pwr)}">${esc(t.power)}</td>
@@ -758,8 +777,16 @@
 
       const refHtml = (ch.references || []).map((r) => {
         const tierCls = r.tier === 'E1' ? 'badge-e1' : (r.tier === 'E2' ? 'badge-e2' : 'badge-e3');
-        return `<li><span class="badge ${tierCls}">${esc(r.tier)}</span><span>${esc(r.citation)}</span></li>`;
+        const links = r.links ? ` <span class="ref-links">${linksHtml(r.links)}</span>` : '';
+        return `<li><span class="badge ${tierCls}">${esc(r.tier)}</span><span>${esc(r.citation)}${links}</span></li>`;
       }).join('');
+      const furtherHtml = rawCh.furtherReading ? `
+                <h3 class="ref-further-title">${esc(dict.further_reading)}</h3>
+                <ul class="ref-list">${rawCh.furtherReading.map((f) => {
+                  const label = lang === 'en' ? f.labelEn : f.labelZh;
+                  const url = (lang === 'en' && f.urlEn) || f.url;
+                  return `<li><span class="badge badge-core">${esc(f.kind === 'do' ? dict.further_do : dict.further_read)}</span><span class="ref-links">${linksHtml([{ label, url }])}</span></li>`;
+                }).join('')}</ul>` : '';
 
       const tocLinksHtml = [
         ['ch-sec-diagram', dict.sec_diagram],
@@ -835,6 +862,7 @@
                     <div class="principle-card">
                       <h3 class="chapter-card-title">${esc(cp.heading)}</h3>
                       <p>${esc(cp.explanation)}</p>
+                      ${cp.links ? `<p class="ref-links">${linksHtml(cp.links)}</p>` : ''}
                     </div>
                   `).join('')}
                 </div>
@@ -869,7 +897,8 @@
 
               <section id="ch-sec-refs" class="chapter-section">
                 <h2>${esc(dict.sec_refs)}</h2>
-                <ul class="ref-list">${refHtml}</ul>
+                <p class="ref-note">${esc(dict.refs_note)}</p>
+                <ul class="ref-list">${refHtml}</ul>${furtherHtml}
               </section>
 
               <footer class="chapter-pager">
@@ -1379,7 +1408,7 @@
       }
     }
 
-    /** Blocks inside a chapter section, in the page order that the search index counts them. */
+    /** Blocks inside a chapter section, in page order with later additions last, as the search index counts them. */
     const SECTION_BLOCKS = {
       ipo: '.handoff-card:not(.handoff-formats) li, .flow-ol > li',
       math: '.equation-card',
@@ -1588,7 +1617,10 @@
           pendingJumpTimer = global.setTimeout(() => {
             const section = document.getElementById(targetId);
             if (!section) return;
-            const blocks = SECTION_BLOCKS[secParam] ? section.querySelectorAll(SECTION_BLOCKS[secParam]) : [];
+            const blocks = SECTION_BLOCKS[secParam]
+              ? Array.from(section.querySelectorAll(SECTION_BLOCKS[secParam]))
+                .sort((a, b) => a.hasAttribute('data-added-later') - b.hasAttribute('data-added-later'))
+              : [];
             const block = blocks[Number(targetParams.get('item')) - 1];
             const el = block || section;
             tocPinnedId = targetId;
