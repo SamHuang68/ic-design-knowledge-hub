@@ -47,7 +47,7 @@
         },
         {
           "heading": "SDC 時序約束契約與例外風險控制",
-          "explanation": "SDC 透過 create_clock、create_generated_clock、set_input_delay、set_output_delay 與 set_clock_uncertainty 等指令，向合成與 STA 工具定義所有合法同步路徑的時序目標。若約束過於寬鬆（Under-constrained），合成工具將以最小面積與高閾值慢速元件實作關鍵路徑，導致實片失效；若過度收緊（Over-constrained），則會迫使工具大量插入高驅動強度 LVT 元件與多餘 Buffer，造成面積、動態功耗與漏電流急遽膨脹。特別是 set_false_path 與 set_multicycle_path 等例外指令，必須經過嚴格審核，否則極易遮蔽真實違規。"
+          "explanation": "SDC 透過 create_clock、create_generated_clock、set_input_delay、set_output_delay 與 set_clock_uncertainty 等指令，向合成與 STA 工具定義所有合法同步路徑的時序目標。若約束過於寬鬆（Under-constrained），合成工具將以最小面積與高臨界電壓慢速元件實作關鍵路徑，導致實片失效；若過度收緊（Over-constrained），則會迫使工具大量插入高驅動強度 LVT 元件與多餘 Buffer，造成面積、動態功耗與漏電流急遽膨脹。特別是 set_false_path 與 set_multicycle_path 等例外指令，必須經過嚴格審核，否則極易遮蔽真實違規。"
         }
       ],
       "equations": [
@@ -60,8 +60,8 @@
         {
           "name": "閘級總功耗模型（Dynamic, Short-Circuit & Leakage Power）",
           "formula": "P_total = alpha * C_eff * V_dd^2 * f_clk + P_short + I_leak(V_t, T) * V_dd",
-          "variables": "P_total 為總功耗（W）；alpha 為訊號切換活動因子（Activity Factor，0 至 1）；C_eff 為有效切換電容（F，含閘輸入電容與互連電容）；V_dd 為供電電壓（V）；f_clk 為時脈頻率（Hz）；P_short 為轉態瞬間 PMOS/NMOS 同時導通之短路功耗（W）；I_leak 為靜態漏電流（A，隨閾值電壓 V_t 降低與溫度 T 升高呈指數上升，實際量級高度依賴製程節點與 PDK）。",
-          "workedExample": "以一個區塊 C_eff = 250 pF、V_dd = 0.8 V、f_clk = 1.0 GHz、alpha = 0.15 為例，動態功耗 P_dyn = 0.15 * 250e-12 * (0.8)^2 * 1e9 = 24.0 mW。若為了搶救時序將大量非關鍵路徑誤換為低閾值 LVT 元件，使該區塊靜態漏電流 I_leak 由 2 mA 增至 12 mA，則漏電功耗由 1.6 mW 飆升至 9.6 mW，佔總功耗比重由 6% 暴增至近 29%，大幅惡化待機與熱設計邊界。"
+          "variables": "P_total 為總功耗（W）；alpha 為訊號切換活動因子（Activity Factor，0 至 1）；C_eff 為有效切換電容（F，含閘輸入電容與互連電容）；V_dd 為供電電壓（V）；f_clk 為時脈頻率（Hz）；P_short 為轉態瞬間 PMOS/NMOS 同時導通之短路功耗（W）；I_leak 為靜態漏電流（A，隨臨界電壓 V_t 降低與溫度 T 升高呈指數上升，實際量級高度依賴製程節點與 PDK）。",
+          "workedExample": "以一個區塊 C_eff = 250 pF、V_dd = 0.8 V、f_clk = 1.0 GHz、alpha = 0.15 為例，動態功耗 P_dyn = 0.15 * 250e-12 * (0.8)^2 * 1e9 = 24.0 mW。若為了搶救時序將大量非關鍵路徑誤換為低臨界電壓 LVT 元件，使該區塊靜態漏電流 I_leak 由 2 mA 增至 12 mA，則漏電功耗由 1.6 mW 飆升至 9.6 mW，佔總功耗比重由 6% 暴增至近 29%，大幅惡化待機與熱設計邊界。"
         }
       ],
       "flowSteps": [
@@ -194,7 +194,7 @@
         },
         {
           "heading": "MCMM（Multi-Corner Multi-Mode）與先進製程溫度反轉效應",
-          "explanation": "晶片必須在所有製程（Slow/Typical/Fast）、電壓（低壓/高壓）與溫度（低溫/高溫）組合，以及不同操作模式（Functional、Scan Shift/Capture、Turbo/Low-Power）下皆維持零違規。在傳統平面製程中，高溫因載子遷移率下降導致延遲最慢；然而在先進低電壓 FinFET/GAA 製程中，因接近閾值電壓操作，低溫反而使閾值電壓 V_t 升高並主導驅動電流下降，形成溫度反轉效應（Temperature Inversion），使 SS + Low Voltage + Cold（如 -40°C）經常成為 Setup 最差角點，因此 Signoff 必須同時涵蓋高溫與低溫慢速角點。"
+          "explanation": "晶片必須在所有製程（Slow/Typical/Fast）、電壓（低壓/高壓）與溫度（低溫/高溫）組合，以及不同操作模式（Functional、Scan Shift/Capture、Turbo/Low-Power）下皆維持零違規。在傳統平面製程中，高溫因載子遷移率下降導致延遲最慢；然而在先進低電壓 FinFET/GAA 製程中，因接近臨界電壓操作，低溫反而使臨界電壓 V_t 升高並主導驅動電流下降，形成溫度反轉效應（Temperature Inversion），使 SS + Low Voltage + Cold（如 -40°C）經常成為 Setup 最差角點，因此 Signoff 必須同時涵蓋高溫與低溫慢速角點。"
         },
         {
           "heading": "變異建模演進（OCV → AOCV → POCV）與 CPPR 機制",
@@ -274,10 +274,10 @@
           "prevention": "優先修正根源性的異常 Clock Skew 或過度深入的時脈分支差異，並在進行 Hold ECO 時強制開啟 Multi-Corner Timing-Aware 模式，確保插入 Delay Cell 不破壞最差 Setup 餘裕。"
         },
         {
-          "title": "漏設異步時脈群組或誤設 Clock Uncertainty 造成假性違規與漏檢",
-          "symptom": "不同異步時脈域之間報出成千上萬條無意義的極小週期 Setup 違規，或者在正式 Signoff 遺漏 PLL Jitter 與電源壓降導致的時脈不確定度。",
-          "rootCause": "未替異步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段未分項調整 Uncertainty：此時應只移除 Pre-CTS 的 Skew 估計量，並保留 Jitter 與 Margin；整項刪除會漏算 PLL Jitter 與電源壓降，整項沿用則會重複計入 Skew 而過度悲觀。",
-          "prevention": "建立標準化的 Pre-CTS 與 Post-CTS SDC 切換檢查清單，將 PLL Jitter、SI/IR Drop Margin 與異步 CDC Datapath 約束分別參數化管理並納入自動化審查。"
+          "title": "漏設非同步時脈群組或誤設 Clock Uncertainty 造成假性違規與漏檢",
+          "symptom": "不同非同步時脈域之間報出成千上萬條無意義的極小週期 Setup 違規，或者在正式 Signoff 遺漏 PLL Jitter 與電源壓降導致的時脈不確定度。",
+          "rootCause": "未替非同步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段未分項調整 Uncertainty：此時應只移除 Pre-CTS 的 Skew 估計量，並保留 Jitter 與 Margin；整項刪除會漏算 PLL Jitter 與電源壓降，整項沿用則會重複計入 Skew 而過度悲觀。",
+          "prevention": "建立標準化的 Pre-CTS 與 Post-CTS SDC 切換檢查清單，將 PLL Jitter、SI/IR Drop Margin 與非同步 CDC Datapath 約束分別參數化管理並納入自動化審查。"
         }
       ],
       "diagramSpec": {

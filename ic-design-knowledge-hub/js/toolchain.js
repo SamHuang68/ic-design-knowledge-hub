@@ -870,14 +870,14 @@
           }).join('');
 
           return `
-            <article class="tc-card" id="tc-card-${esc(st.id)}">
+            <article class="tc-card" id="tc-card-${esc(st.id)}" aria-labelledby="tc-card-${esc(st.id)}-title">
               <div class="tc-card-head">
                 <div>
                   <div class="tc-meta-row">
                     <span class="badge badge-core">${prefix}-0${esc(st.order)}</span>
                     <span class="badge badge-e1">${isEn ? 'Golden:' : '業界標準：'} ${esc(st.goldenStandard)}</span>
                   </div>
-                  <h2>${esc(title)}</h2>
+                  <h2 id="tc-card-${esc(st.id)}-title">${esc(title)}</h2>
                 </div>
                 <div class="tc-chapters">${chChips}</div>
               </div>
@@ -932,14 +932,14 @@
           ).join('');
 
           return `
-            <article class="tc-card tc-adv-card" id="tc-card-${esc(ck.id)}">
+            <article class="tc-card tc-adv-card" id="tc-card-${esc(ck.id)}" aria-labelledby="tc-card-${esc(ck.id)}-title">
               <div class="tc-card-head">
                 <div>
                   <div class="tc-meta-row">
                     <span class="badge badge-specialist">${esc((!isEn && ck.nodeThresholdZh) || ck.nodeThreshold)}</span>
                     <span class="badge badge-core">${esc((!isEn && DOMAIN_SIDE_ZH[ck.domainSide]) || ck.domainSide)}</span>
                   </div>
-                  <h2>${esc(ck.order)}. ${esc(title)}</h2>
+                  <h2 id="tc-card-${esc(ck.id)}-title">${esc(ck.order)}. ${esc(title)}</h2>
                 </div>
                 ${chChips ? `<div class="tc-chapters">${chChips}</div>` : ''}
               </div>
@@ -1080,7 +1080,9 @@
 
     function renderActive() {
       tabsEl.querySelectorAll('.filter-btn').forEach((btn) => {
-        btn.setAttribute('aria-selected', btn.dataset.tcTab === activeTab ? 'true' : 'false');
+        const isSelected = btn.dataset.tcTab === activeTab;
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        btn.setAttribute('tabindex', isSelected ? '0' : '-1');
       });
       panelEl.setAttribute('aria-labelledby', `tc-tab-${activeTab}`);
       // Filtering rebuilds every card, so remember which notes the reader had expanded
@@ -1162,7 +1164,7 @@
     rerenderFn = renderActive;
 
     tabsEl.innerHTML = tabs.map((t) => `
-      <button type="button" class="filter-btn" role="tab" id="tc-tab-${t.id}" aria-controls="toolchain-panel" data-tc-tab="${t.id}" aria-selected="${t.id === activeTab ? 'true' : 'false'}">
+      <button type="button" class="filter-btn" role="tab" id="tc-tab-${t.id}" aria-controls="toolchain-panel" data-tc-tab="${t.id}" aria-selected="${t.id === activeTab ? 'true' : 'false'}" tabindex="${t.id === activeTab ? '0' : '-1'}">
         ${esc(t.label)}
       </button>
     `).join('');

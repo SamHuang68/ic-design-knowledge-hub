@@ -158,10 +158,10 @@
       zh: {
         title: '串擾增量延遲與 POCV 變異引發簽核 Setup 違規',
         node: '3nm GAA',
-        symptom: '佈線後於 SSG/0.675V/125C 執行 PrimeTime SI 簽核時，一條在 P&R 估算為 +12 ps 餘裕的 2.2 GHz CPU 執行路徑出現嚴重 Setup 違規。',
+        symptom: '繞線後於 SSG/0.675V/125C 執行 PrimeTime SI 簽核時，一條在 P&R 估算為 +12 ps 餘裕的 2.2 GHz CPU 執行路徑出現嚴重 Setup 違規。',
         clue: 'exe_alu_u0/res_reg[31]/D 發生 WNS = -28 ps（+12 - 22 - 18），其中 M4 受擾線受 3 條平行干擾線耦合增加 +22 ps SI delta-delay，並疊加 18 ps POCV 3-sigma 路徑變異。',
         rootCause: '高電阻 M4 長距離最小間距平行走線同時耦合三條與其反向切換的干擾線（Miller 效應使 Setup 路徑延遲增加），且 P&R 階段採用的級數型（stage-based）OCV 低估了 7 級短邏輯路徑的實際 POCV 統計變異。',
-        fix: '將受擾線改走具備雙倍間距與遮蔽的 M5/M6 層並放大驅動單元以降低輸出阻抗，於 Innovus/ICC2 開啟 POCV 與 SI 感知佈線後最佳化，並在 PrimeTime SI 驗證全簽核角零違規。',
+        fix: '將受擾線改走具備雙倍間距與遮蔽的 M5/M6 層並放大驅動單元以降低輸出阻抗，於 Innovus/ICC2 開啟 POCV 與 SI 感知繞線後最佳化，並在 PrimeTime SI 驗證全簽核角零違規。',
       },
       en: {
         title: 'Signoff Setup Violation Driven by Crosstalk Delta-Delay and POCV Margin',
@@ -175,12 +175,12 @@
 
     ch15: {
       zh: {
-        title: 'SRAM 巨集通道佈線壅塞與時脈樹偏斜失控',
+        title: 'SRAM 巨集通道繞線壅塞與時脈樹偏斜失控',
         node: '5nm FinFET',
-        symptom: '詳細佈線在兩顆 SRAM 巨集之間的窄通道內出現超過 1,800 筆 DRC 短路並中止，同時 CTS 回報全域時脈偏斜達 78 ps（目標 30 ps）且時脈緩衝器面積膨脹 14%。',
+        symptom: '詳細繞線在兩顆 SRAM 巨集之間的窄通道內出現超過 1,800 筆 DRC 短路並中止，同時 CTS 回報全域時脈偏斜達 78 ps（目標 30 ps）且時脈緩衝器面積膨脹 14%。',
         clue: '24 um 寬 SRAM 通道內 M3/M4 GRC 溢位達 18.6%；CTS 最大延遲 410 ps、偏斜 78 ps，Hold 修正緩衝器數量暴增 32%。',
-        rootCause: '兩顆大型 SRAM 巨集的接腳面相對擺放且通道僅留 24 um，導致水平佈線軌嚴重不足，迫使標準單元與時脈幹道繞行巨集外圍。',
-        fix: '將巨集改為背對背擺放使接腳朝向開闊核心區，將巨集間通道放寬至 60 um 以上並設 60% 密度上限阻擋區，再以 NDR 遮蔽重跑 H-Tree/Mesh CTS，將偏斜壓回 24 ps 以內並清零佈線短路。',
+        rootCause: '兩顆大型 SRAM 巨集的接腳面相對擺放且通道僅留 24 um，導致水平繞線軌嚴重不足，迫使標準單元與時脈幹道繞行巨集外圍。',
+        fix: '將巨集改為背對背擺放使接腳朝向開闊核心區，將巨集間通道放寬至 60 um 以上並設 60% 密度上限阻擋區，再以 NDR 遮蔽重跑 H-Tree/Mesh CTS，將偏斜壓回 24 ps 以內並清零繞線短路。',
       },
       en: {
         title: 'Macro-Channel Routing Congestion and Clock-Tree Skew Explosion',
@@ -213,12 +213,12 @@
 
     ch17: {
       zh: {
-        title: '兩級運算放大器相位邊限崩潰與輸入失調漂移',
+        title: '兩級運算放大器相位邊限崩潰與輸入偏移漂移',
         node: '28nm CMOS',
-        symptom: '兩級米勒補償運算放大器於佈局後 Spectre AC 與蒙地卡羅模擬顯示：階躍響應出現振鈴，FF/-40C 下相位邊限自 62 度跌至 31 度，且 3-sigma 輸入失調達 11.4 mV（規格 <= 3 mV）。',
+        symptom: '兩級米勒補償運算放大器於佈局後 Spectre AC 與蒙地卡羅模擬顯示：階躍響應出現振鈴，FF/-40C 下相位邊限自 62 度跌至 31 度，且 3-sigma 輸入偏移電壓達 11.4 mV（規格 <= 3 mV）。',
         clue: 'FF/-40C 相位邊限 PM = 31 deg（受右半平面零點 f_z = gm2 / (2*pi*C_c) = 18 MHz 拖累）；MC 3-sigma V_os = 11.4 mV 伴隨 18% 電流鏡失配。',
         rootCause: '米勒補償電容 C_c 的前饋路徑引入右半平面（RHP）零點，在高轉導角嚴重侵蝕相位邊限；同時輸入差動對與電流鏡採用最小通道長度，承受顯著 Pelgrom 臨界電壓失配與梯度效應。',
-        fix: '於 C_c 串聯調零電阻 R_z（或改採 Cascode 補償）將 RHP 零點推向無窮遠或左半平面，將輸入對與電流鏡 W*L 面積放大為 16 倍（依 Pelgrom 定律隨機失配降為 1/4），並採用共質心交叉佈局與虛擬指（dummy fingers）抑制梯度，使 PM >= 60 度且 3-sigma 失調 <= 2.9 mV。',
+        fix: '於 C_c 串聯調零電阻 R_z（或改採 Cascode 補償）將 RHP 零點推向無窮遠或左半平面，將輸入對與電流鏡 W*L 面積放大為 16 倍（依 Pelgrom 定律隨機失配降為 1/4），並採用共質心交叉佈局與虛擬指（dummy fingers）抑制梯度，使 PM >= 60 度且 3-sigma 偏移電壓 <= 2.9 mV。',
       },
       en: {
         title: 'Two-Stage Op-Amp Phase-Margin Collapse and Input Offset Drift',

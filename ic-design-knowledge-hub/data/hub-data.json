@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.58.0",
+  "version": "2.59.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-27T14:18:21.840Z",
+  "generatedUtc": "2026-12-28T00:45:47.701Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 72,
@@ -4327,7 +4327,7 @@
         },
         {
           "heading": "SDC 時序約束契約與例外風險控制",
-          "explanation": "SDC 透過 create_clock、create_generated_clock、set_input_delay、set_output_delay 與 set_clock_uncertainty 等指令，向合成與 STA 工具定義所有合法同步路徑的時序目標。若約束過於寬鬆（Under-constrained），合成工具將以最小面積與高閾值慢速元件實作關鍵路徑，導致實片失效；若過度收緊（Over-constrained），則會迫使工具大量插入高驅動強度 LVT 元件與多餘 Buffer，造成面積、動態功耗與漏電流急遽膨脹。特別是 set_false_path 與 set_multicycle_path 等例外指令，必須經過嚴格審核，否則極易遮蔽真實違規。"
+          "explanation": "SDC 透過 create_clock、create_generated_clock、set_input_delay、set_output_delay 與 set_clock_uncertainty 等指令，向合成與 STA 工具定義所有合法同步路徑的時序目標。若約束過於寬鬆（Under-constrained），合成工具將以最小面積與高臨界電壓慢速元件實作關鍵路徑，導致實片失效；若過度收緊（Over-constrained），則會迫使工具大量插入高驅動強度 LVT 元件與多餘 Buffer，造成面積、動態功耗與漏電流急遽膨脹。特別是 set_false_path 與 set_multicycle_path 等例外指令，必須經過嚴格審核，否則極易遮蔽真實違規。"
         }
       ],
       "equations": [
@@ -4340,8 +4340,8 @@
         {
           "name": "閘級總功耗模型（Dynamic, Short-Circuit & Leakage Power）",
           "formula": "P_total = alpha * C_eff * V_dd^2 * f_clk + P_short + I_leak(V_t, T) * V_dd",
-          "variables": "P_total 為總功耗（W）；alpha 為訊號切換活動因子（Activity Factor，0 至 1）；C_eff 為有效切換電容（F，含閘輸入電容與互連電容）；V_dd 為供電電壓（V）；f_clk 為時脈頻率（Hz）；P_short 為轉態瞬間 PMOS/NMOS 同時導通之短路功耗（W）；I_leak 為靜態漏電流（A，隨閾值電壓 V_t 降低與溫度 T 升高呈指數上升，實際量級高度依賴製程節點與 PDK）。",
-          "workedExample": "以一個區塊 C_eff = 250 pF、V_dd = 0.8 V、f_clk = 1.0 GHz、alpha = 0.15 為例，動態功耗 P_dyn = 0.15 * 250e-12 * (0.8)^2 * 1e9 = 24.0 mW。若為了搶救時序將大量非關鍵路徑誤換為低閾值 LVT 元件，使該區塊靜態漏電流 I_leak 由 2 mA 增至 12 mA，則漏電功耗由 1.6 mW 飆升至 9.6 mW，佔總功耗比重由 6% 暴增至近 29%，大幅惡化待機與熱設計邊界。"
+          "variables": "P_total 為總功耗（W）；alpha 為訊號切換活動因子（Activity Factor，0 至 1）；C_eff 為有效切換電容（F，含閘輸入電容與互連電容）；V_dd 為供電電壓（V）；f_clk 為時脈頻率（Hz）；P_short 為轉態瞬間 PMOS/NMOS 同時導通之短路功耗（W）；I_leak 為靜態漏電流（A，隨臨界電壓 V_t 降低與溫度 T 升高呈指數上升，實際量級高度依賴製程節點與 PDK）。",
+          "workedExample": "以一個區塊 C_eff = 250 pF、V_dd = 0.8 V、f_clk = 1.0 GHz、alpha = 0.15 為例，動態功耗 P_dyn = 0.15 * 250e-12 * (0.8)^2 * 1e9 = 24.0 mW。若為了搶救時序將大量非關鍵路徑誤換為低臨界電壓 LVT 元件，使該區塊靜態漏電流 I_leak 由 2 mA 增至 12 mA，則漏電功耗由 1.6 mW 飆升至 9.6 mW，佔總功耗比重由 6% 暴增至近 29%，大幅惡化待機與熱設計邊界。"
         }
       ],
       "flowSteps": [
@@ -4609,7 +4609,7 @@
         },
         {
           "heading": "MCMM（Multi-Corner Multi-Mode）與先進製程溫度反轉效應",
-          "explanation": "晶片必須在所有製程（Slow/Typical/Fast）、電壓（低壓/高壓）與溫度（低溫/高溫）組合，以及不同操作模式（Functional、Scan Shift/Capture、Turbo/Low-Power）下皆維持零違規。在傳統平面製程中，高溫因載子遷移率下降導致延遲最慢；然而在先進低電壓 FinFET/GAA 製程中，因接近閾值電壓操作，低溫反而使閾值電壓 V_t 升高並主導驅動電流下降，形成溫度反轉效應（Temperature Inversion），使 SS + Low Voltage + Cold（如 -40°C）經常成為 Setup 最差角點，因此 Signoff 必須同時涵蓋高溫與低溫慢速角點。"
+          "explanation": "晶片必須在所有製程（Slow/Typical/Fast）、電壓（低壓/高壓）與溫度（低溫/高溫）組合，以及不同操作模式（Functional、Scan Shift/Capture、Turbo/Low-Power）下皆維持零違規。在傳統平面製程中，高溫因載子遷移率下降導致延遲最慢；然而在先進低電壓 FinFET/GAA 製程中，因接近臨界電壓操作，低溫反而使臨界電壓 V_t 升高並主導驅動電流下降，形成溫度反轉效應（Temperature Inversion），使 SS + Low Voltage + Cold（如 -40°C）經常成為 Setup 最差角點，因此 Signoff 必須同時涵蓋高溫與低溫慢速角點。"
         },
         {
           "heading": "變異建模演進（OCV → AOCV → POCV）與 CPPR 機制",
@@ -4689,10 +4689,10 @@
           "prevention": "優先修正根源性的異常 Clock Skew 或過度深入的時脈分支差異，並在進行 Hold ECO 時強制開啟 Multi-Corner Timing-Aware 模式，確保插入 Delay Cell 不破壞最差 Setup 餘裕。"
         },
         {
-          "title": "漏設異步時脈群組或誤設 Clock Uncertainty 造成假性違規與漏檢",
-          "symptom": "不同異步時脈域之間報出成千上萬條無意義的極小週期 Setup 違規，或者在正式 Signoff 遺漏 PLL Jitter 與電源壓降導致的時脈不確定度。",
-          "rootCause": "未替異步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段未分項調整 Uncertainty：此時應只移除 Pre-CTS 的 Skew 估計量，並保留 Jitter 與 Margin；整項刪除會漏算 PLL Jitter 與電源壓降，整項沿用則會重複計入 Skew 而過度悲觀。",
-          "prevention": "建立標準化的 Pre-CTS 與 Post-CTS SDC 切換檢查清單，將 PLL Jitter、SI/IR Drop Margin 與異步 CDC Datapath 約束分別參數化管理並納入自動化審查。"
+          "title": "漏設非同步時脈群組或誤設 Clock Uncertainty 造成假性違規與漏檢",
+          "symptom": "不同非同步時脈域之間報出成千上萬條無意義的極小週期 Setup 違規，或者在正式 Signoff 遺漏 PLL Jitter 與電源壓降導致的時脈不確定度。",
+          "rootCause": "未替非同步時脈宣告正確例外（無須控管偏斜者用 set_clock_groups -asynchronous；格雷碼或 MCP 等 CDC 路徑改用 set_max_delay -ignore_clock_latency，兩者不可疊加於同一組時脈，因前者優先權較高會使後者失效），或於 Post-CTS 階段未分項調整 Uncertainty：此時應只移除 Pre-CTS 的 Skew 估計量，並保留 Jitter 與 Margin；整項刪除會漏算 PLL Jitter 與電源壓降，整項沿用則會重複計入 Skew 而過度悲觀。",
+          "prevention": "建立標準化的 Pre-CTS 與 Post-CTS SDC 切換檢查清單，將 PLL Jitter、SI/IR Drop Margin 與非同步 CDC Datapath 約束分別參數化管理並納入自動化審查。"
         }
       ],
       "diagramSpec": {
@@ -6389,9 +6389,9 @@
         },
         {
           "option": "Mask ROM vs. eNVM（OTP / MTP）",
-          "performance": "Mask ROM 讀取快、免燒錄時間；OTP 僅能寫一次；MTP 支援多次更新但編程時間較長且耐寫次數有限",
-          "power": "讀取功耗皆低；OTP/MTP 燒錄期間需較高瞬時電流或電荷泵電壓（依製程平台而定）",
-          "area": "Mask ROM 單位位元最小；OTP/MTP 含高壓周邊與電荷泵，小容量時周邊面積佔比較高",
+          "performance": "Mask ROM 讀取快、免燒錄時間；OTP 僅能寫一次；MTP 支援多次更新但燒錄時間較長且耐寫次數有限",
+          "power": "讀取功耗皆低；OTP/MTP 燒錄期間需較高瞬時電流或電荷幫浦電壓（依製程平台而定）",
+          "area": "Mask ROM 單位位元最小；OTP/MTP 含高壓周邊與電荷幫浦，小容量時周邊面積佔比較高",
           "bestUseCase": "固定開機碼用 Mask ROM；Trimming/序號/安全金鑰用 OTP；需現場更新參數或韌體用 MTP"
         }
       ],
@@ -6642,7 +6642,7 @@
           "detail": "依據光罩上限、良率模型、跨晶片延遲與異質製程需求，決定單晶片或 Chiplet 拆分邊界與封裝型態（2D/2.5D/3D）。"
         },
         {
-          "step": "2. 跨晶片樓層規劃與 Bump / TSV 定義",
+          "step": "2. 跨晶片平面規劃與 Bump / TSV 定義",
           "detail": "統一各小晶片對接邊界的 UCIe / HBM Bump 排列順序、供電回流路徑與 TSV（Through-Silicon Via） Keep-out Zone。"
         },
         {
@@ -6692,7 +6692,7 @@
           "title": "3D 堆疊熱點垂直重疊（Thermal Stacking）造成降頻或提早失效",
           "symptom": "單晶片熱模擬符合 105 C 規格，但堆疊後局部結溫衝破 125 C，引發嚴重熱節流（Thermal Throttling）與時序漂移。",
           "rootCause": "上下層晶片將高功耗模組（如計算單元與高頻電源管理電路）垂直對齊放置，熱通量疊加且底層晶片遠離散熱蓋（LID / TIM）。",
-          "prevention": "進行熱感知樓層規劃（Thermal-Aware Floorplanning），將高功耗邏輯置於靠近散熱片的一側、錯開上下層熱點，並插入導熱 Dummy TSV 降低熱阻。"
+          "prevention": "進行熱感知平面規劃（Thermal-Aware Floorplanning），將高功耗邏輯置於靠近散熱片的一側、錯開上下層熱點，並插入導熱 Dummy TSV 降低熱阻。"
         },
         {
           "title": "大尺寸封裝翹曲（Warpage）導致回焊（Reflow）開路或橋接",
@@ -7213,7 +7213,7 @@
         },
         {
           "step": "4. 失效定位與物理失效分析（FA）",
-          "detail": "對異常樣品以熱點偵測（OBIRCH / Thermal Microscopy）、光發射顯微鏡（EMMI）鎖定微米級故障點，必要時以 FIB（聚焦離子束）進行微探針驗證或修補試驗證 ECO 方案。"
+          "detail": "對異常樣品以熱點偵測（OBIRCH / Thermal Microscopy）、光發射顯微鏡（EMMI）鎖定微米級故障點，必要時以 FIB（聚焦離子束）進行微探針量測或電路修補以驗證 ECO 方案。"
         },
         {
           "step": "5. 可靠度認證（Qual）與量產放行",
@@ -7425,7 +7425,7 @@
       "titleZh": "EDA 工具生態、AI 輔助 IC 設計（AI-EDA）與工程師角色能力地圖",
       "titleEn": "EDA Tool Ecosystem, AI-Assisted IC Design (AI-EDA), and IC Engineer Competency Map",
       "tagline": "透視支撐百億電晶體設計的自動化工具鏈、AI 驅動最佳化新浪潮，以及跨領域 IC 工程師的職涯進階路徑。",
-      "summary": "現代晶片動輒整合數百億顆電晶體，唯有高度自動化的 EDA（Electronic Design Automation）工具鏈方能實現設計、驗證與物理簽核。本章總覽商業 EDA 三巨頭與開源矽（Open Silicon / OpenROAD）生態系如何覆蓋從架構到 Tape-out 的完整流程；深入解析 AI-EDA 在強化學習樓層規劃（Floorplanning）、數位 P&R 參數自動探索、類比尺寸最佳化與驗證覆蓋率加速的實際能力與簽核邊界；最後繪製完整的 IC 工程師角色能力地圖，連結全書六大支柱與職涯發展座標。",
+      "summary": "現代晶片動輒整合數百億顆電晶體，唯有高度自動化的 EDA（Electronic Design Automation）工具鏈方能實現設計、驗證與物理簽核。本章總覽商業 EDA 三巨頭與開源矽（Open Silicon / OpenROAD）生態系如何覆蓋從架構到 Tape-out 的完整流程；深入解析 AI-EDA 在強化學習平面規劃（Floorplanning）、數位 P&R 參數自動探索、類比尺寸最佳化與驗證覆蓋率加速的實際能力與簽核邊界；最後繪製完整的 IC 工程師角色能力地圖，連結全書六大支柱與職涯發展座標。",
       "handoff": {
         "upstreamInputs": [
           "Foundry PDK、標準元件庫（Standard Cell Library）與製程簽核規則（Foundry Golden Signoff Deck）",
@@ -7477,7 +7477,7 @@
         },
         {
           "step": "2. AI 輔助設計空間探索（DSE）",
-          "detail": "於合成、樓層規劃與 P&R 階段導入 AI-EDA 工具自動平行探索數十至數百組約束與工具參數，快速收斂至最佳 PPA 區間。"
+          "detail": "於合成、平面規劃與 P&R 階段導入 AI-EDA 工具自動平行探索數十至數百組約束與工具參數，快速收斂至最佳 PPA 區間。"
         },
         {
           "step": "3. 代理模型早期風險預警",
@@ -7877,7 +7877,7 @@
       "abbr": "ICG",
       "zh": "整合式時脈閘控單元",
       "pillar": "P2",
-      "definition": "內建栓鎖器（Latch）與及閘（AND）的標準元件，用於在電路閒置時無毛刺（Glitch-Free）地關閉局部時脈樹，降低動態切換功耗。",
+      "definition": "內建鎖存器（Latch）與及閘（AND）的標準元件，用於在電路閒置時無毛刺（Glitch-Free）地關閉局部時脈樹，降低動態切換功耗。",
       "tier": "E2",
       "chapter": "ch08",
       "definitionEn": "A dedicated standard cell combining a level-sensitive latch and an AND gate to disable local clock branches glitch-free during idle periods, significantly reducing dynamic switching power."
@@ -8077,7 +8077,7 @@
       "abbr": "STA",
       "zh": "靜態時序分析",
       "pillar": "P4",
-      "definition": "不執行輸入向量模擬，而是遍歷所有同步路徑計算最壞與最佳延遲，驗證每一條路徑在不同 PVT 邊角下皆滿足 Setup 與 Hold 時序要求的簽核方法。",
+      "definition": "不執行輸入向量模擬，而是遍歷所有同步路徑計算最壞與最佳延遲，驗證每一條路徑在不同 PVT 角點下皆滿足 Setup 與 Hold 時序要求的簽核方法。",
       "tier": "E2",
       "chapter": "ch14",
       "definitionEn": "A vectorless timing signoff methodology that traverses all synchronous paths to compute worst-case and best-case arrival times, verifying that every path meets setup and hold requirements across all PVT corners."
@@ -8127,7 +8127,7 @@
       "abbr": "DRC",
       "zh": "設計規則檢查",
       "pillar": "P4",
-      "definition": "實體簽核的必要幾何驗證，檢查最終佈局檔案（GDSII / OASIS）中的所有圖層寬度、間距、覆蓋面積與金屬密度是否完全符合晶圓廠製造與微影良率規範。",
+      "definition": "實體簽核的必要幾何驗證，檢查最終佈局檔案（GDSII / OASIS）中的所有圖層寬度、間距、包覆距離（Enclosure）與金屬密度是否完全符合晶圓廠製造與微影良率規範。",
       "tier": "E2",
       "chapter": "ch16",
       "definitionEn": "A mandatory physical signoff verification that checks every polygon width, spacing, enclosure, and metal density in the final layout database (GDSII/OASIS) against foundry manufacturing and lithography yield rules."
@@ -8275,9 +8275,9 @@
     {
       "term": "Process-Voltage-Temperature Corner",
       "abbr": "PVT Corner",
-      "zh": "製程－電壓－溫度邊角",
+      "zh": "製程－電壓－溫度角點",
       "pillar": "P5",
-      "definition": "涵蓋電晶體製程極值（SS/TT/FF/SF/FS）、供應電壓容差（如 +/-10%）與操作溫度範圍（如 -40°C 至 125°C）的組合條件，電路必須在所有簽核邊角下維持功能與規格達標。",
+      "definition": "涵蓋電晶體製程極值（SS/TT/FF/SF/FS）、供應電壓容差（如 +/-10%）與操作溫度範圍（如 -40°C 至 125°C）的組合條件，電路必須在所有簽核角下維持功能與規格達標。",
       "tier": "E2",
       "chapter": "ch14",
       "definitionEn": "A signoff operating condition combining transistor process extremes (SS/TT/FF/SF/FS), supply voltage tolerances (e.g., +/-10%), and operating temperature bounds (e.g., -40 C to 125 C), across which a circuit must maintain full functionality and performance."

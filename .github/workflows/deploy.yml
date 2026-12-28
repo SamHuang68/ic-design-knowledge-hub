@@ -22,12 +22,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify Hub Data Build and JS Syntax
+      - name: Verify Hub Data Build, JS Syntax and Visual QA
         run: |
           node ic-design-knowledge-hub/scripts/build-hub-data.mjs
           for f in ic-design-knowledge-hub/js/*.js research-swarm/js/*.js; do
             node --check "$f"
           done
+          node ic-design-knowledge-hub/scripts/verify-visual-qa.mjs
 
       - name: Upload Pages Artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

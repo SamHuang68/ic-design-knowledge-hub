@@ -64,6 +64,9 @@
     { id: 'sg-18', phase: 'pkg', ch: 'ch22', alsoCh: ['ch16'], tool: 'Tessent / ATE STIL', zh: 'GDSII / OASIS Mask Checksum 鎖定並交付量產測試向量（STIL/WGL）', en: 'GDSII / OASIS Mask Checksum Frozen & ATE Production Vectors (STIL/WGL) Delivered' },
   ];
 
+  /** @const {!Set<string>} Whitelist of valid signoff gate IDs. */
+  const VALID_GATE_IDS = new Set(SIGNOFF_GATES.map((g) => g.id));
+
   const I18N = {
     zh: {
       summaryTitle: 'Tape-Out 簽核準備度檢查表（18 項業界必過門禁 — 點擊展開互動勾選）',
@@ -107,7 +110,9 @@
   function loadChecked() {
     try {
       const raw = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || '[]');
-      if (Array.isArray(raw)) return new Set(raw);
+      if (Array.isArray(raw)) {
+        return new Set(raw.filter((id) => VALID_GATE_IDS.has(id)));
+      }
     } catch (e) {}
     return new Set();
   }

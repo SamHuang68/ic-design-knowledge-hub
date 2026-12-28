@@ -1,5 +1,37 @@
 # 修訂歷史（Revision History）
 
+## v2.59.0 · 2026-12-28 · 第五十二輪蜂群精修（計算器與階段圖缺陷、內容誤譯、無障礙／列印、消除 708 KB 資料雙載與 Edge L2 實測閘門）
+
+- **修改原因與內容**：
+  1. **計算器與階段圖 SVG 修復**：
+     - STA 計算器：`snapNs()` 正規化 Setup/Hold Slack 至顯示精度（3 位小數並清除 `-0`），使數值表、Pass/Fail 判定與圖表徽章一致（不再出現 `-0.000 ns` 卻判 FAIL）；大正 Clock Skew 致 `minPeriod <= 0` 時，`F_max` 改顯示 `—` 並標註 `受 Hold 限制`／`Hold-limited`；負 `reqSetup` 時於 Required 列顯示紅色虛線警示條，避免負寬度。
+     - Power / RC 計算器圖表：Power 底標由硬編碼 `0W` 改為 `0${axisUnit.label}` 並擴充 `kW`/`MW`/`GW` 刻度；RC `yMax >= 1000` 時自動切換 `ns`/`µs`/`ms`，防止極端輸入超出 `viewBox`。
+     - Stage 03（`st03`）SVG：將週期刻度 `C0..C6` 下移至 `y=50` 並等比微調波形與紅框，修復中英文標題與 `C0` 重疊。
+     - Stage 06（`st06`）SVG：46px 灰帶內標籤改為雙行排版（`建立+`／`不確定度`、`T_su +`／`T_unc`，`font-size="9"`），中英文皆完整落於灰帶內。
+  2. **內容誤譯與跨章用詞統一**：
+     - 術語表：DRC `enclosure`「覆蓋面積」→「包覆距離（Enclosure）」；PVT Corner 3 處「邊角」→「角點」／「所有簽核角下」；ICG「栓鎖器」→「鎖存器」。
+     - 章節內容：Ch21/Ch24 `Floorplanning`「樓層規劃」4 處 →「平面規劃」；Ch23 步驟 4「修補試驗證 ECO 方案」→「進行微探針量測或電路修補以驗證 ECO 方案」；Ch13「異步」4 處 →「非同步」；Ch13/Ch14「閾值」→「臨界電壓」；Ch20「電荷泵／編程時間」→「電荷幫浦／燒錄時間」；Ch18 程式碼片段「帶隙」→「能隙」；Ch17 除錯案例「失調」→「偏移電壓／偏移漂移」；Ch14/Ch15 除錯案例「佈線」→「繞線」。
+  3. **無障礙、列印與 DOM 收口**：
+     - 恢復全景圖 `.flow-node:focus-visible, .flow-tc-jump:focus-visible` 鍵盤焦點外框（WCAG 2.4.7）。
+     - 工具鏈與計算器 `role="tab"` 補齊 roving `tabindex`（`0`/`-1`）；`pillar-card` 與 `tc-card` 補 `aria-labelledby`；階段圖 `#stage-gallery-layout-btn` 補 `aria-pressed` 並於 `≤960px` 隱藏。
+     - 列印補 `.tc-vendor-cell.is-vendor-focus` 保色並隱藏 `.calc-related-chapters` 與 `.tc-chapters`。
+     - `clearHiddenViews()` 補清 `#toolchain-tabs`、`#calc-tabs` 與 `#glossary` 動態區；`svg-inspector.js` 複製 SVG 時為 `<defs>`/`id` 與內部引用加 `insp-` 前綴；`signoff-checklist.js` 的 `loadChecked()` 補白名單過濾。
+  4. **效能與 QA 地基**：
+     - `app.js` `loadHubData()` 優先直接回傳已同步載入的 `window.IC_DESIGN_HUB_DATA`，消除線上版重複下載 708 KB `data/hub-data.json`。
+     - 移除全站零引用的舊版 `ic-design-knowledge-hub/styles.css`。
+     - `.github/workflows/deploy.yml` 接入 `verify-visual-qa.mjs`，並於 `verify-visual-qa.mjs` 補齊 SVG `<defs>`/`id` 唯一性、無懸空 `url(#...)` 與計算器 VM 回歸斷言。
+     - 新增零依賴本機 L2 真瀏覽器冒煙腳本 `ic-design-knowledge-hub/scripts/smoke-browser.mjs`（以 headless Edge 透過 CDP 驗證核心路由、零重複資料請求、語言／主題切換、`getBBox()` 幾何不重疊與 roving `tabindex`）。
+  5. **版本同步**：版本號與頁首／頁尾標籤同步至 `v2.59.0`／`v2.59`。
+- **實際驗證結果**：
+  - `build-hub-data.mjs`：BUILD OK `v2.59.0`（24 章 ZH+EN、72 術語、EDA 7 FE / 7 BE / 6 Adv）。
+  - `node --check`：20/20 支 JS/MJS 通過。
+  - `verify-visual-qa.mjs`：exit 0（`svgDupIdCount=0`、`svgDanglingUrlCount=0`、`svgCrossStageDupIdCount=0`、`sub9SvgFontCount=0`、`calcVmOk=true`、`versionParityOk=true`）。
+  - `smoke-browser.mjs`（本機真實 headless `msedge.exe` L2 實測）：PASS（6 路由 0 console/page/HTTP 錯誤、`redundantHubDataJsonFetch=false`、`staleHiddenViewsAfterLangSwitch=0`、`stage03OverlapCheck={zh:true,en:true}`、`stage06ZhMarginFit=true`、`stageMarkerRefs=42`、`calcRovingTabindexOk=true`）。
+  - `research-swarm-helper.ps1 -Action Validate`：PASSED。
+- **交付狀態與已知限制**：
+  - 狀態：本機已提交（`push=false`、`deploy=false`，發布授權：無）。
+  - 已知限制：列印輸出效果依 CSS 規則檢查，未實體列印；「流片」與「設計定案／Tape-Out」仍依語境並用。
+
 ## v2.58.0 · 2026-12-27 · 第五十一輪蜂群精修（章節中文誤譯、跨章用詞統一、瀏覽器分頁圖示）
 
 - **修改原因與內容**：

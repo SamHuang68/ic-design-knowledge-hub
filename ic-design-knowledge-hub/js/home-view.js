@@ -350,14 +350,14 @@
     const chLinksHtml = renderChapterLinks(list, copy, lang, readSet);
 
     return `
-      <article class="pillar-card" id="pillar-card-${esc(meta.id)}" data-pillar-card="${esc(meta.id)}" style="--pillar-accent:${esc(meta.accent)};--pillar-accent-soft:${esc(meta.accentSoft)};">
+      <article class="pillar-card" id="pillar-card-${esc(meta.id)}" aria-labelledby="pillar-card-${esc(meta.id)}-title" data-pillar-card="${esc(meta.id)}" style="--pillar-accent:${esc(meta.accent)};--pillar-accent-soft:${esc(meta.accentSoft)};">
         <div class="pillar-accent-bar" style="background:${esc(meta.accent)};" aria-hidden="true"></div>
         <div class="pillar-card-head">
           <div class="pillar-code-row">
             <span class="pillar-code-badge" style="background:${esc(meta.accentSoft)};color:${esc(meta.accent)};">${esc(meta.id)} · ${esc(meta.range)}</span>
             <span class="pillar-read-count tabular-nums">${esc(copy.progressPrefix)} ${readInPillar} / ${list.length}</span>
           </div>
-          <h3 class="pillar-card-title">${esc(primaryTitle)}</h3>
+          <h3 class="pillar-card-title" id="pillar-card-${esc(meta.id)}-title">${esc(primaryTitle)}</h3>
           <div class="pillar-card-sub" lang="en">${esc(secondaryTitle)}</div>
           <div class="pillar-eda-badge">
             <span class="pillar-eda-label">${esc(copy.edaBadgeLabel)}</span>

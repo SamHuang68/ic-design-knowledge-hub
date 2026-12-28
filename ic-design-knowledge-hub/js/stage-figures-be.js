@@ -77,7 +77,8 @@
     const tEcoAction = isEn
       ? 'Timing ECO: Swap RVT -&gt; LVT Cells &amp; Upsize Buffer (X2 -&gt; X8)  [dT_comb = -80 ps]'
       : '時序 ECO：RVT 換 LVT 元件並放大緩衝器 (X2 -&gt; X8)  [dT_comb = -80 ps]';
-    const tMargin = isEn ? 'T_su + T_unc' : '建立+不確定度';
+    const tMargin1 = isEn ? 'T_su +' : '建立+';
+    const tMargin2 = isEn ? 'T_unc' : '不確定度';
     const tReq = isEn ? 'Req 920 ps' : '需求 920 ps';
     const tClk = 'T_clk 1000 ps';
     const tLabel = isEn
@@ -95,11 +96,12 @@
       '<text x="836" y="27" text-anchor="end" font-family="' + FONT_MONO + '" font-size="10.5" font-weight="600" fill="var(--accent-primary, #0F4C81)">' + tHeaderR + '</text>' +
 
       // Vertical Setup Margin band (920 ps .. 1000 ps -> x=686..732)
-      '<rect x="686" y="42" width="46" height="206" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="none"/>' +
-      '<line x1="686" y1="42" x2="686" y2="250" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-      '<line x1="732" y1="42" x2="732" y2="250" stroke="var(--text-muted, #526071)" stroke-width="1.2" stroke-dasharray="3 3"/>' +
-      '<text x="709" y="51" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9" font-weight="600" fill="var(--text-muted, #526071)">' + tMargin + '</text>' +
-      '<text x="709" y="62" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--text-muted, #526071)">80 ps</text>' +
+      '<rect x="686" y="40" width="46" height="208" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="none"/>' +
+      '<line x1="686" y1="40" x2="686" y2="250" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      '<line x1="732" y1="40" x2="732" y2="250" stroke="var(--text-muted, #526071)" stroke-width="1.2" stroke-dasharray="3 3"/>' +
+      '<text x="709" y="50" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9" font-weight="600" fill="var(--text-muted, #526071)">' + tMargin1 + '</text>' +
+      '<text x="709" y="60.5" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="9" font-weight="600" fill="var(--text-muted, #526071)">' + tMargin2 + '</text>' +
+      '<text x="709" y="71" text-anchor="middle" font-family="' + FONT_MONO + '" font-size="9" fill="var(--text-muted, #526071)">80 ps</text>' +
 
       // BEFORE ECO panel
       '<rect x="14" y="58" width="124" height="66" rx="6" fill="var(--accent-hold-soft, #FBEAEA)" stroke="var(--accent-hold, #992323)" stroke-width="1.2"/>' +

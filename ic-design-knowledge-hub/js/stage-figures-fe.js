@@ -876,16 +876,16 @@
       gridLines +=
         '<line x1="' +
         gx +
-        '" y1="44" x2="' +
+        '" y1="56" x2="' +
         gx +
-        '" y2="202" stroke="' +
+        '" y2="200" stroke="' +
         PALETTE.border +
         '" stroke-width="1" stroke-dasharray="3,3"/>';
       if (i < 7) {
         gridLines +=
           '<text x="' +
           (gx + 34) +
-          '" y="38" text-anchor="middle" font-family="' +
+          '" y="50" text-anchor="middle" font-family="' +
           FONT_MONO +
           '" font-size="9.5" fill="' +
           PALETTE.muted +
@@ -896,19 +896,19 @@
     }
 
     // Build CLK square wave across C0..C6 (7 cycles, 68px per cycle)
-    let clkPath = 'M96,72';
+    let clkPath = 'M96,80';
     for (let c = 0; c < 7; c += 1) {
       const x0 = 96 + c * 68;
       clkPath +=
         ' L' +
         x0 +
-        ',52 L' +
+        ',62 L' +
         (x0 + 34) +
-        ',52 L' +
+        ',62 L' +
         (x0 + 34) +
-        ',72 L' +
+        ',80 L' +
         (x0 + 68) +
-        ',72';
+        ',80';
     }
 
     const body =
@@ -929,18 +929,18 @@
       gridLines +
       // REQ rises just after the C1 edge, so SVA first samples it high at the C2 edge (x=232);
       // ##[1:4] then expires at the C6 edge (x=504), where GNT is still sampled low
-      '<rect x="232" y="44" width="272" height="158" fill="' +
+      '<rect x="232" y="56" width="272" height="144" fill="' +
       PALETTE.redSoft +
       '" fill-opacity="0.65" stroke="' +
       PALETTE.red +
       '" stroke-width="1.3" stroke-dasharray="5,3"/>' +
       // Signal labels
-      '<text x="86" y="66" text-anchor="end" font-family="' +
+      '<text x="86" y="75" text-anchor="end" font-family="' +
       FONT_MONO +
       '" font-size="10.5" font-weight="700" fill="' +
       PALETTE.text +
       '">CLK</text>' +
-      '<text x="86" y="106" text-anchor="end" font-family="' +
+      '<text x="86" y="110" text-anchor="end" font-family="' +
       FONT_MONO +
       '" font-size="10.5" font-weight="700" fill="' +
       PALETTE.blue +
@@ -950,7 +950,7 @@
       '" font-size="10.5" font-weight="700" fill="' +
       PALETTE.green +
       '">GNT</text>' +
-      '<text x="86" y="186" text-anchor="end" font-family="' +
+      '<text x="86" y="184" text-anchor="end" font-family="' +
       FONT_MONO +
       '" font-size="10.5" font-weight="700" fill="' +
       PALETTE.copper +
@@ -962,10 +962,10 @@
       PALETTE.text +
       '" stroke-width="1.6"/>' +
       // REQ waveform: Low C0, High C1..C6
-      '<polyline points="96,112 164,112 164,90 572,90" fill="none" stroke="' +
+      '<polyline points="96,116 164,116 164,96 572,96" fill="none" stroke="' +
       PALETTE.blue +
       '" stroke-width="2"/>' +
-      '<text x="368" y="105" text-anchor="middle" font-family="' +
+      '<text x="368" y="110" text-anchor="middle" font-family="' +
       FONT_MONO +
       '" font-size="9.5" font-weight="700" fill="' +
       PALETTE.red +
@@ -973,7 +973,7 @@
       t(isEn, 'REQ held HIGH > 4 cycles (No GNT)', 'REQ 持續拉高超過 4 週期 (無 GNT)') +
       '</text>' +
       // GNT waveform: Low C0..C5, late pulse at C6
-      '<polyline points="96,152 504,152 504,130 572,130" fill="none" stroke="' +
+      '<polyline points="96,152 504,152 504,132 572,132" fill="none" stroke="' +
       PALETTE.green +
       '" stroke-width="2"/>' +
       '<text x="538" y="146" text-anchor="middle" font-family="' +
@@ -984,31 +984,31 @@
       t(isEn, 'Late', '過晚') +
       '</text>' +
       // DATA bus waveform: Idle C0..C5, 0xA4 at C6
-      '<polygon points="96,182 104,172 496,172 504,182 496,192 104,192" fill="' +
+      '<polygon points="96,180 104,170 496,170 504,180 496,190 104,190" fill="' +
       PALETTE.subtle +
       '" stroke="' +
       PALETTE.border +
       '" stroke-width="1.4"/>' +
-      '<text x="300" y="186" text-anchor="middle" font-family="' +
+      '<text x="300" y="184" text-anchor="middle" font-family="' +
       FONT_MONO +
       '" font-size="9.5" fill="' +
       PALETTE.muted +
       '">IDLE (0x00)</text>' +
-      '<polygon points="504,182 512,172 572,172 572,192 512,192" fill="' +
+      '<polygon points="504,180 512,170 572,170 572,190 512,190" fill="' +
       PALETTE.copperSoft +
       '" stroke="' +
       PALETTE.copper +
       '" stroke-width="1.4"/>' +
-      '<text x="540" y="186" text-anchor="middle" font-family="' +
+      '<text x="540" y="184" text-anchor="middle" font-family="' +
       FONT_MONO +
       '" font-size="9.5" font-weight="700" fill="' +
       PALETTE.copper +
       '">0xA4</text>' +
       // Red SVA Assertion Failure banner
-      '<circle cx="504" cy="90" r="5" fill="' +
+      '<circle cx="504" cy="96" r="5" fill="' +
       PALETTE.red +
       '"/>' +
-      '<line x1="504" y1="202" x2="504" y2="216" stroke="' +
+      '<line x1="504" y1="200" x2="504" y2="216" stroke="' +
       PALETTE.red +
       '" stroke-width="1.8" marker-end="url(#fe-st03-red)"/>' +
       '<rect x="28" y="218" width="558" height="36" rx="6" fill="' +

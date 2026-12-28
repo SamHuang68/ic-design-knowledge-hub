@@ -512,11 +512,11 @@
     ch18: {
       format: 'SPICE Netlist (.sp)',
       title: {
-        zh: 'CMOS 運算放大器 (Kuijk) 帶隙參考電壓源溫漂掃描網表 (.sp)',
+        zh: 'CMOS 運算放大器 (Kuijk) 能隙參考電壓源溫漂掃描網表 (.sp)',
         en: 'CMOS Op-Amp (Kuijk) Bandgap Reference Temperature Sweep SPICE Deck (.sp)',
       },
       caption: {
-        zh: '以運算放大器強制 Vx = Vy，結合 CTAT (V_EB) 與 PTAT (Delta-V_EB) 分支建構 Kuijk 帶隙參考源，執行 -40C 至 125C 溫度掃描量測 ppm/C 溫漂。',
+        zh: '以運算放大器強制 Vx = Vy，結合 CTAT (V_EB) 與 PTAT (Delta-V_EB) 分支建構 Kuijk 能隙參考源，執行 -40C 至 125C 溫度掃描量測 ppm/C 溫漂。',
         en: 'Uses an op-amp to force Vx = Vy and sums CTAT (V_EB) and PTAT (Delta-V_EB) branches in a Kuijk CMOS bandgap reference, sweeping -40C to 125C to measure ppm/C drift.',
       },
       code: [

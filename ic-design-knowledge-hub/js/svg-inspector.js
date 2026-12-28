@@ -397,6 +397,54 @@
   }
 
   /**
+   * Prefixes all element IDs inside a cloned SVG and rewrites internal url(#...),
+   * href="#...", and xlink:href="#..." references so the lightbox copy never
+   * creates duplicate DOM IDs alongside the source diagram on the page.
+   * @param {!SVGElement} svgCopy Cloned SVG element.
+   * @param {string} prefix Prefix to prepend to each ID (e.g. 'insp-').
+   */
+  function scopeCloneIds(svgCopy, prefix) {
+    const nodes = [svgCopy].concat(Array.from(svgCopy.querySelectorAll('*')));
+    const renamed = new Set();
+
+    nodes.forEach((el) => {
+      const id = el.getAttribute('id');
+      if (!id) return;
+      if (!id.startsWith(prefix)) {
+        renamed.add(id);
+        el.setAttribute('id', `${prefix}${id}`);
+      }
+    });
+
+    if (renamed.size === 0) return;
+
+    const urlPattern = /url\(\s*(['"]?)#([^)'"]+)\1\s*\)/g;
+    nodes.forEach((el) => {
+      Array.from(el.attributes).forEach((attr) => {
+        const val = attr.value;
+        if (!val) return;
+        if (attr.name === 'href' || attr.name === 'xlink:href') {
+          if (val.startsWith('#')) {
+            const targetId = val.slice(1);
+            if (renamed.has(targetId)) {
+              el.setAttribute(attr.name, `#${prefix}${targetId}`);
+            }
+          }
+          return;
+        }
+        if (val.indexOf('url(') >= 0) {
+          const nextVal = val.replace(urlPattern, (match, quote, targetId) => (
+            renamed.has(targetId) ? `url(${quote}#${prefix}${targetId}${quote})` : match
+          ));
+          if (nextVal !== val) {
+            el.setAttribute(attr.name, nextVal);
+          }
+        }
+      });
+    });
+  }
+
+  /**
    * Opens the diagram inspector modal for a specific inline SVG element.
    * @param {!SVGElement} svgEl Source inline SVG element.
    */
@@ -412,6 +460,7 @@
     const clone = svgEl.cloneNode(true);
     clone.removeAttribute('style');
     stripInteractivity(clone);
+    scopeCloneIds(clone, 'insp-');
     clone.style.pointerEvents = 'none'; // No hover or hand cursor; the stage handles gestures
     clone.style.width = '100%';
     clone.style.height = 'auto';

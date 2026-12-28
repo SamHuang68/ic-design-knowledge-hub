@@ -42,7 +42,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.58.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.59.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 100% 離線自包含',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -114,7 +114,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.58.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.59.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · 100% Offline',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -201,14 +201,12 @@
   }
 
   async function loadHubData() {
-    try {
-      const res = await fetch('./data/hub-data.json');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } catch (err) {
-      if (global.IC_DESIGN_HUB_DATA) return global.IC_DESIGN_HUB_DATA;
-      throw err;
+    if (global.IC_DESIGN_HUB_DATA && Array.isArray(global.IC_DESIGN_HUB_DATA.chapters)) {
+      return global.IC_DESIGN_HUB_DATA;
     }
+    const res = await fetch('./data/hub-data.json');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
   }
 
   function getLocalizedChapter(ch, lang) {
@@ -1314,8 +1312,15 @@
         views.home,
         views.chapter,
         document.getElementById('figures-gallery-root'),
+        document.getElementById('toolchain-tabs'),
         document.getElementById('toolchain-panel'),
+        document.getElementById('calc-tabs'),
         document.getElementById('calc-panel'),
+        document.getElementById('glossary-pillar-filter'),
+        document.getElementById('glossary-status-bar'),
+        document.getElementById('glossary-tbody'),
+        document.getElementById('quiz-container'),
+        document.getElementById('quiz-score'),
       ].forEach((el) => {
         if (el && el.closest('.app-view[hidden]')) el.innerHTML = '';
       });

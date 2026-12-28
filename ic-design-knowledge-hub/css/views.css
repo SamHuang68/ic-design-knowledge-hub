@@ -214,7 +214,8 @@
 
 .flow-node:focus-visible,
 .flow-tc-jump:focus-visible {
-  outline: none;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 /* Thicker strokes alone are too faint to locate keyboard focus in the toolchain diagrams */
@@ -2312,6 +2313,9 @@ summary:focus-visible {
   .stage-gallery-list.is-compact-grid {
     grid-template-columns: 1fr;
   }
+  #stage-gallery-layout-btn {
+    display: none;
+  }
 }
 
 /* v2.18.0 Phone glossary: stack each term so definitions need no sideways scrolling */
@@ -2432,6 +2436,8 @@ summary:focus-visible {
   .btn-primary,
   .btn-outline,
   .calc-presets,
+  .calc-related-chapters,
+  .tc-chapters,
   .gloss-copy-btn,
   .app-footer,
   .reading-progress-track {
@@ -2466,6 +2472,7 @@ summary:focus-visible {
   /* Browsers drop backgrounds on paper by default, which would leave these bars blank and
      remove the fill that marks the current pillar and the highlighted vendor tools */
   .flow-ribbon-step.is-current,
+  .tc-vendor-cell.is-vendor-focus,
   .tc-tools-pills .badge.is-vendor-focus,
   .ppa-track,
   .ppa-fill,

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.58.0.
+ * for IC Design Knowledge Hub v2.59.0.
  */
 
 import fs from 'node:fs';
@@ -13,13 +13,52 @@ const __dirname = path.dirname(__filename);
 const HUB_ROOT = path.resolve(__dirname, '..');
 
 function main() {
-  const sandbox = { console };
+  const sandbox = {
+    console,
+    addEventListener: () => {},
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+    document: {
+      getElementById: () => null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      createElement: () => ({ setAttribute: () => {}, appendChild: () => {}, textContent: '' }),
+      head: { appendChild: () => {} },
+    },
+  };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/calculators.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
+
+  /**
+   * Audits an SVG markup string for duplicate id attributes and dangling url(#...) refs.
+   * @param {string} label Diagnostic label.
+   * @param {string} svgHtml Raw HTML/SVG string.
+   * @return {{ids: !Array<string>, dupIds: !Array<string>, danglingRefs: !Array<string>}}
+   */
+  function auditSvgIds(label, svgHtml) {
+    const ids = [];
+    const dupIds = [];
+    const idSet = new Set();
+    for (const m of String(svgHtml || '').matchAll(/\bid="([^"]+)"/g)) {
+      const id = m[1];
+      ids.push(id);
+      if (idSet.has(id)) dupIds.push(`${label}:${id}`);
+      idSet.add(id);
+    }
+    const danglingRefs = [];
+    for (const m of String(svgHtml || '').matchAll(/url\(\s*#([^)\s'"]+)\s*\)/g)) {
+      if (!idSet.has(m[1])) danglingRefs.push(`${label}:url(#${m[1]})`);
+    }
+    return { ids, dupIds, danglingRefs };
+  }
+
+  const svgDupIds = [];
+  const svgDanglingUrls = [];
+  const svgCrossStageDupIds = [];
 
   // 1. Verify all 24 chapters have bespoke SVGs in ZH & EN (zero Han in EN)
   let okZh = 0;
@@ -30,10 +69,18 @@ function main() {
     const id = 'ch' + String(i).padStart(2, '0');
     const sZh = sandbox.IcDiagrams.renderChapterDiagram(id, { type: 'schematic', title: id, caption: 'cap' }, 'zh');
     const sEn = sandbox.IcDiagrams.renderChapterDiagram(id, { type: 'schematic', title: id, caption: 'cap' }, 'en');
-    if (sZh.includes('<svg')) okZh += 1;
+    if (sZh.includes('<svg')) {
+      okZh += 1;
+      const aZh = auditSvgIds(`${id}:zh`, sZh);
+      svgDupIds.push(...aZh.dupIds);
+      svgDanglingUrls.push(...aZh.danglingRefs);
+    }
     if (sEn.includes('<svg')) {
       okEn += 1;
       uniqueEnSvgs.add(sEn.replace(/<div class="diagram-head-bar">[\s\S]*?<\/div>/, ''));
+      const aEn = auditSvgIds(`${id}:en`, sEn);
+      svgDupIds.push(...aEn.dupIds);
+      svgDanglingUrls.push(...aEn.danglingRefs);
     }
     if (/\p{Script=Han}/u.test(sEn)) enHan += 1;
   }
@@ -72,6 +119,22 @@ function main() {
   const stageFigEnHan = stageFigEnList.filter((s) => /\p{Script=Han}/u.test(JSON.stringify(s))).length;
   const stageFigDoubleEscaped = feZh.concat(beZh, stageFigEnList)
     .filter((s) => /&amp;(?:amp|lt|gt|quot);/.test(s.svg || '')).length;
+
+  // 2b-1. Audit Stage Figures SVG <defs>/id uniqueness (intra-SVG & cross-stage) + url(#...)
+  for (const [langKey, list] of [['zh', feZh.concat(beZh)], ['en', stageFigEnList]]) {
+    const seenAcrossStages = new Set();
+    for (const st of list) {
+      const a = auditSvgIds(`${st.id}:${langKey}`, st.svg || '');
+      svgDupIds.push(...a.dupIds);
+      svgDanglingUrls.push(...a.danglingRefs);
+      for (const id of a.ids) {
+        if (seenAcrossStages.has(id)) {
+          svgCrossStageDupIds.push(`${langKey}:${st.id}:${id}`);
+        }
+        seenAcrossStages.add(id);
+      }
+    }
+  }
 
   // 2b-2. Rendered stage cards must show non-empty input / action / output text and an EDA badge
   const countCompleteStageCards = (lang) => {
@@ -213,6 +276,70 @@ function main() {
   const printResetsSvgAndTable = /svg\s*\{[\s\S]*?min-width:\s*0/.test(printBlock)
     && /\.data-table\s*\{[\s\S]*?min-width:\s*0/.test(printBlock);
 
+  // 3f. Audit Toolchain SVG banners (<defs>/id uniqueness & no dangling url(#...))
+  let toolchainSvgChecked = 0;
+  if (sandbox.IcToolchain && typeof sandbox.IcToolchain.mountToolchain === 'function') {
+    for (const langKey of ['zh', 'en']) {
+      for (const tabId of ['frontend', 'backend', 'advanced']) {
+        const tabsStub = { innerHTML: '', querySelectorAll: () => [], onclick: null, onkeydown: null };
+        const panelStub = { innerHTML: '', setAttribute: () => {}, querySelector: () => null, querySelectorAll: () => [] };
+        sandbox.IcToolchain.selectTab(tabId, true);
+        sandbox.IcToolchain.mountToolchain(tabsStub, panelStub, hubData.toolchain, langKey, () => {});
+        const svgMatch = panelStub.innerHTML.match(/<svg[\s\S]*?<\/svg>/);
+        if (svgMatch) {
+          toolchainSvgChecked += 1;
+          const a = auditSvgIds(`tc-${tabId}:${langKey}`, svgMatch[0]);
+          svgDupIds.push(...a.dupIds);
+          svgDanglingUrls.push(...a.danglingRefs);
+        }
+      }
+    }
+  }
+
+  // 3g. Verify calculators.js core logic (STA / Power / RC) & v2.59.0 regression guards in VM
+  let calcVmOk = false;
+  let calcRovingTabindexOk = false;
+  let calcPowerAxisDynamicOk = false;
+  let calcRcUnitScaleOk = false;
+  if (sandbox.IcCalculators && typeof sandbox.IcCalculators.mountCalculators === 'function') {
+    const runCalc = (calcId, langKey) => {
+      const chartBox = { innerHTML: '' };
+      const resultsBox = { innerHTML: '', isConnected: false };
+      const tabsStub = { innerHTML: '', querySelectorAll: () => [], onclick: null, onkeydown: null };
+      const panelStub = {
+        innerHTML: '',
+        setAttribute: () => {},
+        querySelector: (sel) => (sel === '#calc-chart-box' ? chartBox : (sel === '#calc-results-box' ? resultsBox : null)),
+        querySelectorAll: () => [],
+      };
+      sandbox.IcCalculators.selectTab(calcId);
+      sandbox.IcCalculators.mountCalculators(tabsStub, panelStub, langKey);
+      return { tabsHtml: tabsStub.innerHTML, chartHtml: chartBox.innerHTML, resultsHtml: resultsBox.innerHTML };
+    };
+    const staRes = runCalc('sta', 'en');
+    const pwrRes = runCalc('power', 'en');
+    const rcRes = runCalc('rc', 'en');
+    const allClean = [staRes, pwrRes, rcRes].every((r) =>
+      r.chartHtml.includes('<svg')
+      && r.resultsHtml.includes('calc-result-row')
+      && !/\b(?:NaN|Infinity)\b/.test(r.chartHtml + r.resultsHtml)
+    );
+    const staValuesOk = staRes.resultsHtml.includes('0.770 ns')
+      && staRes.resultsHtml.includes('0.130 ns')
+      && staRes.resultsHtml.includes('calc-status-pass');
+    const pwrValuesOk = pwrRes.resultsHtml.includes('3.840 W')
+      && pwrRes.resultsHtml.includes('0.144 W')
+      && pwrRes.resultsHtml.includes('3.984 W');
+    const rcValuesOk = rcRes.resultsHtml.includes('1600')
+      && rcRes.resultsHtml.includes('400 fF')
+      && rcRes.resultsHtml.includes('243.2 ps');
+    calcVmOk = allClean && staValuesOk && pwrValuesOk && rcValuesOk;
+    calcRovingTabindexOk = /id="calc-tab-sta"[^>]*tabindex="0"|tabindex="0"[^>]*id="calc-tab-sta"/.test(staRes.tabsHtml)
+      && /tabindex="-1"/.test(staRes.tabsHtml);
+    calcPowerAxisDynamicOk = !/>0W<\/text>/.test(calcSrc) && /axisUnit\.label/.test(calcSrc);
+    calcRcUnitScaleOk = /yMax\s*>=\s*1000/.test(calcSrc) || /\bns\b/.test(calcSrc.slice(calcSrc.indexOf("id: 'rc'"), calcSrc.indexOf("id: 'adc'")));
+  }
+
   const summary = {
     okZh,
     okEn,
@@ -255,6 +382,14 @@ function main() {
     versionStringsOk,
     stagePaletteUsesTokens,
     printResetsSvgAndTable,
+    toolchainSvgChecked,
+    svgDupIdCount: svgDupIds.length,
+    svgDanglingUrlCount: svgDanglingUrls.length,
+    svgCrossStageDupIdCount: svgCrossStageDupIds.length,
+    calcVmOk,
+    calcRovingTabindexOk,
+    calcPowerAxisDynamicOk,
+    calcRcUnitScaleOk,
   };
   console.log(JSON.stringify(summary, null, 2));
 
@@ -294,8 +429,19 @@ function main() {
     !versionParityOk ||
     !versionStringsOk ||
     !stagePaletteUsesTokens ||
-    !printResetsSvgAndTable
+    !printResetsSvgAndTable ||
+    toolchainSvgChecked < 4 ||
+    svgDupIds.length > 0 ||
+    svgDanglingUrls.length > 0 ||
+    svgCrossStageDupIds.length > 0 ||
+    !calcVmOk ||
+    !calcRovingTabindexOk ||
+    !calcPowerAxisDynamicOk ||
+    !calcRcUnitScaleOk
   ) {
+    if (svgDupIds.length) console.error('Duplicate SVG IDs:', svgDupIds);
+    if (svgDanglingUrls.length) console.error('Dangling SVG url(#...):', svgDanglingUrls);
+    if (svgCrossStageDupIds.length) console.error('Cross-stage duplicate SVG IDs:', svgCrossStageDupIds);
     process.exit(2);
   }
 }

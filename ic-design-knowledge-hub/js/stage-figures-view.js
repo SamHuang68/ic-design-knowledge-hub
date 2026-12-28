@@ -634,7 +634,7 @@
             ${filterButtonsHtml}
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-outline" id="stage-gallery-layout-btn">${escapeHtml(layoutLabel)}</button>
+            <button type="button" class="btn-outline" id="stage-gallery-layout-btn" aria-pressed="${compactMode ? 'true' : 'false'}">${escapeHtml(layoutLabel)}</button>
             <span class="badge badge-core tabular-nums">
               ${escapeHtml(copy.showingPrefix)} ${visible.length} ${escapeHtml(copy.showingSuffix)}
             </span>

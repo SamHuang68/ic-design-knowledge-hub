@@ -37,12 +37,14 @@
   }
 
   /**
-   * Removes floating-point residue so an exact zero slack is not reported as a violation.
+   * Normalizes a nanosecond slack to the 3-decimal display precision and clears -0,
+   * so displayed values never show "-0.000" and always agree with Pass/Fail status.
    * @param {number} ns Time in nanoseconds.
-   * @return {number} Time rounded to 1e-6 ns.
+   * @return {number} Time rounded to 1e-3 ns (never -0).
    */
   function snapNs(ns) {
-    return Math.round(ns * 1e6) / 1e6;
+    const rounded = Number(safeNum(ns, 0).toFixed(3));
+    return rounded === 0 ? 0 : rounded;
   }
 
   /**
@@ -115,13 +117,19 @@
         const setupSlack = snapNs(reqSetup - arrival);
         const holdSlack = snapNs(arrival - (v.tSkew + v.tHold + v.tUncert));
         const minPeriod = v.tCq + v.tComb + v.tSetup + v.tUncert - v.tSkew;
-        const fMax = minPeriod > 0 ? 1000 / minPeriod : 0;
+        const fMaxRow = minPeriod > 0
+          ? { label: isEn ? 'Theoretical Max Frequency F_max' : '理論最高頻率 F_max', value: `${(1000 / minPeriod).toFixed(1)} MHz` }
+          : {
+            label: isEn ? 'Theoretical Max Frequency F_max' : '理論最高頻率 F_max',
+            value: '—',
+            verdict: isEn ? 'Hold-limited' : '受 Hold 限制',
+          };
         return [
           { label: isEn ? 'Data Arrival Time' : '資料到達時間 (Arrival)', value: `${arrival.toFixed(3)} ns` },
           { label: isEn ? 'Setup Required Time' : 'Setup 需求時間 (Required)', value: `${reqSetup.toFixed(3)} ns` },
           { label: 'Setup Slack', value: `${setupSlack.toFixed(3)} ns`, status: setupSlack >= 0 ? 'pass' : 'fail' },
           { label: isEn ? 'Hold Slack (same-path est.)' : 'Hold Slack（同路徑估算）', value: `${holdSlack.toFixed(3)} ns`, status: holdSlack >= 0 ? 'pass' : 'fail' },
-          { label: isEn ? 'Theoretical Max Frequency F_max' : '理論最高頻率 F_max', value: `${fMax.toFixed(1)} MHz` },
+          fMaxRow,
         ];
       },
       renderChart: (v, isEn) => {
@@ -195,6 +203,23 @@
           `;
         }
 
+        const reqNeg = reqSetup < 0;
+        const reqNegW = Math.min(plotW, 184);
+        const reqNegLabel = isEn
+          ? `Req < 0 (${reqSetup.toFixed(2)} ns)`
+          : `需求 < 0 (${reqSetup.toFixed(2)} ns)`;
+        const reqBarMarkup = reqNeg
+          ? `
+          <rect x="${f1(x0)}" y="34" width="${f1(reqNegW)}" height="24" rx="3" fill="var(--accent-hold-soft, #FBEAEA)" stroke="var(--accent-hold, #992323)" stroke-width="1.2" stroke-dasharray="3 2"></rect>
+          <text x="${f1(x0 + reqNegW / 2)}" y="50" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${reqNegLabel}</text>
+          `
+          : `
+          <rect x="${f1(x0)}" y="34" width="${f1(Math.max(0, reqX - x0))}" height="24" rx="3" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="1"></rect>
+          ${(reqX - x0) >= 62 ? `<text x="${f1(x0 + (reqX - x0) / 2)}" y="50" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">${reqSetup.toFixed(2)} ns</text>` : ''}
+          ${setupW > 0.5 ? `<rect x="${f1(reqX)}" y="34" width="${f1(setupW)}" height="24" fill="var(--accent-secondary, #9A4A1C)"></rect>` : ''}
+          ${uncertW > 0.5 ? `<rect x="${f1(uncertX)}" y="34" width="${f1(uncertW)}" height="24" rx="2" fill="var(--text-muted, #64748B)"></rect>` : ''}
+          `;
+
         const inner = `
           <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
           <text x="12" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
@@ -206,10 +231,7 @@
           <line x1="${f1(x0 + plotW)}" y1="30" x2="${f1(x0 + plotW)}" y2="108" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
 
           <text x="72" y="50" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${reqLabel}</text>
-          <rect x="${f1(x0)}" y="34" width="${f1(Math.max(0, reqX - x0))}" height="24" rx="3" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="1"></rect>
-          ${(reqX - x0) >= 62 ? `<text x="${f1(x0 + (reqX - x0) / 2)}" y="50" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">${reqSetup.toFixed(2)} ns</text>` : ''}
-          ${setupW > 0.5 ? `<rect x="${f1(reqX)}" y="34" width="${f1(setupW)}" height="24" fill="var(--accent-secondary, #9A4A1C)"></rect>` : ''}
-          ${uncertW > 0.5 ? `<rect x="${f1(uncertX)}" y="34" width="${f1(uncertW)}" height="24" rx="2" fill="var(--text-muted, #64748B)"></rect>` : ''}
+          ${reqBarMarkup}
 
           <text x="72" y="90" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${arrLabel}</text>
           ${cqW > 0.5 ? `<rect x="${f1(x0)}" y="74" width="${f1(cqW)}" height="24" rx="2" fill="color-mix(in srgb, var(--accent-primary, #0F4C81) 62%, var(--bg-surface, #FFFFFF))"></rect>` : ''}
@@ -342,13 +364,23 @@
         const lowY = toY(low.pT);
         const vTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => vMin + (vMax - vMin) * f);
 
-        // Pick the unit and decimals from the axis top, so the midpoint tick is not rounded away
-        const axisUnit = maxCurveP >= 1
-          ? { scale: 1, label: 'W' }
-          : (maxCurveP >= 1e-3 ? { scale: 1e3, label: 'mW' } : { scale: 1e6, label: 'µW' });
+        // Pick the unit and decimals from the axis top, so ticks stay inside the viewBox
+        const axisUnit = maxCurveP >= 1e9
+          ? { scale: 1e-9, label: 'GW' }
+          : (maxCurveP >= 1e6
+            ? { scale: 1e-6, label: 'MW' }
+            : (maxCurveP >= 1e3
+              ? { scale: 1e-3, label: 'kW' }
+              : (maxCurveP >= 1
+                ? { scale: 1, label: 'W' }
+                : (maxCurveP >= 1e-3 ? { scale: 1e3, label: 'mW' } : { scale: 1e6, label: 'µW' }))));
         const axisTop = maxCurveP * axisUnit.scale;
-        const axisDigits = axisTop < 10 ? 2 : (axisTop < 100 || axisUnit.scale === 1 ? 1 : 0);
-        const fmtAxisW = (p) => `${(p * axisUnit.scale).toFixed(axisDigits)}${axisUnit.label}`;
+        const axisDigits = axisTop < 10 ? 2 : (axisTop < 100 ? 1 : 0);
+        const fmtAxisW = (p) => {
+          const scaled = p * axisUnit.scale;
+          if (axisTop >= 1e4 && scaled > 0) return `${scaled.toExponential(0)}${axisUnit.label}`;
+          return `${scaled.toFixed(axisDigits)}${axisUnit.label}`;
+        };
 
         const title = isEn ? 'Power Breakdown & V_DD² Curve (Fixed f)' : '動態/靜態功耗佔比與 V_DD² 降壓曲線（f 固定）';
         const rangeLabel = `${vMin.toFixed(1)}V–${vMax.toFixed(1)}V`;
@@ -385,7 +417,7 @@
 
           <text x="48" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisW(maxCurveP)}</text>
           <text x="48" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisW(maxCurveP / 2)}</text>
-          <text x="48" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0W</text>
+          <text x="48" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0${axisUnit.label}</text>
 
           <path d="${areaPath}" fill="var(--accent-primary-soft, #E8F1F8)" fill-opacity="0.7"></path>
           <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.2" stroke-linejoin="round"></polyline>
@@ -466,6 +498,18 @@
         const xMax = len > 0 ? ([0.5, 1, 2, 4].find((s) => s >= xNeed) || xNeed) : 4;
         const fmtMm = (l) => l.toFixed(Math.abs(l * 10 - Math.round(l * 10)) < 1e-6 ? 1 : 2);
         const yMax = Math.max(10, delayUnbuf(xMax)) * 1.1;
+        const yUnit = yMax >= 1e9
+          ? { scale: 1e-9, label: 'ms' }
+          : (yMax >= 1e6
+            ? { scale: 1e-6, label: 'µs' }
+            : (yMax >= 1e3 ? { scale: 1e-3, label: 'ns' } : { scale: 1, label: 'ps' }));
+        const yAxisTop = yMax * yUnit.scale;
+        const yDigits = yUnit.scale === 1 ? 0 : (yAxisTop < 10 ? 2 : (yAxisTop < 100 ? 1 : 0));
+        const fmtAxisT = (ps) => {
+          const scaled = ps * yUnit.scale;
+          if (yAxisTop >= 1e4 && scaled > 0) return `${scaled.toExponential(0)}${yUnit.label}`;
+          return `${scaled.toFixed(yDigits)}${yUnit.label}`;
+        };
 
         const px0 = 56;
         const px1 = 442;
@@ -513,9 +557,9 @@
           <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
           <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
 
-          <text x="50" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${yMax.toFixed(0)}ps</text>
-          <text x="50" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(yMax / 2).toFixed(0)}ps</text>
-          <text x="50" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0ps</text>
+          <text x="50" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisT(yMax)}</text>
+          <text x="50" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisT(yMax / 2)}</text>
+          <text x="50" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0${yUnit.label}</text>
 
           <path d="${repArea}" fill="var(--accent-pass-soft, #E6F4EC)" fill-opacity="0.55"></path>
           <polyline points="${unbufPts.join(' ')}" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
@@ -863,7 +907,9 @@
     function renderActive() {
       const calc = CALCULATORS.find((c) => c.id === activeId) || CALCULATORS[0];
       tabsEl.querySelectorAll('.filter-btn').forEach((btn) => {
-        btn.setAttribute('aria-selected', btn.dataset.calcId === activeId ? 'true' : 'false');
+        const isActive = btn.dataset.calcId === calc.id;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.setAttribute('tabindex', isActive ? '0' : '-1');
       });
       panelEl.setAttribute('aria-labelledby', `calc-tab-${calc.id}`);
       cancelAnnouncement(); // It belongs to the previous calculator or language
@@ -1070,11 +1116,14 @@
       updateResults();
     }
 
-    tabsEl.innerHTML = CALCULATORS.map((c) => `
-      <button type="button" class="filter-btn" role="tab" id="calc-tab-${c.id}" aria-controls="calc-panel" data-calc-id="${c.id}" aria-selected="${c.id === activeId ? 'true' : 'false'}">
+    tabsEl.innerHTML = CALCULATORS.map((c) => {
+      const isSelected = c.id === activeId;
+      return `
+      <button type="button" class="filter-btn" role="tab" id="calc-tab-${c.id}" aria-controls="calc-panel" data-calc-id="${c.id}" aria-selected="${isSelected ? 'true' : 'false'}" tabindex="${isSelected ? '0' : '-1'}">
         ${c.name[L]}
       </button>
-    `).join('');
+    `;
+    }).join('');
 
     tabsEl.onclick = (ev) => {
       const btn = ev.target.closest('.filter-btn');
