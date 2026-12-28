@@ -29,8 +29,8 @@
       fig_title: 'IC 設計十階段範例圖解（看圖秒懂每個 Stage 在做什麼）',
       fig_lead: '以具體工程實例圖解每個階段的實際輸入、轉換動作與產出——從 RTL 程式碼變硬體電路、UVM 波形抓蟲、DFT 掃描鏈、STA 違規修復到 P&R、Calibre DRC/LVS、動態 IR Drop、Common-Centroid 佈局，以及 CoWoS 封裝與 Shmoo 測試。',
       tc_lead: '依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選下方圖中的節點即可直達對應項目。',
-      calc_title: '五大 IC 設計即時圖表計算器',
-      calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB 與晶圓良率（GDPW），圖表隨輸入同步重繪。',
+      calc_title: '六大 IC 設計即時圖表計算器',
+      calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB、晶圓良率（GDPW）與 CDC 同步器 MTBF，圖表隨輸入同步重繪。',
       glossary_title: 'IC 設計雙語術語表（72 詞條）',
       glossary_lead: '統一跨支柱中英術語口徑並標註 E1–E3 證據等級；工程自檢題庫預設收合於下方。',
       glossary_search_ph: '搜尋中英術語、縮寫或定義...',
@@ -43,7 +43,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 72 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.63.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.64.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟',
       bc_home: '全景首頁',
       toc_title: '本章目錄',
@@ -102,8 +102,8 @@
       fig_title: '10-Stage Visual Example Figures (What Each Stage Actually Does)',
       fig_lead: 'Concrete visual examples of every IC design transformation—from RTL code to gates, UVM waveform bug catching, DFT scan chains, STA violation fixing, 4-step P&R, Calibre DRC/LVS, dynamic IR Drop, Common-Centroid layout, to CoWoS & Shmoo testing.',
       tc_lead: 'Separates Front-End, Back-End, and Advanced-Node (≤7nm / GAA / 2nm BSPDN / 3D-IC) golden standards and 4-vendor options. Click any SVG node to jump to its card.',
-      calc_title: 'Five Live-Chart IC Design Calculators',
-      calc_lead: 'Compute STA Setup/Hold slack, CMOS power, RC interconnect delay, ADC ENOB, and wafer yield (GDPW) with reactive engineering plots.',
+      calc_title: 'Six Live-Chart IC Design Calculators',
+      calc_lead: 'Compute STA Setup/Hold slack, CMOS power, RC interconnect delay, ADC ENOB, wafer yield (GDPW), and CDC synchronizer MTBF with reactive engineering plots.',
       glossary_title: 'Unified Bilingual IC Design Glossary (72 Terms)',
       glossary_lead: 'Consistent English/Chinese IC terminology tagged with E1–E3 evidence tiers; optional self-check remains collapsed below.',
       glossary_search_ph: 'Search English/Chinese terms, acronyms, or definitions...',
@@ -116,7 +116,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 72 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.63.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.64.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded',
       bc_home: 'Atlas Home',
       toc_title: 'On This Page',
@@ -265,6 +265,7 @@
     let tocPinnedId = ''; // Section last jumped to; settles ties at the end of the page
     let readObserver = null;
     let readTimer = 0;
+    let pendingJumpTimer = 0;
     let hasRenderedOnce = false;
     let pendingReadingAnchor = null; // Set only while a language switch re-renders the view
 
@@ -630,6 +631,7 @@
         ch01: { tab: 'yield', zh: '開啟晶圓良率計算器', en: 'Open Wafer Yield Calculator' },
         ch02: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
         ch05: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
+        ch07: { tab: 'mtbf', zh: '開啟 CDC 同步器 MTBF 計算器', en: 'Open CDC MTBF Calculator' },
         ch08: { tab: 'power', zh: '開啟 CMOS 功耗計算器', en: 'Open CMOS Power Calculator' },
         ch13: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
         ch14: { tab: 'sta', zh: '開啟 STA Slack 計算器', en: 'Open STA Slack Calculator' },
@@ -1244,12 +1246,17 @@
       return { route: route || 'home', query: qIdx >= 0 ? body.slice(qIdx + 1) : '' };
     }
 
-    /** Tells the reader that the address led nowhere and offers the search. */
+    /** Tells the reader that the address led nowhere and offers the search and a dismiss button. */
     function showUnknownAddress(address) {
       const banner = document.getElementById('hub-error-banner');
       if (!banner) return;
       const dict = UI_I18N[lang];
-      banner.textContent = `${dict.unknown_address}${address.slice(0, 60)} `;
+      let displayAddr = String(address || '');
+      try {
+        displayAddr = decodeURIComponent(displayAddr);
+      } catch (e) {}
+      const clipped = displayAddr.length > 60 ? `${displayAddr.slice(0, 60)}…` : displayAddr;
+      banner.textContent = `${dict.unknown_address}${clipped} `;
       if (global.IcSearchPalette) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1258,6 +1265,15 @@
         btn.addEventListener('click', () => global.IcSearchPalette.open());
         banner.appendChild(btn);
       }
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-outline error-banner-close';
+      closeBtn.setAttribute('aria-label', lang === 'en' ? 'Dismiss notice' : '關閉提示');
+      closeBtn.textContent = '×';
+      closeBtn.addEventListener('click', () => {
+        banner.hidden = true;
+      });
+      banner.appendChild(closeBtn);
       banner.hidden = false;
     }
 
@@ -1336,7 +1352,8 @@
       const isChapterSec = /^ch(?:0[1-9]|1\d|2[0-4])$/.test(route)
         && Boolean(meta && (meta.sec || meta.scrollToId === 'ch-sec-snippet' || meta.scrollToId === 'ch-sec-case'));
       if (meta && meta.scrollToId && route !== 'toolchain' && route !== 'figures' && meta.scrollToId !== 'signoff-checklist-drawer' && !isChapterSec) {
-        setTimeout(() => {
+        global.clearTimeout(pendingJumpTimer);
+        pendingJumpTimer = global.setTimeout(() => {
           const el = document.getElementById(meta.scrollToId);
           if (el) el.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
         }, 70);
@@ -1408,6 +1425,9 @@
     }
 
     function renderRoute() {
+      global.clearTimeout(pendingJumpTimer);
+      pendingJumpTimer = 0;
+
       const hashBody = (global.location.hash || '#home').replace(/^#/, '');
       const parsedHash = parseHash(hashBody);
       const rawHash = parsedHash.route;
@@ -1426,8 +1446,10 @@
       // under an open dialog; close it so it does not cover the new page
       document.querySelectorAll('dialog[open]').forEach((dlg) => dlg.close());
 
-      const isKnownRoute = rawHash === 'app-main' || /^(?:home|figures|toolchain|calculators|glossary|ch(?:0[1-9]|1\d|2[0-4]))$/.test(rawHash);
-      const cleanHash = isKnownRoute ? `${rawHash}${parsedHash.query ? `?${parsedHash.query}` : ''}` : 'home';
+      const isAppMainInitial = rawHash === 'app-main';
+      const isKnownRoute = isAppMainInitial || /^(?:home|figures|toolchain|calculators|glossary|ch(?:0[1-9]|1\d|2[0-4]))$/.test(rawHash);
+      const cleanRoute = isAppMainInitial ? 'home' : rawHash;
+      const cleanHash = isKnownRoute ? `${cleanRoute}${!isAppMainInitial && parsedHash.query ? `?${parsedHash.query}` : ''}` : 'home';
       const errorBanner = document.getElementById('hub-error-banner');
       if (errorBanner) errorBanner.hidden = true;
       if (!isKnownRoute) showUnknownAddress(hashBody);
@@ -1492,7 +1514,7 @@
         if (targetParams.get('open') === 'signoff') {
           hasInPageTarget = true;
           const chParam = targetParams.get('ch');
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             const drawer = document.getElementById('signoff-checklist-drawer');
             if (drawer) {
               drawer.open = true;
@@ -1510,7 +1532,7 @@
           const pillarParam = targetParams.get('pillar');
           if (pillarParam && /^P[1-6]$/.test(pillarParam)) {
             hasInPageTarget = true;
-            setTimeout(() => {
+            pendingJumpTimer = global.setTimeout(() => {
               if (typeof global.IcHomeView.focusPillarCard === 'function') {
                 global.IcHomeView.focusPillarCard(views.home, pillarParam);
               }
@@ -1527,7 +1549,7 @@
         const stageParam = targetParams.get('stage');
         if (stageParam) {
           hasInPageTarget = true;
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             if (typeof global.IcStageFigures.focusStage === 'function') {
               global.IcStageFigures.focusStage(stageParam);
             } else {
@@ -1544,7 +1566,7 @@
         if (secParam && document.getElementById(targetId)) {
           hasInPageTarget = true;
           const takesFocus = hasRenderedOnce; // Leave focus alone on the initial page load
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             const section = document.getElementById(targetId);
             if (!section) return;
             const blocks = SECTION_BLOCKS[secParam] ? section.querySelectorAll(SECTION_BLOCKS[secParam]) : [];
@@ -1553,7 +1575,7 @@
             tocPinnedId = targetId;
             if (block) {
               block.classList.add('is-search-target');
-              setTimeout(() => block.classList.remove('is-search-target'), 2500);
+              global.setTimeout(() => block.classList.remove('is-search-target'), 2500);
             }
             if (takesFocus) {
               // Otherwise focus stays in the header and the next Tab misses the section
@@ -1577,7 +1599,7 @@
         const tcCard = targetParams.get('card');
         if (tcCard) {
           hasInPageTarget = true;
-          setTimeout(() => {
+          pendingJumpTimer = global.setTimeout(() => {
             if (typeof global.IcToolchain.focusCard === 'function') {
               global.IcToolchain.focusCard(tcCard);
             }
@@ -1596,7 +1618,10 @@
         if (calcTab && hasExtra && !pendingReadingAnchor && typeof global.IcCalculators.applyParams === 'function') {
           global.IcCalculators.applyParams(calcTab, extraParams);
         } else if (calcTab && typeof global.IcCalculators.selectTab === 'function') {
-          global.IcCalculators.selectTab(calcTab);
+          global.IcCalculators.selectTab(
+            calcTab,
+            !pendingReadingAnchor ? { resetIfBare: true, resetToDefault: true } : undefined
+          );
         }
         global.IcCalculators.mountCalculators(
           document.getElementById('calc-tabs'),

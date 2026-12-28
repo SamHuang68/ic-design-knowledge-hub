@@ -1,6 +1,6 @@
 /**
  * @fileoverview Zero-dependency L2 headless browser smoke test for
- * IC Design Knowledge Hub v2.63.0.
+ * IC Design Knowledge Hub v2.64.0.
  *
  * Uses Node.js built-in http, fetch, and WebSocket against local Edge/Chrome
  * CDP (--headless=new --remote-debugging-port=0) to verify:
@@ -13,13 +13,15 @@
  *      - Stage 03 title vs. C0 tick non-overlap (ZH & EN)
  *      - Stage 06 ZH margin label contained within its gray band
  *      - Stage figure arrow markers present and uniquely defined
- *   5. #calculators STA default render and roving tabindex on tab switch.
+ *   5. #calculators 6 tabs (incl. mtbf), STA default render, roving tabindex, and #calculators?tab=mtbf.
  *   6. #ch01 & #ch24 silicon debug case card render and [data-case-mask-toggle] self-test toggle.
  *   7. #calculators?tab=sta&from=ch14&tClk=1.25&tComb=0.80 deep-link params & .calc-param-banner.
- *   8. #home portable progress IO buttons (#progress-export-btn, #progress-import-btn)
- *      and 3 visible .track-continue-btn controls.
- *   9. Search: chapter text, question words, partial matches, ranking of debug cases, and
- *      opening the matching block instead of the top of the chapter.
+ *   8. #home portable progress IO buttons (#progress-export-btn, #progress-import-btn),
+ *      3 visible .track-continue-btn controls, .progress-io-status.is-error color, and 390px "fit" button.
+ *   9. Search: chapter text, question words, partial matches, synonyms ("下線"),
+ *      short-acronym word boundaries ("STIL" vs "still"), and SVG diagram labels ("VGA").
+ *  10. Litho-amber SVG export on #home and #ch01 (XML validity, 0 var(--, solid background rect, CJK font fallback).
+ *  11. @media print emulation (#hub-error-banner hidden, .is-search-target no outline, #ch09 code width within <pre>).
  */
 
 import fs from 'node:fs';
@@ -591,7 +593,7 @@ async function runSmokeTest() {
     })()`);
     assert(calcInitial.svgW > 100 && calcInitial.svgH > 50, `STA SVG did not render visibly: ${JSON.stringify(calcInitial)}`);
     assert(!calcInitial.hasBadNum, 'STA calculator rendered NaN/Infinity');
-    assert(calcInitial.tabs.length === 5, `Expected 5 calculator tabs, got ${calcInitial.tabs.length}`);
+    assert(calcInitial.tabs.length === 6, `Expected 6 calculator tabs, got ${calcInitial.tabs.length}`);
     for (const tab of calcInitial.tabs) {
       const expectedIdx = tab.selected === 'true' ? '0' : '-1';
       assert(tab.tabindex === expectedIdx, `Initial roving tabindex mismatch on ${tab.id}: ${JSON.stringify(tab)}`);
@@ -615,6 +617,26 @@ async function runSmokeTest() {
       const expectedIdx = tab.selected === 'true' ? '0' : '-1';
       assert(tab.tabindex === expectedIdx, `Post-click roving tabindex mismatch on ${tab.id}: ${JSON.stringify(tab)}`);
     }
+
+    // Click 6th tab (mtbf) and verify SVG & results render cleanly
+    await cdp.evaluate(`document.getElementById('calc-tab-mtbf').click(); true;`);
+    await waitForCondition(
+      cdp,
+      "document.getElementById('calc-tab-mtbf').getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#calc-panel svg[role=\"img\"]')) && document.querySelectorAll('#calc-results-box .calc-result-row').length >= 2",
+      'calculator switched to mtbf tab'
+    );
+    const mtbfTabCheck = await cdp.evaluate(`(() => {
+      const svg = document.querySelector('#calc-panel svg[role="img"]');
+      const box = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+      const resultsBox = document.getElementById('calc-results-box');
+      const text = resultsBox ? resultsBox.textContent || '' : '';
+      return {
+        ok: box.width > 100 && box.height > 50 && !/\\b(?:NaN|Infinity)\\b/.test(text) && Boolean(resultsBox && resultsBox.querySelector('.calc-status-pass')),
+        svgW: box.width,
+        svgH: box.height,
+      };
+    })()`);
+    assert(mtbfTabCheck.ok, `MTBF tab render check failed: ${JSON.stringify(mtbfTabCheck)}`);
 
     // f. #ch01 newly added silicon debug case card & mask self-test toggle
     await cdp.evaluate(`window.location.hash = '#ch01'; true;`);
@@ -715,6 +737,28 @@ async function runSmokeTest() {
     })()`);
     assert(calcDeeplinkCheck.ok, `#calculators deep-link params/banner check failed: ${JSON.stringify(calcDeeplinkCheck)}`);
 
+    // g2. #calculators?tab=mtbf direct route renders MTBF SVG & results cleanly
+    await cdp.evaluate(`window.location.hash = '#calculators?tab=mtbf'; true;`);
+    await waitForCondition(
+      cdp,
+      "!document.getElementById('view-calculators').hidden && document.getElementById('calc-tab-mtbf')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#calc-panel svg[role=\"img\"]'))",
+      '#calculators?tab=mtbf direct route renders MTBF'
+    );
+    const mtbfDirectCheck = await cdp.evaluate(`(() => {
+      const svg = document.querySelector('#calc-panel svg[role="img"]');
+      const box = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+      const resultsBox = document.getElementById('calc-results-box');
+      const text = resultsBox ? resultsBox.textContent || '' : '';
+      return {
+        ok: box.width > 100 && box.height > 50
+          && document.querySelectorAll('#calc-results-box .calc-result-row').length >= 2
+          && !/\\b(?:NaN|Infinity)\\b/.test(text),
+        svgW: box.width,
+        svgH: box.height,
+      };
+    })()`);
+    assert(mtbfDirectCheck.ok, `#calculators?tab=mtbf direct route check failed: ${JSON.stringify(mtbfDirectCheck)}`);
+
     // h. #home portable progress export/import buttons & 3 role-track continue buttons
     await cdp.evaluate(`window.location.hash = '#home'; true;`);
     await waitForCondition(
@@ -751,9 +795,11 @@ async function runSmokeTest() {
       const input = document.querySelector('#globalSearchModal .search-modal-input');
       input.value = ${JSON.stringify(query)};
       input.dispatchEvent(new Event('input', { bubbles: true }));
+      const items = Array.from(document.querySelectorAll('.search-modal-item'));
       return {
         status: document.querySelector('#globalSearchModal .search-modal-status').textContent,
-        badges: Array.from(document.querySelectorAll('.search-modal-item .search-modal-badge'), (el) => el.textContent),
+        badges: items.map((el) => el.querySelector('.search-modal-badge')?.textContent || ''),
+        topText: items.slice(0, 5).map((el) => el.textContent || '').join(' | '),
       };
     })()`);
     await cdp.evaluate(`window.IcSearchPalette.open(); true;`);
@@ -774,6 +820,16 @@ async function runSmokeTest() {
     const partial = await searchFor('CPPR zzqx');
     assert(partial.badges.includes('CH 14') && /部分相符/.test(partial.status), `Search should label partial matches: ${JSON.stringify(partial)}`);
 
+    // i2. v2.64.0 search synonyms ("下線"), short-acronym word boundaries ("STIL"), and SVG diagram labels ("VGA")
+    const synonymHit = await searchFor('下線');
+    assert(
+      synonymHit.badges.length > 0 && (synonymHit.badges.includes('CH 22') || /Tape-Out|設計定案|簽核|下線/i.test(synonymHit.topText)),
+      `Search synonym "下線" should return Tape-Out / Ch22 / signoff hits: ${JSON.stringify(synonymHit)}`
+    );
+
+    const vgaHit = await searchFor('VGA');
+    assert(vgaHit.badges.includes('CH 19'), `Search "VGA" should hit CH 19 diagram: ${JSON.stringify(vgaHit)}`);
+
     await searchFor('溫度反轉');
     await cdp.evaluate(`document.querySelector('.search-modal-item').click(); true;`);
     await waitForCondition(
@@ -789,8 +845,248 @@ async function runSmokeTest() {
     // "ddr" also sits inside "Address", which must not win over a block about DDR
     await openChapter('DDR', 'CH 03');
     await waitForCondition(cdp, "window.location.hash.startsWith('#ch03?sec=') && /\\bDDR/i.test(document.activeElement.textContent)", 'search for DDR opens a block about DDR');
+
+    // "STIL" must not jump to an equation block that only contains "still"
+    await cdp.evaluate(`window.IcSearchPalette.open(); true;`);
+    const stilFound = await searchFor('STIL');
+    const stilTargetBadge = ['CH 12', 'CH 22'].find((b) => stilFound.badges.includes(b));
+    assert(stilTargetBadge, `Search "STIL" should hit CH 12 or CH 22: ${JSON.stringify(stilFound)}`);
+    await cdp.evaluate(`Array.from(document.querySelectorAll('.search-modal-item')).find((el) => el.querySelector('.search-modal-badge')?.textContent === ${JSON.stringify(stilTargetBadge)}).click(); true;`);
+    const stilChPrefix = '#' + stilTargetBadge.toLowerCase().replace(/\s+/g, '');
+    await waitForCondition(
+      cdp,
+      `window.location.hash.startsWith(${JSON.stringify(stilChPrefix)}) && Boolean(document.querySelector('.is-search-target'))`,
+      `search for STIL jumps inside ${stilTargetBadge}`
+    );
+    const stilCheck = await cdp.evaluate(`(() => {
+      const target = document.querySelector('.is-search-target') || document.activeElement;
+      const text = target ? target.textContent || '' : '';
+      const hasStilWord = /\\bSTIL\\b/i.test(text);
+      const isEquationOnlyStill = Boolean(target && target.closest('.equation-card') && !hasStilWord && /\\bstill\\b/i.test(text));
+      return { ok: hasStilWord && !isEquationOnlyStill, hash: window.location.hash, hasStilWord, isEquationOnlyStill };
+    })()`);
+    assert(stilCheck.ok, `Search "STIL" jumped to non-STIL / still block: ${JSON.stringify(stilCheck)}`);
+
+    // "VGA" opens Ch19 diagram section
+    await openChapter('VGA', 'CH 19');
+    await waitForCondition(
+      cdp,
+      "window.location.hash.startsWith('#ch19?sec=diagram')",
+      'search for VGA jumps to #ch19?sec=diagram'
+    );
+
     await openChapter('ch 14', 'CH 14');
     await waitForCondition(cdp, "window.location.hash === '#ch14'", 'a chapter number opens the chapter top');
+
+    // j. v2.64.0 litho-amber SVG export QA on #home and #ch01
+    await cdp.evaluate(`document.querySelector('[data-theme-btn="litho-amber"]').click(); true;`);
+    await waitForCondition(cdp, "document.documentElement.dataset.theme === 'litho-amber'", 'switch to litho-amber for SVG export');
+
+    await cdp.evaluate(`(() => {
+      window.__origBlob = window.Blob;
+      window.__origAnchorClick = HTMLAnchorElement.prototype.click;
+      window.__capturedSvgs = [];
+      window.Blob = class CapturedBlob extends window.__origBlob {
+        constructor(parts, opts) {
+          super(parts, opts);
+          if (opts && typeof opts.type === 'string' && opts.type.includes('image/svg+xml')) {
+            window.__capturedSvgs.push((parts || []).map((p) => String(p)).join(''));
+          }
+        }
+      };
+      HTMLAnchorElement.prototype.click = function () {
+        if (this.hasAttribute('download')) return;
+        return window.__origAnchorClick.call(this);
+      };
+      return true;
+    })()`);
+
+    let svgExportResults = [];
+    try {
+      const exportTargets = [
+        { hash: '#home', waitExpr: "!document.getElementById('view-home').hidden && Boolean(document.querySelector('#home-flow-map-box svg[viewBox]'))", selector: '#home-flow-map-box svg[viewBox]' },
+        { hash: '#ch01', waitExpr: "!document.getElementById('view-chapter').hidden && Boolean(document.querySelector('#view-chapter .diagram-svg-wrap svg[viewBox]'))", selector: '#view-chapter .diagram-svg-wrap svg[viewBox]' },
+      ];
+      for (const target of exportTargets) {
+        await cdp.evaluate(`window.location.hash = ${JSON.stringify(target.hash)}; true;`);
+        await waitForCondition(cdp, target.waitExpr, `${target.hash} SVG ready for export`);
+        const check = await cdp.evaluate(`(() => {
+          const prevCount = window.__capturedSvgs.length;
+          const svg = document.querySelector(${JSON.stringify(target.selector)});
+          if (!svg || !window.IcSvgInspector) return { ok: false, reason: 'missing svg or inspector' };
+          window.IcSvgInspector.openForSvg(svg);
+          const modal = document.getElementById('icSvgInspectorModal');
+          const exportBtn = modal && modal.querySelector('[data-insp-act="export"]');
+          if (!exportBtn) return { ok: false, reason: 'missing export button' };
+          exportBtn.click();
+          if (modal && typeof modal.close === 'function' && modal.open) modal.close();
+          if (window.__capturedSvgs.length <= prevCount) return { ok: false, reason: 'no svg blob captured' };
+          const markup = window.__capturedSvgs[window.__capturedSvgs.length - 1];
+          const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
+          const parserErrors = doc.querySelectorAll('parsererror').length;
+          const hasUnresolvedVar = markup.includes('var(--');
+          const hasAmberPalette = /#(?:fffdf7|fbf6e8|f3ead3|8a4a08|f7e8cc|1f190d|433722|dfd2b5)/i.test(markup);
+          const hasCjkFontFallback = /Noto Sans TC|Microsoft JhengHei/i.test(markup);
+          const rootSvg = doc.documentElement;
+          const vb = (rootSvg.getAttribute('viewBox') || '').trim().split(/[\\s,]+/).map(Number);
+          const vbW = vb.length === 4 ? vb[2] : 0;
+          const vbH = vb.length === 4 ? vb[3] : 0;
+          const directRects = Array.from(rootSvg.children).filter((el) => el.localName === 'rect');
+          const hasSolidBgRect = directRects.some((r) => {
+            const fill = (r.getAttribute('fill') || '').trim().toLowerCase();
+            if (!fill || fill === 'none' || fill === 'transparent') return false;
+            const wAttr = (r.getAttribute('width') || '').trim();
+            const hAttr = (r.getAttribute('height') || '').trim();
+            const wOk = wAttr === '100%' || (vbW > 0 && parseFloat(wAttr) >= vbW * 0.99);
+            const hOk = hAttr === '100%' || (vbH > 0 && parseFloat(hAttr) >= vbH * 0.99);
+            return wOk && hOk;
+          });
+          return {
+            route: ${JSON.stringify(target.hash)},
+            ok: parserErrors === 0 && !hasUnresolvedVar && hasAmberPalette && hasSolidBgRect && hasCjkFontFallback,
+            parserErrors,
+            hasUnresolvedVar,
+            hasAmberPalette,
+            hasSolidBgRect,
+            hasCjkFontFallback,
+          };
+        })()`);
+        assert(check.ok, `Litho-amber SVG export check failed on ${target.hash}: ${JSON.stringify(check)}`);
+        svgExportResults.push(check);
+      }
+    } finally {
+      await cdp.evaluate(`(() => {
+        if (window.__origBlob) window.Blob = window.__origBlob;
+        if (window.__origAnchorClick) HTMLAnchorElement.prototype.click = window.__origAnchorClick;
+        delete window.__origBlob;
+        delete window.__origAnchorClick;
+        delete window.__capturedSvgs;
+        return true;
+      })()`);
+      await cdp.evaluate(`document.querySelector('[data-theme-btn="light"]').click(); true;`);
+      await waitForCondition(cdp, "document.documentElement.dataset.theme === 'light'", 'restore light theme after SVG export');
+    }
+
+    // k. v2.64.0 @media print emulation (#hub-error-banner, .is-search-target, #ch09 .snippet-code code)
+    await cdp.evaluate(`window.location.hash = '#ch09'; true;`);
+    await waitForCondition(
+      cdp,
+      "!document.getElementById('view-chapter').hidden && Boolean(document.querySelector('#view-chapter .snippet-code code'))",
+      '#ch09 snippet rendered for @media print check'
+    );
+    let printMediaCheck = null;
+    try {
+      await cdp.evaluate(`(() => {
+        const banner = document.getElementById('hub-error-banner');
+        if (banner) {
+          banner.textContent = 'Test error banner';
+          banner.hidden = false;
+        }
+        const target = document.querySelector('#view-chapter .principle-card') || document.querySelector('#view-chapter .snippet-code');
+        if (target) target.classList.add('is-search-target');
+        return true;
+      })()`);
+      await cdp.send('Emulation.setEmulatedMedia', { media: 'print' });
+      printMediaCheck = await cdp.evaluate(`(() => {
+        const banner = document.getElementById('hub-error-banner');
+        const bannerDisplay = banner ? window.getComputedStyle(banner).display : '';
+        const target = document.querySelector('.is-search-target');
+        const targetOutline = target ? window.getComputedStyle(target).outlineStyle : '';
+        const pre = document.querySelector('#view-chapter .snippet-code');
+        const code = pre && pre.querySelector('code');
+        const preW = pre ? pre.getBoundingClientRect().width : 0;
+        const codeW = code ? code.getBoundingClientRect().width : 0;
+        return {
+          ok: bannerDisplay === 'none' && targetOutline === 'none' && preW > 0 && codeW <= preW + 1,
+          bannerDisplay,
+          targetOutline,
+          preW,
+          codeW,
+        };
+      })()`);
+      assert(printMediaCheck.ok, `@media print check failed on #ch09: ${JSON.stringify(printMediaCheck)}`);
+    } finally {
+      await cdp.send('Emulation.setEmulatedMedia', { media: '' });
+      await cdp.evaluate(`(() => {
+        const banner = document.getElementById('hub-error-banner');
+        if (banner) {
+          banner.hidden = true;
+          banner.textContent = '';
+        }
+        document.querySelectorAll('.is-search-target').forEach((el) => el.classList.remove('is-search-target'));
+        return true;
+      })()`);
+    }
+
+    // l. v2.64.0 .progress-io-status.is-error color & 390px "fit" ("看全圖") inspector button
+    await cdp.evaluate(`window.location.hash = '#home'; true;`);
+    await waitForCondition(
+      cdp,
+      "!document.getElementById('view-home').hidden && Boolean(document.getElementById('progress-io-status')) && Boolean(document.querySelector('#home-flow-map-box svg[viewBox]'))",
+      '#home ready for error color and 390px fit check'
+    );
+    const errorColorCheck = await cdp.evaluate(`(() => {
+      const statusEl = document.getElementById('progress-io-status');
+      if (!statusEl) return { ok: false, reason: 'missing #progress-io-status' };
+      const prevHidden = statusEl.hidden;
+      const prevHadErr = statusEl.classList.contains('is-error');
+      statusEl.hidden = false;
+      statusEl.classList.add('is-error');
+      const errColor = window.getComputedStyle(statusEl).color;
+
+      const probeHold = document.createElement('span');
+      probeHold.style.color = 'var(--accent-hold)';
+      const probeMuted = document.createElement('span');
+      probeMuted.style.color = 'var(--text-muted)';
+      document.body.appendChild(probeHold);
+      document.body.appendChild(probeMuted);
+      const holdColor = window.getComputedStyle(probeHold).color;
+      const mutedColor = window.getComputedStyle(probeMuted).color;
+      probeHold.remove();
+      probeMuted.remove();
+
+      statusEl.hidden = prevHidden;
+      if (!prevHadErr) statusEl.classList.remove('is-error');
+      return {
+        ok: Boolean(errColor) && errColor === holdColor && errColor !== mutedColor,
+        errColor,
+        holdColor,
+        mutedColor,
+      };
+    })()`);
+    assert(errorColorCheck.ok, `.progress-io-status.is-error color check failed: ${JSON.stringify(errorColorCheck)}`);
+
+    let mobileFitCheck = null;
+    try {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width: 390,
+        height: 844,
+        deviceScaleFactor: 1,
+        mobile: true,
+      });
+      await cdp.evaluate(`window.location.hash = '#ch01'; true;`);
+      await waitForCondition(
+        cdp,
+        "Boolean(document.querySelector('#view-chapter #ch-sec-diagram svg[role=\"img\"]'))",
+        '#ch01 diagram ready at 390px'
+      );
+      mobileFitCheck = await cdp.evaluate(`(() => {
+        const svg = document.querySelector('#view-chapter #ch-sec-diagram svg[role="img"]');
+        if (!svg || !window.IcSvgInspector) return { ok: false, reason: 'missing ch01 svg or inspector' };
+        window.IcSvgInspector.openForSvg(svg);
+        const modal = document.getElementById('icSvgInspectorModal');
+        const fitBtn = modal && modal.querySelector('[data-insp-act="fit"]');
+        const pctEl = modal && modal.querySelector('#svg-insp-pct');
+        const fitVisible = Boolean(fitBtn && !fitBtn.hidden);
+        if (fitBtn) fitBtn.click();
+        const pctAfterFit = pctEl ? pctEl.textContent : '';
+        if (modal && typeof modal.close === 'function' && modal.open) modal.close();
+        return { ok: fitVisible && pctAfterFit === '100%', fitVisible, pctAfterFit };
+      })()`);
+      assert(mobileFitCheck.ok, `390px inspector "fit" ("看全圖") check failed: ${JSON.stringify(mobileFitCheck)}`);
+    } finally {
+      await cdp.send('Emulation.clearDeviceMetricsOverride');
+    }
 
     // Final error-free assertions
     assert(consoleErrors.length === 0, `Console errors detected: ${JSON.stringify(consoleErrors)}`);
@@ -811,11 +1107,16 @@ async function runSmokeTest() {
       stage06ZhMarginFit: st06Zh.ok,
       stageMarkerRefs: markerAudit.totalRefs,
       calcRovingTabindexOk: true,
+      calcMtbfTabAndDirectOk: mtbfTabCheck.ok && mtbfDirectCheck.ok,
       ch01CaseMaskToggleOk: caseToggleCheck.ok,
       ch24CaseMaskToggleOk: ch24CaseToggleCheck.ok,
-      searchQueriesOk: searchCases.length + 4,
+      searchQueriesOk: searchCases.length + 7,
       calcDeeplinkParamsOk: calcDeeplinkCheck.ok,
       homeProgressAndTracksOk: homeControlsCheck.ok,
+      lithoAmberSvgExportOk: svgExportResults.every((r) => r.ok),
+      printMediaEmulationOk: Boolean(printMediaCheck && printMediaCheck.ok),
+      progressIoErrorColorOk: errorColorCheck.ok,
+      mobile390FitBtnOk: Boolean(mobileFitCheck && mobileFitCheck.ok),
     }, null, 2));
   } finally {
     clearTimeout(overallTimer);

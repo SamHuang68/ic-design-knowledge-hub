@@ -1,6 +1,6 @@
 /**
  * @fileoverview Automated Stage 4 Visual, Bilingual & Zero-Downgrade QA Gate
- * for IC Design Knowledge Hub v2.63.0.
+ * for IC Design Knowledge Hub v2.64.0.
  */
 
 import fs from 'node:fs';
@@ -296,8 +296,9 @@ function main() {
     }
   }
 
-  // 3g. Verify calculators.js core logic (STA / Power / RC) & v2.59.0 / v2.60.0 regression guards in VM
+  // 3g. Verify calculators.js core logic (STA / Power / RC / MTBF) & v2.59.0 / v2.60.0 / v2.64.0 regression guards in VM
   let calcVmOk = false;
+  let calcMtbfVmOk = false;
   let calcRovingTabindexOk = false;
   let calcPowerAxisDynamicOk = false;
   let calcRcUnitScaleOk = false;
@@ -370,6 +371,21 @@ function main() {
 
       calcApplyParamsOk = validOk && invalidOk;
 
+      // v2.64.0: Verify 6th calculator (mtbf) Ch07 default 750 ps PASS & 450 ps FAIL
+      const mtbfPass = runCalc('mtbf', 'en');
+      const mtbfTrKeyMatch = mtbfPass.panelHtml.match(/value="750"[^>]*data-key="([^"]+)"|data-key="([^"]+)"[^>]*value="750"/);
+      const mtbfTrKey = (mtbfTrKeyMatch && (mtbfTrKeyMatch[1] || mtbfTrKeyMatch[2])) || 'tR';
+      sandbox.IcCalculators.applyParams('mtbf', { [mtbfTrKey]: 450 });
+      const mtbfFail = mountCurrentCalc('en');
+      const mtbfClean = [mtbfPass, mtbfFail].every((r) =>
+        r.chartHtml.includes('<svg')
+        && r.resultsHtml.includes('calc-result-row')
+        && !/\b(?:NaN|Infinity)\b/.test(r.chartHtml + r.resultsHtml)
+      );
+      calcMtbfVmOk = mtbfClean
+        && mtbfPass.resultsHtml.includes('calc-status-pass')
+        && mtbfFail.resultsHtml.includes('calc-status-fail');
+
       // Each chapter link must give the numbers printed in that chapter's worked example
       // (ch16 and ch17 have none; ch21 uses another yield model and says so in its banner)
       const linkNumbers = {
@@ -441,6 +457,7 @@ function main() {
     svgDanglingUrlCount: svgDanglingUrls.length,
     svgCrossStageDupIdCount: svgCrossStageDupIds.length,
     calcVmOk,
+    calcMtbfVmOk,
     calcRovingTabindexOk,
     calcPowerAxisDynamicOk,
     calcRcUnitScaleOk,
@@ -491,6 +508,7 @@ function main() {
     svgDanglingUrls.length > 0 ||
     svgCrossStageDupIds.length > 0 ||
     !calcVmOk ||
+    !calcMtbfVmOk ||
     !calcRovingTabindexOk ||
     !calcPowerAxisDynamicOk ||
     !calcRcUnitScaleOk ||

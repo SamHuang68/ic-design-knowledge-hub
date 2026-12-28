@@ -24,7 +24,7 @@
   };
 
   /** @const {string} Sans-serif font stack for SVG titles and labels. */
-  const FONT_SANS = 'system-ui, -apple-system, Segoe UI, sans-serif';
+  const FONT_SANS = "system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif";
 
   /** @const {string} Monospace font stack for signals, specs, and badges. */
   const FONT_MONO = 'Consolas, Monaco, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace';

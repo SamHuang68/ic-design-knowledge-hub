@@ -1,5 +1,34 @@
 # 修訂歷史（Revision History）
 
+## v2.64.0 · 2026-12-28 · 第五十五輪蜂群演進（接手 v2.63.0：搜尋同義詞／詞邊界／圖內標籤索引、第 6 款 CDC MTBF 計算器、SVG 匯出底框與中文字型後備、黃光／列印實測補齊）
+
+- **修改原因與內容**：
+  1. **搜尋已知限制收口與導覽修復**（`js/search-palette.js`、`js/app.js`）：
+     - 新增單層 IC 工程同義詞表（下線／流片／設計定案／tape-out、異步／非同步、帶隙／能隙、佈線／繞線、閾值／臨界電壓、失調／偏移電壓），原詞直接命中優先，同義詞折扣計分且不觸發精確／片語加成，同步支援段落挑選與高亮。
+     - 修正短縮寫字首誤配：`bodyPattern()` 與內文／詳細欄位對 1–4 字元純英數詞強制全詞邊界，並於 `highlightText()` 檢查詞邊界，解決「STIL」誤跳「still」公式段或斷字標記（同時保留標題字首比對如 `STA`→`Static`）。
+     - 輕量索引 24 章 SVG 圖內標籤（`diagramSpec` 與 `IcSvgFrontEnd`/`IcSvgBackEnd` `<text>`）排在章節文字之後，搜尋 `VGA` 可直接命中並跳至 `#ch19?sec=diagram`。
+     - 修正未知網址解碼顯示（`decodeURIComponent`＋`…`）並於 `#hub-error-banner` 補手動關閉鈕；`#app-main` 直接開啟正規化為 `#home`；收斂段落跳轉計時器為單一 `pendingJumpTimer` 避免競態。
+  2. **新增第 6 款計算器 — Ch07 CDC 雙級同步器 MTBF**（`js/calculators.js`、`js/home-view.js`、`js/search-palette.js`、`js/app.js`）：
+     - 新增 `mtbf` 計算器（採對數運算防 `Math.exp` 溢位），內建 Ch07 安全範例（`t_r=750 ps` → `8.21 × 10^7 yr` PASS）、危險範例（`t_r=450 ps` → `61.8 天` FAIL）與 2.5 GHz 高速跨時脈預設，附對數尺度 SVG 曲線與 `100 yr` 門檻線，並串接 Ch07 帶參深連結。
+     - 修正計算器 URL 同步與連結邊界：`adc.relatedChapters` 補 `'ch17'` 達成雙向回連；`applyParams()` 處理僅帶 `from` 或非法參數時不再誤報或殘留髒網址；`mountCalculators()`／`renderActive()` 開頭清除 `reportTimer`；純 `#calculators?tab=xxx` 支援還原預設。
+     - 首頁、搜尋面板、計算器標題與文件同步為 6 款計算器（搜尋索引共 181 筆）。
+  3. **SVG 匯出、字型、黃光主題與列印收口**（`js/svg-inspector.js`、`js/svg-frontend.js`、`js/svg-backend.js`、`js/stage-figures-fe.js`、`js/stage-figures-be.js`、`js/toolchain.js`、`css/views.css`、`css/design-system.css`）：
+     - `svg-inspector.js` `buildExportMarkup()` 偵測透明底圖（如首頁全景圖、工具鏈 3 圖）時自動補入 `--bg-surface` 滿版實色底 `<rect>`。
+     - 5 支 SVG 產生器補齊 `FONT_SANS` 中文字型後備（`Noto Sans TC`, `Microsoft JhengHei`, `PingFang TC`）。
+     - 補 `.progress-io-status.is-error` 錯誤警示色（`--accent-hold`）；`tr.is-search-target` 改用內嵌 `box-shadow` 與淺底避免表格外框裁切；`@media print` 補隱藏 `.error-banner`、重設 `.is-search-target` 外框並加 `.snippet-code code { width: auto; min-width: 0; }`。
+  4. **QA 與真實瀏覽器 L2 閘門擴充**（`scripts/verify-visual-qa.mjs`、`scripts/smoke-browser.mjs`）：
+     - 靜態 QA 新增 `calcMtbfVmOk`；本機 Edge L2 冒煙測試補齊第 6 款 `mtbf` 計算器、15 組搜尋查詢（含「下線」「STIL」「VGA」）、黃光主題 SVG 匯出 `Blob` 檢核、`@media print` 模擬、`.progress-io-status.is-error` 計算色與 390px 手機檢視器「看全圖」實測。
+  5. **版本同步**：同步至 `v2.64.0`／`v2.64`。
+- **實際驗證結果**：
+  - `build-hub-data.mjs`：BUILD OK `v2.64.0`。
+  - `node --check`：20/20 通過。
+  - `verify-visual-qa.mjs`：exit 0（`calcMtbfVmOk=true`、`calcLinkMismatches=[]`、`svgDupIdCount=0`、`sub9SvgFontCount=0`、`versionParityOk=true`）。
+  - `smoke-browser.mjs`（本機 headless `msedge.exe` L2）：PASS（`searchQueriesOk=15`、`calcMtbfTabAndDirectOk=true`、`lithoAmberSvgExportOk=true`、`printMediaEmulationOk=true`、`progressIoErrorColorOk=true`、`mobile390FitBtnOk=true`，0 console/page/HTTP 錯誤）。
+  - `research-swarm-helper.ps1 -Action Validate`：PASSED。
+- **交付狀態與已知限制**：
+  - 狀態：本機已提交（`push=false`、`deploy=false`，發布授權：無）。
+  - 尚未驗證：實體手機。
+
 ## v2.63.0 · 2026-12-28 · 改善站內搜尋（3 項）
 
 - **修改原因**：2026-12-28 唯讀評估的第 3 批。內文裡有的詞搜尋不到；章節結果只能開到章首；搜尋「finfet」時，前 14 筆全是除錯案例。括號內為評估報告的項目編號。

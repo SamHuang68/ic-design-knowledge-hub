@@ -1,8 +1,8 @@
 /**
- * @fileoverview Bilingual Interactive IC Design Engineering Calculators (5 tools)
+ * @fileoverview Bilingual Interactive IC Design Engineering Calculators (6 tools)
  * with live reactive SVG charts (Editorial Silicon-Light palette).
  * Covers STA Setup/Hold Slack, CMOS Dynamic/Static Power, RC Elmore Delay,
- * ADC ENOB/SNR, and Wafer Yield (GDPW + Poisson).
+ * ADC ENOB/SNR, Wafer Yield (GDPW + Poisson), and CDC 2-FF Synchronizer MTBF.
  */
 
 (function initCalculatorsModule(global) {
@@ -586,7 +586,7 @@
     },
     {
       id: 'adc',
-      relatedChapters: ['ch19'],
+      relatedChapters: ['ch17', 'ch19'],
       name: { zh: 'ADC ENOB 與動態範圍', en: 'ADC ENOB & Dynamic Range' },
       desc: {
         zh: '由實測 SINAD 換算有效位元數 ENOB = (SINAD − 1.76) / 6.02，與理想量化 SNR = 6.02N + 1.76 dB 對照，並以 V_FS / 2^N 計算 1 LSB 電壓。',
@@ -866,6 +866,195 @@
         return wrapSvg(title, inner);
       },
     },
+    {
+      id: 'mtbf',
+      relatedChapters: ['ch07'],
+      name: { zh: 'CDC 同步器 MTBF', en: 'CDC Synchronizer MTBF' },
+      desc: {
+        zh: '依 MTBF = exp(t_r / τ) / (T_w · f_clk · f_data) 評估雙級非同步同步器抗亞穩態可靠度，觀察解析時間 t_r 縮減對 MTBF 的指數級衝擊。',
+        en: 'Evaluate 2-FF asynchronous synchronizer metastability reliability via MTBF = exp(t_r / τ) / (T_w · f_clk · f_data), showing the exponential sensitivity to resolution time t_r.',
+      },
+      fields: [
+        { key: 'fClkGhz', label: { zh: '接收端時脈 f_clk (GHz)', en: 'Destination Clock f_clk (GHz)' }, value: 1.0, step: 0.1, min: 0.001, max: 100 },
+        { key: 'fDataMhz', label: { zh: '資料切換率 f_data (MHz)', en: 'Data Toggle Rate f_data (MHz)' }, value: 100, step: 10, min: 0.001, max: 100000 },
+        { key: 'tauPs', label: { zh: '再生時間常數 τ (ps)', en: 'Regeneration Time Constant τ (ps)' }, value: 15, step: 1, min: 0.5, max: 500 },
+        { key: 'twPs', label: { zh: '取樣視窗寬度 T_w (ps)', en: 'Aperture Window T_w (ps)' }, value: 20, step: 1, min: 0.1, max: 500 },
+        { key: 'trPs', label: { zh: '有效解析時間 t_r (ps)', en: 'Resolution Time t_r (ps)' }, value: 750, step: 10, min: 0, max: 5000 },
+      ],
+      presets: [
+        {
+          id: 'mtbf-ch07-safe',
+          label: { zh: 'Ch07 安全範例（t_r = 750 ps）', en: 'Ch07 Safe Example (t_r = 750 ps)' },
+          values: { fClkGhz: 1.0, fDataMhz: 100, tauPs: 15, twPs: 20, trPs: 750 },
+        },
+        {
+          id: 'mtbf-ch07-risky',
+          label: { zh: 'Ch07 危險範例（t_r = 450 ps）', en: 'Ch07 Risky Example (t_r = 450 ps)' },
+          values: { fClkGhz: 1.0, fDataMhz: 100, tauPs: 15, twPs: 20, trPs: 450 },
+        },
+        {
+          id: 'mtbf-2p5g-hs',
+          label: { zh: '2.5 GHz 高速跨時脈域', en: '2.5 GHz High-Speed Domain' },
+          values: { fClkGhz: 2.5, fDataMhz: 250, tauPs: 18, twPs: 22, trPs: 650 },
+        },
+      ],
+      compute: (v, isEn) => {
+        const SEC_PER_YEAR = 365.25 * 86400;
+        const fClkGhz = Math.max(1e-6, safeNum(v.fClkGhz, 1.0));
+        const fDataMhz = Math.max(1e-6, safeNum(v.fDataMhz, 100));
+        const tauPs = Math.max(0.1, safeNum(v.tauPs, 15));
+        const twPs = Math.max(1e-3, safeNum(v.twPs, 20));
+        const trPs = Math.max(0, safeNum(v.trPs, 0));
+
+        // Compute in log space to prevent Math.exp overflow (Infinity/NaN) for large t_r / tau
+        const denom = (twPs * 1e-12) * (fClkGhz * 1e9) * (fDataMhz * 1e6);
+        const lnDenom = Math.log(denom);
+        const lnMtbfSec = (trPs / tauPs) - lnDenom;
+        const lnMtbfYr = lnMtbfSec - Math.log(SEC_PER_YEAR);
+        const log10MtbfYr = lnMtbfYr / Math.LN10;
+        const log10MtbfSec = lnMtbfSec / Math.LN10;
+
+        /**
+         * Formats a quantity given its base-10 logarithm in scientific notation (a.bc x 10^n).
+         * @param {number} log10Val Base-10 logarithm of the value.
+         * @param {string} unit Unit suffix.
+         * @return {string}
+         */
+        const fmtSciLog10 = (log10Val, unit) => {
+          let exp10 = Math.floor(log10Val);
+          let mant = Math.pow(10, log10Val - exp10);
+          if (mant >= 9.995) {
+            mant = 1;
+            exp10 += 1;
+          }
+          return `${mant.toFixed(2)} × 10^${exp10} ${unit}`;
+        };
+
+        let mtbfText = '';
+        if (log10MtbfYr >= 6) {
+          mtbfText = fmtSciLog10(log10MtbfYr, isEn ? 'yr' : '年');
+        } else if (log10MtbfYr >= 0) {
+          const yr = Math.exp(lnMtbfYr);
+          const unit = isEn ? 'yr' : '年';
+          mtbfText = yr >= 1000
+            ? `${Math.round(yr).toLocaleString('en-US')} ${unit}`
+            : (yr >= 10 ? `${yr.toFixed(1)} ${unit}` : `${yr.toFixed(2)} ${unit}`);
+        } else if (lnMtbfSec > -700) {
+          const sec = Math.exp(lnMtbfSec);
+          if (sec >= 86400) mtbfText = `${(sec / 86400).toFixed(1)} ${isEn ? 'days' : '天'}`;
+          else if (sec >= 3600) mtbfText = `${(sec / 3600).toFixed(1)} ${isEn ? 'hr' : '小時'}`;
+          else if (sec >= 60) mtbfText = `${(sec / 60).toFixed(1)} ${isEn ? 'min' : '分'}`;
+          else if (sec >= 1e-3) mtbfText = `${sec.toFixed(3)} ${isEn ? 's' : '秒'}`;
+          else mtbfText = fmtSciLog10(log10MtbfSec, isEn ? 's' : '秒');
+        } else {
+          mtbfText = fmtSciLog10(log10MtbfSec, isEn ? 's' : '秒');
+        }
+
+        const minSafeTrPs = Math.max(0, tauPs * (Math.log(100 * SEC_PER_YEAR) + lnDenom));
+        const pass = log10MtbfYr >= 2; // >= 100 years (10^2 yr)
+        const verdict = isEn
+          ? (pass ? 'Meets ≥ 100 yr target' : 'Below 100 yr target')
+          : (pass ? '達到 ≥ 100 年可靠度門檻' : '低於 100 年可靠度門檻');
+
+        return [
+          { label: isEn ? 'Estimated MTBF' : '平均無故障時間 MTBF', value: mtbfText, status: pass ? 'pass' : 'fail', verdict },
+          { label: isEn ? 'Log-Scale MTBF (log10 yr)' : '對數尺度 log10(MTBF 年)', value: `${log10MtbfYr.toFixed(2)} (10^${log10MtbfYr.toFixed(1)} ${isEn ? 'yr' : '年'})` },
+          { label: isEn ? 'Resolution Ratio t_r / τ' : '解析時間比 t_r / τ', value: `${(trPs / tauPs).toFixed(1)}` },
+          { label: isEn ? 'Min Safe t_r (MTBF = 100 yr)' : '最小安全解析時間 t_r（MTBF = 100 年）', value: `${minSafeTrPs.toFixed(1)} ps` },
+        ];
+      },
+      renderChart: (v, isEn) => {
+        const SEC_PER_YEAR = 365.25 * 86400;
+        const fClkGhz = Math.max(1e-6, safeNum(v.fClkGhz, 1.0));
+        const fDataMhz = Math.max(1e-6, safeNum(v.fDataMhz, 100));
+        const tauPs = Math.max(0.1, safeNum(v.tauPs, 15));
+        const twPs = Math.max(1e-3, safeNum(v.twPs, 20));
+        const trPs = Math.max(0, safeNum(v.trPs, 0));
+
+        const denom = (twPs * 1e-12) * (fClkGhz * 1e9) * (fDataMhz * 1e6);
+        const lnBase = Math.log(denom) + Math.log(SEC_PER_YEAR);
+        const evalLog10Yr = (tr) => ((tr / tauPs) - lnBase) / Math.LN10;
+
+        const curLog10 = evalLog10Yr(trPs);
+        const pass = curLog10 >= 2;
+        const minSafeTr = Math.max(0, tauPs * (Math.log(100) + lnBase));
+
+        const xMax = Math.max(1000, Math.ceil((Math.max(trPs, minSafeTr) * 1.25) / 100) * 100);
+        const yEnd = evalLog10Yr(xMax);
+        const yStart = evalLog10Yr(0);
+
+        // Keep 10^2 (100 yr) threshold and current operating point clearly inside the plot window
+        const yMin = Math.max(-18, Math.min(-6, Math.floor(Math.min(yStart, curLog10) / 2) * 2));
+        const yMax = Math.min(40, Math.max(12, Math.ceil(Math.max(Math.min(yEnd, 24), curLog10) / 2) * 2));
+        const ySpan = Math.max(4, yMax - yMin);
+
+        const px0 = 56;
+        const px1 = 442;
+        const pw = px1 - px0;
+        const py0 = 32;
+        const py1 = 148;
+        const ph = py1 - py0;
+
+        const toX = (tr) => px0 + (clamp(tr, 0, xMax) / xMax) * pw;
+        const toY = (lg) => py1 - ((clamp(lg, yMin, yMax) - yMin) / ySpan) * ph;
+
+        const pts = [];
+        const steps = 36;
+        for (let i = 0; i <= steps; i += 1) {
+          const tr = (xMax * i) / steps;
+          pts.push(`${f1(toX(tr))},${f1(toY(evalLog10Yr(tr)))}`);
+        }
+
+        const yThresh = toY(2);
+        const curX = toX(trPs);
+        const curY = toY(curLog10);
+        const placeLeft = curX > 305;
+        const calloutX = placeLeft ? curX - 10 : curX + 10;
+        const calloutAnchor = placeLeft ? 'end' : 'start';
+        const calloutY = curY < py0 + 22 ? curY + 16 : curY - 8;
+
+        const title = isEn ? 'CDC 2-FF MTBF vs. Resolution Time (log10 yr)' : 'CDC 雙級同步器 MTBF 曲線（log10 年 vs t_r）';
+        const badgeText = pass
+          ? (isEn ? 'PASS ≥ 100 yr' : 'PASS ≥ 100 年')
+          : (isEn ? 'FAIL < 100 yr' : 'FAIL < 100 年');
+        const safeZoneLabel = isEn ? 'Safe Zone ≥ 100 yr (10²)' : '安全區 ≥ 100 年 (10²)';
+        const ptLabel = `t_r=${Math.round(trPs)}ps, 10^${curLog10.toFixed(1)}yr`;
+
+        const inner = `
+          <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
+          <text x="14" y="18" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
+          <rect x="344" y="5" width="102" height="19" rx="9.5" fill="${pass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
+          <text x="395" y="18" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${badgeText}</text>
+
+          <rect x="${f1(px0)}" y="${f1(py0)}" width="${f1(pw)}" height="${f1(Math.max(0, yThresh - py0))}" fill="var(--accent-pass-soft, #E6F4EC)" fill-opacity="0.7"></rect>
+          <line x1="${f1(px0)}" y1="${f1(yThresh)}" x2="${f1(px1)}" y2="${f1(yThresh)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.3" stroke-dasharray="4 3"></line>
+          <text x="${f1(px1 - 6)}" y="${f1(py0 + 13)}" text-anchor="end" font-family="${FONT_SANS}" font-size="9.5" font-weight="600" fill="var(--accent-pass, #165B3E)">${safeZoneLabel}</text>
+
+          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
+
+          <text x="50" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">10^${yMax}</text>
+          <text x="50" y="${f1(yThresh + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">10^2</text>
+          <text x="50" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">10^${yMin}</text>
+
+          <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4" stroke-linejoin="round"></polyline>
+
+          <line x1="${f1(curX)}" y1="${f1(curY)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.2" stroke-dasharray="2 2"></line>
+          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="7" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" fill-opacity="0.18"></circle>
+          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="4.2" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
+          <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${ptLabel}</text>
+
+          <text x="${f1(px0)}" y="164" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 ps</text>
+          <text x="${f1(px0 + pw * 0.5)}" y="164" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax * 0.5)} ps</text>
+          <text x="${f1(px1)}" y="164" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax)} ps</text>
+
+          <text x="${f1(px0)}" y="180" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">${isEn ? 'Min Safe t_r' : '最小安全 t_r'}: ${minSafeTr.toFixed(0)} ps</text>
+          <text x="${f1(px1)}" y="180" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">f_clk=${fClkGhz}GHz · f_data=${fDataMhz}MHz · τ=${tauPs}ps</text>
+        `;
+
+        return wrapSvg(title, inner);
+      },
+    },
   ];
 
   let activeId = CALCULATORS[0].id;
@@ -878,6 +1067,7 @@
    */
   const CHAPTER_EXAMPLES = {
     ch01: { tab: 'yield', params: { waferMm: 294, dieAreaMm2: 100, d0: 0.25 } },
+    ch07: { tab: 'mtbf', params: { fClkGhz: 1.0, fDataMhz: 100, tauPs: 15, twPs: 20, trPs: 750 } },
     ch08: { tab: 'power', params: { alpha: 0.25, capNf: 2.0, vdd: 0.8, freqGhz: 1.5, ileakMa: 150 } },
     ch14: { tab: 'sta', params: { tClk: 1.0, tCq: 0.065, tComb: 0.56, tSetup: 0.04, tHold: 0.015, tSkew: -0.02, tUncert: 0.05 } },
     ch15: { tab: 'rc', params: { rPerMm: 2000, cPerMm: 200, lengthMm: 1.0, segments: 2 } },
@@ -957,6 +1147,7 @@
   let announceTimer = 0;
   let announcedMessage = '';
   let reportTimer = 0; // Delays address updates while a value is being typed
+  let forceSyncState = false; // Set when applyParams drops/normalizes invalid URL parameters
 
   /** Drops a pending result readout and removes one that is still in the live region. */
   function cancelAnnouncement() {
@@ -970,7 +1161,7 @@
   }
 
   /**
-   * Mounts or re-renders the 5-calculator interactive workbench for the active language.
+   * Mounts or re-renders the 6-calculator interactive workbench for the active language.
    * @param {!HTMLElement} tabsEl Tab list container.
    * @param {!HTMLElement} panelEl Active calculator panel container.
    * @param {string} lang Active language ('zh' | 'en').
@@ -979,6 +1170,7 @@
    *     calculator or its inputs change; gets the calculator ID and the inputs (null = defaults).
    */
   function mountCalculators(tabsEl, panelEl, lang, onJumpChapter, onStateChange) {
+    global.clearTimeout(reportTimer);
     const isEn = lang === 'en';
     const L = isEn ? 'en' : 'zh';
     const jumpChapter = typeof onJumpChapter === 'function' ? onJumpChapter : null;
@@ -992,6 +1184,7 @@
     }
 
     function renderActive() {
+      global.clearTimeout(reportTimer);
       const calc = CALCULATORS.find((c) => c.id === activeId) || CALCULATORS[0];
       tabsEl.querySelectorAll('.filter-btn').forEach((btn) => {
         const isActive = btn.dataset.calcId === calc.id;
@@ -1284,22 +1477,31 @@
 
     activeRenderer = renderActive;
     renderActive();
-    if (sessionInputs[activeId]) reportState(); // The address may name only the calculator
+    if (sessionInputs[activeId] || forceSyncState) {
+      forceSyncState = false;
+      reportState();
+    }
   }
 
   /**
    * Selects the active calculator tab by ID before or during navigation.
-   * @param {string} id Calculator ID ('sta'|'power'|'rc'|'adc'|'yield').
+   * @param {string} id Calculator ID ('sta'|'power'|'rc'|'adc'|'yield'|'mtbf').
+   * @param {{resetIfBare: (boolean|undefined)}=} opts Optional behavior flags; when
+   *     resetIfBare is true, clears any stored session inputs for this tab so a bare
+   *     #calculators?tab=xxx route restores defaults without rewriting history.
    */
-  function selectTab(id) {
+  function selectTab(id, opts) {
     if (CALCULATORS.some((c) => c.id === id)) {
       activeId = id;
+      if (opts && opts.resetIfBare) {
+        delete sessionInputs[id];
+      }
     }
   }
 
   /**
    * Selects a calculator tab and applies sanitized field parameters (e.g. from a chapter deep link).
-   * @param {string} calcId Calculator ID ('sta'|'power'|'rc'|'adc'|'yield').
+   * @param {string} calcId Calculator ID ('sta'|'power'|'rc'|'adc'|'yield'|'mtbf').
    * @param {?Object<string, *>} paramObj Key-value map of field overrides and optional 'from' chapter ID.
    * @return {boolean} True when calcId matched a calculator.
    */
@@ -1307,30 +1509,54 @@
     const calc = CALCULATORS.find((c) => c.id === calcId);
     if (!calc) return false;
     activeId = calc.id;
+    forceSyncState = false;
 
     if (paramObj && typeof paramObj === 'object') {
+      const fieldKeys = new Set(calc.fields.map((f) => f.key));
+      let hadInvalidParam = false;
+      let hadFieldParam = false;
+
+      Object.keys(paramObj).forEach((k) => {
+        if (k === 'from') return;
+        if (!fieldKeys.has(k)) {
+          hadInvalidParam = true;
+        } else {
+          hadFieldParam = true;
+        }
+      });
+
       const nextValues = {};
       let appliedCount = 0;
       calc.fields.forEach((f) => {
         let val = f.value;
         if (Object.prototype.hasOwnProperty.call(paramObj, f.key)) {
-          const sanitized = sanitizeFieldValue(f, paramObj[f.key]);
+          const raw = paramObj[f.key];
+          const sanitized = sanitizeFieldValue(f, raw);
           if (sanitized !== null) {
             val = sanitized;
             appliedCount += 1;
+            const parsedRaw = typeof raw === 'number' ? raw : parseFloat(String(raw));
+            if (parsedRaw !== sanitized) hadInvalidParam = true;
+          } else {
+            hadInvalidParam = true;
           }
         }
         nextValues[f.key] = val;
       });
 
       let fromCh = null;
-      if (typeof paramObj.from === 'string') {
-        const cleaned = paramObj.from.trim().toLowerCase();
-        const example = getChapterExample(cleaned);
-        if (example && example.tab === calc.id) fromCh = cleaned;
+      if (Object.prototype.hasOwnProperty.call(paramObj, 'from')) {
+        if (typeof paramObj.from === 'string') {
+          const cleaned = paramObj.from.trim().toLowerCase();
+          const example = getChapterExample(cleaned);
+          if (example && example.tab === calc.id) fromCh = cleaned;
+          else hadInvalidParam = true;
+        } else {
+          hadInvalidParam = true;
+        }
       }
 
-      if (appliedCount > 0 || fromCh) {
+      if (appliedCount > 0) {
         const preset = fromCh ? null : (calc.presets || []).find((p) =>
           calc.fields.every((f) => (f.key in p.values ? p.values[f.key] : f.value) === nextValues[f.key]));
         sessionInputs[calc.id] = {
@@ -1338,6 +1564,28 @@
           presetId: preset ? preset.id : null,
           from: fromCh,
         };
+      } else if (fromCh && !hadFieldParam) {
+        const example = getChapterExample(fromCh);
+        const exValues = {};
+        calc.fields.forEach((f) => {
+          const rawEx = example && example.params && Object.prototype.hasOwnProperty.call(example.params, f.key)
+            ? example.params[f.key]
+            : f.value;
+          const sanitizedEx = sanitizeFieldValue(f, rawEx);
+          exValues[f.key] = sanitizedEx !== null ? sanitizedEx : f.value;
+        });
+        sessionInputs[calc.id] = {
+          values: exValues,
+          presetId: null,
+          from: fromCh,
+        };
+        forceSyncState = true;
+      } else {
+        delete sessionInputs[calc.id];
+      }
+
+      if (hadInvalidParam) {
+        forceSyncState = true;
       }
     }
 

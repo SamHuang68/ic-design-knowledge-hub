@@ -18,6 +18,14 @@
     'the', 'to', 'versus', 'vs', 'what', 'when', 'where', 'which', 'why', 'with']);
   const EN_QUESTION_PHRASES = /\bhow (?:long|many|much)\b|\b(?:take|takes)$/g;
   const ZH_QUESTION_WORDS = /什麼是|是什麼|為什麼|為何|怎麼[辦做修算用]?|怎樣|如何|有哪些|哪些|嗎|呢/g;
+  const SYNONYM_GROUPS = [
+    ['下線', '流片', '設計定案', 'tape-out', 'tapeout'],
+    ['異步', '非同步', 'async'],
+    ['帶隙', '能隙', 'bandgap'],
+    ['佈線', '繞線', 'routing'],
+    ['閾值', '臨界電壓', 'vth'],
+    ['失調', '偏移電壓', 'offset'],
+  ];
 
   const DOMAIN_ORDER = {
     chapter: 0,
@@ -41,7 +49,7 @@
       placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、24 除錯案例、工具鏈、計算器或 72 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 24 除錯案例 · 20 工具鏈 · 5 計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 24 除錯案例 · 20 工具鏈 · 6 款計算器 · 簽核表 · 72 術語）— 顯示精選 {shown} 筆',
       statusCategory: '目前篩選分類：{cat}（共 {total} 筆）',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆，選擇分類可看該類全部）',
       statusFoundAll: '找到 {matched} 筆相符項目',
@@ -69,7 +77,7 @@
       placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 24 debug cases, tools, calculators, or 72 terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 24 debug cases, 20 toolchain, 5 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 24 debug cases, 20 toolchain, 6 calculators, signoff checklist, 72 glossary) - showing {shown} quick jumps',
       statusCategory: 'Filtered category: {cat} ({total} items)',
       statusFound: 'Found {matched} matching items (showing top {shown}; pick a category to see all of its matches)',
       statusFoundAll: 'Matching items: {matched}',
@@ -176,6 +184,64 @@
    */
   function dropHyphens(text) {
     return text.replace(/[-\u2010-\u2015]/g, '');
+  }
+
+  /** @const {!Map<string, !Array<string>>} Single-level synonym lookup table. */
+  const SYNONYM_MAP = (() => {
+    const map = new Map();
+    SYNONYM_GROUPS.forEach((group) => {
+      const norms = Array.from(new Set(group.map((w) => normalizeText(w)).filter(Boolean)));
+      norms.forEach((term) => {
+        const others = norms.filter((o) => o !== term);
+        const existing = map.get(term) || [];
+        map.set(term, Array.from(new Set(existing.concat(others))));
+      });
+    });
+    return map;
+  })();
+
+  /**
+   * Returns single-level synonym aliases for a normalized token (no recursion).
+   * @param {string} token Normalized query token.
+   * @return {!Array<string>} Normalized synonym aliases.
+   */
+  function getSynonyms(token) {
+    const norm = normalizeText(token);
+    return SYNONYM_MAP.get(norm) || SYNONYM_MAP.get(dropHyphens(norm)) || [];
+  }
+
+  /**
+   * Extracts plain text labels from a chapter's bespoke SVG schematic once during indexing.
+   * @param {string} chapterId Chapter identifier (e.g. 'ch19').
+   * @param {string} lang Language code ('zh' | 'en').
+   * @return {string} Space-joined plain text from SVG <text> elements.
+   */
+  function extractChapterSvgText(chapterId, lang) {
+    if (!chapterId) return '';
+    let svg = '';
+    if (global.IcSvgFrontEnd && typeof global.IcSvgFrontEnd.getDiagram === 'function') {
+      svg = global.IcSvgFrontEnd.getDiagram(chapterId, lang) || '';
+    }
+    if (!svg && global.IcSvgBackEnd && typeof global.IcSvgBackEnd.getDiagram === 'function') {
+      svg = global.IcSvgBackEnd.getDiagram(chapterId, lang) || '';
+    }
+    if (!svg) return '';
+    const texts = [];
+    const re = /<text\b[^>]*>([\s\S]*?)<\/text>/gi;
+    let m;
+    while ((m = re.exec(svg)) !== null) {
+      const plain = m[1]
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (plain) texts.push(plain);
+    }
+    return texts.join(' ');
   }
 
   /**
@@ -285,21 +351,43 @@
         parts.push({ sec: sec, nth: count[sec], zh: read(item), en: read(enList[idx]) });
       });
     });
+
+    // Append diagram labels last so prose blocks always win tie-breaks over schematic labels
+    const chId = ch.id || '';
+    const readDiagram = (spec, langKey) => {
+      const head = (spec && spec.title) || '';
+      const nodesText = (spec && Array.isArray(spec.nodes))
+        ? spec.nodes.map((n) => (typeof n === 'string'
+          ? n
+          : [n && n.label, n && n.title, n && n.text, n && n.sub].filter(Boolean).join(' '))).join(' ')
+        : '';
+      const svgText = extractChapterSvgText(chId, langKey);
+      const body = [spec && spec.caption, nodesText, svgText].filter(Boolean).join(' ');
+      return { head: head, body: body, headKey: normalizeText(head), bodyKey: normalizeText(body) };
+    };
+    const zhDiag = readDiagram(ch.diagramSpec, 'zh');
+    const enDiag = readDiagram((ch.en && ch.en.diagramSpec) || ch.diagramSpec, 'en');
+    if (zhDiag.head || zhDiag.body || enDiag.head || enDiag.body) {
+      parts.push({ sec: 'diagram', nth: 1, zh: zhDiag, en: enDiag });
+    }
     return parts;
   }
 
   /**
    * Builds the pattern that finds a query word in running text. Long texts hold every short
-   * letter group somewhere, so a Latin word must start where a word starts, and up to three
-   * letters must be the whole word ("eco" must not find "second" or "economy").
+   * letter group somewhere, so a Latin word must start where a word starts, and up to four
+   * letters (or when wholeWordOnly is true) must be the whole word ("stil" must not find "still").
    * @param {string} token Normalized query word.
+   * @param {boolean=} wholeWordOnly When true, require a right word boundary for any ASCII alnum token.
    * @return {!RegExp} Pattern for normalized text that ignores hyphens.
    */
-  function bodyPattern(token) {
-    const chars = Array.from(dropHyphens(token) || token);
+  function bodyPattern(token, wholeWordOnly) {
+    const plain = dropHyphens(token) || token;
+    const chars = Array.from(plain);
     const core = chars.map((ch) => ch.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('[-\u2010-\u2015]?');
+    const isAlnum = /^[a-z0-9]+$/.test(plain);
     const start = /[a-z0-9]/.test(chars[0]) ? '(?:^|[^a-z0-9])' : '';
-    const end = /^[a-z0-9]{1,3}$/.test(chars.join('')) ? 's?(?![a-z0-9])' : '';
+    const end = isAlnum && (wholeWordOnly || plain.length <= 4) ? 's?(?![a-z0-9])' : '';
     return new RegExp(start + core + end);
   }
 
@@ -334,36 +422,82 @@
     const isEn = lang === 'en';
     const otherLang = isEn ? 'zh' : 'en';
     const shown = normalizeText([item.titleZh, item.titleEn, isEn ? item.subEn : item.subZh]);
+    const isAlreadyShown = (token) => (
+      bodyPattern(token, true).test(shown)
+      || (!/^[a-z0-9]{1,4}$/.test(dropHyphens(token)) && bodyPattern(token, false).test(shown))
+      || getSynonyms(token).some((syn) => bodyPattern(syn, true).test(shown))
+    );
     const hidden = query.tokens.filter((token) => (
-      token.length >= 2 && item.exactKeys.indexOf(token) < 0 && !bodyPattern(token).test(shown)));
+      token.length >= 2 && item.exactKeys.indexOf(token) < 0 && !isAlreadyShown(token)));
     if (!hidden.length) return null;
 
-    const patterns = hidden.map(bodyPattern);
-    const scorePart = (text, isLoose) => hidden.reduce((sum, token, i) => {
-      if (patterns[i].test(text.headKey)) return sum + 3;
-      if (patterns[i].test(text.bodyKey)) return sum + 2;
-      return sum + (isLoose && dropHyphens(text.headKey).indexOf(dropHyphens(token)) >= 0 ? 1 : 0);
+    const wholePatterns = hidden.map((token) => bodyPattern(token, true));
+    const prefixPatterns = hidden.map((token) => bodyPattern(token, false));
+    const canPrefix = hidden.map((token) => {
+      const plain = dropHyphens(token);
+      return !/^[a-z0-9]+$/.test(plain) || plain.length >= 5;
+    });
+    const synGroups = hidden.map((token) => getSynonyms(token).map((syn) => ({
+      whole: bodyPattern(syn, true),
+      prefix: bodyPattern(syn, false),
+      allowPrefix: !/^[a-z0-9]+$/.test(dropHyphens(syn)) || dropHyphens(syn).length >= 5,
+    })));
+
+    const scoreStage = (text, stage) => hidden.reduce((sum, token, i) => {
+      if (stage === 'whole') {
+        if (wholePatterns[i].test(text.headKey)) return sum + 3;
+        if (wholePatterns[i].test(text.bodyKey)) return sum + 2;
+        return sum;
+      }
+      if (stage === 'prefix') {
+        if (!canPrefix[i]) return sum;
+        if (prefixPatterns[i].test(text.headKey)) return sum + 3;
+        if (prefixPatterns[i].test(text.bodyKey)) return sum + 2;
+        return sum;
+      }
+      if (stage === 'loose') {
+        if (!canPrefix[i]) return sum;
+        return sum + (dropHyphens(text.headKey).indexOf(dropHyphens(token)) >= 0 ? 1 : 0);
+      }
+      // Synonym fallback (single-level)
+      const syns = synGroups[i];
+      if (!syns.length) return sum;
+      if (syns.some((s) => s.whole.test(text.headKey) || (s.allowPrefix && s.prefix.test(text.headKey)))) return sum + 3;
+      if (syns.some((s) => s.whole.test(text.bodyKey) || (s.allowPrefix && s.prefix.test(text.bodyKey)))) return sum + 2;
+      return sum;
     }, 0);
-    // Words typed in the other language lead to the same block. Letters inside a longer heading
-    // word ("ddr" in "Address") only count when no block holds the word itself.
+
+    // Two-stage matching: whole-word boundary first, then prefix (only for len >= 5 alnum or CJK),
+    // then loose heading substring (len >= 5 / CJK), and finally synonym fallback.
     let best = null;
-    [[lang, false], [otherLang, false], [lang, true], [otherLang, true]].some(([textLang, isLoose]) => {
+    let matchedStage = '';
+    const stages = [
+      [lang, 'whole'], [otherLang, 'whole'],
+      [lang, 'prefix'], [otherLang, 'prefix'],
+      [lang, 'loose'], [otherLang, 'loose'],
+      [lang, 'syn'], [otherLang, 'syn'],
+    ];
+    stages.some(([textLang, stage]) => {
       let bestScore = 0;
       item.parts.forEach((part) => {
-        const score = scorePart(part[textLang], isLoose);
+        const score = scoreStage(part[textLang], stage);
         if (score > bestScore) {
           bestScore = score;
           best = part;
+          matchedStage = stage;
         }
       });
-      return best;
+      return Boolean(best);
     });
     if (!best) return null;
 
     const text = best[lang];
-    const inBody = patterns.some((pattern) => pattern.test(text.headKey))
+    const activePatterns = matchedStage === 'syn'
+      ? synGroups.reduce((acc, grp) => acc.concat(grp.map((s) => s.whole)), [])
+      : (matchedStage === 'whole' ? wholePatterns : prefixPatterns);
+    const inBody = activePatterns.some((pattern) => pattern.test(text.headKey))
       ? null
-      : patterns.map((pattern) => pattern.exec(text.bodyKey)).find(Boolean);
+      : activePatterns.map((pattern) => pattern.exec(text.bodyKey)).find(Boolean);
     if (!inBody) return { part: best, subtitle: text.head || text.body };
 
     // Normalizing can change the length (… becomes ...), so find the same place in the shown text
@@ -648,7 +782,7 @@
       });
     });
 
-    // 8. Index 5 Interactive Calculators & 18-Gate Tape-Out Signoff Checklist
+    // 8. Index 6 Interactive Calculators & 18-Gate Tape-Out Signoff Checklist
     const calcTools = [
       {
         id: 'sta',
@@ -694,6 +828,15 @@
         subZh: '依晶圓直徑估算 GDPW，並以 Poisson 模型比較單晶片與 Chiplet 良率',
         subEn: 'Estimate Gross Die Per Wafer for any wafer diameter and Poisson die yield for SoC vs. Chiplet',
         keys: ['yield', 'gdpw', 'wafer', 'poisson', 'chiplet', 'reticle', 'calculator'],
+      },
+      {
+        id: 'mtbf',
+        badge: 'CALC',
+        titleZh: 'CDC 雙級同步器 MTBF 計算器',
+        titleEn: 'CDC 2-FF Synchronizer MTBF Calculator',
+        subZh: '依 MTBF = exp(t_r/τ) / (T_w·f_clk·f_data) 評估跨時脈域亞穩態平均失效間隔時間',
+        subEn: 'Evaluate CDC 2-FF synchronizer metastability MTBF via exp(t_r/τ) / (T_w·f_clk·f_data)',
+        keys: ['mtbf', 'cdc', 'synchronizer', 'metastability', '2-ff', '亞穩態', '同步器', 'calculator'],
       },
     ];
     calcTools.forEach((ct, idx) => {
@@ -802,18 +945,35 @@
    * @param {number} subScore Score for general substring match.
    * @return {number} Best score (0 if not found).
    */
-  function matchFieldScore(text, token, wholeScore, prefixScore, subScore) {
+  /**
+   * Finds the best match score in a field. For pure ASCII alphanumeric tokens, enforces
+   * whole-word matching in stage 1; prefix matching is only allowed when allowPrefix is true
+   * and token length >= 5 (prevents short acronyms like "STIL" from matching "still").
+   * @param {string} text Normalized field text.
+   * @param {string} token Normalized search token.
+   * @param {number} wholeScore Score for whole-word match.
+   * @param {number} prefixScore Score for word-start prefix match.
+   * @param {number} subScore Score for general substring match.
+   * @param {boolean=} wholeWordOnly When true, accept only whole-word matches for ASCII alnum tokens.
+   * @return {number} Best score (0 if not found).
+   */
+  function matchFieldScore(text, token, wholeScore, prefixScore, subScore, wholeWordOnly) {
     let idx = text.indexOf(token);
     if (idx < 0) {
       return 0;
     }
-    let best = subScore;
+    const isAlnum = /^[a-z0-9]+$/.test(token);
+    const allowPrefix = !wholeWordOnly;
+    let best = isAlnum ? 0 : subScore;
     while (idx >= 0) {
       const b = getWordBoundaries(text, idx, token.length);
-      if (b.left && b.right) {
+      const pluralRight = !b.right
+        && text.charAt(idx + token.length) === 's'
+        && (idx + token.length + 1 >= text.length || !/[a-z0-9]/.test(text.charAt(idx + token.length + 1)));
+      if (b.left && (b.right || pluralRight)) {
         return wholeScore;
       }
-      if (b.left && best < prefixScore) {
+      if (b.left && (!isAlnum || allowPrefix) && best < prefixScore) {
         best = prefixScore;
       }
       idx = text.indexOf(token, idx + 1);
@@ -823,42 +983,83 @@
 
   /**
    * Scores a token against the title, keyword and body fields; the first field that matches wins.
+   * Title/keyword fields allow prefix matches (e.g. "sta" -> "static"), while detail body requires
+   * whole-word matching for short ASCII tokens (<=4 chars) to avoid "STIL" matching "still".
    * @param {!Array<string>} fields Primary, secondary and detail text.
    * @param {string} token Normalized, non-empty search token.
+   * @param {boolean=} wholeWordOnly When true, require whole-word match for ASCII alnum tokens.
    * @return {number} Best score (0 if not found).
    */
-  function scoreFields(fields, token) {
-    return matchFieldScore(fields[0], token, 96, 78, 52)
-      || matchFieldScore(fields[1], token, 54, 42, 30)
-      || matchFieldScore(fields[2], token, 32, 22, 14);
+  function scoreFields(fields, token, wholeWordOnly) {
+    const shortAlnum = /^[a-z0-9]{1,4}$/.test(token);
+    return matchFieldScore(fields[0], token, 96, 78, 52, wholeWordOnly)
+      || matchFieldScore(fields[1], token, 54, 42, 30, wholeWordOnly)
+      || matchFieldScore(fields[2], token, 32, 22, 14, wholeWordOnly || shortAlnum);
   }
 
   /**
-   * Scores one query word against an index entry.
+   * Scores a single literal token (without synonym expansion):
+   * title/keyword fields support prefix matches while body/parts enforce whole-word boundaries
+   * for short ASCII tokens (<=4 chars) so "STIL" does not match "still".
    * @param {!Object} entry Search index entry.
    * @param {string} token Normalized query word.
    * @param {boolean} allowFuzzy Whether scattered-letter matches in the title count.
+   * @param {boolean} allowExact Whether exactKeys bonus is eligible.
    * @return {number} Relevance score (0 means non-match).
    */
-  function scoreToken(entry, token, allowFuzzy) {
-    if (entry.exactKeys.indexOf(token) >= 0) {
+  function scoreLiteralToken(entry, token, allowFuzzy, allowExact) {
+    if (allowExact && entry.exactKeys.indexOf(token) >= 0) {
       return 120;
     }
-    let score = scoreFields([entry.primaryText, entry.secondaryText, entry.detailText], token);
+    const rawFields = [entry.primaryText, entry.secondaryText, entry.detailText];
     const plainToken = dropHyphens(token);
+    const canPrefix = !/^[a-z0-9]+$/.test(plainToken) || plainToken.length >= 5;
+
+    let score = scoreFields(rawFields, token, false);
     if (score <= 0 && plainToken) {
-      score = scoreFields(entry.plainFields, plainToken);
+      score = scoreFields(entry.plainFields, plainToken, false);
     }
     if (score <= 0 && entry.parts) {
-      // Chapter text ranks below every other field; more blocks about the word rank higher
-      const pattern = bodyPattern(token);
-      const hits = entry.parts.filter((part) => pattern.test(part.zh.bodyKey) || pattern.test(part.en.bodyKey)).length;
+      // Chapter text & diagram labels rank below every other field; whole-word first, then prefix (>=5)
+      const wholePat = bodyPattern(token, true);
+      let hits = entry.parts.filter((part) => wholePat.test(part.zh.bodyKey) || wholePat.test(part.en.bodyKey)).length;
+      if (!hits && canPrefix) {
+        const prefixPat = bodyPattern(token, false);
+        hits = entry.parts.filter((part) => prefixPat.test(part.zh.bodyKey) || prefixPat.test(part.en.bodyKey)).length;
+      }
       score = hits ? Math.min(BODY_SCORE_MAX, 6 + hits) : 0;
     }
     if (score <= 0 && allowFuzzy) {
       score = fuzzySubsequenceScore(entry.primaryText, token);
     }
     return score;
+  }
+
+  /**
+   * Scores one query word against an index entry, with single-level synonym fallback.
+   * Direct matches always outrank synonym matches (synonyms never trigger exactKeys or fuzzy).
+   * @param {!Object} entry Search index entry.
+   * @param {string} token Normalized query word.
+   * @param {boolean} allowFuzzy Whether scattered-letter matches in the title count.
+   * @return {number} Relevance score (0 means non-match).
+   */
+  function scoreToken(entry, token, allowFuzzy) {
+    const primary = scoreLiteralToken(entry, token, allowFuzzy, true);
+    if (primary > 0) {
+      return primary;
+    }
+    const aliases = getSynonyms(token);
+    if (!aliases.length) {
+      return 0;
+    }
+    let bestAlias = 0;
+    for (let i = 0; i < aliases.length; i++) {
+      const aliasScore = scoreLiteralToken(entry, aliases[i], false, false);
+      if (aliasScore > bestAlias) {
+        bestAlias = aliasScore;
+      }
+    }
+    return bestAlias > 0 ? Math.max(1, Math.round(bestAlias * 0.8)) : 0;
   }
 
   /**
@@ -993,9 +1194,20 @@
    */
   function highlightText(text, rawQuery) {
     const chars = Array.from(String(text || ''));
-    const tokens = dropHyphens(normalizeText(rawQuery))
+    const rawTokens = normalizeText(rawQuery)
       .split(/\s+/)
-      .filter((t) => t.length >= 2);
+      .filter((t) => dropHyphens(t).length >= 2);
+
+    const tokenSet = new Set();
+    rawTokens.forEach((raw) => {
+      const foldedTok = dropHyphens(raw);
+      if (foldedTok.length >= 2) tokenSet.add(foldedTok);
+      getSynonyms(raw).forEach((syn) => {
+        const foldedSyn = dropHyphens(syn);
+        if (foldedSyn.length >= 2) tokenSet.add(foldedSyn);
+      });
+    });
+    const tokens = Array.from(tokenSet);
 
     if (!tokens.length) {
       return escapeHtml(chars.join(''));
@@ -1014,10 +1226,18 @@
 
     const marked = new Array(chars.length).fill(false);
     tokens.forEach((token) => {
+      const isShortAlnum = /^[a-z0-9]{1,4}$/.test(token);
       let at = folded.indexOf(token);
       while (at >= 0) {
-        marked.fill(true, sourceIdx[at], sourceIdx[at + token.length - 1] + 1);
-        at = folded.indexOf(token, at + token.length);
+        let ok = true;
+        if (isShortAlnum) {
+          const b = getWordBoundaries(folded, at, token.length);
+          ok = b.left && b.right;
+        }
+        if (ok) {
+          marked.fill(true, sourceIdx[at], sourceIdx[at + token.length - 1] + 1);
+        }
+        at = folded.indexOf(token, at + 1);
       }
     });
 
@@ -1291,9 +1511,12 @@
     }
     const hit = pickPart(item, getActiveLang(), parseQuery(inputEl.value));
     closeModal();
-    onNavigateFn(item.route, hit
-      ? Object.assign({}, item.meta, { sec: hit.part.sec, item: hit.part.nth })
-      : item.meta);
+    const targetMeta = hit
+      ? Object.assign({}, item.meta, hit.part.sec === 'diagram'
+        ? { sec: 'diagram' }
+        : { sec: hit.part.sec, item: hit.part.nth })
+      : item.meta;
+    onNavigateFn(item.route, targetMeta);
   }
 
   /**

@@ -1188,6 +1188,7 @@ dialog.search-modal::backdrop {
 
 @media print {
   .skip-link,
+  .error-banner,
   .reading-progress-track,
   .app-header,
   .app-sidebar,
@@ -1219,6 +1220,11 @@ dialog.search-modal::backdrop {
 
   .chapter-page-grid {
     display: block !important;
+  }
+
+  .is-search-target {
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   .diagram-box,

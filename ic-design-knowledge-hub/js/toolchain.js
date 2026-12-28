@@ -9,6 +9,9 @@
 (function initToolchainModule(global) {
   'use strict';
 
+  /** @const {string} Sans-serif font stack for SVG headings and labels with CJK fallbacks. */
+  const FONT_SANS = "system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif";
+
   let activeTab = 'frontend';
   let activeVendor = 'all';
   let activeNode = 'all';
@@ -445,8 +448,8 @@
           <path d="M ${x + 7} ${startY} H ${x + boxW - 7} Q ${x + boxW} ${startY} ${x + boxW} ${startY + 7} V ${startY + 20} H ${x} V ${startY + 7} Q ${x} ${startY} ${x + 7} ${startY} Z" fill="${accentSoft}" />
           <text x="${x + 8}" y="${startY + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
           <text x="${x + boxW - 8}" y="${startY + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isLast ? '→ BE' : ''}</text>
-          <text x="${x + 8}" y="${startY + 36}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[0])}</text>
-          ${lines[1] ? `<text x="${x + 8}" y="${startY + 50}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[1])}</text>` : ''}
+          <text x="${x + 8}" y="${startY + 36}" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[0])}</text>
+          ${lines[1] ? `<text x="${x + 8}" y="${startY + 50}" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[1])}</text>` : ''}
           <line x1="${x + 7}" y1="${startY + 59}" x2="${x + boxW - 7}" y2="${startY + 59}" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
           <text x="${x + 8}" y="${startY + 73}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(toolLabel)}</text>
         </g>
@@ -463,7 +466,7 @@
             </marker>
           </defs>
           <rect x="0" y="0" width="1012" height="148" rx="8" fill="transparent" />
-          <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
+          <text x="10" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
           <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
           ${nodesSvg}
         </svg>
@@ -511,7 +514,7 @@
           <path d="M ${x + 7} ${y} H ${x + w - 7} Q ${x + w} ${y} ${x + w} ${y + 7} V ${y + 20} H ${x} V ${y + 7} Q ${x} ${y} ${x + 7} ${y} Z" fill="${accentSoft}" />
           <text x="${x + 9}" y="${y + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
           ${sub ? `<text x="${x + w - 9}" y="${y + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(sub)}</text>` : ''}
-          <text x="${x + 9}" y="${y + 35}" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(title)}</text>
+          <text x="${x + 9}" y="${y + 35}" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(title)}</text>
           <text x="${x + 9}" y="${y + h - 7}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(tool)}</text>
         </g>
       `;
@@ -603,8 +606,8 @@
         <path d="M 764 34 H 960 Q 968 34 968 42 V 56 H 756 V 42 Q 756 34 764 34 Z" fill="var(--accent-pass-soft, #E6F4EC)" />
         <text x="766" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">BE-0${esc(pkg.order || 7)}</text>
         <text x="958" y="49" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'PKG &amp; TAPE-OUT' : '封裝與下線'}</text>
-        <text x="766" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'Pkg & 2.5D / 3D-IC' : '封裝與 2.5D / 3D-IC'}</text>
-        <text x="766" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="var(--text-muted, #526071)">${isEn ? 'Heterogeneous Co-Design' : '異質整合協同設計與簽核'}</text>
+        <text x="766" y="76" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'Pkg & 2.5D / 3D-IC' : '封裝與 2.5D / 3D-IC'}</text>
+        <text x="766" y="92" font-family="${FONT_SANS}" font-size="10.5" fill="var(--text-muted, #526071)">${isEn ? 'Heterogeneous Co-Design' : '異質整合協同設計與簽核'}</text>
         <line x1="766" y1="104" x2="958" y2="104" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
         <text x="766" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(pkgTool)}</text>
         <rect x="766" y="131" width="192" height="19" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
@@ -624,7 +627,7 @@
             </marker>
           </defs>
           <rect x="0" y="0" width="980" height="176" rx="8" fill="transparent" />
-          <text x="12" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
+          <text x="12" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
           <text x="968" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
 
           ${pnrSvg}
@@ -777,7 +780,7 @@
         const txt = isEn ? cell.en : cell.zh;
         return `
           <rect x="${c.x}" y="${y}" width="${c.w}" height="28" rx="4" fill="${pal.fill}" stroke="${pal.stroke}" stroke-opacity="${pal.op}" stroke-width="1" />
-          <text x="${c.x + c.w / 2}" y="${y + 18}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="${pal.weight}" fill="${pal.text}">${esc(txt)}</text>
+          <text x="${c.x + c.w / 2}" y="${y + 18}" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="${pal.weight}" fill="${pal.text}">${esc(txt)}</text>
         `;
       }).join('');
 
@@ -793,7 +796,7 @@
         <g class="tc-svg-node tc-svg-row" role="button" tabindex="0" data-tc-scroll="${esc(ck.id)}" style="cursor:pointer;">
           <title>${esc(rowTitle)}</title>
           <rect x="10" y="${y}" width="248" height="28" rx="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="18" y="${y + 17.5}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(rowLabel)}</text>
+          <text x="18" y="${y + 17.5}" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(rowLabel)}</text>
           ${cellsSvg}
           <rect x="782" y="${y + 2}" width="188" height="24" rx="12" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-opacity="0.3" stroke-width="1" />
           <text x="876" y="${y + 17.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(toolLabel)}</text>
@@ -805,14 +808,14 @@
       <div class="tc-visual-banner">
         <svg viewBox="0 0 980 264" width="100%" style="min-width:740px;display:block;" role="group" aria-label="${esc(headerTitle)}">
           <rect x="0" y="0" width="980" height="264" rx="8" fill="transparent" />
-          <text x="10" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
+          <text x="10" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
 
           <rect x="614" y="6" width="12" height="12" rx="2" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="630" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${isEn ? 'Basic / Opt' : '基礎 / 選配'}</text>
+          <text x="630" y="16" font-family="${FONT_SANS}" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${isEn ? 'Basic / Opt' : '基礎 / 選配'}</text>
           <rect x="716" y="6" width="12" height="12" rx="2" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-opacity="0.4" stroke-width="1" />
-          <text x="732" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'Triggered' : '觸發導入'}</text>
+          <text x="732" y="16" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'Triggered' : '觸發導入'}</text>
           <rect x="816" y="6" width="12" height="12" rx="2" fill="var(--accent-hold-soft, #FBEAEA)" stroke="var(--accent-hold, #992323)" stroke-opacity="0.45" stroke-width="1" />
-          <text x="832" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${isEn ? 'Mandatory Gate' : '強制簽核門禁'}</text>
+          <text x="832" y="16" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${isEn ? 'Mandatory Gate' : '強制簽核門禁'}</text>
 
           <rect x="10" y="28" width="248" height="24" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
           <text x="18" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目'}</text>
