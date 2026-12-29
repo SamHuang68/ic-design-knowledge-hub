@@ -29,7 +29,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-kit.js', 'js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -278,7 +278,6 @@ function main() {
   const hasEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html + allJs);
   // The page's own address in its canonical link and preview tags loads nothing
   const cdnCount = (html.replaceAll(SITE_URL, '').match(/https?:\/\//g) || []).length;
-  const toolchainHasSvg = fs.readFileSync(path.join(HUB_ROOT, 'js/toolchain.js'), 'utf8').includes('<svg');
   const calcHasSvg = fs.readFileSync(path.join(HUB_ROOT, 'js/calculators.js'), 'utf8').includes('<svg');
 
   // 3b. Undefined CSS custom properties check across css/*.css
@@ -308,22 +307,29 @@ function main() {
   const unstyledUiClasses = Array.from(usedUiClasses)
     .filter((cls) => !new RegExp(`\\.${cls}(?![\\w-])`).test(cssFiles));
 
-  // 3c. Minimum SVG font-size >= 9.0 check across chapter & stage diagrams
-  let sub9SvgFontCount = 0;
-  const svgFeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/svg-frontend.js'), 'utf8');
-  const svgBeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/svg-backend.js'), 'utf8');
-  const stageFeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-fe.js'), 'utf8');
-  const stageBeSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/stage-figures-be.js'), 'utf8');
+  // 3c. Wide drawings: type of 12 units or more, theme tokens instead of fixed colours
   const calcSrc = fs.readFileSync(path.join(HUB_ROOT, 'js/calculators.js'), 'utf8');
-  const svgSources = [svgFeSrc, svgBeSrc, stageFeSrc, stageBeSrc].join('\n');
-  for (const m of svgSources.matchAll(/font-size="([0-9]+(?:\.[0-9]+)?)"/g)) {
-    if (parseFloat(m[1]) < 9.0) {
-      sub9SvgFontCount += 1;
+  const wideFigureIssues = [];
+  const auditWideFigure = (name, svg) => {
+    const sizes = Array.from(svg.matchAll(/font-size="([\d.]+)"/g), (m) => Number(m[1]));
+    if (!sizes.length || Math.min(...sizes) < 12) wideFigureIssues.push(`${name}: type below 12`);
+    if (/(?:fill|stroke)="#/i.test(svg)) wideFigureIssues.push(`${name}: fixed colour`);
+    if (/NaN|undefined|Infinity/.test(svg)) wideFigureIssues.push(`${name}: bad number`);
+  };
+  for (const lang of ['zh', 'en']) {
+    for (let i = 1; i <= 24; i += 1) {
+      const id = 'ch' + String(i).padStart(2, '0');
+      auditWideFigure(`${id} ${lang}`, (i <= 12 ? sandbox.IcSvgFrontEnd : sandbox.IcSvgBackEnd).getDiagram(id, lang));
     }
+    auditWideFigure(`ch06b ${lang}`, sandbox.IcSvgFrontEnd.getExtraDiagram('ch06', lang).svg);
+    stagesOf(lang).forEach((stage) => auditWideFigure(`${stage.id} ${lang}`, stage.svg));
+    const flowMap = { innerHTML: '', querySelectorAll: () => [] };
+    sandbox.IcDiagrams.renderMasterFlowMap(flowMap, lang, () => {});
+    auditWideFigure(`home ${lang}`, flowMap.innerHTML);
+    const pillars = Array.from(flowMap.innerHTML.matchAll(/data-pillar="(P\d)"/g), (m) => m[1]).sort().join('');
+    if (pillars !== 'P1P2P3P4P4P4P5P6' || !flowMap.innerHTML.includes('data-tc-tab="advanced"')) wideFigureIssues.push(`home ${lang}: links ${pillars}`);
   }
-  const beSvgUsesTokens = [svgBeSrc, stageBeSrc, calcSrc].every((src) =>
-    src.includes('var(--accent-primary') && !/(?:fill|stroke)="#0F4C81"/i.test(src)
-  );
+  const calcUsesTokens = calcSrc.includes('var(--accent-primary') && !/(?:fill|stroke)="#0F4C81"/i.test(calcSrc);
 
   // 3d. Chapter ID validity in signoff-checklist.js & toolchain.advancedNode + version parity
   const validChId = (id) => /^ch(?:0[1-9]|1\d|2[0-4])$/.test(String(id || ''));
@@ -390,6 +396,7 @@ function main() {
           const a = auditSvgIds(`tc-${tabId}:${langKey}`, svgMatch[0]);
           svgDupIds.push(...a.dupIds);
           svgDanglingUrls.push(...a.danglingRefs);
+          auditWideFigure(`tc-${tabId} ${langKey}`, svgMatch[0]);
         }
       }
     }
@@ -607,7 +614,6 @@ function main() {
     enHan,
     ipoOk,
     ppaOk,
-    toolchainHasSvg,
     calcHasSvg,
     stageFigZh,
     stageFigEn,
@@ -639,8 +645,8 @@ function main() {
     undefinedCssVarCount: undefinedCssVars.size,
     undefinedCssVars: Array.from(undefinedCssVars),
     unstyledUiClasses,
-    sub9SvgFontCount,
-    beSvgUsesTokens,
+    wideFigureIssueCount: wideFigureIssues.length,
+    calcUsesTokens,
     htmlVersion,
     dataVersion: hubData.version,
     pillVersion,
@@ -673,7 +679,6 @@ function main() {
     enHan !== 0 ||
     !ipoOk ||
     !ppaOk ||
-    !toolchainHasSvg ||
     !calcHasSvg ||
     stageFigZh !== 10 ||
     stageFigEn !== 10 ||
@@ -703,13 +708,13 @@ function main() {
     cdnCount > 0 ||
     undefinedCssVars.size > 0 ||
     unstyledUiClasses.length > 0 ||
-    sub9SvgFontCount > 0 ||
-    !beSvgUsesTokens ||
+    wideFigureIssues.length > 0 ||
+    !calcUsesTokens ||
     !versionParityOk ||
     !versionStringsOk ||
     !stagePaletteUsesTokens ||
     !printResetsSvgAndTable ||
-    toolchainSvgChecked < 4 ||
+    toolchainSvgChecked !== 6 ||
     svgDupIds.length > 0 ||
     svgDanglingUrls.length > 0 ||
     svgCrossStageDupIds.length > 0 ||
@@ -721,6 +726,7 @@ function main() {
     !calcApplyParamsOk ||
     calcLinkMismatches.length > 0
   ) {
+    if (wideFigureIssues.length) console.error('Wide figures:', wideFigureIssues);
     if (svgDupIds.length) console.error('Duplicate SVG IDs:', svgDupIds);
     if (svgDanglingUrls.length) console.error('Dangling SVG url(#...):', svgDanglingUrls);
     if (svgCrossStageDupIds.length) console.error('Cross-stage duplicate SVG IDs:', svgCrossStageDupIds);

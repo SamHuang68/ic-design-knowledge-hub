@@ -9,9 +9,6 @@
 (function initToolchainModule(global) {
   'use strict';
 
-  /** @const {string} Sans-serif font stack for SVG headings and labels with CJK fallbacks. */
-  const FONT_SANS = "system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif";
-
   let activeTab = 'frontend';
   let activeVendor = 'all';
   let activeNode = 'all';
@@ -352,6 +349,19 @@
     return clampText(primary, 22);
   }
 
+  /** A banner node that jumps to the card of one item; tip is its tooltip and accessible name. */
+  function bannerNode(g, itemId, tip, draw, cls) {
+    g.group(`class="tc-svg-node${cls ? ` ${cls}` : ''}" role="button" tabindex="0" data-tc-scroll="${esc(itemId)}" style="cursor:pointer;"`, () => {
+      g.raw(`<title>${esc(tip)}</title>`);
+      draw();
+    });
+  }
+
+  /** Wraps a finished banner. Banners are drawn with bg: false because the wrapper paints a shadow there while more can be scrolled to. */
+  function bannerHtml(g) {
+    return `<div class="tc-visual-banner">${g.done()}</div>`;
+  }
+
   /**
    * Renders the 7-stage horizontal RTL-to-Gate Front-End Pipeline SVG.
    * @param {!Array<!Object>} fe Front-end stage list.
@@ -397,81 +407,51 @@
       },
     };
 
-    const boxW = 122;
-    const boxH = 82;
-    const gap = 22;
-    const startX = 10;
-    const startY = 28;
     const headerTitle = isEn
       ? 'RTL-to-Gate Front-End Pipeline (Click Stage to Jump)'
       : 'Front-End RTL-to-Gate 流程管線（點擊節點跳至對應卡片）';
-    const headerMeta = isEn ? '7 STAGES · FE-01 -> FE-07' : '7 階段 · FE-01 -> FE-07';
+    const icons = {
+      'fe-esl-vp': 'chip', 'fe-lint-cdc': 'code', 'fe-sim-debug': 'wave', 'fe-formal-lec': 'check', 'fe-emulation-fpga': 'grid', 'fe-dft': 'probe',
+    };
+    const kit = global.IcSvgKit;
+    const g = kit.canvas({ w: 1040, h: 234, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    g.title(headerTitle, isEn ? '7 STAGES · FE-01 → FE-07' : '7 階段 · FE-01 → FE-07', { st: 'k', tone: 'blue' });
 
-    const nodesSvg = fe.slice(0, 7).map((st, idx) => {
-      const x = startX + idx * (boxW + gap);
-      const isLast = idx === fe.length - 1 || idx === 6;
+    // Stations sit on one line; what a stage hands over is written on the stretch that follows it
+    const [pitch, cardW, axis, radius] = [138, 128, 90, 20];
+    const stages = fe.slice(0, 7);
+    stages.forEach((st, idx) => {
+      const x = 20 + idx * pitch;
+      const cx = x + cardW / 2;
+      const isLast = idx === stages.length - 1;
+      const tone = isLast ? 'green' : 'blue';
       const meta = stageMeta[st.id] || {
         en: [clampText(st.stageEn, 15), ''],
         zh: [clampText(st.stageZh, 10), ''],
         handoff: clampText((st.keyArtifacts && st.keyArtifacts[0]) || '', 12),
       };
-      const lines = isEn ? meta.en : meta.zh;
-      const accent = isLast ? 'var(--accent-pass, #165B3E)' : 'var(--accent-primary, #0F4C81)';
-      const accentSoft = isLast ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-primary-soft, #E8F1F8)';
-      const toolLabel = clampText(shortGoldenTool(st.goldenStandard, st.id), 19);
       const code = `FE-0${st.order || idx + 1}`;
 
-      let arrowSvg = '';
-      if (idx < Math.min(fe.length, 7) - 1) {
-        const ax1 = x + boxW + 2;
-        const ax2 = x + boxW + gap - 3;
-        const ay = startY + Math.round(boxH / 2);
-        const midX = x + boxW + gap / 2;
-        arrowSvg = `
-          <line x1="${ax1}" y1="${ay}" x2="${ax2}" y2="${ay}" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.6" marker-end="url(#tc-fe-arrow)" />
-          <line x1="${midX}" y1="${ay + 4}" x2="${midX}" y2="${startY + boxH + 8}" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" stroke-dasharray="2 2" />
-          <rect x="${midX - 42}" y="${startY + boxH + 8}" width="84" height="17" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="${midX}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(meta.handoff)}</text>
-        `;
-      } else {
-        const endCenter = x + boxW / 2;
-        arrowSvg = `
-          <rect x="${endCenter - 48}" y="${startY + boxH + 8}" width="96" height="17" rx="4" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-opacity="0.35" stroke-width="1" />
-          <text x="${endCenter}" y="${startY + boxH + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(meta.handoff)}</text>
-        `;
-      }
+      const end = isLast ? 1020 : cx + pitch - radius - 2;
+      g.wire([[cx + radius, axis], [end, axis]], { tone, sw: 2.6, size: 10 });
+      g.text((cx + radius + end) / 2, axis - 13, meta.handoff, { st: 'k', tone, a: 'middle' });
 
-      return `
-        <g class="tc-svg-node" role="button" tabindex="0" data-tc-scroll="${esc(st.id)}" style="cursor:pointer;">
-          <title>${esc(`${code}: ${isEn ? st.stageEn : st.stageZh}`)}</title>
-          <rect x="${x}" y="${startY}" width="${boxW}" height="${boxH}" rx="7" fill="var(--bg-surface, #FFFFFF)" stroke="${accent}" stroke-width="1.3" />
-          <path d="M ${x + 7} ${startY} H ${x + boxW - 7} Q ${x + boxW} ${startY} ${x + boxW} ${startY + 7} V ${startY + 20} H ${x} V ${startY + 7} Q ${x} ${startY} ${x + 7} ${startY} Z" fill="${accentSoft}" />
-          <text x="${x + 8}" y="${startY + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
-          <text x="${x + boxW - 8}" y="${startY + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isLast ? '→ BE' : ''}</text>
-          <text x="${x + 8}" y="${startY + 36}" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[0])}</text>
-          ${lines[1] ? `<text x="${x + 8}" y="${startY + 50}" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(lines[1])}</text>` : ''}
-          <line x1="${x + 7}" y1="${startY + 59}" x2="${x + boxW - 7}" y2="${startY + 59}" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="${x + 8}" y="${startY + 73}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(toolLabel)}</text>
-        </g>
-        ${arrowSvg}
-      `;
-    }).join('');
-
-    return `
-      <div class="tc-visual-banner">
-        <svg viewBox="0 0 1012 148" width="100%" style="min-width:740px;display:block;" role="group" aria-label="${esc(headerTitle)}">
-          <defs>
-            <marker id="tc-fe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary, #0F4C81)" />
-            </marker>
-          </defs>
-          <rect x="0" y="0" width="1012" height="148" rx="8" fill="transparent" />
-          <text x="10" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
-          <text x="1002" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
-          ${nodesSvg}
-        </svg>
-      </div>
-    `;
+      bannerNode(g, st.id, `${code}: ${isEn ? st.stageEn : st.stageZh}`, () => {
+        g.dot(cx, axis, { r: radius, fill: kit.TONE[tone].soft, stroke: kit.TONE[tone].line, sw: 2 });
+        if (st.id === 'fe-synthesis') {
+          g.path(`M${cx - 12} ${axis - 4}h5M${cx - 12} ${axis + 4}h5M${cx + 8} ${axis}h5`, { tone });
+          g.gate('and', cx - 7, axis - 7, 15, 14, { tone, fill: kit.SURFACE });
+        } else {
+          g.icon(icons[st.id] || 'gear', cx - 11, axis - 11, 22, { tone });
+        }
+        g.rect(x, 120, cardW, 98, { stroke: kit.TONE[tone].edge });
+        g.text(cx, 142, code, { st: 'k', tone, a: 'middle' });
+        (isEn ? meta.en : meta.zh).filter(Boolean).forEach((line, i) => g.text(cx, 163 + i * 18, line, { st: 't', a: 'middle' }));
+        g.text(cx, 205, clampText(shortGoldenTool(st.goldenStandard, st.id), 19), { a: 'middle' });
+        if (isLast) g.text(1014, axis + 21, '→ BE', { st: 'k', tone, a: 'end' });
+      });
+    });
+    return bannerHtml(g);
   }
 
   /**
@@ -498,162 +478,76 @@
     const headerTitle = isEn
       ? 'Convergent Back-End Signoff & 2.5D/3D-IC Flow (Click Block to Jump)'
       : 'Back-End 匯聚簽核與 2.5D/3D-IC 流程（點擊區塊跳至對應卡片）';
-    const headerMeta = isEn
-      ? 'IMPLEMENTATION -> 4-WAY SIGNOFF -> 2.5D/3D-IC'
-      : '實體實作 -> 四維匯聚簽核 -> 2.5D/3D-IC';
+    const kit = global.IcSvgKit;
+    const g = kit.canvas({ w: 1040, h: 296, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    const { tr } = g;
+    g.title(headerTitle, isEn
+      ? 'IMPLEMENTATION → 4-WAY SIGNOFF → 2.5D/3D-IC'
+      : '實體實作 → 四維匯聚簽核 → 2.5D/3D-IC', { st: 'k', tone: 'blue' });
 
-    const renderBlock = (opts) => {
-      const {
-        item, x, y, w, h, code, title, sub, accent, accentSoft,
-      } = opts;
-      const tool = shortGoldenTool(item.goldenStandard, item.id);
-      return `
-        <g class="tc-svg-node" role="button" tabindex="0" data-tc-scroll="${esc(item.id)}" style="cursor:pointer;">
-          <title>${esc(`${code}: ${isEn ? item.stageEn : item.stageZh}`)}</title>
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--bg-surface, #FFFFFF)" stroke="${accent}" stroke-width="1.35" />
-          <path d="M ${x + 7} ${y} H ${x + w - 7} Q ${x + w} ${y} ${x + w} ${y + 7} V ${y + 20} H ${x} V ${y + 7} Q ${x} ${y} ${x + 7} ${y} Z" fill="${accentSoft}" />
-          <text x="${x + 9}" y="${y + 14}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${accent}">${esc(code)}</text>
-          ${sub ? `<text x="${x + w - 9}" y="${y + 14}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${esc(sub)}</text>` : ''}
-          <text x="${x + 9}" y="${y + 35}" font-family="${FONT_SANS}" font-size="11" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(title)}</text>
-          <text x="${x + 9}" y="${y + h - 7}" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="${accent}">${esc(tool)}</text>
-        </g>
-      `;
+    // Two rows run through the drawing: the digital track above, the analog track below
+    const [panelTop, panelH, rowH] = [60, 220, 82];
+    const rowY = [panelTop + 34, panelTop + 34 + rowH + 10];
+    const cluster = g.panel(302, panelTop, 446, panelH, tr('四維匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)', '4-WAY CONVERGENT SIGNOFF CLUSTER'), { a: 'middle', s: 12, edge: true });
+
+    const block = (item, fallbackOrder, x, row, w, title, sub, p) => {
+      const code = `BE-0${item.order || fallbackOrder}`;
+      const y = rowY[row];
+      const tx = x + (p.icon ? 42 : 14);
+      bannerNode(g, item.id, `${code}: ${isEn ? item.stageEn : item.stageZh}`, () => {
+        g.box(x, y, w, rowH, null, { tone: p.tone, look: p.tone ? 'soft' : 'plain', sw: p.tone ? 1.8 : 1.25 });
+        if (p.icon) p.icon(x + 10, y + 28);
+        g.text(tx, y + 24, code, { st: 'k', tone: p.tone });
+        g.text(x + w - 12, y + 24, sub, { a: 'end' });
+        g.text(tx, y + 47, title, { st: 't' });
+        g.text(tx, y + 67, shortGoldenTool(item.goldenStandard, item.id));
+      });
     };
+    const icon = (name) => (x, y) => g.icon(name, x, y, 24);
+    // Series resistance with a capacitor to ground: the model an extracted wire becomes
+    const rc = (x, y) => g.path(`M${x} ${y + 5}h2l1.5 -4l3 8l3 -8l3 8l1.5 -4h8M${x + 20} ${y + 5}v10M${x + 14} ${y + 15}h12M${x + 14} ${y + 19}h12M${x + 20} ${y + 19}v6`, { sw: 1.5 });
 
-    const pnrSvg = renderBlock({
-      item: pnr,
-      x: 12,
-      y: 28,
-      w: 214,
-      h: 62,
-      code: `BE-0${pnr.order || 1}`,
-      title: isEn ? 'Digital Place & Route (P&R)' : '數位實體設計與繞線 (P&R)',
-      sub: isEn ? 'Digital Track' : '數位主線',
-      accent: 'var(--accent-primary, #0F4C81)',
-      accentSoft: 'var(--accent-primary-soft, #E8F1F8)',
+    block(pnr, 1, 20, 0, 202, tr('數位實體設計與繞線 (P&R)', 'Digital Place & Route (P&R)'), tr('數位主線', 'Digital Track'), { tone: 'blue' });
+    block(analog, 6, 20, 1, 202, tr('類比與客製電路 / SPICE', 'Analog / Custom Macro'), tr('平行巨集軌道', 'Parallel Macro'), { tone: 'copper' });
+    const [colA, colB, cellW] = [cluster.x + 12, cluster.x + 228, 206];
+    block(sta, 2, colA, 0, cellW, tr('靜態時序與 SI 簽核', 'STA & Crosstalk SI'), '.sdc / .spef', { icon: icon('clock') });
+    block(pex, 3, colB, 0, cellW, tr('寄生參數萃取 (PEX)', 'Parasitic Extraction (PEX)'), '.spef / .dspf', { icon: rc });
+    block(pv, 4, colA, 1, cellW, 'DRC / LVS / PERC / DFM', '.gds / .cdl', { icon: icon('layers') });
+    block(piem, 5, colB, 1, cellW, tr('動態壓降 IR 與 EM 簽核', 'Dynamic IR Drop & EM'), '.fsdb / .ctm', { icon: icon('bolt') });
+
+    const mid = rowY.map((y) => y + rowH / 2);
+    [['blue', '.def / .gds', 3], ['copper', '.oa / .cdl', 2]].forEach(([tone, files, sw], i) => {
+      g.wire([[224, mid[i]], [cluster.l - 2, mid[i]]], { tone, sw });
+      g.text(261, mid[i] - 11, files, { st: 'k', tone, a: 'middle' });
     });
 
-    const analogSvg = renderBlock({
-      item: analog,
-      x: 12,
-      y: 102,
-      w: 214,
-      h: 62,
-      code: `BE-0${analog.order || 6}`,
-      title: isEn ? 'Analog / Custom Macro' : '類比與客製電路 / SPICE',
-      sub: isEn ? 'Parallel Macro' : '平行巨集軌道',
-      accent: 'var(--accent-secondary, #9A4A1C)',
-      accentSoft: 'var(--accent-secondary-soft, #FDF1E8)',
+    const out = { x: 826, w: 194 };
+    const axis = panelTop + panelH / 2;
+    g.wire([[cluster.r + 2, axis], [out.x - 2, axis]], { tone: 'green', sw: 3 });
+    g.text(786, axis - 11, 'GDS/OAS', { st: 'k', tone: 'green', a: 'middle' });
+    g.text(786, axis + 21, 'CTM/CPM', { a: 'middle' });
+
+    const pkgCode = `BE-0${pkg.order || 7}`;
+    bannerNode(g, pkg.id, `${pkgCode}: ${isEn ? pkg.stageEn : pkg.stageZh}`, () => {
+      g.box(out.x, panelTop, out.w, panelH, null, { tone: 'green', sw: 1.8 });
+      const [l, r] = [out.x + 14, out.x + out.w - 14];
+      g.text(l, panelTop + 25, pkgCode, { st: 'k', tone: 'green' });
+      g.text(r, panelTop + 25, tr('封裝與下線', 'PKG & TAPE-OUT'), { st: 'k', tone: 'green', a: 'end' });
+      g.text(l, panelTop + 50, tr('封裝與 2.5D / 3D-IC', 'Pkg & 2.5D / 3D-IC'), { st: 'h' });
+      g.text(l, panelTop + 70, tr('異質整合協同設計與簽核', 'Heterogeneous Co-Design'));
+      // Cross-section: stacked memory and a logic die on an interposer, on a substrate with balls
+      const [cx, y, c] = [out.x + out.w / 2, panelTop + 88, { tone: 'green', fill: kit.SURFACE }];
+      [0, 8, 16].forEach((dy) => g.path(`M${cx - 58} ${y + dy}h38v8h-38z`, c));
+      g.path(`M${cx - 8} ${y + 8}h66v16h-66z`, c);
+      g.path(`M${cx - 66} ${y + 30}h132v8h-132z`, c);
+      g.path(`M${cx - 80} ${y + 44}h160v11h-160z`, c);
+      const bumps = (from, n, step, by) => Array.from({ length: n }, (_, i) => `M${cx + from + i * step} ${by}v6`).join('');
+      g.path(bumps(-54, 4, 10, y + 24) + bumps(-2, 7, 9, y + 24) + bumps(-60, 11, 12, y + 38), { tone: 'green', sw: 2.4, cap: 'butt' });
+      for (let i = 0; i < 8; i += 1) g.dot(cx - 70 + i * 20, y + 60, { r: 4.5, tone: 'green' });
+      g.text(l, panelTop + 178, shortGoldenTool(pkg.goldenStandard, pkg.id), { st: 'k', tone: 'green' });
+      g.text(l, panelTop + 200, '.3dblox · .gds · .oasis · CTM');
     });
-
-    const staSvg = renderBlock({
-      item: sta,
-      x: 306,
-      y: 46,
-      w: 188,
-      h: 54,
-      code: `BE-0${sta.order || 2}`,
-      title: isEn ? 'STA & Crosstalk SI' : '靜態時序與 SI 簽核',
-      sub: '.sdc / .spef',
-      accent: 'var(--accent-primary, #0F4C81)',
-      accentSoft: 'var(--accent-primary-soft, #E8F1F8)',
-    });
-
-    const pexSvg = renderBlock({
-      item: pex,
-      x: 506,
-      y: 46,
-      w: 188,
-      h: 54,
-      code: `BE-0${pex.order || 3}`,
-      title: isEn ? 'Parasitic Extraction (PEX)' : '寄生參數萃取 (PEX)',
-      sub: '.spef / .dspf',
-      accent: 'var(--accent-primary, #0F4C81)',
-      accentSoft: 'var(--accent-primary-soft, #E8F1F8)',
-    });
-
-    const pvSvg = renderBlock({
-      item: pv,
-      x: 306,
-      y: 110,
-      w: 188,
-      h: 54,
-      code: `BE-0${pv.order || 4}`,
-      title: 'DRC / LVS / PERC / DFM',
-      sub: '.gds / .cdl',
-      accent: 'var(--accent-hold, #992323)',
-      accentSoft: 'var(--accent-hold-soft, #FBEAEA)',
-    });
-
-    const piemSvg = renderBlock({
-      item: piem,
-      x: 506,
-      y: 110,
-      w: 188,
-      h: 54,
-      code: `BE-0${piem.order || 5}`,
-      title: isEn ? 'Dynamic IR Drop & EM' : '動態壓降 IR 與 EM 簽核',
-      sub: '.fsdb / .ctm',
-      accent: 'var(--accent-secondary, #9A4A1C)',
-      accentSoft: 'var(--accent-secondary-soft, #FDF1E8)',
-    });
-
-    const pkgTool = shortGoldenTool(pkg.goldenStandard, pkg.id);
-    const pkgSvg = `
-      <g class="tc-svg-node" role="button" tabindex="0" data-tc-scroll="${esc(pkg.id)}" style="cursor:pointer;">
-        <title>${esc(`BE-0${pkg.order || 7}: ${isEn ? pkg.stageEn : pkg.stageZh}`)}</title>
-        <rect x="756" y="34" width="212" height="126" rx="8" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.5" />
-        <path d="M 764 34 H 960 Q 968 34 968 42 V 56 H 756 V 42 Q 756 34 764 34 Z" fill="var(--accent-pass-soft, #E6F4EC)" />
-        <text x="766" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">BE-0${esc(pkg.order || 7)}</text>
-        <text x="958" y="49" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${isEn ? 'PKG &amp; TAPE-OUT' : '封裝與下線'}</text>
-        <text x="766" y="76" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'Pkg & 2.5D / 3D-IC' : '封裝與 2.5D / 3D-IC'}</text>
-        <text x="766" y="92" font-family="${FONT_SANS}" font-size="10.5" fill="var(--text-muted, #526071)">${isEn ? 'Heterogeneous Co-Design' : '異質整合協同設計與簽核'}</text>
-        <line x1="766" y1="104" x2="958" y2="104" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-        <text x="766" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${esc(pkgTool)}</text>
-        <rect x="766" y="131" width="192" height="19" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-        <text x="862" y="144" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.3dblox · .gds · .oasis · CTM</text>
-      </g>
-    `;
-
-    return `
-      <div class="tc-visual-banner">
-        <svg viewBox="0 0 980 176" width="100%" style="min-width:740px;display:block;" role="group" aria-label="${esc(headerTitle)}">
-          <defs>
-            <marker id="tc-be-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary, #0F4C81)" />
-            </marker>
-            <marker id="tc-be-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-pass, #165B3E)" />
-            </marker>
-          </defs>
-          <rect x="0" y="0" width="980" height="176" rx="8" fill="transparent" />
-          <text x="12" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
-          <text x="968" y="16" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(headerMeta)}</text>
-
-          ${pnrSvg}
-          ${analogSvg}
-
-          <path d="M 226 59 H 262 V 133 H 226" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.6" />
-          <circle cx="262" cy="96" r="3" fill="var(--accent-primary, #0F4C81)" />
-          <line x1="262" y1="96" x2="293" y2="96" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.8" marker-end="url(#tc-be-arrow-blue)" />
-          <text x="260" y="51" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">.def / .gds</text>
-          <text x="260" y="148" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--accent-secondary, #9A4A1C)">.oa / .cdl</text>
-
-          <rect x="296" y="25" width="408" height="145" rx="8" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.2" stroke-dasharray="4 3" />
-          <text x="500" y="39" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${isEn ? '4-WAY CONVERGENT SIGNOFF CLUSTER' : '四維匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)'}</text>
-          ${staSvg}
-          ${pexSvg}
-          ${pvSvg}
-          ${piemSvg}
-
-          <line x1="704" y1="96" x2="752" y2="96" stroke="var(--accent-pass, #165B3E)" stroke-width="2" marker-end="url(#tc-be-arrow-green)" />
-          <text x="729" y="87" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">GDS/OAS</text>
-          <text x="729" y="111" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">CTM/CPM</text>
-
-          ${pkgSvg}
-        </svg>
-      </div>
-    `;
+    return bannerHtml(g);
   }
 
   /**
@@ -732,35 +626,21 @@
       },
     };
 
-    const tierPalette = {
-      basic: { fill: 'var(--bg-surface-subtle, #F6F8FA)', stroke: 'var(--border-subtle, #D8E0EA)', text: 'var(--text-muted, #526071)', weight: '600', op: '1' },
-      triggered: { fill: 'var(--accent-secondary-soft, #FDF1E8)', stroke: 'var(--accent-secondary, #9A4A1C)', text: 'var(--accent-secondary, #9A4A1C)', weight: '700', op: '0.35' },
-      mandatory: { fill: 'var(--accent-hold-soft, #FBEAEA)', stroke: 'var(--accent-hold, #992323)', text: 'var(--accent-hold, #992323)', weight: '700', op: '0.4' },
+    const levels = {
+      basic: { name: isEn ? 'Basic / Opt' : '基礎 / 選配', st: 'n' },
+      triggered: { name: isEn ? 'Triggered' : '觸發導入', st: 'k' },
+      mandatory: { name: isEn ? 'Mandatory Gate' : '強制簽核門禁', st: 'k' },
     };
-
-    const cols = [
-      { x: 260, w: 122, label: isEn ? '28nm+ Mature' : '28nm+ 成熟製程' },
-      { x: 384, w: 122, label: '16–7nm FinFET' },
-      { x: 508, w: 122, label: '5–3nm EUV' },
-      { x: 632, w: 148, label: '2nm GAA / A16 / 3D-IC' },
-    ];
-
-    const levelNames = isEn
-      ? { basic: 'Basic / Opt', triggered: 'Triggered', mandatory: 'Mandatory Gate' }
-      : { basic: '基礎 / 選配', triggered: '觸發導入', mandatory: '強制簽核門禁' };
+    const cols = [isEn ? '28nm+ Mature' : '28nm+ 成熟製程', '16–7nm FinFET', '5–3nm EUV', '2nm GAA / A16 / 3D-IC'];
+    const fallbackCell = { lv: 'basic', en: 'Opt', zh: '選配' };
 
     const headerTitle = isEn
       ? 'Process-Node Signoff Escalation Matrix (Click Row to Jump)'
       : '製程節點簽核門禁升級矩陣（點擊任一列跳至對應卡片）';
 
-    const colHeadersSvg = cols.map((c) => `
-      <rect x="${c.x}" y="28" width="${c.w}" height="24" rx="4" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-      <text x="${c.x + c.w / 2}" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(c.label)}</text>
-    `).join('');
-
-    const rowsSvg = adv.slice(0, 6).map((ck, idx) => {
-      const y = 58 + idx * 33;
-      const meta = matrixMeta[ck.id] || {
+    const rows = adv.slice(0, 6).map((ck) => ({
+      ck,
+      meta: matrixMeta[ck.id] || {
         en: clampText(`${ck.order}. ${ck.titleEn}`, 34),
         zh: clampText(`${ck.order}. ${ck.titleZh}`, 20),
         tool: clampText((ck.mandatoryTools && ck.mandatoryTools[0]) || '', 22),
@@ -770,63 +650,60 @@
           { lv: 'mandatory', en: 'Mandatory', zh: '強制' },
           { lv: 'mandatory', en: 'Mandatory', zh: '強制' },
         ],
-      };
-      const rowLabel = isEn ? meta.en : meta.zh;
-      const toolLabel = clampText(meta.tool, 22);
+      },
+    }));
 
-      const cellsSvg = cols.map((c, cIdx) => {
-        const cell = meta.tiers[cIdx] || { lv: 'basic', en: 'Opt', zh: '選配' };
-        const pal = tierPalette[cell.lv] || tierPalette.basic;
-        const txt = isEn ? cell.en : cell.zh;
-        return `
-          <rect x="${c.x}" y="${y}" width="${c.w}" height="28" rx="4" fill="${pal.fill}" stroke="${pal.stroke}" stroke-opacity="${pal.op}" stroke-width="1" />
-          <text x="${c.x + c.w / 2}" y="${y + 18}" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="${pal.weight}" fill="${pal.text}">${esc(txt)}</text>
-        `;
-      }).join('');
+    const [rowTop, rowH, cellX, cellW, toolX] = [104, 38, 296, 140, 872];
+    const kit = global.IcSvgKit;
+    const g = kit.canvas({ w: 1040, h: rowTop + rows.length * rowH + 14, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    const copper = kit.TONE.copper;
 
-      // The cells show their level by color only, so the row name and tooltip spell it out
-      const levelLines = cols.map((c, cIdx) => {
-        const cell = meta.tiers[cIdx] || { lv: 'basic', en: 'Opt', zh: '選配' };
-        const level = levelNames[cell.lv] || levelNames.basic;
-        return isEn ? `${c.label}: ${cell.en} (${level})` : `${c.label}：${cell.zh}（${level}）`;
+    /** One hue in three steps, and three outlines: none, outlined, filled. */
+    const swatch = (x, y, w, h, lv) => g.rect(x, y, w, h, {
+      rx: 4,
+      fill: { basic: kit.SUBTLE, triggered: copper.soft, mandatory: copper.line }[lv],
+      stroke: lv === 'triggered' ? copper.line : undefined,
+    });
+
+    g.title(headerTitle);
+    [['basic', 706], ['triggered', 808], ['mandatory', 900]].forEach(([lv, x]) => {
+      swatch(x, 19, 14, 14, lv);
+      g.text(x + 20, 30, levels[lv].name, { st: levels[lv].st, tone: lv === 'basic' ? 'ink' : 'copper' });
+    });
+
+    g.text(32, 72, isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目', { st: 'k' });
+    g.text(toolX, 72, isEn ? 'PRIMARY TOOL' : '主要簽核工具', { st: 'k' });
+    cols.forEach((label, c) => {
+      const x = cellX + c * cellW;
+      g.text(x + cellW / 2 - 2, 72, label, { st: 'k', c: kit.TEXT, a: 'middle' });
+      // One segment per gate, filled when that node makes it mandatory
+      const count = rows.filter(({ meta }) => (meta.tiers[c] || fallbackCell).lv === 'mandatory').length;
+      const step = (cellW - 4) / rows.length;
+      rows.forEach((_, i) => g.rect(x + i * step, 84, step - 3, 6, { rx: 2, fill: i < count ? copper.line : kit.HAIR }));
+    });
+
+    rows.forEach(({ ck, meta }, idx) => {
+      const y = rowTop + idx * rowH;
+      const cells = cols.map((_, c) => meta.tiers[c] || fallbackCell);
+      const levelLines = cells.map((cell, c) => {
+        const level = (levels[cell.lv] || levels.basic).name;
+        return isEn ? `${cols[c]}: ${cell.en} (${level})` : `${cols[c]}：${cell.zh}（${level}）`;
       });
-      const rowTitle = [`${ck.order}. ${isEn ? ck.titleEn : ck.titleZh}`, ...levelLines].join(isEn ? ';\n' : '；\n');
-
-      return `
-        <g class="tc-svg-node tc-svg-row" role="button" tabindex="0" data-tc-scroll="${esc(ck.id)}" style="cursor:pointer;">
-          <title>${esc(rowTitle)}</title>
-          <rect x="10" y="${y}" width="248" height="28" rx="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="18" y="${y + 17.5}" font-family="${FONT_SANS}" font-size="10.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(rowLabel)}</text>
-          ${cellsSvg}
-          <rect x="782" y="${y + 2}" width="188" height="24" rx="12" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--accent-primary, #0F4C81)" stroke-opacity="0.3" stroke-width="1" />
-          <text x="876" y="${y + 17.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${esc(toolLabel)}</text>
-        </g>
-      `;
-    }).join('');
-
-    return `
-      <div class="tc-visual-banner">
-        <svg viewBox="0 0 980 264" width="100%" style="min-width:740px;display:block;" role="group" aria-label="${esc(headerTitle)}">
-          <rect x="0" y="0" width="980" height="264" rx="8" fill="transparent" />
-          <text x="10" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${esc(headerTitle)}</text>
-
-          <rect x="614" y="6" width="12" height="12" rx="2" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="630" y="16" font-family="${FONT_SANS}" font-size="10" font-weight="600" fill="var(--text-muted, #526071)">${isEn ? 'Basic / Opt' : '基礎 / 選配'}</text>
-          <rect x="716" y="6" width="12" height="12" rx="2" fill="var(--accent-secondary-soft, #FDF1E8)" stroke="var(--accent-secondary, #9A4A1C)" stroke-opacity="0.4" stroke-width="1" />
-          <text x="732" y="16" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="var(--accent-secondary, #9A4A1C)">${isEn ? 'Triggered' : '觸發導入'}</text>
-          <rect x="816" y="6" width="12" height="12" rx="2" fill="var(--accent-hold-soft, #FBEAEA)" stroke="var(--accent-hold, #992323)" stroke-opacity="0.45" stroke-width="1" />
-          <text x="832" y="16" font-family="${FONT_SANS}" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${isEn ? 'Mandatory Gate' : '強制簽核門禁'}</text>
-
-          <rect x="10" y="28" width="248" height="24" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="18" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目'}</text>
-          ${colHeadersSvg}
-          <rect x="782" y="28" width="188" height="24" rx="4" fill="var(--bg-surface-subtle, #F6F8FA)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1" />
-          <text x="876" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="var(--text-primary, #0F172A)">${isEn ? 'PRIMARY TOOL' : '主要簽核工具'}</text>
-
-          ${rowsSvg}
-        </svg>
-      </div>
-    `;
+      const tip = [`${ck.order}. ${isEn ? ck.titleEn : ck.titleZh}`, ...levelLines].join(isEn ? ';\n' : '；\n');
+      bannerNode(g, ck.id, tip, () => {
+        g.rect(20, y, 1000, rowH - 4, { stroke: kit.HAIR, sw: 1 });
+        g.text(32, y + 22, isEn ? meta.en : meta.zh, { st: 't' });
+        cells.forEach((cell, c) => {
+          const x = cellX + c * cellW;
+          swatch(x, y + 3, cellW - 4, rowH - 10, cell.lv);
+          g.text(x + cellW / 2 - 2, y + 21.5, isEn ? cell.en : cell.zh, {
+            st: (levels[cell.lv] || levels.basic).st, b: cell.lv === 'mandatory' ? 700 : undefined, tone: 'copper', c: cell.lv === 'mandatory' ? kit.ON_ACCENT : undefined, a: 'middle',
+          });
+        });
+        g.text(toolX, y + 21.5, clampText(meta.tool, 22));
+      }, 'tc-svg-row');
+    });
+    return bannerHtml(g);
   }
 
   /** @const {!RegExp} Sites run by the EDA vendors themselves. */

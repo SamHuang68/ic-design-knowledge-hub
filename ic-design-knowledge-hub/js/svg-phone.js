@@ -99,6 +99,8 @@
   function surface(tr) {
     const out = [];
     const f = { y: 14 };
+    // Shapes and circuit symbols of the wide drawings; labels go through f.text, which translates them
+    f.g = global.IcSvgKit.canvas({ w: W, h: 0, isEn: false, aria: '', out });
     const add = (s) => out.push(s);
 
     const styleOf = (st, tone) => {
