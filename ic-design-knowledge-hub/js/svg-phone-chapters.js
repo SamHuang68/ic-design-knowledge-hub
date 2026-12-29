@@ -220,9 +220,9 @@
       };
       ['CHI', 'AXI5', 'ACE-L', 'AXI4'].forEach((l, i) => link(port(i), y0, y + 7, l, toneOf('m', i)));
       services.forEach(([l, i, w, o]) => f.box(col(i) - 37.5, svc, w, [[l, 'k']], { ...o, h: svcH }));
-      ['Snoop', 'AXI5', 'MC', 'APB'].forEach((l, i) => link(col(i), svc + svcH, end + 28, l, toneOf('s', i)));
+      ['CHI', 'AXI5', 'MC', 'APB'].forEach((l, i) => link(col(i), svc + svcH, end + 28, l, toneOf('s', i)));
       f.y = end + 28;
-      cells([['L2 / L3 Cache', '系統共用快取'], ['On-Chip SRAM', '片上暫存記憶體'], ['DDR5 / HBM3', '記憶體控制器'], ['APB / AHB Periph', 'UART / SPI / I2C']], 's');
+      cells([['L3 / SLC', '系統共用快取'], ['On-Chip SRAM', '片上暫存記憶體'], ['DDR5 / HBM3', '記憶體控制器'], ['APB / AHB Periph', 'UART / SPI / I2C']], 's');
       // A miss in the shared cache goes on to DRAM
       f.g.wire([[col(0), f.y], [col(0), f.y + 14], [col(2), f.y + 14], [col(2), f.y]], {});
       f.y += 20;
@@ -507,10 +507,10 @@
 
     // Copper is power (solid rail = never cut, broken rail = switched), blue dashes are PMU control, grey is data
     ch08: (f) => {
-      f.head('UPF 多電源域低功耗架構（IEEE 1801）', 'VDD_AO (Always-On) vs. VDD_SW (Switched)');
+      f.head('UPF 多電源域低功耗架構（IEEE 1801）', 'VDD_AO (Always-On) vs. VVDD (Switched)');
       const g = f.g;
       // The rails move down when the domain name needs a second line
-      const name = 'PD_SW · 電源閘控域（可斷電 VDD_SW）';
+      const name = 'PD_SW · 電源閘控域（可斷電 VVDD）';
       const frame = f.y;
       const top = frame + f.boxH(276, [[name, 'k']]) - f.boxH(276, [['PD_SW', 'k']]);
       const power = { tone: 'copper', sw: 3.2, cap: 'butt' };
@@ -556,7 +556,7 @@
       g.wire([[54, iso + 38], [54, ls]], { sw: 2 });
       g.rect(35, ls, 38, 38, { rx: 3, stroke: TONE.grey[0], sw: 1.6 });
       g.path(`M42 ${ls + 28}h12V${ls + 10}h12`, { tone: 'copper', sw: 2 });
-      words(f, 86, iso + 19, 190, [['隔離單元 ISO', 'n'], ['Clamp 0 / 1', 'm']], { a: 'start' });
+      words(f, 86, iso + 19, 190, [['隔離單元 ISO', 'n'], ['Clamp 0', 'm']], { a: 'start' });
       words(f, 86, ls + 19, 190, [['電位轉換器 LS', 'n'], ['0.75V → 0.90V', 'm']], { a: 'start' });
       // Always-on side
       const ao0 = ls + 54;
@@ -620,7 +620,7 @@
     },
 
     ch10: (f) => {
-      f.head('UVM 驗證環境架構與覆蓋率收斂閉環', 'IEEE 1800.2 · TLM-2.0 · CDV');
+      f.head('UVM 驗證環境架構與覆蓋率收斂閉環', 'IEEE 1800.2 · TLM · CDV');
       const col = { x: 34, w: 194 };
       const blue = { ...col, ...line('blue') };
       const green = { ...col, ...line('green') };
@@ -698,7 +698,7 @@
 
     ch12: (f) => {
       f.head('DFT 掃描鏈、ATPG 壓縮、MBIST 與 JTAG 測試架構', 'SE=1: Shift · SE=0: Capture');
-      f.note('藍線：掃描移位路徑 (SE=1) | 銅線：功能擷取組合邏輯 (SE=0)', { st: 'n', c: TONE.grey[0] });
+      f.note('粗實線：掃描移位路徑 (SE=1) | 虛線：功能擷取組合邏輯 (SE=0)', { st: 'n', c: TONE.grey[0] });
       f.y += 6;
       const col = { x: 50, w: 250, ...line('grey') };
       const shift = { sw: 2.6 };
@@ -825,7 +825,8 @@
       const [t0, T, skew] = [30, 194, 22];
       const [next, cap] = [t0 + T, t0 + T + skew];
       const [leave, arrive, su, hd] = [64, 141, cap - 52, cap + 52];
-      const y0 = f.y;
+      // The two pills are too wide for one row in English
+      const y0 = f.y + 24;
       const end = y0 + 318;
       const [hi, lo] = [y0 + 142, y0 + 192];
       const m = (hi + lo) / 2;
@@ -833,9 +834,9 @@
       [su, hd].forEach((x) => f.g.line(x, hi - 6, x, end, { stroke: KIT.TONE.copper.edge, sw: 1 }));
       f.g.line(t0, y0 + 20, t0, hi, { tone: 'blue', sw: 1.2, dash: '4 3' });
       f.g.line(next, y0 + 50, next, y0 + 120, { sw: 1.2, dash: '4 3' });
-      f.g.line(cap, y0 + 20, cap, end, { tone: 'green', sw: 1.5, dash: '4 3' });
+      f.g.line(cap, y0 - 4, cap, end, { tone: 'green', sw: 1.5, dash: '4 3' });
       f.pill(66, y0 + 10, '發射緣 (t=0)', { fill: SURFACE });
-      f.pill(240, y0 + 10, '擷取緣 (t=T+Skew)', { tone: 'green', fill: SURFACE });
+      f.pill(240, y0 - 14, '擷取緣 (t=T_clk+T_skew)', { tone: 'green', fill: SURFACE });
       const clock = (yHi, first, tone) => {
         const edges = [0, 0.5, 1, 1.5].map((k) => first + k * T).filter((x) => x < 316);
         f.g.path(`M4 ${yHi + 26}${edges.map((x, i) => `H${x}V${i % 2 ? yHi + 26 : yHi}`).join('')}H316`, { tone, sw: 2.2, cap: 'butt' });
@@ -847,7 +848,7 @@
       edge(t0, y0 + 63, 'blue');
       dim(t0, next, y0 + 92);
       f.g.rect(100, y0 + 84, 56, 16, { rx: 0 });
-      f.text(128, y0 + 84, 'T_period', { w: 80 });
+      f.text(128, y0 + 84, 'T_clk', { w: 80 });
       dim(next, cap, y0 + 112);
       f.text(next - 7, y0 + 104, '時脈偏斜 (+T_skew)', { st: 'k', tone: 'grey', a: 'end', w: 180 });
       f.text(t0 + 7, y0 + 121, 'DATA_PATH', { st: 'k', tone: 'grey', a: 'start' });
@@ -876,7 +877,7 @@
       clock(y0 + 282, t0 + skew, 'green');
       edge(cap, y0 + 295, 'green');
       f.y = end + 8;
-      f.strip('Setup Slack = (T + T_skew − T_su) − (T_cq + T_comb) ≥ 0 | Hold Slack = (T_cq + T_comb) − (T_skew + T_hd) ≥ 0');
+      f.strip('Setup Slack = (T_clk + T_skew − T_su) − (T_cq + T_comb) ≥ 0 | Hold Slack = (T_cq + T_comb) − (T_skew + T_hd) ≥ 0');
     },
 
     // The die seen from above. Copper is power, blue the macros, green the clock; cells stay grey
@@ -978,7 +979,7 @@
       const pex = f.stack([['StarRC / Quantus PEX', 'n'], ['3D 寄生 RC 萃取(.spef)', 'm']], { x: 26, w: 150 });
       const top = f.y + 46;
       f.y = top;
-      const [sta, ir, drc] = f.row([['PrimeTime / Tempus STA', '讀入 .spef · 多角時序 · POCV · 串擾分析'], ['RedHawk-SC / Voltus IR/EM', '讀入 .spef · 動態壓降 ·電遷移 · 熱分析'], ['Calibre DRC / LVS / PERC', '實體規則 · 電路比對 · ESD']]
+      const [sta, ir, drc] = f.row([['PrimeTime / Tempus STA', '讀入 .spef · MCMM 時序 · POCV · 串擾分析'], ['RedHawk-SC / Voltus IR/EM', '讀入 .spef · 動態壓降 ·電遷移 · 熱分析'], ['Calibre DRC / LVS / PERC', '實體規則 · 電路比對 · ESD']]
         .map(([a, b]) => [[[a, 'n'], [b, 'm']], INK]), { x: 8, w: 282, gap: 6 });
       // The design goes to every engine
       f.g.path(`M79 ${y + 100}V${bus}M16 ${bus}H245`, {});
@@ -996,7 +997,7 @@
       [['WNS ≥ 0', sta], ['IR/EM Clean', ir], ['0 DRC / LVS', drc]].forEach(([l, r]) => f.text(r.x + 45, gate.y + 27, l, { w: 92 }));
       f.y = bottom(gate);
       f.down('', { x: 149, tone: 'green', sw: 2.4 });
-      f.stack([['FOUNDRY HANDOFF', 'k'], ['黃金流片交付', 'h'], ['GDSII / OASIS', 'n'], ['OPC · Mask Shop', 'm']], { x: 8, w: 282, solid: true, tone: 'green' });
+      f.stack([['FOUNDRY HANDOFF', 'k'], ['黃金投片交付', 'h'], ['GDSII / OASIS', 'n'], ['OPC · Mask Shop', 'm']], { x: 8, w: 282, solid: true, tone: 'green' });
       f.g.wire([[290, mid(gate)], [306, mid(gate)], [306, y + 62], [151, y + 62]], { tone: 'copper', dash: true });
       words(f, 230, y + 38, 142, [['簽核 ECO 修正迴圈（Metal / Cell ECO）', 'k']], { tone: 'copper' });
     },
@@ -1035,7 +1036,7 @@
       }, { fill: SURFACE });
       f.y += 10;
       pll(f, '電荷幫浦鎖相迴路 (PLL)', {
-        ref: 'F_ref', pfd: '相位頻率檢波', up: 'UP/DN', lpf: 'R-C Z(s)', ctrl: 'Vctrl', div: ['Divider / N', '整數 / 分數除頻'], fb: 'F_fb = F_out / N',
+        ref: 'F_ref', pfd: '相位頻率檢波', up: 'UP/DN', lpf: 'R-C Z(s)', ctrl: 'V_ctrl', div: ['Divider / N', '整數 / 分數除頻'], fb: 'F_fb = F_out / N',
       });
       f.y += 8;
       f.strip('Lock: F_out = N × F_ref | Loop BW < F_ref / 10 | Phase Margin > 60 deg');
@@ -1095,7 +1096,7 @@
       }, { fill: SURFACE });
       f.y += 12;
       const g = pll(f, '電荷幫浦鎖相迴路時脈 (PLL)', {
-        ref: 'Ref Clk', pfd: 'UP / DN', up: '', lpf: 'V_ctrl', ctrl: '', div: ['/N Divider', '整數 / 分數除頻'], fb: 'F_out / N',
+        ref: 'F_ref', pfd: 'UP / DN', up: '', lpf: 'V_ctrl', ctrl: '', div: ['/N Divider', '整數 / 分數除頻'], fb: 'F_out / N',
       });
       f.g.wire([...feed, [14, mid(g.vco)], [g.vco.x, mid(g.vco)]], { tone: 'copper', sw: 2.2 });
       f.text(21, mid(g.vco) - 54, '低雜訊 V_DD → VCO', { st: 'k', tone: 'copper', a: 'start', w: 66 });
@@ -1152,7 +1153,7 @@
           });
           g.wire([[cx + 44, amp.cy], [cx + 44, plate + 18], [cx, plate + 18]], { tone: 'copper', dash: '4 3' });
           g.dot(cx + 44, amp.cy, { r: 2.8, tone: 'copper' });
-        }, [['Quantizer / SAR', 'n'], ['比較器 + 電容陣列 DAC', 'm'], ['Binary Search / Pipeline', 'm']], {});
+        }, [['Quantizer / SAR', 'n'], ['比較器 + 電容陣列 DAC', 'm'], ['Binary Search', 'm']], {});
         next();
         step(48, (y) => {
           [0, 1, 2, 3, 4, 5].forEach((i) => g.hair(x0 + i * 20, y - 22, x0 + i * 20, y + 22));
@@ -1320,11 +1321,11 @@
       slab(...hbm, y + 60, bump, { fill: SUBTLE });
       at(f, 62, y + 75, 'HBM Base Die', { st: 'n' });
       // SoC: hybrid bonding shows as copper pads far denser than any bump
-      slab(...soc, y + 6, y + 40);
-      at(f, 222, y + 23, '3D SoIC Compute Chiplet', { st: 'n' });
+      slab(...soc, y - 2, y + 40);
+      words(f, 222, y + 19, 164, [['3D SoIC Compute Chiplet (3nm / 2nm)', 'n']]);
       slab(...soc, y + 44, bump, { fill: SUBTLE });
       for (let x = soc[0] + 4; x < soc[1]; x += 5) g.rect(x - 1.2, y + 40, 2.4, 4, { rx: 0, fill: ink });
-      words(f, 256, y + 67, 100, [['SoC Base Die (3nm / 2nm)', 'n']]);
+      words(f, 256, y + 67, 100, [['SoC Base Die', 'n']]);
       g.rect(138, y + 55, 62, 24, { rx: 3, stroke: TONE.blue[0], sw: 1.5 });
       at(f, 169, y + 67, 'HBM PHY', { tone: 'blue' });
       // The link leaves the PHY through a micro-bump, runs sideways in the RDL and climbs into the HBM base die
@@ -1452,7 +1453,7 @@
         f.note('Yield: 85.7% (Good)', { st: 'k', tone: 'green' });
         f.note('Bin 1: 通過 · Bin 5: 漏電');
         f.note('ATPG 掃描鏈失效定位');
-        f.note('HTOL · ESD · DPM < 50');
+        f.note('HTOL · ESD · DPPM < 50');
       }, { fill: SURFACE });
       f.y += 10;
       f.panel('矽驗證與 AI-EDA 閉環最佳化', () => {
@@ -1533,7 +1534,7 @@
         // Three roles deliver into the chip, silicon validation receives it
         for (let i = 0; i < 9; i += 1) g.path(`M${112 + i * 12} ${hub - 27}v54`, { tone: 'blue', sw: 2, cap: 'butt' });
         g.rect(102, hub - 20, 116, 40, { rx: 3, fill: TONE.blue[0] });
-        at(f, 160, hub, 'SoC 流片量產', { st: 'h', c: KIT.ON_ACCENT, w: 108 });
+        at(f, 160, hub, 'SoC 投片量產', { st: 'h', c: KIT.ON_ACCENT, w: 108 });
         const to = (pts) => g.wire(pts, { tone: 'blue', sw: 2 });
         to([[72, bottom(fe)], [72, hub - 9], [100, hub - 9]]);
         to([[248, bottom(be)], [248, hub - 9], [220, hub - 9]]);

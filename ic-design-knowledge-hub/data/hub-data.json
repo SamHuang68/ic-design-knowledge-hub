@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.75.0",
+  "version": "2.75.1",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-29T17:12:58.695Z",
+  "generatedUtc": "2026-12-29T20:47:39.756Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 96,
@@ -3482,7 +3482,7 @@
       "titleZh": "驗證計畫、測試平台架構與 SystemVerilog Assertions（SVA）",
       "titleEn": "Verification Planning, Testbench Architecture, and SystemVerilog Assertions",
       "tagline": "從規格書拆解可量化驗證目標，以分層自檢測試平台與時序斷言建立功能正確性的第一道防線。",
-      "summary": "功能驗證通常佔據先進 SoC 開發週期 50% 至 70% 的工程資源，其核心任務是在流片前系統性證明 RTL 實作完全符合架構規格。本章從需求驅動的驗證計畫（vPlan）切入，建立規格條目、測試場景與覆蓋指標的雙向追蹤，進一步剖析分層自檢測試平台（Layered Self-Checking Testbench）中激勵驅動、協定監控與黃金參考模型的解耦設計，最後導入 SystemVerilog Assertions（SVA），將協定與微架構不變量轉化為可執行、零延遲偵錯的時序檢查器。",
+      "summary": "功能驗證通常佔據先進 SoC 開發週期 50% 至 70% 的工程資源，其核心任務是在投片前系統性證明 RTL 實作完全符合架構規格。本章從需求驅動的驗證計畫（vPlan）切入，建立規格條目、測試場景與覆蓋指標的雙向追蹤，進一步剖析分層自檢測試平台（Layered Self-Checking Testbench）中激勵驅動、協定監控與黃金參考模型的解耦設計，最後導入 SystemVerilog Assertions（SVA），將協定與微架構不變量轉化為可執行、零延遲偵錯的時序檢查器。",
       "handoff": {
         "upstreamInputs": [
           "架構規格書與微架構設計文件（Arch Spec / MAS）",
@@ -3894,7 +3894,7 @@
         },
         {
           "title": "高 Code Coverage 掩蓋低 Functional Coverage 的假性收斂",
-          "symptom": "Line 與 Branch Coverage 雙雙突破 98%，但流片後客戶在特定組合模式下仍遭遇功能失效。",
+          "symptom": "Line 與 Branch Coverage 雙雙突破 98%，但投片後客戶在特定組合模式下仍遭遇功能失效。",
           "rootCause": "Code Coverage 僅能反映「已寫出的 RTL 是否被執行」，完全無法偵測「規格要求但 RTL 漏寫」的功能，也無法反映多個模組同時進入特定狀態的跨模組交互組合。",
           "prevention": "堅持以規格為基礎由獨立驗證工程師設計 Functional Covergroup 與 Cross Coverage，並將兩類覆蓋率同時納入 Tape-Out 簽核硬門檻。"
         },
@@ -4131,7 +4131,7 @@
         },
         {
           "heading": "組合與循序邏輯等價性驗證（Combinational & Sequential LEC）",
-          "explanation": "在前端合成、時脈閘控（Clock Gating）、掃描鏈插入、實體繞線最佳化乃至後期金屬層 ECO 過程中，任何工具誤最佳化或人工改錯網表都會釀成流片災難。組合 LEC 先透過名稱與結構映射將 Golden 與 Revised 設計的所有暫存器與主要輸出配對為比對點（Compare Points），將電路切割為獨立組合邏輯錐體（Logic Cones），再以布林求解器驗證每對錐體在所有輸入組合下皆完全等價。當設計套用重定時（Retiming）或循序最佳化導致暫存器邊界改變時，則需升級採用循序等價性檢查（SLEC）。"
+          "explanation": "在前端合成、時脈閘控（Clock Gating）、掃描鏈插入、實體繞線最佳化乃至後期金屬層 ECO 過程中，任何工具誤最佳化或人工改錯網表都會釀成投片災難。組合 LEC 先透過名稱與結構映射將 Golden 與 Revised 設計的所有暫存器與主要輸出配對為比對點（Compare Points），將電路切割為獨立組合邏輯錐體（Logic Cones），再以布林求解器驗證每對錐體在所有輸入組合下皆完全等價。當設計套用重定時（Retiming）或循序最佳化導致暫存器邊界改變時，則需升級採用循序等價性檢查（SLEC）。"
         }
       ],
       "equations": [
@@ -4190,7 +4190,7 @@
           "performance": "取代大部分耗時的無時序閘級功能模擬，以數學保證網表轉換正確無誤",
           "power": "組合 LEC 執行迅速；SLEC 處理重定時與低功耗最佳化時算力需求顯著提高",
           "area": "僅證明待測網表等價於黃金參考，無法發現黃金 RTL 本身的規格缺陷",
-          "bestUseCase": "每次合成、DFT 插入、實體 PnR 與流片前/流片後 ECO 之強制簽核"
+          "bestUseCase": "每次合成、DFT 插入、實體 PnR 與投片前/投片後 ECO 之強制簽核"
         }
       ],
       "pitfalls": [
@@ -4407,8 +4407,8 @@
       "pillar": "P3",
       "titleZh": "硬體加速模擬（Emulation / FPGA Prototyping）與 DFT（Scan / ATPG / MBIST / JTAG）",
       "titleEn": "Hardware Emulation, FPGA Prototyping, and Design for Testability",
-      "tagline": "在流片前以硬體級速度驗證軟硬體協同運作，並透過可測性設計確保量產晶片於測試機台達成低缺陷逃逸率。",
-      "summary": "軟體 RTL 模擬器的執行速率通常僅數百 Hz 至數 kHz，無法在流片前啟動完整作業系統或執行真實應用負載；同時，即便功能設計零瑕疵，晶圓製造仍無可避免地引入微粒、斷路與橋接等實體缺陷。本章前半部解析硬體模擬器（Emulation）與 FPGA 原型平台如何將系統驗證推升至 MHz 級別以實現軟硬體左移（Shift-Left）整合；後半部深入可測性設計（DFT）核心架構，涵蓋掃描鏈與壓縮邏輯、ATPG 故障模型、記憶體內建自測（MBIST）與 JTAG/IJTAG 標準存取機制，量化呈現測試覆蓋率如何直接決定量產缺陷水準（DPPM）與測試成本。",
+      "tagline": "在投片前以硬體級速度驗證軟硬體協同運作，並透過可測性設計確保量產晶片於測試機台達成低缺陷逃逸率。",
+      "summary": "軟體 RTL 模擬器的執行速率通常僅數百 Hz 至數 kHz，無法在投片前啟動完整作業系統或執行真實應用負載；同時，即便功能設計零瑕疵，晶圓製造仍無可避免地引入微粒、斷路與橋接等實體缺陷。本章前半部解析硬體模擬器（Emulation）與 FPGA 原型平台如何將系統驗證推升至 MHz 級別以實現軟硬體左移（Shift-Left）整合；後半部深入可測性設計（DFT）核心架構，涵蓋掃描鏈與壓縮邏輯、ATPG 故障模型、記憶體內建自測（MBIST）與 JTAG/IJTAG 標準存取機制，量化呈現測試覆蓋率如何直接決定量產缺陷水準（DPPM）與測試成本。",
       "handoff": {
         "upstreamInputs": [
           "已驗證 SoC RTL 原始碼（.sv）與韌體/作業系統開機映像（Boot ROM / OS Kernel）",
@@ -4432,7 +4432,7 @@
       "corePrinciples": [
         {
           "heading": "硬體模擬器與 FPGA 原型的軟硬體左移驗證（Emulation vs. FPGA Prototyping）",
-          "explanation": "面對十億電晶體級 SoC，軟體模擬跑完一秒作業系統開機可能需要數月。硬體模擬器（Hardware Emulator）將 RTL 編譯至專用處理器陣列或客製 FPGA 叢集，以 0.5–5 MHz 運行且保留接近 100% 內部訊號全波形可視性與快速編譯週期，最適合硬體除錯、動態功耗分析與驗證加速器（ICE / Transactor）。FPGA 原型平台則將設計切割至商用高階 FPGA 板卡，以 10–100+ MHz 運行，雖編譯耗時且除錯探針受限，卻能在流片前數個月提前讓軟體團隊開發驅動程式、韌體與系統效能調校。"
+          "explanation": "面對十億電晶體級 SoC，軟體模擬跑完一秒作業系統開機可能需要數月。硬體模擬器（Hardware Emulator）將 RTL 編譯至專用處理器陣列或客製 FPGA 叢集，以 0.5–5 MHz 運行且保留接近 100% 內部訊號全波形可視性與快速編譯週期，最適合硬體除錯、動態功耗分析與驗證加速器（ICE / Transactor）。FPGA 原型平台則將設計切割至商用高階 FPGA 板卡，以 10–100+ MHz 運行，雖編譯耗時且除錯探針受限，卻能在投片前數個月提前讓軟體團隊開發驅動程式、韌體與系統效能調校。"
         },
         {
           "heading": "全掃描架構、故障模型與測試壓縮機制（Scan DFT, Fault Models & Compression）",
@@ -4478,7 +4478,7 @@
       "flowSteps": [
         {
           "step": "1. 硬體模擬器與 FPGA 原型建置及軟硬體 Bring-Up",
-          "detail": "將穩定 RTL 編譯至 Emulation 與 FPGA 平台，透過虛擬周邊（Transactor）與真實介面子卡啟動 Bootloader、OS 與驅動程式，於流片前發掘跨軟硬體架構與效能瓶頸。"
+          "detail": "將穩定 RTL 編譯至 Emulation 與 FPGA 平台，透過虛擬周邊（Transactor）與真實介面子卡啟動 Bootloader、OS 與驅動程式，於投片前發掘跨軟硬體架構與效能瓶頸。"
         },
         {
           "step": "2. MBIST、JTAG 與 IJTAG 架構插入",
@@ -4510,7 +4510,7 @@
           "performance": "10–100+ MHz 接近即時運行，可連接真實外部裝置（PCIe、Ethernet、顯示器）",
           "power": "單台板卡購置成本遠低於硬體模擬器，可大量複製發放予軟體開發團隊",
           "area": "多顆 FPGA 跨片切割（Partitioning）與時序收斂工程負擔重，內部除錯可視性低",
-          "bestUseCase": "流片前數月之作業系統、驅動程式、韌體開發與即時效能驗證"
+          "bestUseCase": "投片前數月之作業系統、驅動程式、韌體開發與即時效能驗證"
         },
         {
           "option": "高壓縮比 Scan + MBIST + Cell-Aware ATPG",
@@ -4537,7 +4537,7 @@
           "title": "FPGA 原型與 ASIC 記憶體/重置語意差異掩蓋真實矽片缺陷",
           "symptom": "韌體在 FPGA 原型平台上穩定運行數週，但回片（Silicon Bring-Up）後立即當機或出現未初始化資料錯誤。",
           "rootCause": "FPGA 內建 Block RAM 與暫存器於配置完成後預設自動清零，而真實 ASIC SRAM 上電後為隨機未知狀態；此外 FPGA 常將複雜時脈樹簡化，掩蓋了 ASIC 實作中的時脈切換毛刺與重置釋放競爭。",
-          "prevention": "維持單一黃金 RTL 原始碼（透過巨集隔離硬體映射層），於流片前針對上電未初始化、時脈閘控與低功耗休眠喚醒流程，搭配 X-Propagation 模擬與硬體模擬器進行互補驗證。"
+          "prevention": "維持單一黃金 RTL 原始碼（透過巨集隔離硬體映射層），於投片前針對上電未初始化、時脈閘控與低功耗休眠喚醒流程，搭配 X-Propagation 模擬與硬體模擬器進行互補驗證。"
         }
       ],
       "diagramSpec": {
@@ -8126,7 +8126,7 @@
       "titleZh": "矽後驗證與除錯（Silicon Bring-Up）：Shmoo Plot、特性量測（Char）與可靠度認證（HTOL/ESD）",
       "titleEn": "Post-Silicon Validation and Bring-Up: Shmoo Plots, Characterization, and Reliability Qualification (HTOL/ESD)",
       "tagline": "從第一顆回片點亮到全條件特性繪製與十年壽命加速認證，驗證晶片在真實物理世界的極限與韌性。",
-      "summary": "晶圓流片返廠（First Silicon Back）只是產品化的起點。本章帶領工程師走過矽後驗證（Post-Silicon Validation）的實戰全景：從 EVB 驗證板除錯、上電點亮（Bring-Up）、以 Shmoo Plot 掃描電壓與頻率操作牆定位時序或 IR Drop 瓶頸，到跨越製程偏移樣片（Split Lots：SS/TT/FF）與全溫域的特性量測（Characterization）；最後深入晶片量產放行必經的可靠度與靜電防護認證（JEDEC HTOL、ESD HBM/CDM、Latch-up）與物理失效分析（FA）手段。",
+      "summary": "首批晶片回廠（First Silicon Back）只是產品化的起點。本章帶領工程師走過矽後驗證（Post-Silicon Validation）的實戰全景：從 EVB 驗證板除錯、上電點亮（Bring-Up）、以 Shmoo Plot 掃描電壓與頻率操作牆定位時序或 IR Drop 瓶頸，到跨越製程偏移樣片（Split Lots：SS/TT/FF）與全溫域的特性量測（Characterization）；最後深入晶片量產放行必經的可靠度與靜電防護認證（JEDEC HTOL、ESD HBM/CDM、Latch-up）與物理失效分析（FA）手段。",
       "handoff": {
         "upstreamInputs": [
           "首顆回片樣品（First Silicon）與後續製程偏角樣片（Skew / Split Lots：SS、TT、FF）",
@@ -8198,7 +8198,7 @@
           "option": "軟體 / 韌體 Workaround（零改版）",
           "performance": "可能伴隨微幅效能折損或功能受限",
           "power": "視繞道機制而定，通常影響極小",
-          "area": "零光罩與流片成本，最快上市（數天內解決）",
+          "area": "零光罩與投片成本，最快上市（數天內解決）",
           "bestUseCase": "非致命邊界條件 Bug、可透過暫存器重設或排程避開的瑕疵"
         },
         {
@@ -8209,7 +8209,7 @@
           "bestUseCase": "控制邏輯錯誤、局部 Hold/Setup 違規或有限度的訊號重接"
         },
         {
-          "option": "All-Layer Respin（全層重新流片）",
+          "option": "All-Layer Respin（全層重新投片）",
           "performance": "可根本修改類比電路、ESD 結構、SRAM Bitcell 或大幅優化 PPA",
           "power": "可全面重新最佳化",
           "area": "最高光罩費用與最長等待週期（數個月）",
@@ -8624,7 +8624,7 @@
         },
         {
           "step": "5. 專案數據沉澱與跨代知識遷移",
-          "detail": "將流片後的 Silicon-to-EDA 誤差與成功配方沉澱至內部資料庫，加速下一世代製程節點與產品的學習曲線。"
+          "detail": "將投片後的 Silicon-to-EDA 誤差與成功配方沉澱至內部資料庫，加速下一世代製程節點與產品的學習曲線。"
         }
       ],
       "tradeoffs": [
@@ -8640,7 +8640,7 @@
           "performance": "成熟節點可完整實現 RTL-to-GDS 自動化，但極限 PPA 與先進製程簽核仍遜於商業工具",
           "power": "基礎分析齊全，複雜多域簽核功能仍在演進",
           "area": "零授權費、高度可客製化與透明演算法介面",
-          "bestUseCase": "大學教學、研究原型流片（MPW）、敏捷 RISC-V 實驗與 AI-EDA 演算法研發"
+          "bestUseCase": "大學教學、研究原型投片（MPW）、敏捷 RISC-V 實驗與 AI-EDA 演算法研發"
         },
         {
           "option": "AI 自動探索流程 vs. 資深專家手動精修",
@@ -9432,7 +9432,7 @@
       "abbr": "FPGA",
       "zh": "現場可程式化邏輯閘陣列",
       "pillar": "P3",
-      "definition": "出廠後仍可重新設定邏輯功能的晶片；在 IC 開發中用來在流片前以接近實機的速度執行設計原型，讓韌體與系統測試提早開始。",
+      "definition": "出廠後仍可重新設定邏輯功能的晶片；在 IC 開發中用來在投片前以接近實機的速度執行設計原型，讓韌體與系統測試提早開始。",
       "tier": "E2",
       "chapter": "ch12",
       "definitionEn": "A chip whose logic can be reconfigured after manufacturing. IC teams use it to run a design prototype near real speed before tape-out, so firmware and system testing can start early."
@@ -9482,7 +9482,7 @@
       "abbr": "T_h",
       "zh": "保持時間",
       "pillar": "P4",
-      "definition": "資料訊號在正反器有效時脈邊緣之後仍必須維持不變的最短時間；Hold 違規與時脈頻率無關，一旦流片無法靠降頻補救，是晶片死機最致命的時序錯誤之一。",
+      "definition": "資料訊號在正反器有效時脈邊緣之後仍必須維持不變的最短時間；Hold 違規與時脈頻率無關，一旦投片無法靠降頻補救，是晶片死機最致命的時序錯誤之一。",
       "tier": "E2",
       "chapter": "ch14",
       "definitionEn": "The minimum duration after an active clock edge during which the data input to a flip-flop must remain unchanged; because hold violations are independent of clock frequency and cannot be mitigated by slowing the clock post-silicon, they are fatal silicon bugs."

@@ -314,7 +314,7 @@
         f.panel('邏輯合成輸入檔案', () => {
           [['1. RTL (.sv)', 'assign y = (a & b) | ~c;', 'always_ff: q <= y;', 'blue'],
             ['2. SDC (1 GHz Target)', 'create_clock -period 1 [get_ports clk]', 'set_max_transition .08 [current_design]', 'green'],
-            ['3. Liberty (.lib)', 'NLDM Delay & Power LUTs', 'NAND2_X2 · INV_X1 · OR2_X2 · DFFR']].forEach(([name, a, b, tone]) => {
+            ['3. Liberty (.lib)', 'NLDM Delay & Power LUTs', 'NAND2_X2 · INV_X1 · OR2_X2 · DFF']].forEach(([name, a, b, tone]) => {
             const y = f.y;
             f.g.path(`M12 ${y}H294L308 ${y + 14}V${y + 66}H12ZM294 ${y}V${y + 14}H308`, { fill: SURFACE, sw: 1.4 });
             f.text(22, y + 9, name, { st: 'k', tone: 'grey', a: 'start', w: 260 });
@@ -350,7 +350,7 @@
           label(inv2, 'INV_X1', '~c');
           label(or, 'OR2_X2', '(a&b)|~c');
           const ff = f.g.dff(242, half - 21, 46, 88, null, { ck: 'left', pin: 21 });
-          f.text(ff.cx, ff.t - 20, 'DFFR_X1', { st: 'k', tone: 'grey', w: 80 });
+          f.text(ff.cx, ff.t - 20, 'DFF_X1', { st: 'k', tone: 'grey', w: 80 });
           net([or.out, ff.d]);
           pin(228, half - 9, 'y');
           f.text(221, ff.ck[1] - 8, 'CLK', { st: 'k', tone: 'green', a: 'end', w: 40 });
@@ -363,7 +363,8 @@
           f.g.tag(272, top + 17, '1G MET', { tone: 'green', look: 'solid' });
           f.y += 10;
           f.y += f.text(20, f.y, '合成品質 (QoR) 摘要', { st: 'm', a: 'start', w: 200 }) + 6;
-          f.y += f.text(20, f.y, '元件：5 顆標準元件 (10.5 GE) | 面積：依 PDK 決定 | WNS: +0.12 ns', { a: 'start', w: 276 }) + 8;
+          f.y += f.text(20, f.y, '元件：5 顆標準元件 (≈10.3 GE，Nangate 45nm)', { a: 'start', w: 276 }) + 4;
+          f.y += f.text(20, f.y, '面積：依 PDK 決定 | WNS: +0.12 ns', { a: 'start', w: 276 }) + 8;
           f.behind(at, 10, top, 300, f.y - top, { fill: SUBTLE });
         }, { tone: 'grey', fill: SURFACE });
       },
@@ -408,7 +409,7 @@
         path({
           tone: 'red', bar: 'copper', guard: true, comb: 855, slack: -45, slackText: '−45',
           name: [['修復前 (RVT)', 'h'], ['12 層 RVT 路徑', 'm'], ['Arrival = 965 ps', 'k']], result: [['−45 ps', 'k'], ['FAIL', 'k']],
-          combText: 'T_comb = 855 ps (RVT Critical Path)', cells: 'FF1 → NAND4 → AOI22 → MUX4 → BUF_X2 → FF2',
+          combText: 'T_comb = 855 ps (RVT Critical Path)', cells: 'FF1 → NAND4 → AOI22 → … → MUX4 → BUF_X2 → FF2',
         });
         f.down('', { tone: 'green', h: 22 });
         f.stack([['時序 ECO：RVT 換 LVT 元件並放大緩衝器 (X2 → X8) [dT_comb = −80 ps]', 'k']], { tone: 'green', plain: true, rx: 14 });
@@ -417,7 +418,7 @@
         path({
           tone: 'green', bar: 'green', comb: 775, slack: 35, slackText: '+35',
           name: [['修復後 (ECO)', 'h'], ['LVT 替換 + 放大', 'm'], ['Arrival = 885 ps', 'k']], result: [['+35 ps', 'k'], ['PASS', 'k']],
-          combText: 'T_comb = 775 ps (LVT + BUF_X8)', cells: 'FF1 → NAND4_LVT → AOI22_LVT → MUX4_LVT → BUF_X8 → FF2',
+          combText: 'T_comb = 775 ps (LVT + BUF_X8)', cells: 'FF1 → NAND4_LVT → AOI22_LVT → … → MUX4_LVT → BUF_X8 → FF2',
         });
         // Launch and capture clock edges sit on the axis they define
         const y = f.y + 12;

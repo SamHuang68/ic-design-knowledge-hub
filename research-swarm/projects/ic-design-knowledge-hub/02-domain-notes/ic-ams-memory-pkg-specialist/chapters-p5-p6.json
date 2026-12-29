@@ -1102,7 +1102,7 @@
       "titleZh": "矽後驗證與除錯（Silicon Bring-Up）：Shmoo Plot、特性量測（Char）與可靠度認證（HTOL/ESD）",
       "titleEn": "Post-Silicon Validation and Bring-Up: Shmoo Plots, Characterization, and Reliability Qualification (HTOL/ESD)",
       "tagline": "從第一顆回片點亮到全條件特性繪製與十年壽命加速認證，驗證晶片在真實物理世界的極限與韌性。",
-      "summary": "晶圓流片返廠（First Silicon Back）只是產品化的起點。本章帶領工程師走過矽後驗證（Post-Silicon Validation）的實戰全景：從 EVB 驗證板除錯、上電點亮（Bring-Up）、以 Shmoo Plot 掃描電壓與頻率操作牆定位時序或 IR Drop 瓶頸，到跨越製程偏移樣片（Split Lots：SS/TT/FF）與全溫域的特性量測（Characterization）；最後深入晶片量產放行必經的可靠度與靜電防護認證（JEDEC HTOL、ESD HBM/CDM、Latch-up）與物理失效分析（FA）手段。",
+      "summary": "首批晶片回廠（First Silicon Back）只是產品化的起點。本章帶領工程師走過矽後驗證（Post-Silicon Validation）的實戰全景：從 EVB 驗證板除錯、上電點亮（Bring-Up）、以 Shmoo Plot 掃描電壓與頻率操作牆定位時序或 IR Drop 瓶頸，到跨越製程偏移樣片（Split Lots：SS/TT/FF）與全溫域的特性量測（Characterization）；最後深入晶片量產放行必經的可靠度與靜電防護認證（JEDEC HTOL、ESD HBM/CDM、Latch-up）與物理失效分析（FA）手段。",
       "handoff": {
         "upstreamInputs": [
           "首顆回片樣品（First Silicon）與後續製程偏角樣片（Skew / Split Lots：SS、TT、FF）",
@@ -1167,7 +1167,7 @@
           "option": "軟體 / 韌體 Workaround（零改版）",
           "performance": "可能伴隨微幅效能折損或功能受限",
           "power": "視繞道機制而定，通常影響極小",
-          "area": "零光罩與流片成本，最快上市（數天內解決）",
+          "area": "零光罩與投片成本，最快上市（數天內解決）",
           "bestUseCase": "非致命邊界條件 Bug、可透過暫存器重設或排程避開的瑕疵"
         },
         {
@@ -1178,7 +1178,7 @@
           "bestUseCase": "控制邏輯錯誤、局部 Hold/Setup 違規或有限度的訊號重接"
         },
         {
-          "option": "All-Layer Respin（全層重新流片）",
+          "option": "All-Layer Respin（全層重新投片）",
           "performance": "可根本修改類比電路、ESD 結構、SRAM Bitcell 或大幅優化 PPA",
           "power": "可全面重新最佳化",
           "area": "最高光罩費用與最長等待週期（數個月）",
@@ -1459,7 +1459,7 @@
         },
         {
           "step": "5. 專案數據沉澱與跨代知識遷移",
-          "detail": "將流片後的 Silicon-to-EDA 誤差與成功配方沉澱至內部資料庫，加速下一世代製程節點與產品的學習曲線。"
+          "detail": "將投片後的 Silicon-to-EDA 誤差與成功配方沉澱至內部資料庫，加速下一世代製程節點與產品的學習曲線。"
         }
       ],
       "tradeoffs": [
@@ -1475,7 +1475,7 @@
           "performance": "成熟節點可完整實現 RTL-to-GDS 自動化，但極限 PPA 與先進製程簽核仍遜於商業工具",
           "power": "基礎分析齊全，複雜多域簽核功能仍在演進",
           "area": "零授權費、高度可客製化與透明演算法介面",
-          "bestUseCase": "大學教學、研究原型流片（MPW）、敏捷 RISC-V 實驗與 AI-EDA 演算法研發"
+          "bestUseCase": "大學教學、研究原型投片（MPW）、敏捷 RISC-V 實驗與 AI-EDA 演算法研發"
         },
         {
           "option": "AI 自動探索流程 vs. 資深專家手動精修",
