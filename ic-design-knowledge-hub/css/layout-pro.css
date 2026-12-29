@@ -615,9 +615,31 @@
 
 .chapter-page-grid {
   grid-template-columns: minmax(0, 1fr) var(--toc-width);
-  gap: 48px;
+  grid-template-rows: auto 1fr;
+  gap: 0 48px;
   padding-top: 0;
   padding-bottom: 0;
+}
+
+.chapter-lead,
+.chapter-rest {
+  grid-column: 1;
+}
+
+.chapter-page-grid > .chapter-toc {
+  grid-area: 1 / 2 / span 2;
+}
+
+/* On laptops the figure takes the full width and the TOC starts beside the text after it */
+@media (min-width: 1121px) and (max-width: 1440px) {
+  .chapter-lead {
+    grid-column: 1 / -1;
+  }
+
+  .chapter-page-grid > .chapter-toc {
+    grid-area: 2 / 2;
+    margin-top: 28px;
+  }
 }
 
 .chapter-article {
