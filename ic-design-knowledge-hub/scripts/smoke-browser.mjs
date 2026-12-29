@@ -1173,6 +1173,82 @@ async function runSmokeTest() {
     await cdp.evaluate(`window.location.hash = '#ch09?path=digital'; true;`);
     await waitForCondition(cdp, "document.querySelector('.chapter-pager a')?.getAttribute('href') === '#ch08' && !document.querySelector('.path-pager')", 'a chapter off the path ignores it');
 
+    // Reading layout: figure text stays readable at laptop and tablet widths, the principles follow
+    // the figure, and a contents list stays in reach at every width
+    const setWidth = (width, height) => cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    for (const [width, height, isFloating] of [[390, 844, true], [768, 1024, true], [1280, 800, false], [1440, 900, false], [1920, 1000, false]]) {
+      await setWidth(width, height);
+      await cdp.evaluate(`window.location.hash = '#ch06?sec=ppa'; window.dispatchEvent(new Event('hashchange')); true;`);
+      await waitForCondition(cdp, "document.querySelector('.toc-link.is-active')?.getAttribute('data-toc-target') === 'ch-sec-ppa'", `#ch06 opens its trade-offs at ${width}px`);
+      const layoutCheck = await cdp.evaluate(`(() => {
+        const sizes = [...document.querySelectorAll('#ch-sec-diagram svg[role="img"]')].filter((svg) => svg.checkVisibility()).flatMap((svg) => {
+          const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+          return [...svg.querySelectorAll('text')].map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
+        });
+        const order = [...document.querySelectorAll('#view-chapter .chapter-section')].map((el) => el.id);
+        const listed = [...document.querySelectorAll('.toc-float .toc-link')].map((el) => el.getAttribute('data-toc-target'));
+        return {
+          minFont: Math.min(...sizes),
+          order: order.join(),
+          isListed: order.join() === listed.join(),
+          floating: document.querySelector('.toc-float').checkVisibility(),
+          sidebar: document.querySelector('.chapter-toc').checkVisibility(),
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        };
+      })()`);
+      assert(layoutCheck.minFont >= 9 && layoutCheck.isListed && layoutCheck.order.startsWith('ch-sec-diagram,ch-sec-principles,')
+        && layoutCheck.floating === isFloating && layoutCheck.sidebar === !isFloating && layoutCheck.overflow <= 0,
+      `Chapter layout at ${width}px failed: ${JSON.stringify(layoutCheck)}`);
+    }
+    await setWidth(390, 844);
+    const floatTocCheck = await cdp.evaluate(`(async () => {
+      const toc = document.querySelector('.toc-float');
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+      await settle();
+      toc.querySelector('summary').click();
+      const opened = toc.open;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      const escaped = !toc.open && document.activeElement === toc.querySelector('summary');
+      toc.querySelector('summary').click();
+      toc.querySelector('[data-toc-target="ch-sec-math"]').click();
+      const jumped = !toc.open && location.hash === '#ch06?sec=math' && document.activeElement.id === 'ch-sec-math';
+      return { ok: opened && escaped && jumped, opened, escaped, jumped };
+    })()`);
+    assert(floatTocCheck.ok, `Floating chapter contents failed: ${JSON.stringify(floatTocCheck)}`);
+    // A laptop zoomed to 400% leaves little height, and the list must still show some links
+    await setWidth(320, 167);
+    const shortTocCheck = await cdp.evaluate(`(() => {
+      const toc = document.querySelector('.toc-float');
+      toc.querySelector('summary').click();
+      const nav = toc.querySelector('nav').getBoundingClientRect();
+      const onTop = document.elementFromPoint(nav.left + nav.width / 2, nav.top + 30);
+      toc.open = false;
+      return { ok: nav.top >= 0 && nav.height >= 70 && toc.contains(onTop), top: nav.top, height: nav.height };
+    })()`);
+    assert(shortTocCheck.ok, `Floating chapter contents in a short window failed: ${JSON.stringify(shortTocCheck)}`);
+    // Laptop, top of the chapter: the sidebar list starts below the figure, so the floating one stands in
+    await setWidth(1280, 800);
+    await cdp.evaluate("window.scrollTo({ top: 0, behavior: 'instant' }); true;");
+    await waitForCondition(cdp, "document.querySelector('.toc-float').checkVisibility()", 'a contents list at the top of a chapter on a laptop');
+
+    // Narrow glossary tables turn into cards on screen only; chapter chips are large enough to press
+    await setWidth(1040, 800);
+    await cdp.evaluate(`window.location.hash = '#glossary'; true;`);
+    await waitForCondition(cdp, "getComputedStyle(document.querySelector('#glossary-tbody tr') || document.body).display === 'grid'", 'glossary cards at 1040px');
+    await cdp.send('Emulation.setEmulatedMedia', { media: 'print' });
+    assert(await cdp.evaluate("getComputedStyle(document.querySelector('#glossary-tbody tr')).display === 'table-row'"), 'The glossary should print as a table');
+    await cdp.send('Emulation.setEmulatedMedia', { media: '' });
+    await cdp.evaluate(`window.location.hash = '#calculators'; true;`);
+    await waitForCondition(cdp, "document.querySelectorAll('#view-calculators .tc-ch-chip').length > 0", 'calculator chapter chips');
+    assert(await cdp.evaluate("[...document.querySelectorAll('#view-calculators .tc-ch-chip')].every((el) => el.getBoundingClientRect().height >= 24)"), 'Calculator chapter chips are under 24px high');
+    await setWidth(320, 700);
+    await cdp.evaluate(`window.location.hash = '#ch09?lang=en'; true;`);
+    await waitForCondition(cdp, "document.documentElement.lang === 'en' && document.querySelector('.chapter-pager a')?.getAttribute('href')?.startsWith('#ch08')", '#ch09 in English at 320px');
+    assert(await cdp.evaluate('document.documentElement.scrollWidth <= innerWidth'), '#ch09 in English scrolls sideways at 320px');
+    await cdp.evaluate(`window.location.hash = '#ch09?lang=zh'; true;`);
+    await waitForCondition(cdp, "document.documentElement.lang !== 'en'", 'back to Chinese');
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+
     // m. Each page opened first, with nothing fetched ahead, shows the same as with every script
     // loaded; a script missing from its list in load-parts.js would show up here
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', {

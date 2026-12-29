@@ -152,6 +152,8 @@ function chapterBody(chapter, lang, site, prev, next) {
       <p><a href="../index.html#${chapter.id}?lang=${lang}">${esc(t.open)} →</a></p></header>`;
   const sections = [
     section('diagram', t.diagram, site.IcDiagrams.renderChapterDiagram(chapter.id, text.diagramSpec, lang)),
+    section('principles', t.principles, `<div class="principles-grid">${text.corePrinciples.map((item) => `<div class="principle-card${item.table ? ' has-table' : ''}"><h3 class="chapter-card-title">${esc(item.heading)}</h3>
+      <p>${esc(item.explanation)}</p>${item.table ? smallTable(item.table) : ''}${item.links ? `<p class="ref-links">${linkList(item.links, lang)}</p>` : ''}</div>`).join('')}</div>`),
     section('ipo', t.handoff, `${site.IcDiagrams.renderHandoffLists(text.handoff, lang)}
       <ol class="flow-ol">${text.flowSteps.map((step) => `<li><strong>${esc(step.step)}</strong> — ${esc(step.detail)}</li>`).join('')}</ol>`),
     section('math', t.math, text.equations.map((eq) => `<div class="equation-card"><h3 class="chapter-card-title">${esc(eq.name)}</h3>
@@ -160,8 +162,6 @@ function chapterBody(chapter, lang, site, prev, next) {
       <p class="equation-meta"><strong>${esc(t.example)}</strong>${esc(eq.workedExample)}</p></div>`).join('')),
     snippet ? section('snippet', t.snippet, `<div class="snippet-card"><div class="snippet-head"><strong>${esc(snippet.title)}</strong> <span class="badge badge-core">${esc(snippet.format)}</span></div>
       <pre class="snippet-code" tabindex="0"><code>${esc(snippet.code)}</code></pre><p class="snippet-caption">${esc(snippet.caption)}</p></div>`) : '',
-    section('principles', t.principles, `<div class="principles-grid">${text.corePrinciples.map((item) => `<div class="principle-card${item.table ? ' has-table' : ''}"><h3 class="chapter-card-title">${esc(item.heading)}</h3>
-      <p>${esc(item.explanation)}</p>${item.table ? smallTable(item.table) : ''}${item.links ? `<p class="ref-links">${linkList(item.links, lang)}</p>` : ''}</div>`).join('')}</div>`),
     section('ppa', t.tradeoffs, `<div class="table-wrap tradeoff-wrap"><table class="data-table tradeoff-table"><thead><tr>${t.cols.map((col) => `<th>${esc(col)}</th>`).join('')}</tr></thead>
       <tbody>${text.tradeoffs.map((row) => `<tr><td><strong>${esc(row.option)}</strong></td>${[row.performance, row.power, row.area, row.bestUseCase]
         .map((cell, idx) => `<td data-label="${esc(t.cols[idx + 1])}">${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`),

@@ -45,7 +45,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 96 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.72.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.73.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
       footer_plain_zh: '24 章純網頁版',
       footer_plain_en: '英文純網頁版',
@@ -132,7 +132,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 96 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.72.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.73.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
       footer_plain_zh: 'Plain Pages in Chinese',
       footer_plain_en: 'Plain Pages of All 24 Chapters',
@@ -853,10 +853,10 @@
 
       const tocLinksHtml = [
         ['ch-sec-diagram', dict.sec_diagram],
+        ['ch-sec-principles', dict.sec_principles],
         ['ch-sec-ipo', dict.sec_ipo],
         ['ch-sec-math', dict.sec_math],
         snippet && ['ch-sec-snippet', dict.sec_snippet],
-        ['ch-sec-principles', dict.sec_principles],
         ['ch-sec-ppa', dict.sec_ppa],
         debugCase && ['ch-sec-case', dict.sec_case],
         ['ch-sec-check', dict.sec_check],
@@ -877,8 +877,8 @@
           </nav>
           ${flowRibbonHtml}
 
-          <div class="chapter-page-grid">
-            <article class="chapter-article">
+          <article class="chapter-page-grid">
+            <div class="chapter-article chapter-lead">
               <header class="chapter-hero-head">
                 <div class="chapter-head-badges">
                   <span class="badge badge-core">Ch ${esc(ch.number)}</span>
@@ -901,6 +901,23 @@
                 ${global.IcDiagrams.renderChapterDiagram(rawCh.id, ch.diagramSpec || {}, lang)}
               </section>
 
+            </div>
+
+            <div class="chapter-article chapter-rest">
+              <section id="ch-sec-principles" class="chapter-section">
+                <h2>${esc(dict.sec_principles)}</h2>
+                <div class="principles-grid">
+                  ${(ch.corePrinciples || []).map((cp) => `
+                    <div class="principle-card${cp.table ? ' has-table' : ''}">
+                      <h3 class="chapter-card-title">${esc(cp.heading)}</h3>
+                      <p>${esc(cp.explanation)}</p>
+                      ${cp.table ? principleTableHtml(cp.table, cp.heading, rawCh.id) : ''}
+                      ${cp.links ? `<p class="ref-links">${linksHtml(cp.links)}</p>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+
               <section id="ch-sec-ipo" class="chapter-section">
                 <h2>${esc(dict.sec_ipo)}</h2>
                 ${global.IcDiagrams.renderHandoffStrip(ch.handoff, ch.flowSteps, lang)}
@@ -917,20 +934,6 @@
               </section>
 
               ${snippetHtml}
-
-              <section id="ch-sec-principles" class="chapter-section">
-                <h2>${esc(dict.sec_principles)}</h2>
-                <div class="principles-grid">
-                  ${(ch.corePrinciples || []).map((cp) => `
-                    <div class="principle-card${cp.table ? ' has-table' : ''}">
-                      <h3 class="chapter-card-title">${esc(cp.heading)}</h3>
-                      <p>${esc(cp.explanation)}</p>
-                      ${cp.table ? principleTableHtml(cp.table, cp.heading, rawCh.id) : ''}
-                      ${cp.links ? `<p class="ref-links">${linksHtml(cp.links)}</p>` : ''}
-                    </div>
-                  `).join('')}
-                </div>
-              </section>
 
               <section id="ch-sec-ppa" class="chapter-section">
                 <h2>${esc(dict.sec_ppa)}</h2>
@@ -970,14 +973,18 @@ ${pathHtml}
                 ${prevCh ? `<a href="${chapterHref(prevCh.id)}" class="pager-link" rel="prev"><span class="pager-label">&larr; ${esc(dict.prev_ch)} · Ch ${esc(prevCh.number)}</span><span class="pager-title">${esc(lang === 'en' ? prevCh.titleEn : prevCh.titleZh)}</span></a>` : ''}
                 ${nextCh ? `<a href="${chapterHref(nextCh.id)}" class="pager-link pager-next" rel="next"><span class="pager-label">${esc(dict.next_ch)} · Ch ${esc(nextCh.number)} &rarr;</span><span class="pager-title">${esc(lang === 'en' ? nextCh.titleEn : nextCh.titleZh)}</span></a>` : ''}
               </footer>
-            </article>
+            </div>
 
             <aside class="chapter-toc" aria-label="${esc(dict.toc_title)}">
               <div class="toc-title">${esc(dict.toc_title)}</div>
               ${tocLinksHtml}
             </aside>
-          </div>
+          </article>
         </div>
+        <details class="toc-float" hidden>
+          <summary>${esc(dict.toc_title)}</summary>
+          <nav aria-label="${esc(dict.toc_title)}">${tocLinksHtml}</nav>
+        </details>
       `;
 
       renderChapterQuiz(rawCh.id);
@@ -1026,8 +1033,8 @@ ${pathHtml}
           if (!target) return;
           replaceHashQuery(rawCh.id, 'sec', targetId.replace('ch-sec-', ''));
           // Collapse the compact TOC first so its height does not shift the target
-          const compactToc = link.closest('details');
-          if (compactToc) compactToc.open = false;
+          const openToc = link.closest('details');
+          if (openToc) openToc.open = false;
           // Move keyboard focus too, so the next Tab continues from the section
           target.setAttribute('tabindex', '-1');
           target.focus({ preventScroll: true });
@@ -1038,13 +1045,22 @@ ${pathHtml}
         });
       });
 
-      // The sidebar and compact TOCs list the same sections
+      // The sidebar, compact and floating TOCs list the same sections
       const tocSections = Array.from(new Set(tocLinks.map((a) => a.getAttribute('data-toc-target'))))
         .map((id) => document.getElementById(id))
         .filter(Boolean);
+      const sideToc = views.chapter.querySelector('.chapter-toc');
+      const floatToc = views.chapter.querySelector('.toc-float');
+      floatToc.addEventListener('focusout', (ev) => {
+        if (ev.relatedTarget && !floatToc.contains(ev.relatedTarget)) floatToc.open = false;
+      });
       let shownTocId = '';
       tocPinnedId = '';
       updateTocActive = () => {
+        // The floating TOC stands in whenever the sidebar one is off screen or not displayed
+        const side = sideToc.getBoundingClientRect();
+        floatToc.hidden = side.bottom > headerOffsetPx && side.top < global.innerHeight;
+        if (floatToc.hidden) floatToc.open = false;
         if (!tocSections.length) return;
         // Jumps land 18px below the header (scroll-padding-top), so the line sits a bit lower
         const line = headerOffsetPx + 60;
@@ -2129,12 +2145,24 @@ ${pathHtml}
     };
     ['pointerdown', 'focusin', 'click'].forEach((type) => document.addEventListener(type, addLinkLang, true));
 
+    // A press outside the open floating chapter TOC closes it
+    document.addEventListener('pointerdown', (ev) => {
+      const openToc = document.querySelector('.toc-float[open]');
+      if (openToc && !openToc.contains(ev.target)) openToc.open = false;
+    });
+
     // Keyboard chapter navigation '[' / ']' and Escape to close mobile drawer
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape' && appShell.classList.contains('is-drawer-open')) {
         appShell.classList.remove('is-drawer-open');
         sidebarBtn.setAttribute('aria-expanded', 'false');
         sidebarBtn.focus();
+        return;
+      }
+      const openToc = ev.key === 'Escape' && document.querySelector('.toc-float[open]');
+      if (openToc) {
+        openToc.open = false;
+        openToc.querySelector('summary').focus();
         return;
       }
       const ae = document.activeElement;
@@ -2222,6 +2250,9 @@ ${pathHtml}
     } else {
       global.addEventListener('resize', syncHeaderOffset);
     }
+    global.addEventListener('resize', () => {
+      if (updateTocActive) updateTocActive();
+    });
     renderRoute();
 
     /** Fetches the rest once the first page is up, so later pages and the search open at once. */
