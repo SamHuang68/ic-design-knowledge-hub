@@ -248,7 +248,7 @@
     let m;
     while ((m = re.exec(svg)) !== null) {
       const plain = m[1]
-        .replace(/<[^>]+>/g, ' ')
+        .replace(/<[^>]+>/g, '')
         .replace(/&amp;/g, '&')
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')

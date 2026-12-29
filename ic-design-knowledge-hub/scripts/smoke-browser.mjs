@@ -536,31 +536,16 @@ async function runSmokeTest() {
     })()`);
     assert(st06Zh.ok, `Stage 06 (ZH) margin label exceeds gray band: ${JSON.stringify(st06Zh)}`);
 
+    // Arrowheads are plain shapes, so none can lose its marker; every id a figure refers to is there once
     const markerAudit = await cdp.evaluate(`(() => {
       const svgs = Array.from(document.querySelectorAll('#figures-gallery-root .fig-wide svg[role="img"]'));
-      const missing = [];
-      const duplicate = [];
-      let totalRefs = 0;
-      for (const svg of svgs) {
-        const els = svg.querySelectorAll('[marker-end], [marker-start]');
-        for (const el of els) {
-          for (const attr of ['marker-end', 'marker-start']) {
-            const val = el.getAttribute(attr) || '';
-            const m = val.match(/url\\(#([^)]+)\\)/);
-            if (!m) continue;
-            totalRefs += 1;
-            const id = m[1];
-            const matches = document.querySelectorAll('#' + CSS.escape(id));
-            if (matches.length === 0) missing.push(id);
-            else if (matches.length > 1) duplicate.push(id);
-          }
-        }
-      }
-      return { totalRefs, missing, duplicate };
+      const arrows = svgs.reduce((sum, svg) => sum + svg.querySelectorAll('.fig-arrow').length, 0);
+      const refs = svgs.flatMap((svg) => [...svg.outerHTML.matchAll(/url\\(#([^)]+)\\)/g)].map((m) => m[1]));
+      const broken = refs.filter((id) => document.querySelectorAll('#' + CSS.escape(id)).length !== 1);
+      return { arrows, broken };
     })()`);
-    assert(markerAudit.totalRefs > 0, 'Expected stage figure arrow marker references on #figures');
-    assert(markerAudit.missing.length === 0, `Missing stage arrow markers: ${markerAudit.missing.join(', ')}`);
-    assert(markerAudit.duplicate.length === 0, `Duplicate stage arrow marker IDs in DOM: ${markerAudit.duplicate.join(', ')}`);
+    assert(markerAudit.arrows > 20, `Expected arrowheads on the stage figures, found ${markerAudit.arrows}`);
+    assert(markerAudit.broken.length === 0, `Missing or repeated ids in the stage figures: ${markerAudit.broken.join(', ')}`);
 
     // Switch #figures to EN and verify Stage 03 in EN too, then restore ZH
     await cdp.evaluate(`document.querySelector('[data-lang-btn="en"]').click(); true;`);
@@ -1380,7 +1365,7 @@ async function runSmokeTest() {
       staleHiddenViewsAfterLangSwitch: staleHiddenInEn.length,
       stage03OverlapCheck: { zh: st03Zh.ok, en: st03En.ok },
       stage06ZhMarginFit: st06Zh.ok,
-      stageMarkerRefs: markerAudit.totalRefs,
+      stageArrowCount: markerAudit.arrows,
       calcRovingTabindexOk: true,
       calcMtbfTabAndDirectOk: mtbfTabCheck.ok && mtbfDirectCheck.ok,
       ch01CaseMaskToggleOk: caseToggleCheck.ok,

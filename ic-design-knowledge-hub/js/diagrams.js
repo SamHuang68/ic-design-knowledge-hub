@@ -6,29 +6,6 @@
 (function initDiagramsModule(global) {
   'use strict';
 
-  /** @const {!Object<string, string>} Theme-aware SVG tokens with Cleanroom Light fallbacks. */
-  const SVG_PAL = {
-    surface: 'var(--bg-surface, #FFFFFF)',
-    subtle: 'var(--bg-surface-subtle, #EEF2F6)',
-    canvas: 'var(--bg-canvas, #F5F7FA)',
-    primary: 'var(--accent-primary, #0F4C81)',
-    primarySoft: 'var(--accent-primary-soft, #E8F1F8)',
-    primaryBorder: 'var(--accent-primary-border, #B3CEE5)',
-    pass: 'var(--accent-pass, #165B3E)',
-    passSoft: 'var(--accent-pass-soft, #E6F4EC)',
-    passBorder: 'var(--accent-pass-border, #9ED0B6)',
-    secondary: 'var(--accent-secondary, #9A4A1C)',
-    secondarySoft: 'var(--accent-secondary-soft, #FDF1E8)',
-    secondaryBorder: 'var(--accent-secondary-border, #E5BA96)',
-    hold: 'var(--accent-hold, #992323)',
-    holdSoft: 'var(--accent-hold-soft, #FBEAEA)',
-    text: 'var(--text-primary, #0F172A)',
-    textSec: 'var(--text-secondary, #334155)',
-    muted: 'var(--text-muted, #526071)',
-    onAccent: 'var(--text-on-accent, #FFFFFF)',
-    border: 'var(--border-subtle, #D8E0EA)',
-  };
-
   /**
    * Escapes XML/HTML characters inside SVG text nodes.
    * @param {string} str Raw label.
@@ -43,10 +20,10 @@
   }
 
   /**
-   * Renders the Whole-Picture Command Atlas Flow Map (viewBox 1040x390)
-   * with explicit handoff pills, P5 Analog/Memory merge into P4 P&R,
-   * Tape-Out Signoff Gate diamond, 3 closed-loop feedback arcs, and
-   * Advanced-Node vertical gate injection ticks.
+   * Renders the whole-picture flow map. The chip travels along one thick line from left to right,
+   * blue while it is a design description and green once it is an implementation. Everything else
+   * keeps to its own side: loops back above and below (dashed), analog macros and advanced-node
+   * gates from underneath.
    * @param {!HTMLElement} container Target DOM element.
    * @param {string} lang Active language ('zh' | 'en').
    * @param {function(string): void} onSelectPillar Pillar click callback.
@@ -54,161 +31,127 @@
    */
   function renderMasterFlowMap(container, lang, onSelectPillar, onSelectToolchainTab) {
     const isEn = lang === 'en';
+    const kit = global.IcSvgKit;
+    const g = kit.canvas({
+      w: 1120, h: 560, minWidth: 860, role: 'group', isEn,
+      aria: isEn ? 'Whole-Picture Silicon Realization Command Atlas' : '晶片實現全景指令圖譜',
+    });
+    const { tr } = g;
+    const pillar = (id, draw) => g.group(`class="flow-node" data-pillar="${id}" role="button" tabindex="0"`, draw);
+    const toolchain = (tab, draw) => g.group(`class="flow-tc-jump" data-tc-tab="${tab}" role="button" tabindex="0"`, draw);
 
-    const P = SVG_PAL;
-    container.innerHTML = `
-      <svg viewBox="0 0 1052 420" width="100%" style="min-width:860px;display:block;" role="group" aria-label="${isEn ? 'Whole-Picture Silicon Realization Command Atlas' : '晶片實現全景指令圖譜'}">
-        <!-- Top Legend Bar -->
-        <rect x="8" y="6" width="1024" height="24" rx="6" fill="${P.subtle}"/>
-        <text x="20" y="22" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.primary}">■ FRONT-END (RTL/Verif)</text>
-        <text x="195" y="22" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.pass}">■ BACK-END (P&amp;R/Signoff/Silicon)</text>
-        <text x="435" y="22" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.secondary}">■ PARALLEL ANALOG &amp; MEMORY</text>
-        <text x="645" y="22" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.hold}">■ ADVANCED-NODE GATE (≤7nm/3D-IC)</text>
-        <text x="1020" y="22" text-anchor="end" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">-- ECO / Bring-Up Loop</text>
+    [['■ FRONT-END (RTL/Verif)', 'blue', 20], ['■ BACK-END (P&R/Signoff/Silicon)', 'green', 200],
+      ['■ PARALLEL ANALOG & MEMORY', 'copper', 434], ['■ ADVANCED-NODE GATE (≤7nm/3D-IC)', 'red', 650]]
+      .forEach(([label, tone, x]) => g.text(x, 26, label, { st: 'k', tone }));
+    g.text(1100, 26, '-- ECO / Bring-Up Loop', { st: 'k', a: 'end' });
 
-        <!-- Lane 1: Front-End -->
-        <rect x="8" y="38" width="1024" height="94" rx="10" fill="${P.canvas}" stroke="${P.border}"/>
-        <g class="flow-tc-jump" data-tc-tab="frontend" role="button" tabindex="0">
-          <rect x="18" y="50" width="112" height="70" rx="8" fill="${P.primary}"/>
-          <text x="74" y="79" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="11.5" font-weight="700" fill="${P.onAccent}">FRONT-END</text>
-          <text x="74" y="99" text-anchor="middle" font-size="10.5" fill="${P.primarySoft}">${isEn ? '7 EDA Stages' : '7 階段工具鏈'}</text>
-        </g>
+    // Main line: six stations and the signoff gate share one axis
+    const [top, w, h, gap] = [122, 106, 146, 48];
+    const axis = top + h / 2;
+    const bottom = top + h;
+    const fe = g.panel(20, 46, 434, bottom + 12 - 46, null, { tone: 'blue' });
+    const be = g.panel(538, 46, 562, bottom + 12 - 46, null, { tone: 'green' });
+    const feX = (i) => fe.x + 10 + i * (w + gap);
+    const [synth, pnr, pkg] = [be.x + 10, be.x + 10 + w + gap, be.r - 10 - w];
+    const gate = { l: pnr + w + 24, r: pkg - gap };
+    gate.cx = (gate.l + gate.r) / 2;
 
-        <!-- FE Nodes -->
-        <g class="flow-node" data-pillar="P1" role="button" tabindex="0">
-          <rect x="148" y="48" width="234" height="74" rx="8" fill="${P.surface}" stroke="${P.primary}" stroke-width="1.6"/>
-          <text x="160" y="67" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.primary}">P1 · Ch 01–04</text>
-          <text x="160" y="87" font-size="13.5" font-weight="700" fill="${P.text}">${isEn ? 'Spec &amp; SoC Arch' : '系統規格與 SoC'}</text>
-          <text x="160" y="107" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">Platform Arch · AXI/CHI · PPA</text>
-        </g>
+    const main = (from, to, tone, label) => {
+      g.wire([[from + 2, axis], [to - 2, axis]], { tone, sw: 3.4, size: 12 });
+      if (label) g.text((from + to) / 2, axis - 12 - (label.length - 1) * 16, label, { st: 'k', tone, a: 'middle' });
+    };
+    main(feX(0) + w, feX(1), 'blue', ['Arch', 'Spec']);
+    main(feX(1) + w, feX(2), 'blue', ['RTL', '+ UPF']);
+    main(feX(2) + w, synth, 'blue', ['Verified RTL', '+ SDC', '+ DFT']);
+    main(synth + w, pnr, 'green', ['Netlist']);
+    main(pnr + w, gate.l, 'green');
+    main(gate.r, pkg, 'green', ['GDSII']);
 
-        <!-- Edge P1 -> P2 -->
-        <line x1="382" y1="85" x2="454" y2="85" stroke="${P.primary}" stroke-width="1.7"/>
-        <polygon points="450,81 458,85 450,89" fill="${P.primary}"/>
-        <rect x="387" y="64" width="64" height="17" rx="4" fill="${P.primarySoft}"/>
-        <text x="419" y="76" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.primary}">Arch Spec</text>
+    const loopY = 74;
+    const button = (tab, name, x, tone) => toolchain(tab, () => {
+      g.rect(x, loopY - 15, 192, 30, { fill: kit.TONE[tone].line });
+      g.text(x + 11, loopY + 4.5, name, { st: 'k', b: 700, c: kit.ON_ACCENT });
+      g.text(x + 172, loopY + 4.5, tr('7 階段工具鏈', '7 EDA Stages'), { c: kit.ON_ACCENT, a: 'end' });
+      g.path(`M${x + 179} ${loopY - 4}l4 4l-4 4`, { stroke: kit.ON_ACCENT });
+    });
 
-        <g class="flow-node" data-pillar="P2" role="button" tabindex="0">
-          <rect x="458" y="48" width="234" height="74" rx="8" fill="${P.surface}" stroke="${P.primary}" stroke-width="1.6"/>
-          <text x="470" y="67" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.primary}">P2 · Ch 05–08</text>
-          <text x="470" y="87" font-size="13.5" font-weight="700" fill="${P.text}">${isEn ? 'RTL, CDC &amp; UPF' : '數位 RTL 與低功耗'}</text>
-          <text x="470" y="107" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">VC SpyGlass · VC LP · SV</text>
-        </g>
+    const icon = (name) => (x, y, tone) => g.icon(name, x, y, 28, { tone });
+    const stations = [
+      ['P1', 'P1 · Ch 01–04', feX(0), 'blue', icon('doc'), tr(['系統規格', '與 SoC'], ['Spec &', 'SoC Arch']), ['Platform Arch ·', 'AXI/CHI · PPA']],
+      ['P2', 'P2 · Ch 05–08', feX(1), 'blue', icon('code'), tr(['數位 RTL', '與低功耗'], ['RTL, CDC', '& UPF']), ['VC SpyGlass ·', 'VC LP · SV']],
+      ['P3', 'P3 · Ch 09–12', feX(2), 'blue', icon('wave'), tr(['功能驗證', '與 DFT'], ['Verification', '& DFT']), ['VCS·Verdi ·', 'Jasper · Tessent']],
+      ['P4', 'P4 · Ch 13–14', synth, 'green', (x, y, tone) => {
+        g.path(`M${x} ${y + 8}h5M${x} ${y + 20}h5M${x + 24} ${y + 14}h6`, { tone });
+        g.gate('and', x + 5, y + 4, 19, 20, { tone, fill: kit.SURFACE });
+      }, tr(['邏輯合成', '與 STA'], ['Synthesis', '& STA']), ['DC·Fusion ·', 'PrimeTime']],
+      ['P4', 'P4 · Ch 15–16', pnr, 'green', icon('layers'), tr(['實體設計', '與萃取'], ['P&R, CTS', '& PEX']), ['Innovus/', 'Fusion · StarRC']],
+      ['P6', 'P6 · Ch 21–24', pkg, 'green', icon('package'), tr(['封裝、ATE', '與矽驗證'], ['Pkg, ATE &', 'Bring-Up']), ['CoWoS/UCIe ·', 'Shmoo']],
+    ];
+    const station = ([id, code, x, tone, picture, name, tools]) => pillar(id, () => {
+      g.box(x, top, w, h, null, { tone, look: 'line', sw: 1.6 });
+      picture(x + 9, top + 9, tone);
+      g.text(x + 10, top + 55, code, { st: 'k', tone });
+      g.text(x + 10, top + 76, name, { st: 'h', lh: 19 });
+      g.text(x + 10, top + 117, tools);
+    });
 
-        <!-- Edge P2 -> P3 -->
-        <line x1="692" y1="85" x2="764" y2="85" stroke="${P.primary}" stroke-width="1.7"/>
-        <polygon points="760,81 768,85 760,89" fill="${P.primary}"/>
-        <rect x="698" y="64" width="62" height="17" rx="4" fill="${P.primarySoft}"/>
-        <text x="729" y="76" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.primary}">RTL + UPF</text>
+    // Drawn in flow order, because the Tab key follows it
+    button('frontend', 'FRONT-END', fe.x + 10, 'blue');
+    stations.slice(0, 3).forEach(station);
+    button('backend', 'BACK-END', be.r - 10 - 192, 'green');
+    stations.slice(3, 5).forEach(station);
+    // Signoff is the one place the line can be stopped, so it is a gate, not a station
+    pillar('P4', () => {
+      const tone = kit.TONE.green;
+      g.raw(`<polygon points="${gate.cx},${axis - 60} ${gate.r},${axis} ${gate.cx},${axis + 60} ${gate.l},${axis}" fill="${kit.SURFACE}" stroke="${tone.line}" stroke-width="2.4" stroke-linejoin="round"/>`);
+      g.stack(gate.cx, axis, [['SIGNOFF', 'k', { tone: 'green', s: 13, b: 700 }], ['Calibre/IR', 'n', kit.TEXT]]);
+    });
+    station(stations[5]);
 
-        <g class="flow-node" data-pillar="P3" role="button" tabindex="0">
-          <rect x="768" y="48" width="248" height="74" rx="8" fill="${P.surface}" stroke="${P.primary}" stroke-width="1.6"/>
-          <text x="780" y="67" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.primary}">P3 · Ch 09–12</text>
-          <text x="780" y="87" font-size="13.5" font-weight="700" fill="${P.text}">${isEn ? 'Verification &amp; DFT' : '功能驗證與 DFT'}</text>
-          <text x="780" y="107" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">VCS·Verdi · Jasper · Tessent</text>
-        </g>
+    // Loops back run above the stations, between the two toolchain buttons
+    const loop = (from, fromY, to, label) => {
+      g.wire([[from, fromY], [from, loopY], [to, loopY], [to, top - 3]], { dash: true, r: 10 });
+      g.tag((from + to) / 2, loopY, label);
+    };
+    loop(synth + w / 2, top - 1, feX(1) + w - 28, 'RTL / SDC ECO');
+    loop(gate.cx, axis - 62, pnr + 26, 'Metal / Cell ECO');
 
-        <!-- FE -> BE Main Handoff Connector + RTL ECO Feedback Loop -->
-        <path d="M892 122 V146 H260 V180" fill="none" stroke="${P.primary}" stroke-width="1.8"/>
-        <polygon points="256,176 260,184 264,176" fill="${P.primary}"/>
-        <rect x="493" y="136" width="164" height="19" rx="4" fill="${P.primary}"/>
-        <text x="575" y="149" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.onAccent}">Verified RTL + SDC + DFT</text>
+    // Silicon results leave the last station and restart the flow at the first one
+    const [low, lowH, rail] = [326, 166, 526];
+    g.wire([[pkg + w - 14, bottom + 1], [pkg + w - 14, rail], [feX(0) + w / 2, rail], [feX(0) + w / 2, bottom + 3]], { dash: true, r: 12 });
+    g.tag(560, rail, tr('← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←', '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin & AI-EDA Calibration) ←'), { h: 26 });
 
-        <!-- Feedback Loop 1: RTL / Constraint ECO (BE Synth/STA -> FE P2) -->
-        <path d="M298 184 V142 H496 V125" fill="none" stroke="${P.primary}" stroke-width="1.3" stroke-dasharray="4 3"/>
-        <polygon points="492,128 496,121 500,128" fill="${P.primary}"/>
-        <rect x="336" y="133" width="114" height="17" rx="3" fill="${P.surface}" stroke="${P.primaryBorder}"/>
-        <text x="393" y="145" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.primary}">RTL / SDC ECO</text>
+    // P5 is developed alongside the digital front end and joins at place and route
+    const analog = { x: feX(1), r: pnr + 68 };
+    g.wire([[pnr + 36, low - 1], [pnr + 36, bottom + 3]], { tone: 'copper', sw: 2.6 });
+    g.text(pnr + 24, low - 17, 'Macro GDS/LEF/.lib', { st: 'k', tone: 'copper', a: 'end' });
+    pillar('P5', () => {
+      g.box(analog.x, low, analog.r - analog.x, lowH, null, { tone: 'copper', sw: 1.6 });
+      g.text(analog.x + 16, low + 27, `P5 · Ch 17–20 · ${tr('平行類比、混合訊號與記憶體', 'PARALLEL ANALOG, AMS & MEMORY')}`, { st: 'k', tone: 'copper' });
+      g.text(analog.x + 16, low + 50, tr('Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / 客製佈局', 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / Custom Layout'), { st: 'h', s: 14 });
+      g.text(analog.x + 16, low + 71, 'Virtuoso · Spectre X · PrimeSim HSPICE · Calibre xACT');
+      // Amplifier, sampled waveform, memory array: what this track hands over as macros
+      const [y, c] = [low + 122, { tone: 'copper' }];
+      const amp = g.opamp(analog.x + 48, y - 21, 40, 42, c);
+      g.path(`M${amp.l - 20} ${amp.a[1]}h20M${amp.l - 20} ${amp.z[1]}h20M${amp.r} ${y}h22`, c);
+      const s = analog.x + 214;
+      g.path(`M${s} ${y}c12 -26 24 -26 36 0s24 26 36 0s24 -26 36 0`, Object.assign({ opacity: 0.55 }, c));
+      g.path(`M${s} ${y}h9v-13h18v13h18v13h18v-13h18v-13h18v13h9`, c);
+      const m = analog.x + 416;
+      for (let i = 0; i <= 8; i += 1) g.path(`M${m + i * 14} ${y - 21}v42`, Object.assign({ sw: 1.2 }, c));
+      for (let j = 0; j <= 3; j += 1) g.path(`M${m} ${y - 21 + j * 14}h112`, Object.assign({ sw: 1.2 }, c));
+    });
 
-        <!-- Lane 2: Back-End & Silicon -->
-        <rect x="8" y="174" width="1024" height="100" rx="10" fill="${P.canvas}" stroke="${P.border}"/>
-        <g class="flow-tc-jump" data-tc-tab="backend" role="button" tabindex="0">
-          <rect x="18" y="189" width="112" height="70" rx="8" fill="${P.pass}"/>
-          <text x="74" y="218" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="11.5" font-weight="700" fill="${P.onAccent}">BACK-END</text>
-          <text x="74" y="238" text-anchor="middle" font-size="10.5" fill="${P.passSoft}">${isEn ? '7 EDA Stages' : '7 階段工具鏈'}</text>
-        </g>
-
-        <g class="flow-node" data-pillar="P4" role="button" tabindex="0">
-          <rect x="148" y="186" width="194" height="74" rx="8" fill="${P.surface}" stroke="${P.pass}" stroke-width="1.6"/>
-          <text x="160" y="205" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.pass}">P4 · Ch 13–14</text>
-          <text x="160" y="225" font-size="13.5" font-weight="700" fill="${P.text}">${isEn ? 'Synthesis &amp; STA' : '邏輯合成與 STA'}</text>
-          <text x="160" y="245" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">DC·Fusion · PrimeTime</text>
-        </g>
-
-        <line x1="342" y1="223" x2="404" y2="223" stroke="${P.pass}" stroke-width="1.7"/>
-        <polygon points="400,219 408,223 400,227" fill="${P.pass}"/>
-        <rect x="345" y="203" width="58" height="16" rx="3" fill="${P.passSoft}"/>
-        <text x="374" y="214" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.pass}">Netlist</text>
-
-        <g class="flow-node" data-pillar="P4" role="button" tabindex="0">
-          <rect x="408" y="186" width="204" height="74" rx="8" fill="${P.surface}" stroke="${P.pass}" stroke-width="1.6"/>
-          <text x="420" y="205" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.pass}">P4 · Ch 15–16</text>
-          <text x="420" y="225" font-size="13.5" font-weight="700" fill="${P.text}">${isEn ? 'P&amp;R, CTS &amp; PEX' : '實體設計與萃取'}</text>
-          <text x="420" y="245" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">Innovus/Fusion · StarRC</text>
-        </g>
-
-        <!-- Tape-Out Signoff Gate Diamond -->
-        <line x1="612" y1="223" x2="646" y2="223" stroke="${P.pass}" stroke-width="1.7"/>
-        <g class="flow-node" data-pillar="P4" role="button" tabindex="0">
-          <polygon points="706,183 766,223 706,263 646,223" fill="${P.passSoft}" stroke="${P.pass}" stroke-width="1.8"/>
-          <text x="706" y="219" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.pass}">SIGNOFF</text>
-          <text x="706" y="233" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.text}">Calibre/IR</text>
-        </g>
-
-        <!-- Physical Metal ECO Loop (Signoff -> P&R, cleanly separated in inter-lane corridor) -->
-        <path d="M706 183 V166 H522 V183" fill="none" stroke="${P.secondary}" stroke-width="1.3" stroke-dasharray="3 2"/>
-        <polygon points="518,180 522,186 526,180" fill="${P.secondary}"/>
-        <rect x="556" y="157" width="116" height="16" rx="3" fill="${P.surface}" stroke="${P.secondaryBorder}"/>
-        <text x="614" y="168.5" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.secondary}">Metal / Cell ECO</text>
-
-        <!-- Golden GDSII -> P6 -->
-        <line x1="766" y1="223" x2="824" y2="223" stroke="${P.pass}" stroke-width="1.8"/>
-        <polygon points="820,219 828,223 820,227" fill="${P.pass}"/>
-        <rect x="769" y="203" width="54" height="16" rx="3" fill="${P.pass}"/>
-        <text x="796" y="214" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.onAccent}">GDSII</text>
-
-        <g class="flow-node" data-pillar="P6" role="button" tabindex="0">
-          <rect x="828" y="186" width="188" height="74" rx="8" fill="${P.surface}" stroke="${P.pass}" stroke-width="1.6"/>
-          <text x="840" y="205" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.pass}">P6 · Ch 21–24</text>
-          <text x="840" y="225" font-size="12.5" font-weight="700" fill="${P.text}">${isEn ? 'Pkg, ATE &amp; Bring-Up' : '封裝、ATE 與矽驗證'}</text>
-          <text x="840" y="245" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">CoWoS/UCIe · Shmoo</text>
-        </g>
-
-        <!-- Lane 3: Parallel Analog/Memory (P5) + Advanced-Node Gate Overlay -->
-        <g class="flow-node" data-pillar="P5" role="button" tabindex="0">
-          <rect x="8" y="292" width="466" height="84" rx="10" fill="${P.secondarySoft}" stroke="${P.secondary}" stroke-width="1.6"/>
-          <text x="22" y="315" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10.5" font-weight="700" fill="${P.secondary}">P5 · Ch 17–20 · ${isEn ? 'PARALLEL ANALOG, AMS &amp; MEMORY' : '平行類比、混合訊號與記憶體'}</text>
-          <text x="22" y="337" font-size="13" font-weight="700" fill="${P.text}">${isEn ? 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / Custom Layout' : 'Op-Amp / PLL / ADC / SerDes / SRAM / eNVM / 客製佈局'}</text>
-          <text x="22" y="358" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.muted}">Virtuoso · Spectre X · PrimeSim HSPICE · Calibre xACT</text>
-        </g>
-
-        <!-- P5 Macro Merge Arrow into P4 P&R -->
-        <path d="M446 292 V264" fill="none" stroke="${P.secondary}" stroke-width="1.8"/>
-        <polygon points="442,267 446,260 450,267" fill="${P.secondary}"/>
-        <rect x="312" y="267" width="126" height="17" rx="3" fill="${P.secondarySoft}" stroke="${P.secondaryBorder}"/>
-        <text x="375" y="279" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.secondary}">Macro GDS/LEF/.lib</text>
-
-        <!-- Advanced-Node Overlay Bar -->
-        <g class="flow-tc-jump" data-tc-tab="advanced" role="button" tabindex="0">
-          <rect x="494" y="292" width="538" height="84" rx="10" fill="${P.holdSoft}" stroke="${P.hold}" stroke-width="1.6"/>
-          <text x="510" y="315" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="700" fill="${P.hold}">${isEn ? 'ADVANCED-NODE MANDATORY GATES (≤7nm / GAA / 2nm BSPDN / 3D-IC)' : '先進製程強制追加門禁（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）'}</text>
-          <text x="510" y="337" font-size="11.5" font-weight="700" fill="${P.text}">${isEn ? 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D Thermal' : 'EUV/MPT LFD · POCV/SHE · IR-STA/BSPDN · PERC ESD · UPF Formal · 3D 熱分析'}</text>
-          <text x="510" y="358" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" fill="${P.hold}">${isEn ? 'Click to open 6-Gate Escalation Matrix ->' : '點選檢視 28nm+ vs. 2nm/3D-IC 演進階梯矩陣 ->'}</text>
-        </g>
-
-        <!-- Vertical Red Injection Ticks from Advanced-Node Bar into Signoff & P6 -->
-        <line x1="706" y1="292" x2="706" y2="267" stroke="${P.hold}" stroke-width="1.5" stroke-dasharray="3 2"/>
-        <polygon points="702,270 706,263 710,270" fill="${P.hold}"/>
-        <line x1="922" y1="292" x2="922" y2="264" stroke="${P.hold}" stroke-width="1.5" stroke-dasharray="3 2"/>
-        <polygon points="918,267 922,260 926,267" fill="${P.hold}"/>
-
-        <!-- Bottom Silicon Bring-Up Feedback Rail (routed cleanly outside boxes with pill backdrop) -->
-        <path d="M1016 223 H1042 V400 H210 V380" fill="none" stroke="${P.muted}" stroke-width="1.3" stroke-dasharray="4 3"/>
-        <polygon points="206,383 210,376 214,383" fill="${P.muted}"/>
-        <rect x="312" y="390" width="576" height="22" rx="4" fill="${P.surface}" stroke="${P.border}"/>
-        <text x="600" y="404" text-anchor="middle" font-family="Consolas, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace" font-size="10" font-weight="600" fill="${P.textSec}">${isEn ? '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin &amp; AI-EDA Calibration) ←' : '← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←'}</text>
-      </svg>
-    `;
+    // Advanced nodes add checks to signoff and to packaging
+    const adv = { x: analog.r + 16, r: pkg + w - 28 };
+    [gate.cx, pkg + 34].forEach((x, i) => g.wire([[x, low - 1], [x, i ? bottom + 3 : axis + 63]], { tone: 'red', sw: 2 }));
+    toolchain('advanced', () => {
+      g.box(adv.x, low, adv.r - adv.x, lowH, null, { tone: 'red', sw: 1.6 });
+      g.text(adv.x + 14, low + 24, tr(['先進製程強制追加門禁', '（≤ 7nm / GAA / 2nm BSPDN / 3D-IC）'], ['ADVANCED-NODE MANDATORY GATES', '(≤7nm / GAA / 2nm BSPDN / 3D-IC)']), { st: 'k', tone: 'red', lh: 17 });
+      g.text(adv.x + 14, low + 66, ['EUV/MPT LFD · POCV/SHE ·', 'IR-STA/BSPDN · PERC ESD ·', tr('UPF Formal · 3D 熱分析', 'UPF Formal · 3D Thermal')], { st: 't', lh: 18.5 });
+      g.text(adv.x + 14, low + 128, tr(['點選檢視 28nm+ vs. 2nm/3D-IC', '演進階梯矩陣 →'], ['Click to open', '6-Gate Escalation Matrix →']), { st: 'k', tone: 'red', lh: 17 });
+    });
+    container.innerHTML = g.done();
 
     container.querySelectorAll('.flow-node').forEach((node) => {
       const trigger = () => onSelectPillar(node.getAttribute('data-pillar'));
