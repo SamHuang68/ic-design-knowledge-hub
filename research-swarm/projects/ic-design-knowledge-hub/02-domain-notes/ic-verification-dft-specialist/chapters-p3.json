@@ -579,6 +579,20 @@
         {
           "heading": "功能安全：ASIL、診斷覆蓋率與系統內測試（ISO 26262）",
           "explanation": "車用晶片除了出廠測試，還要說明行駛中發生故障時如何保持安全。ISO 26262 依傷害嚴重度、暴露機率與可控性評定 ASIL A–D，再要求硬體能偵測隨機故障，或在時限內進入安全狀態。常用三個指標：單點故障指標（SPFM）、潛伏故障指標（LFM）與隨機硬體失效率（PMHF）；ASIL D 常引用的目標值依序為 ≥99%、≥90% 與低於 10 FIT（每 10 億小時少於 10 次）。PMHF 是整個系統的目標，單顆晶片只能分到其中一部分。診斷覆蓋率（DC）是安全機制能攔下的失效率比例，與 ATPG 的故障覆蓋率不同：後者只說明出廠測試能抓到多少故障。實作上，單點故障多由 ECC、雙核鎖步（Lockstep）與看門狗在運作中攔截；潛伏故障則靠系統內測試（In-System Test），在開機、關機或閒置時段重跑 LBIST 與 MBIST。"
+        },
+        {
+          "heading": "可測性與安全的衝突：出貨後，測試與除錯介面要上鎖",
+          "explanation": "掃描鏈讓正反器可以控制、可以觀測，金鑰暫存器與安全狀態機也不例外。出貨後若仍能進入測試模式，攻擊者可以讓晶片執行到一半，切到掃描模式，再把內部狀態移出來。常見對策有三項。一、除錯認證：JTAG 與除錯埠要先通過驗證，才會開放。二、生命週期鎖定：晶片所處的階段寫在一次性記憶體（OTP）中，量產狀態由硬體關閉 DFT 與除錯功能，不能靠軟體重新打開。三、切換時清除：進出測試模式前先重置，讓機密暫存器歸零；金鑰暫存器也可以不接入一般掃描鏈，但少掉的測試覆蓋率要另外補測並留下說明。代價是退貨晶片較難分析，所以要事先規劃退貨分析（RMA）狀態。以 OpenTitan 為例，從量產進入 RMA 需要每顆晶片不同的解鎖碼，而且硬體會先清除快閃記憶體中屬於擁有者的內容。",
+          "links": [
+            {
+              "label": "OpenTitan：裝置生命週期規格",
+              "url": "https://opentitan.org/book/doc/security/specs/device_life_cycle/index.html"
+            },
+            {
+              "label": "CWE-1191",
+              "url": "https://cwe.mitre.org/data/definitions/1191.html"
+            }
+          ]
         }
       ],
       "equations": [
@@ -723,6 +737,16 @@
             {
               "label": "ISO 26262-11",
               "url": "https://www.iso.org/standard/69604.html"
+            }
+          ]
+        },
+        {
+          "tier": "E3",
+          "citation": "lowRISC CIC, OpenTitan Device Life Cycle Specification.",
+          "links": [
+            {
+              "label": "OpenTitan life cycle",
+              "url": "https://opentitan.org/book/doc/security/specs/device_life_cycle/index.html"
             }
           ]
         }

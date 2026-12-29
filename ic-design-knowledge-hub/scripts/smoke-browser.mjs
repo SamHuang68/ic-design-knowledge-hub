@@ -818,6 +818,8 @@ async function runSmokeTest() {
       { query: '門控時鐘', badge: 'CH 08', within: 1 },
       { query: '亞穩定', badge: 'CH 07', within: 1 },
       { query: '晶圓測試', badge: 'CH 22', within: 3 },
+      { query: 'CWE-1234', badge: 'CH 04', within: 2 },
+      { query: 'AI 代理', badge: 'CH 24', within: 2 },
       { query: '時鐘樹', badge: 'CH 15', within: 6 },
     ];
     for (const sc of searchCases) {
@@ -1137,6 +1139,39 @@ async function runSmokeTest() {
       return { ok: saved[12] === 1 && marked === 1, saved, marked };
     })()`);
     assert(chapterQuizCheck.ok, `Chapter self-check failed: ${JSON.stringify(chapterQuizCheck)}`);
+
+    // The question about a debug case stands before it, and the answer keeps the reader in place
+    await cdp.evaluate(`window.location.hash = '#ch11?sec=case'; true;`);
+    await waitForCondition(cdp, "document.querySelectorAll('#ch-sec-case #chapter-case-quiz .quiz-opt-btn').length === 3", '#ch11 shows its case question');
+    const caseQuizCheck = await cdp.evaluate(`(() => {
+      const box = document.getElementById('chapter-case-quiz');
+      const before = Boolean(box.compareDocumentPosition(document.querySelector('.debug-case-card')) & Node.DOCUMENT_POSITION_FOLLOWING);
+      box.querySelector('.quiz-opt-btn[data-o="2"]').click();
+      const saved = JSON.parse(localStorage.getItem('ic_hub_quiz_v11') || '{}');
+      return {
+        ok: before && saved[24] === 2 && box.querySelectorAll('.is-correct').length === 1 && box.contains(document.activeElement)
+          && !document.querySelector('#chapter-quiz [data-q="24"]') && document.querySelectorAll('.debug-case-step').length === 4,
+        before, saved,
+      };
+    })()`);
+    assert(caseQuizCheck.ok, `Case question failed: ${JSON.stringify(caseQuizCheck)}`);
+
+    // Learning paths: from the home page to the next chapter of the path, kept by the page's own section links
+    await cdp.evaluate(`window.location.hash = '#home'; true;`);
+    await waitForCondition(cdp, "document.querySelectorAll('#view-home .start-item').length === 3", '#home shows three starting points');
+    await cdp.evaluate(`document.querySelector('#view-home .start-chip[href^="#ch10?path=software"]').click(); true;`);
+    await waitForCondition(cdp, "location.hash === '#ch10?path=software' && Boolean(document.querySelector('.path-pager a[href=\"#home\"]'))", 'last chapter of a path says so');
+    await cdp.evaluate(`window.location.hash = '#ch08?path=digital'; true;`);
+    await waitForCondition(cdp, "Boolean(document.querySelector('.path-pager a[href=\"#ch10?path=digital\"]'))", 'Ch 08 leads to Ch 10 on the digital path');
+    const pathCheck = await cdp.evaluate(`(() => {
+      const pager = [...document.querySelectorAll('.chapter-pager a')].map((a) => a.getAttribute('href'));
+      const prereq = [...document.querySelectorAll('.chapter-prereq a')].map((a) => a.getAttribute('href'));
+      document.querySelector('.chapter-toc .toc-link[data-toc-target="ch-sec-ppa"]').click();
+      return { ok: pager.join() === '#ch07?path=digital,#ch09' && prereq.join() === '#ch06' && location.hash === '#ch08?sec=ppa&path=digital', pager, prereq, hash: location.hash };
+    })()`);
+    assert(pathCheck.ok, `Learning path check failed: ${JSON.stringify(pathCheck)}`);
+    await cdp.evaluate(`window.location.hash = '#ch09?path=digital'; true;`);
+    await waitForCondition(cdp, "document.querySelector('.chapter-pager a')?.getAttribute('href') === '#ch08' && !document.querySelector('.path-pager')", 'a chapter off the path ignores it');
 
     // m. Each page opened first, with nothing fetched ahead, shows the same as with every script
     // loaded; a script missing from its list in load-parts.js would show up here

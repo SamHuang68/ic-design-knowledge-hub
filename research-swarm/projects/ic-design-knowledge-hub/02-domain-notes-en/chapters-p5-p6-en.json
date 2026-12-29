@@ -927,6 +927,24 @@
         {
           "heading": "IC Engineer Competency Map: From Specialist to System Architect",
           "explanation": "Delivering production silicon requires a tightly coordinated web of disciplines: system architects define specs and HW/SW partitioning; front-end RTL and design verification (DV) engineers ensure functional correctness and microarchitectural efficiency; DFT engineers embed testability; physical design (APR/STA/PD) engineers close timing, power, and physical signoff; analog/mixed-signal, memory, and custom layout engineers safeguard physical signal integrity; and packaging, test (TE), and post-silicon validation/product engineers (PE) ramp silicon to volume. Senior engineers differentiate themselves through a T-shaped perspective—deep mastery in one domain paired with fluency in upstream/downstream handoff contracts."
+        },
+        {
+          "heading": "From Assistant to Agent: What to Control Once AI Runs the Tools",
+          "explanation": "An AI assistant only makes suggestions, and a person decides whether to run them. An AI agent issues the commands itself: it runs a tool, reads the report, edits the design or the constraints, and runs again until it meets the target or stops. All three major EDA vendors announced such products in 2026: Cadence ChipStack AI Super Agent (February 10; front-end design and verification, in early access at launch), Siemens Fuse EDA AI Agent (March 16; links tools from design and verification to manufacturing signoff), and Synopsys AgentEngineer with the Autopilot platform (September 28; availability planned for the end of 2026). These facts come from vendor press releases; speedup figures are vendor claims and are not repeated here. Three rules should hold. First, limit the scope: open only the files and commands the task needs, and keep timing exceptions, signoff waivers, and pass criteria read-only. Second, keep records: every command, edit, and report must be traceable and under version control. Third, separate signoff: an agent may not change its own acceptance criteria or approve its own results, so deterministic tools and the responsible engineer still decide. The main risk is an agent that cleans up a report by adding a false path or relaxing a check instead of fixing the design.",
+          "links": [
+            {
+              "label": "Cadence press release",
+              "url": "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unleashes-chipstack-ai-super-agent-pioneering-a-new.html"
+            },
+            {
+              "label": "Siemens press release",
+              "url": "https://news.siemens.com/en-us/siemens-fuse-eda-ai-agent/"
+            },
+            {
+              "label": "Synopsys press release",
+              "url": "https://news.synopsys.com/2026-09-28-Synopsys-Powers-Autonomous-Engineering-with-a-Broad-Portfolio-of-Long-Horizon-Agents-and-Autopilot-Platform"
+            }
+          ]
         }
       ],
       "equations": [

@@ -1245,6 +1245,79 @@
   color: var(--text-on-accent);
 }
 
+/* Starting points for readers without an engineering role: one row above the role cards */
+.start-label {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.start-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0 0 20px;
+  padding: 14px 20px;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+}
+
+.start-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.start-item h3 {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-primary);
+}
+
+.start-item p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.start-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.start-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.start-chip:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+}
+
+.start-chip.is-read {
+  border-color: var(--accent-pass);
+  color: var(--accent-pass);
+}
+
 .role-entry-strip {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1343,6 +1416,10 @@
 }
 
 @media (max-width: 960px) {
+  .start-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
   .role-entry-strip {
     grid-template-columns: minmax(0, 1fr);
   }

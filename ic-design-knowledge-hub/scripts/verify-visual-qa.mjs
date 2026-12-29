@@ -29,7 +29,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -146,6 +146,29 @@ function main() {
   if (quizChapters.size !== 24) quizIssues.push(`covers ${quizChapters.size} chapters`);
   if (Math.max(...quizPositions) > quizItems.length / 2) quizIssues.push(`answer positions ${quizPositions.join('/')}`);
   if (Math.max(quizLongest.zh, quizLongest.en) > quizItems.length / 3) quizIssues.push(`longest option correct ${quizLongest.zh}/${quizLongest.en}`);
+
+  // A case question needs its case, and the page texts state how many questions there are
+  quizItems.forEach((item, i) => {
+    if (item.isCase && (item.chapters.length !== 1 || !sandbox.IcChapterScenarios.getCase(item.chapters[0], 'zh'))) quizIssues.push(`item ${i}: no such debug case`);
+  });
+  for (const rel of ['index.html', 'js/app.js']) {
+    if (!fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8').includes(`題庫（${quizItems.length} 題`)) quizIssues.push(`${rel}: question count`);
+  }
+  if (!fs.readFileSync(path.join(HUB_ROOT, 'js/app.js'), 'utf8').includes(`Self-Check (${quizItems.length} Items`)) quizIssues.push('js/app.js: English question count');
+
+  // Learning paths name real chapters; what to read first comes earlier, at most two chapters
+  const pathIssues = [];
+  const paths = sandbox.IcLearningPaths;
+  const isChapter = (id) => /^ch(0[1-9]|1\d|2[0-4])$/.test(id);
+  const pathList = [...paths.ROLES, ...paths.STARTS];
+  if (new Set(pathList.map((item) => item.key)).size !== 7) pathIssues.push('path keys');
+  pathList.forEach((item) => {
+    if (!item.chapters.every(isChapter) || new Set(item.chapters).size !== item.chapters.length) pathIssues.push(item.key);
+    if (/\p{Script=Han}/u.test(item.titleEn + item.descEn)) pathIssues.push(`${item.key}: Han in EN`);
+  });
+  Object.entries(paths.PREREQS).forEach(([id, list]) => {
+    if (!isChapter(id) || list.length > 2 || !list.every(([ref, zh, en]) => isChapter(ref) && ref < id && zh && en && !/\p{Script=Han}/u.test(en))) pathIssues.push(`before ${id}`);
+  });
 
   // 2. Verify IPO Strip & PPA Bars helpers
   // The strip must print long names in full instead of clipping them with an ellipsis
@@ -465,6 +488,8 @@ function main() {
       // (ch16 and ch17 have none)
       const linkNumbers = {
         ch01: [['613', '613'], ['477', '477']],
+        ch05: [['0.000 ns', '370 ps']],
+        ch13: [['24.000 mW', '24.0 mW'], ['9.600 mW', '9.6 mW']],
         ch08: [['0.480 W', '0.480 W'], ['0.120 W', '0.120 W']],
         ch14: [['0.265 ns', '265 ps']],
         ch15: [['152.0 ps', '152 ps']],
@@ -579,6 +604,7 @@ function main() {
     quizCollapsed,
     quizCount: quizItems.length,
     quizIssues,
+    pathIssues,
     extraFigureOk,
     phoneFigureCount,
     phoneFigureIssues,
@@ -642,6 +668,7 @@ function main() {
     !inspectorReady ||
     !quizCollapsed ||
     quizIssues.length > 0 ||
+    pathIssues.length > 0 ||
     !extraFigureOk ||
     phoneFigureCount !== 50 ||
     phoneFigureIssues.length > 0 ||

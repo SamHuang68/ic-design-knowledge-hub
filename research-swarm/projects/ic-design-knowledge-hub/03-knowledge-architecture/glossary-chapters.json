@@ -95,6 +95,8 @@
     "Known Good Die": "ch22",
     "Defective Parts Per Million": "ch22",
     "Error-Correcting Code": "ch20",
-    "Automotive Safety Integrity Level": "ch12"
+    "Automotive Safety Integrity Level": "ch12",
+    "Side-Channel Attack": "ch04",
+    "Fault Injection": "ch04"
   }
 }

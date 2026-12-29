@@ -375,7 +375,7 @@
     },
     {
       id: 'power',
-      relatedChapters: ['ch02', 'ch08'],
+      relatedChapters: ['ch02', 'ch08', 'ch13'],
       name: { zh: 'CMOS 動態與靜態功耗', en: 'CMOS Dynamic & Static Power' },
       desc: {
         zh: '依 P_dyn = α · C · V_DD² · f 與 P_stat = I_leak · V_DD 評估降壓（DVFS）與降活動度（Clock Gating）的節能效果。',
@@ -1268,9 +1268,10 @@
         ? `${label} has no matching worked example; these are illustrative values to explore trade-offs`
         : `${label} 沒有對應的算例，這組是示意參數，可直接調整數值觀察權衡`;
     }
-    return isEn
+    const note = ex.note ? (isEn ? `. ${ex.note.en}` : `。${ex.note.zh}`) : '';
+    return (isEn
       ? `Loaded ${label} example parameters — tweak values to explore trade-offs`
-      : `已帶入 ${label} 範例參數，可直接調整數值觀察權衡`;
+      : `已帶入 ${label} 範例參數，可直接調整數值觀察權衡`) + note;
   }
 
   /**
