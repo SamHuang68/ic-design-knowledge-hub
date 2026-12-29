@@ -54,8 +54,8 @@ function shorten(text, max) {
 
 /** Links of the interactive site: chapters go to the plain pages, other pages to the interactive ones. */
 function plainUrl(url, lang) {
-  const chapter = /^#(ch\d\d)/.exec(url);
-  if (chapter) return `${chapter[1]}.html`;
+  const chapter = /^#(ch\d\d)(?:\?sec=(\w+))?/.exec(url);
+  if (chapter) return `${chapter[1]}.html${chapter[2] ? `#ch-sec-${chapter[2]}` : ''}`;
   return url.startsWith('#') ? `../index.html${url}${url.includes('?') ? '&' : '?'}lang=${lang}` : url;
 }
 
@@ -70,7 +70,7 @@ function loadSiteScripts(hubRoot) {
     document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] },
   };
   sandbox.window = sandbox;
-  for (const name of ['svg-frontend', 'svg-backend', 'svg-phone', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'learning-paths']) {
+  for (const name of ['svg-frontend', 'svg-backend', 'svg-phone', 'svg-phone-chapters', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'learning-paths']) {
     vm.runInNewContext(fs.readFileSync(path.join(hubRoot, `js/${name}.js`), 'utf8'), sandbox, { filename: `${name}.js` });
   }
   return sandbox;

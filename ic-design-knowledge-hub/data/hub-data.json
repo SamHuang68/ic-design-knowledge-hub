@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.73.0",
+  "version": "2.74.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-29T04:13:32.360Z",
+  "generatedUtc": "2026-12-29T05:29:46.713Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 96,
@@ -4953,6 +4953,20 @@
           ]
         }
       ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "Yosys 合成教學：以 FPGA 為例，一步一步看 RTL 變成網表",
+          "labelEn": "Yosys synthesis tutorial: watch RTL become a netlist step by step (FPGA example)",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/getting_started/example_synth.html"
+        },
+        {
+          "kind": "do",
+          "labelZh": "Ch 24 練習路線（在「核心原理」最後）：同一個設計從模擬走到投片",
+          "labelEn": "Ch 24 practice route (at the end of Core Principles): one design from simulation to tape-out",
+          "url": "#ch24?sec=principles"
+        }
+      ],
       "en": {
         "id": "ch13",
         "tagline": "Translating abstract RTL behavior accurately into a gate-level netlist bound by process physics and timing contracts",
@@ -5254,6 +5268,20 @@
               "url": "https://github.com/The-OpenROAD-Project/OpenSTA"
             }
           ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "OpenSTA 範例檔：含網表、.lib、SDC 與 SPEF，可直接跑時序報告",
+          "labelEn": "OpenSTA example files: netlists, .lib, SDC, and SPEF ready for timing reports",
+          "url": "https://github.com/parallaxsw/OpenSTA/tree/master/examples"
+        },
+        {
+          "kind": "do",
+          "labelZh": "Ch 24 練習路線（在「核心原理」最後）：同一個設計從模擬走到投片",
+          "labelEn": "Ch 24 practice route (at the end of Core Principles): one design from simulation to tape-out",
+          "url": "#ch24?sec=principles"
         }
       ],
       "en": {
@@ -8469,6 +8497,104 @@
               "url": "https://news.synopsys.com/2026-09-28-Synopsys-Powers-Autonomous-Engineering-with-a-Broad-Portfolio-of-Long-Horizon-Agents-and-Autopilot-Platform"
             }
           ]
+        },
+        {
+          "heading": "練習路線：一個小設計，從模擬走到投片",
+          "explanation": "把同一個小設計走完七個步驟，最能看出每一步交出什麼、下一步又檢查什麼。第一次先照 LibreLane 新手教學跑它附的 pm32 乘法器，確認工具裝好、流程跑得完；再換成 Ch 06 的 pipe_mac，自己走一次。下表的工具都可以免費使用，步驟 2 到 6 由 LibreLane 依序呼叫，也可以單獨執行。步驟與檔名整理自各工具的官方文件，可能隨版本改變；本站還沒有實際跑過整條流程。",
+          "table": {
+            "cols": [
+              "步驟",
+              "相關章節",
+              "免費工具",
+              "看哪份報告",
+              "怎樣算過關"
+            ],
+            "rows": [
+              [
+                "1. 模擬",
+                "Ch 06、Ch 09",
+                "Icarus Verilog 或 Verilator",
+                "測試平台的輸出與波形",
+                "重置、清除與連續累加的結果都和手算相同；用 Icarus Verilog 時，重置後的輸出沒有 X"
+              ],
+              [
+                "2. 合成",
+                "Ch 13",
+                "Yosys",
+                "stat 的元件統計、check 的檢查結果",
+                "沒有鎖存器，check 沒有回報問題；pipe_mac 用預設參數時，正反器應為 75 個（32＋40＋3）"
+              ],
+              [
+                "3. 時序分析",
+                "Ch 14",
+                "OpenSTA",
+                "summary.rpt（一份列出所有角落），以及每個角落資料夾裡的 checks.rpt",
+                "佈局前、後各看一次：每個角落的 Setup 與 Hold Slack 都不是負值，也沒有未約束路徑"
+              ],
+              [
+                "4. 佈局與繞線",
+                "Ch 15",
+                "LibreLane（內含 OpenROAD）",
+                "final 資料夾的 GDS 與 metrics.csv",
+                "流程跑完沒有錯誤，並能用 KLayout 打開 GDS，看到元件列與繞線"
+              ],
+              [
+                "5. DRC",
+                "Ch 16",
+                "Magic 與 KLayout",
+                "兩個工具各自的 DRC 報告",
+                "兩份都是 0 件；兩個工具各有檢查不到的地方，要一起看"
+              ],
+              [
+                "6. LVS",
+                "Ch 16",
+                "Netgen",
+                "netgen-lvs.log",
+                "檔案最後寫著 Circuits match uniquely"
+              ],
+              [
+                "7. 送件投片",
+                "Ch 16",
+                "Tiny Tapeout 的 Verilog 樣板",
+                "GitHub Actions 的執行結果",
+                "自動檢查全部通過；可用腳位只有 8 個輸入、8 個輸出與 8 個雙向，pipe_mac 要先縮小位寬，再包一層介面"
+              ]
+            ]
+          },
+          "links": [
+            {
+              "label": "LibreLane 新手教學",
+              "url": "https://librelane.readthedocs.io/en/latest/getting_started/newcomers/index.html"
+            },
+            {
+              "label": "Icarus Verilog 入門",
+              "url": "https://steveicarus.github.io/iverilog/usage/getting_started.html"
+            },
+            {
+              "label": "Verilator 範例",
+              "url": "https://verilator.org/guide/latest/example_binary.html"
+            },
+            {
+              "label": "Yosys 合成教學",
+              "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/getting_started/example_synth.html"
+            },
+            {
+              "label": "OpenSTA 範例檔",
+              "url": "https://github.com/parallaxsw/OpenSTA/tree/master/examples"
+            },
+            {
+              "label": "LibreLane 時序收斂",
+              "url": "https://librelane.readthedocs.io/en/latest/usage/timing_closure/index.html"
+            },
+            {
+              "label": "Tiny Tapeout 樣板",
+              "url": "https://github.com/TinyTapeout/ttsky-verilog-template"
+            },
+            {
+              "label": "Tiny Tapeout 梯次與規格",
+              "url": "https://tinytapeout.com/"
+            }
+          ]
         }
       ],
       "equations": [
@@ -8669,6 +8795,104 @@
               {
                 "label": "Synopsys press release",
                 "url": "https://news.synopsys.com/2026-09-28-Synopsys-Powers-Autonomous-Engineering-with-a-Broad-Portfolio-of-Long-Horizon-Agents-and-Autopilot-Platform"
+              }
+            ]
+          },
+          {
+            "heading": "Practice Route: Take One Small Design from Simulation to Tape-out",
+            "explanation": "Taking the same small design through seven steps shows what each step hands over and what the next one checks. Start with the pm32 multiplier in the LibreLane newcomers' tutorial, to confirm that the tools are installed and the flow finishes. Then repeat the route with pipe_mac from Ch 06. Every tool below is free to use. LibreLane calls steps 2 to 6 in order, and each tool can also run alone. The steps and file names come from the official documents of each tool and may change between versions; this site has not run the whole flow itself.",
+            "table": {
+              "cols": [
+                "Step",
+                "Related chapters",
+                "Free tools",
+                "Report to read",
+                "How you know it passed"
+              ],
+              "rows": [
+                [
+                  "1. Simulation",
+                  "Ch 06, Ch 09",
+                  "Icarus Verilog or Verilator",
+                  "Testbench output and waveforms",
+                  "Reset, clear, and back-to-back accumulation match a hand calculation; with Icarus Verilog, no output is X after reset"
+                ],
+                [
+                  "2. Synthesis",
+                  "Ch 13",
+                  "Yosys",
+                  "Cell counts from stat, findings from check",
+                  "No latches, and check reports no problems; pipe_mac with default parameters should have 75 flip-flops (32 + 40 + 3)"
+                ],
+                [
+                  "3. Timing analysis",
+                  "Ch 14",
+                  "OpenSTA",
+                  "summary.rpt (one file that lists every corner), plus checks.rpt in each corner folder",
+                  "Look before and after layout: no corner has negative setup or hold slack, and no path is unconstrained"
+                ],
+                [
+                  "4. Place and route",
+                  "Ch 15",
+                  "LibreLane (includes OpenROAD)",
+                  "GDS and metrics.csv in the final folder",
+                  "The flow finishes without errors, and KLayout opens the GDS and shows cell rows and routing"
+                ],
+                [
+                  "5. DRC",
+                  "Ch 16",
+                  "Magic and KLayout",
+                  "The DRC report of each tool",
+                  "Both show 0 violations; each tool has blind spots, so read both"
+                ],
+                [
+                  "6. LVS",
+                  "Ch 16",
+                  "Netgen",
+                  "netgen-lvs.log",
+                  "The log ends with Circuits match uniquely"
+                ],
+                [
+                  "7. Submission",
+                  "Ch 16",
+                  "Tiny Tapeout Verilog template",
+                  "GitHub Actions results",
+                  "Every automatic check passes; only 8 input, 8 output, and 8 bidirectional pins are available, so narrow pipe_mac and add an interface around it first"
+                ]
+              ]
+            },
+            "links": [
+              {
+                "label": "LibreLane newcomers' tutorial",
+                "url": "https://librelane.readthedocs.io/en/latest/getting_started/newcomers/index.html"
+              },
+              {
+                "label": "Icarus Verilog introduction",
+                "url": "https://steveicarus.github.io/iverilog/usage/getting_started.html"
+              },
+              {
+                "label": "Verilator example",
+                "url": "https://verilator.org/guide/latest/example_binary.html"
+              },
+              {
+                "label": "Yosys synthesis tutorial",
+                "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/getting_started/example_synth.html"
+              },
+              {
+                "label": "OpenSTA example files",
+                "url": "https://github.com/parallaxsw/OpenSTA/tree/master/examples"
+              },
+              {
+                "label": "LibreLane timing closure",
+                "url": "https://librelane.readthedocs.io/en/latest/usage/timing_closure/index.html"
+              },
+              {
+                "label": "Tiny Tapeout template",
+                "url": "https://github.com/TinyTapeout/ttsky-verilog-template"
+              },
+              {
+                "label": "Tiny Tapeout shuttles and specs",
+                "url": "https://tinytapeout.com/"
               }
             ]
           }

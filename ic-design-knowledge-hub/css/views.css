@@ -499,6 +499,10 @@
     padding: 12px 6px;
   }
 
+  .stage-fig-canvas.fig-phone {
+    padding: 12px 6px;
+  }
+
   #ch-sec-diagram .diagram-head-bar,
   #ch-sec-diagram .diagram-caption {
     padding-inline: 8px;
@@ -1542,6 +1546,65 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+}
+
+/* Phone copies of the workbench: a taller chart, and one line of key results above the inputs */
+.calc-brief,
+.calc-chart-narrow {
+  display: none;
+}
+
+@media screen and (max-width: 640px) {
+  .calc-chart-wide {
+    display: none;
+  }
+
+  .calc-chart-box.calc-chart-narrow {
+    display: block;
+    margin-inline: -8px; /* Keeps the type above 9px on a 360px screen */
+    padding: 8px 0;
+  }
+}
+
+/* One column: the results sit below the inputs, so this line stays in view while a value is typed */
+@media screen and (max-width: 960px) {
+  .calc-brief {
+    position: sticky;
+    top: calc(var(--header-offset) + 6px);
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-bottom: 12px;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .calc-brief-item {
+    white-space: nowrap;
+  }
+
+  .calc-brief strong {
+    font-family: var(--font-mono);
+    color: var(--accent-primary);
+  }
+
+  .calc-brief .calc-status-pass {
+    color: var(--accent-pass);
+  }
+
+  .calc-brief .calc-status-fail {
+    color: var(--accent-hold);
+  }
+
+  .calc-field input {
+    scroll-margin-top: 78px; /* Clears the line above and the field's own label */
+  }
 }
 
 .calc-field label {
@@ -2999,11 +3062,13 @@ summary:focus-visible {
 
 /* v2.69.0 Loading note: alone on an empty page, or a small label over the page being left */
 .hub-loading {
+  min-height: 100vh; /* Keeps the footer off the screen, so it does not jump when the page appears */
   margin: 48px 28px;
   color: var(--text-secondary);
   font-size: 15px;
 }
 .hub-loading.is-over-page {
+  min-height: 0;
   position: fixed;
   z-index: 60;
   left: 50%;
@@ -3047,6 +3112,16 @@ summary:focus-visible {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
 }
+/* While the first chapter opens, sections below the opening screen wait their turn, so the first
+   text shows sooner (see layOutRest in app.js). Plain pages must not use this: estimated heights
+   would make a reload lose the reading position. */
+@media screen {
+  .chapter-rest.is-deferred > .chapter-section:not(.is-laid-out) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+  }
+}
+
 .static-page .chapter-section {
   scroll-margin-top: 12px;
 }

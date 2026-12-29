@@ -98,8 +98,8 @@ function main() {
     if (!ch.pitfalls || ch.pitfalls.length < 2) issues.push(`${ch.id}: pitfalls < 2`);
     if (!ch.references || ch.references.length < 2) issues.push(`${ch.id}: references < 2`);
     for (const link of [...(ch.references || []).flatMap((r) => r.links || []), ...(ch.furtherReading || [])]) {
-      if (!/^https?:\/\/\S+$/.test(link.url || '') || !(link.label || (link.labelZh && link.labelEn))) {
-        issues.push(`${ch.id}: reference link needs a label and a web address: ${JSON.stringify(link)}`);
+      if (!/^(?:https?:\/\/\S+|#ch\d\d(?:\?sec=\w+)?)$/.test(link.url || '') || !(link.label || (link.labelZh && link.labelEn))) {
+        issues.push(`${ch.id}: reference link needs a label and a web or chapter address: ${JSON.stringify(link)}`);
       }
     }
   }
@@ -159,7 +159,7 @@ function main() {
 
   const unified = {
     schemaVersion: 3,
-    version: '2.73.0',
+    version: '2.74.0',
     projectName: 'IC Design Knowledge Hub',
     generatedUtc: new Date().toISOString(),
     chapterCount: allChapters.length,
@@ -201,7 +201,7 @@ function main() {
     process.exit(2);
   }
   const pageCount = buildStaticPages(unified, HUB_ROOT);
-  console.log(`BUILD OK v2.73.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv), ${pageCount} static chapter pages -> ${jsonOut}`);
+  console.log(`BUILD OK v2.74.0: ${allChapters.length} ZH+EN chapters, ${glossary.length} glossary terms, EDA toolchain (${toolchain.frontend.length} FE / ${toolchain.backend.length} BE / ${toolchain.advancedNode.length} Adv), ${pageCount} static chapter pages -> ${jsonOut}`);
 }
 
 main();

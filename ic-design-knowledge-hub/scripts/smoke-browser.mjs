@@ -486,7 +486,7 @@ async function runSmokeTest() {
     await cdp.evaluate(`window.location.hash = '#figures'; true;`);
     await waitForCondition(
       cdp,
-      "document.querySelectorAll('#figures-gallery-root .stage-fig-card svg[role=\"img\"]').length === 10",
+      "document.querySelectorAll('#figures-gallery-root .fig-wide svg[role=\"img\"]').length === 10",
       '#figures renders all 10 stage SVGs'
     );
 
@@ -537,7 +537,7 @@ async function runSmokeTest() {
     assert(st06Zh.ok, `Stage 06 (ZH) margin label exceeds gray band: ${JSON.stringify(st06Zh)}`);
 
     const markerAudit = await cdp.evaluate(`(() => {
-      const svgs = Array.from(document.querySelectorAll('#figures-gallery-root .stage-fig-card svg[role="img"]'));
+      const svgs = Array.from(document.querySelectorAll('#figures-gallery-root .fig-wide svg[role="img"]'));
       const missing = [];
       const duplicate = [];
       let totalRefs = 0;
@@ -566,7 +566,7 @@ async function runSmokeTest() {
     await cdp.evaluate(`document.querySelector('[data-lang-btn="en"]').click(); true;`);
     await waitForCondition(
       cdp,
-      "document.documentElement.dataset.lang === 'en' && document.querySelectorAll('#figures-gallery-root .stage-fig-card svg[role=\"img\"]').length === 10",
+      "document.documentElement.dataset.lang === 'en' && document.querySelectorAll('#figures-gallery-root .fig-wide svg[role=\"img\"]').length === 10",
       '#figures re-rendered in EN'
     );
     const st03En = await checkStage03('EN');
@@ -1226,6 +1226,40 @@ async function runSmokeTest() {
       return { ok: nav.top >= 0 && nav.height >= 70 && toc.contains(onTop), top: nav.top, height: nav.height };
     })()`);
     assert(shortTocCheck.ok, `Floating chapter contents in a short window failed: ${JSON.stringify(shortTocCheck)}`);
+    // Phones: stage figures and calculator charts have their own drawings, and the key results stay
+    // under the header while the last input is on screen; paper gets the wide drawings
+    await setWidth(390, 844);
+    for (const [hash, svgSelector, count] of [['#figures', '.stage-fig-canvas svg[role="img"]', 10], ['#calculators?tab=rc', '.calc-chart-box svg[role="img"]', 2]]) {
+      await cdp.evaluate(`window.location.hash = '${hash}'; true;`);
+      await waitForCondition(cdp, `[...document.querySelectorAll('${svgSelector}')].filter((svg) => svg.checkVisibility()).length === ${count}`, `${hash} phone drawings`);
+      const phoneCheck = await cdp.evaluate(`(() => {
+        const sizes = [...document.querySelectorAll('${svgSelector}')].filter((svg) => svg.checkVisibility()).flatMap((svg) => {
+          const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+          return [...svg.querySelectorAll('text')].map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
+        });
+        return { minFont: Math.min(...sizes), overflow: document.documentElement.scrollWidth - innerWidth };
+      })()`);
+      assert(phoneCheck.minFont >= 9 && phoneCheck.overflow <= 0, `${hash} on a phone failed: ${JSON.stringify(phoneCheck)}`);
+    }
+    const briefCheck = await cdp.evaluate(`(() => {
+      const inputs = document.querySelectorAll('.calc-field input');
+      const last = inputs[inputs.length - 1];
+      window.scrollTo({ top: scrollY + last.getBoundingClientRect().top - 260, behavior: 'instant' });
+      const brief = document.querySelector('.calc-brief');
+      const before = brief.textContent;
+      last.value = '60';
+      last.dispatchEvent(new Event('input', { bubbles: true }));
+      const box = brief.getBoundingClientRect();
+      const header = document.querySelector('.app-header').getBoundingClientRect();
+      return { gap: box.top - header.bottom, height: box.height, same: brief.textContent === before, isHidden: brief.getAttribute('aria-hidden') === 'true' };
+    })()`);
+    assert(briefCheck.gap >= 0 && briefCheck.gap < 12 && briefCheck.height > 20 && briefCheck.height < 70 && briefCheck.isHidden, `Key results on a phone failed: ${JSON.stringify(briefCheck)}`);
+    await cdp.send('Emulation.setEmulatedMedia', { media: 'print' });
+    assert(await cdp.evaluate("document.querySelector('.calc-chart-wide').checkVisibility() && !document.querySelector('.calc-chart-narrow').checkVisibility() && !document.querySelector('.calc-brief').checkVisibility()"), 'Calculators should print the wide chart');
+    await cdp.send('Emulation.setEmulatedMedia', { media: '' });
+    await cdp.evaluate(`window.location.hash = '#ch06'; true;`);
+    await waitForCondition(cdp, "document.querySelector('.toc-float')?.checkVisibility()", '#ch06 again after the calculators');
+
     // Laptop, top of the chapter: the sidebar list starts below the figure, so the floating one stands in
     await setWidth(1280, 800);
     await cdp.evaluate("window.scrollTo({ top: 0, behavior: 'instant' }); true;");
@@ -1266,6 +1300,10 @@ async function runSmokeTest() {
         `location.search === '?cold=${route}' && Boolean(window.IcParts) && [...document.querySelectorAll('.app-view')].some((el) => !el.hidden)`,
         `cold open of #${route}`
       );
+      if (route.startsWith('ch')) {
+        // The sections below the opening screen are laid out one by one once the page has shown
+        await waitForCondition(cdp, "!document.querySelector('.chapter-rest.is-deferred')", `all of #${route} laid out`);
+      }
       const coldView = await cdp.evaluate(readView);
       const isPartial = await cdp.evaluate("!window.IcParts.isReady('all')");
       assert(isPartial, `Cold open of #${route} had fetched every script already`);
@@ -1274,11 +1312,34 @@ async function runSmokeTest() {
       assert(coldView === await cdp.evaluate(readView), `#${route} opened first lacks something its scripts should provide`);
     }
 
+    // A key press ends the wait, so End reaches the real end of the page
+    await cdp.send('Page.navigate', { url: `${serverInfo.baseUrl}/?key=1#ch05` });
+    await waitForCondition(cdp, "location.search === '?key=1' && document.querySelector('.chapter-rest:not(.is-deferred)')", '#ch05 laid out');
+    await cdp.evaluate("document.querySelector('.chapter-rest').classList.add('is-deferred'); true;");
+    await cdp.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' })); true;");
+    assert(await cdp.evaluate("!document.querySelector('.chapter-rest.is-deferred')"), 'A key press leaves chapter sections waiting');
+
     // Final error-free assertions
     assert(consoleErrors.length === 0, `Console errors detected: ${JSON.stringify(consoleErrors)}`);
     assert(pageErrors.length === 0, `Uncaught page errors detected: ${JSON.stringify(pageErrors)}`);
     assert(httpErrors.length === 0, `HTTP >= 400 responses detected: ${JSON.stringify(httpErrors)}`);
     assert(serverInfo.serverErrors.length === 0, `Static server errors detected: ${JSON.stringify(serverInfo.serverErrors)}`);
+
+    // A plain page keeps its reading position on reload. After the error checks above, as plain pages name no
+    // icon and the browser then asks for a favicon.ico that is not there
+    await setWidth(390, 844);
+    await cdp.send('Page.navigate', { url: `${serverInfo.baseUrl}/zh/ch12.html` });
+    await waitForCondition(cdp, "document.readyState === 'complete' && document.getElementById('ch-sec-ppa')", 'plain page of ch12');
+    const readTop = "Math.round(document.getElementById('ch-sec-ppa').getBoundingClientRect().top)";
+    await cdp.evaluate("document.getElementById('ch-sec-ppa').scrollIntoView({ behavior: 'instant' }); window.__isOld = true; true;");
+    const topBefore = await cdp.evaluate(readTop);
+    await new Promise((resolve) => { setTimeout(resolve, 1200); });
+    await cdp.send('Page.reload');
+    await waitForCondition(cdp, "!window.__isOld && document.readyState === 'complete' && window.scrollY > 0", 'plain page reload');
+    await new Promise((resolve) => { setTimeout(resolve, 300); });
+    const topAfter = await cdp.evaluate(readTop);
+    assert(Math.abs(topAfter - topBefore) <= 2, `Plain page moved on reload: ${topBefore} -> ${topAfter}`);
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
 
     // n. Scripts that do not arrive. After the error checks above, as blocked downloads log errors
     const startCases = [

@@ -197,11 +197,12 @@
   /**
    * Normalizes a raw stage descriptor returned by FE or BE figure modules.
    * @param {!Object} raw Raw stage object.
+   * @param {string} zhSvg The stage's figure in Chinese, which the phone drawing is keyed to.
    * @param {number} idx Zero-based array index.
    * @param {string} lang Active language ('zh' | 'en').
    * @return {!Object} Normalized stage view model.
    */
-  function normalizeStage(raw, idx, lang) {
+  function normalizeStage(raw, zhSvg, idx, lang) {
     const numStr = formatStageNum(raw.num || raw.stageNum || raw.stage || raw.number, idx);
     const stageNumber = parseInt(numStr, 10) || (idx + 1);
     const sideKey = normalizeSideKey(raw.side || raw.domain || raw.category || raw.track, stageNumber);
@@ -252,6 +253,7 @@
       transformText,
       outputText,
       svgMarkup,
+      phoneSvgMarkup: global.IcSvgPhone.getDiagram(String(raw.id), zhSvg, svgMarkup),
     };
   }
 
@@ -262,16 +264,11 @@
    */
   function collectAllStages(lang) {
     const safeLang = lang === 'en' ? 'en' : 'zh';
-    const feRaw = (global.IcStageFiguresFE && typeof global.IcStageFiguresFE.getStages === 'function')
-      ? global.IcStageFiguresFE.getStages(safeLang)
-      : [];
-    const beRaw = (global.IcStageFiguresBE && typeof global.IcStageFiguresBE.getStages === 'function')
-      ? global.IcStageFiguresBE.getStages(safeLang)
-      : [];
-    const combined = []
-      .concat(Array.isArray(feRaw) ? feRaw : [])
-      .concat(Array.isArray(beRaw) ? beRaw : []);
-    return combined.map((item, idx) => normalizeStage(item || {}, idx, safeLang));
+    const collect = (figLang) => [global.IcStageFiguresFE, global.IcStageFiguresBE]
+      .flatMap((figures) => (figures && typeof figures.getStages === 'function' ? figures.getStages(figLang) : []));
+    const active = collect(safeLang);
+    const zh = safeLang === 'zh' ? active : collect('zh');
+    return active.map((item, idx) => normalizeStage(item, zh[idx].svg, idx, safeLang));
   }
 
   /**
@@ -375,9 +372,10 @@
           </div>
         </div>
 
-        <div class="stage-fig-canvas">
+        <div class="stage-fig-canvas fig-wide">
           ${scopeSvgIds(stage.svgMarkup, options.idPrefix)}
         </div>
+        <div class="stage-fig-canvas fig-phone">${stage.phoneSvgMarkup}</div>
       </article>
     `;
   }
