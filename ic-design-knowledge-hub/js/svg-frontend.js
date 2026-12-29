@@ -141,7 +141,7 @@
     const toneOf = (key, i) => (paths.find((p) => p[key] === i) || {}).tone || 'ink';
     const masters = [['CPU Cluster', 'CHI / Coherent', 'CHI'], ['NPU / AI Engine', 'AXI5-512b', 'AXI5'], ['GPU / ISP', 'ACE-Lite', 'ACE-L'], ['DMA / Crypto', 'AXI4 Master', 'AXI4']];
     const slaves = [
-      ['L2 / L3 Cache', tr('系統共用快取', 'System LLC'), 'Snoop'],
+      ['L3 / SLC', tr('系統共用快取', 'System LLC'), 'CHI'],
       ['On-Chip SRAM', tr('片上暫存記憶體', 'Scratchpad'), 'AXI5'],
       ['DDR5 / HBM3', tr('記憶體控制器', 'Mem Controller'), 'MC'],
       ['APB / AHB Periph', 'UART / SPI / I2C', 'APB'],
@@ -513,9 +513,9 @@
   function renderCh08UpfPowerDomain(isEn) {
     const g = kit().canvas({ h: 434, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
     const { tr } = g;
-    g.title(tr('UPF 多電源域低功耗架構（IEEE 1801）', 'UPF MULTI-POWER DOMAIN ARCHITECTURE (IEEE 1801)'), 'VDD_AO (Always-On) vs. VDD_SW (Switched)');
+    g.title(tr('UPF 多電源域低功耗架構（IEEE 1801）', 'UPF MULTI-POWER DOMAIN ARCHITECTURE (IEEE 1801)'), 'VDD_AO (Always-On) vs. VVDD (Switched)');
     const [top, h, y] = [60, 356, 288]; // y: data line through all domains
-    g.panel(20, top, 456, h, tr('PD_SW · 電源閘控域（可斷電 VDD_SW）', 'PD_SW · POWER-GATED DOMAIN (VDD_SW)'), { tone: 'copper', edge: true, dash: true });
+    g.panel(20, top, 456, h, tr('PD_SW · 電源閘控域（可斷電 VVDD）', 'PD_SW · POWER-GATED DOMAIN (VVDD)'), { tone: 'copper', edge: true, dash: true });
     g.panel(664, top, 196, h, tr('PD_AO · 常開電源域', 'PD_AO · ALWAYS-ON'), { tone: 'blue', edge: true });
     const power = { tone: 'copper', sw: 3.4, cap: 'butt' };
     const [vdd, vvdd, ctl] = [106, 174, 140];
@@ -556,7 +556,7 @@
     g.wire([[iso.r, yo], [ls.l, yo]], { sw: 2 });
     g.path(`M${ls.l + 8} ${yo + 11}h14V${yo - 11}h14`, { tone: 'copper', sw: 2 });
     g.text(iso.l + 23, y + 42, tr('隔離單元 ISO', 'Isolation Cell'), { st: 't', a: 'middle' });
-    g.text(iso.l + 23, y + 60, 'Clamp 0 / 1', { a: 'middle' });
+    g.text(iso.l + 23, y + 60, 'Clamp 0', { a: 'middle' });
     g.text(ls.cx, yo - 50, tr('電位轉換器 LS', 'Level Shifter'), { st: 't', a: 'middle' });
     g.text(ls.cx, yo - 32, '0.75V → 0.90V', { a: 'middle' });
 
@@ -658,7 +658,7 @@
   function renderCh10UvmCoverage(isEn) {
     const g = kit().canvas({ h: 466, isEn, aria: isEn ? 'UVM Verification Environment and Coverage Closure Loop Schematic' : 'UVM 驗證環境與覆蓋率收斂閉環架構圖' });
     const { tr } = g;
-    g.title(tr('UVM 驗證環境架構與覆蓋率收斂閉環', 'UVM VERIFICATION ENVIRONMENT & COVERAGE CLOSURE LOOP'), 'IEEE 1800.2 · TLM-2.0 · CDV');
+    g.title(tr('UVM 驗證環境架構與覆蓋率收斂閉環', 'UVM VERIFICATION ENVIRONMENT & COVERAGE CLOSURE LOOP'), 'IEEE 1800.2 · TLM · CDV');
     const y = 142; // Stimulus line
     const blue = { tone: 'blue', sw: 2 };
     const green = { tone: 'green', sw: 2 };
@@ -747,8 +747,8 @@
     const [si, q, cap] = [138, 164, 190]; // Heights of the scan input, the flip-flop pins and the functional input
     const shift = { tone: 'blue', sw: 3 };
     const capture = { tone: 'copper', sw: 1.8, dash: '6 3' };
-    const legend = tr('藍線：掃描移位路徑 (SE=1) | 銅線：功能擷取組合邏輯 (SE=0)', 'Blue: Scan-Shift Path (SE=1) | Copper: Functional Capture Cloud (SE=0)');
-    const half = tr(172, 206);
+    const legend = tr('粗實線：掃描移位路徑 (SE=1) | 虛線：功能擷取組合邏輯 (SE=0)', 'Thick: Scan-Shift Path (SE=1) | Dashed: Functional Capture Cloud (SE=0)');
+    const half = tr(179, 209);
     g.text(440, 70, legend, { a: 'middle', c: kit().TEXT2, b: 600 });
     g.line(440 - half - 44, 66, 440 - half - 12, 66, Object.assign({ cap: 'butt' }, shift));
     g.line(440 + half + 12, 66, 440 + half + 44, 66, Object.assign({ cap: 'butt' }, capture));

@@ -49,12 +49,12 @@
     path(y1, {
       tone: 'red', bar: 'copper', comb: 855, slack: -45, slackText: '−45', verdict: 'FAIL', arrival: 'Arrival = 965 ps',
       name: tr('修復前 (RVT)', 'BEFORE ECO'), sub: tr('12 層 RVT 路徑', '12-Lvl RVT Path'),
-      combText: 'T_comb = 855 ps (RVT Critical Path)', cells: 'FF1 → NAND4 → AOI22 → MUX4 → BUF_X2 → FF2',
+      combText: 'T_comb = 855 ps (RVT Critical Path)', cells: 'FF1 → NAND4 → AOI22 → … → MUX4 → BUF_X2 → FF2',
     });
     path(y2, {
       tone: 'green', bar: 'green', comb: 775, slack: 35, slackText: '+35', verdict: 'PASS', arrival: 'Arrival = 885 ps',
       name: tr('修復後 (ECO)', 'AFTER ECO'), sub: tr('LVT 替換 + 放大', 'LVT + Upsize'),
-      combText: 'T_comb = 775 ps (LVT + BUF_X8)', cells: 'FF1 → NAND4_LVT → AOI22_LVT → MUX4_LVT → BUF_X8 → FF2',
+      combText: 'T_comb = 775 ps (LVT + BUF_X8)', cells: 'FF1 → NAND4_LVT → AOI22_LVT → … → MUX4_LVT → BUF_X8 → FF2',
     });
     const cx = X(460);
     g.wire([[cx, y1 + barH + 6], [cx, y2 - 6]], { tone: 'green', sw: 2 });

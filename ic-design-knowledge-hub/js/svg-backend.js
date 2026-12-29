@@ -181,7 +181,7 @@
     clock(278, 312, launch + skew, 'green');
     edgeArrow(cap, 295, 'green');
     g.tag(launch, 28, tr('發射緣 (t=0)', 'Launch Edge (t=0)'), { tone: 'blue' });
-    g.tag(cap, 28, tr('擷取緣 (t=T+Skew)', 'Capture Edge (t=T+Skew)'), { tone: 'green' });
+    g.tag(cap, 28, tr('擷取緣 (t=T_clk+T_skew)', 'Capture Edge (t=T_clk+T_skew)'), { tone: 'green' });
 
     // Data: old value, switching, new value
     g.path(`M${x0} ${hi}H${leave - 8}L${leave} ${m}L${leave - 8} ${lo}H${x0}`, { fill: kit().SUBTLE, stroke: MUTED });
@@ -196,7 +196,7 @@
     const dim = (x1, x2, y, tone, sw) => g.wire([[x1 + 1, y], [x2 - 1, y]], { tone, head: 'both', sw: sw || 1.4, size: 7 });
     dim(launch, next, 114);
     dim(next, cap, 114);
-    g.tag((launch + next) / 2, 114, 'T_period', { mono: true, bare: true });
+    g.tag((launch + next) / 2, 114, 'T_clk', { mono: true, bare: true });
     g.text(cap + 10, 118, tr('時脈偏斜 (+T_skew)', 'Clock Skew (+T_skew)'), { st: 'k' });
     const yd = 210;
     [launch, leave, arrive, suStart, hdEnd].forEach((x) => g.line(x, lo + 5, x, yd + 8, { sw: 1, stroke: MUTED }));
@@ -209,7 +209,7 @@
     });
 
     g.rect(20, 346, 840, 38, { fill: kit().SUBTLE });
-    g.text(440, 369.5, 'Setup Slack = (T + T_skew − T_su) − (T_cq + T_comb) ≥ 0\u00a0\u00a0\u00a0|\u00a0\u00a0\u00a0Hold Slack = (T_cq + T_comb) − (T_skew + T_hd) ≥ 0', { st: 'sig', s: 13, a: 'middle', c: kit().TEXT });
+    g.text(440, 369.5, 'Setup Slack = (T_clk + T_skew − T_su) − (T_cq + T_comb) ≥ 0\u00a0\u00a0|\u00a0\u00a0Hold Slack = (T_cq + T_comb) − (T_skew + T_hd) ≥ 0', { st: 'sig', s: 13, a: 'middle', c: kit().TEXT });
     return g.done();
   }
 
@@ -330,7 +330,7 @@
 
   /** Ch16: extraction comes first (blue); timing and IR/EM wait for its .spef, DRC/LVS runs beside them. */
   function renderCh16Signoff(isEn) {
-    const g = kit().canvas({ h: 372, isEn, aria: isEn ? 'Tape-Out Signoff Convergence Hub' : '流片簽核收斂中心架構圖' });
+    const g = kit().canvas({ h: 372, isEn, aria: isEn ? 'Tape-Out Signoff Convergence Hub' : '投片簽核收斂中心架構圖' });
     const { tr } = g;
     const { TONE, SURFACE, MUTED } = kit();
     const bottom = 306;
@@ -343,7 +343,7 @@
     g.stack(db.cx, 168, [[tr('P&R 實體資料庫', 'P&R Database'), 'h', { s: 13.5 }], ['DEF / GDS / .v', 'sig', { s: 12 }], ['SDC / UPF / LEF', 'code', { s: 12 }], [tr('完成繞線設計', 'Routed Design'), 'n']], { gap: 12 });
 
     const engine = (x, y, w, h, name, sub, tone) => g.box(x, y, w, h, [[name, 't'], [sub, 'n']], { tone, sw: tone ? 2 : 1.4 });
-    const sta = engine(378, 20, 196, 88, 'PrimeTime / Tempus STA', tr(['讀入 .spef · 多角時序 ·', 'POCV · 串擾分析'], ['Reads .spef · MCMM Timing ·', 'POCV · SI Crosstalk']));
+    const sta = engine(378, 20, 196, 88, 'PrimeTime / Tempus STA', tr(['讀入 .spef · MCMM 時序 ·', 'POCV · 串擾分析'], ['Reads .spef · MCMM Timing ·', 'POCV · SI Crosstalk']));
     const ir = engine(378, 132, 196, 88, 'RedHawk-SC / Voltus IR/EM', tr(['讀入 .spef · 動態壓降 ·', '電遷移 · 熱分析'], ['Reads .spef · Dynamic IR', 'Drop · Power EM · Thermal']));
     const pex = engine(170, 78, 152, 84, 'StarRC / Quantus PEX', tr(['3D 寄生 RC 萃取', '(.spef)'], ['3D Parasitic RC Extraction', '(.spef)']), 'blue');
     const drc = engine(170, 246, 404, 60, 'Calibre DRC / LVS / PERC', tr('實體規則 · 電路比對 · ESD', 'Physical Rules · Netlist Match · ESD'));
@@ -367,7 +367,7 @@
     });
     const goldY = 163;
     g.wire([[gate.r + 1, goldY], [726, goldY]], { tone: 'green', sw: 2.6 });
-    g.box(728, 88, 132, 150, [[['FOUNDRY', 'HANDOFF'], 'k'], [tr('黃金流片交付', 'Golden Tape-Out'), 'h', { s: 14 }], ['GDSII / OASIS', 'sig'], ['OPC · Mask Shop', 'n']], { tone: 'green', look: 'solid', gap: 11 });
+    g.box(728, 88, 132, 150, [[['FOUNDRY', 'HANDOFF'], 'k'], [tr('黃金投片交付', 'Golden Tape-Out'), 'h', { s: 14 }], ['GDSII / OASIS', 'sig'], ['OPC · Mask Shop', 'n']], { tone: 'green', look: 'solid', gap: 11 });
 
     g.wire([[gate.cx, bottom], [gate.cx, 344], [db.cx, 344], [db.cx, bottom + 3]], { tone: 'copper', dash: true, r: 10 });
     g.tag((gate.cx + db.cx) / 2, 344, tr('簽核 ECO 修正迴圈（Metal / Cell ECO）', 'Signoff ECO Loop (Metal / Cell ECO)'), { tone: 'copper' });
@@ -422,7 +422,7 @@
     const vco = pllBlock(g, 'vco', 740, y, 66, h, 'VCO', 'K_vco');
     g.wire([[startR, cy], [pfd.l - 2, cy]], { tone: 'green', sw: 2 });
     g.text(startR, cy - 11, 'F_ref', { st: 'sig', tone: 'green', s: 12 });
-    [[pfd, cp, 'UP/DN'], [cp, lpf], [lpf, vco, 'Vctrl']].forEach(([from, to, label]) => {
+    [[pfd, cp, 'UP/DN'], [cp, lpf], [lpf, vco, 'V_ctrl']].forEach(([from, to, label]) => {
       g.wire([[from.r + 1, cy], [to.l - 2, cy]], { tone: 'blue', sw: 2 });
       if (label) g.text((from.r + to.l) / 2, cy - 11, label, { st: 'sig', s: 12, tone: 'blue', a: 'middle' });
     });
@@ -509,7 +509,7 @@
     g.wire([[vdd.cx, vdd.b], [vdd.cx, top - 2]], { tone: 'copper', sw: 2.4 });
     g.tag(vdd.cx, 278, tr('低雜訊 V_DD → VCO', 'Clean V_DD → VCO'), { tone: 'copper' });
     g.wire([[20, cy], [pfd.l - 2, cy]], { tone: 'green', sw: 2 });
-    g.text(20, cy - 11, 'Ref Clk', { st: 'sig', tone: 'green' });
+    g.text(20, cy - 11, 'F_ref', { st: 'sig', tone: 'green' });
     [[pfd, cp], [cp, lpf], [lpf, vco]].forEach(([from, to]) => g.wire([[from.r + 1, cy], [to.l - 2, cy]], { tone: 'blue', sw: 2 }));
     g.wire([[vco.r + 1, cy], [860, cy]], { tone: 'green', sw: 2 });
     g.text(860, cy - 11, 'F_out', { st: 'sig', tone: 'green', a: 'end' });
@@ -586,7 +586,7 @@
     });
     g.wire([[558, amp.cy], [558, 132], [492, 132]], { tone: 'copper', dash: '4 3', sw: 1.5 });
     g.dot(558, amp.cy, { r: 2.8, tone: 'copper' });
-    labels(506, la, [['Quantizer / SAR', 't'], [tr('比較器 + 電容陣列 DAC', 'Comparator + Cap-DAC'), 'n'], ['Binary Search / Pipeline', 'n']]);
+    labels(506, la, [['Quantizer / SAR', 't'], [tr('比較器 + 電容陣列 DAC', 'Comparator + Cap-DAC'), 'n'], ['Binary Search', 'n']]);
     arrow(584, 602, ya);
 
     const [dx, ds] = [610, 23];
@@ -793,10 +793,10 @@
 
     // SoC: hybrid bonding shows as copper pads far denser than any bump
     slab(soc[0], soc[1], 78, bond);
-    g.text(432, 105, '3D SoIC Compute Chiplet', { st: 't', a: 'middle' });
+    g.text(432, 105, '3D SoIC Compute Chiplet (3nm / 2nm)', { st: 't', a: 'middle' });
     slab(soc[0], soc[1], die, ubump, { fill: SUBTLE });
     for (let x = soc[0] + 4; x < soc[1]; x += 6) g.rect(x - 1.5, bond, 3, die - bond, { rx: 0, fill: TONE.ink.line });
-    g.text(466, 159, 'SoC Base Die (3nm / 2nm)', { st: 't', a: 'middle' });
+    g.text(466, 159, 'SoC Base Die', { st: 't', a: 'middle' });
     g.rect(300, 146, 68, 26, { rx: 3, stroke: TONE.blue.line, sw: 1.6 });
     g.text(334, 163.5, 'HBM PHY', { st: 'k', tone: 'blue', a: 'middle' });
 
@@ -943,7 +943,7 @@
       ['Yield: 85.7% (Good)', 'k', 'green'],
       [tr('Bin 1: 通過 · Bin 5: 漏電', 'Bin 1: Pass · Bin 5: Leak'), 'n'],
       [tr('ATPG 掃描鏈失效定位', 'ATPG / Scan Diagnosis'), 'n'],
-      ['HTOL · ESD · DPM < 50', 'n'],
+      ['HTOL · ESD · DPPM < 50', 'n'],
     ].forEach(([label, st, tone], i) => g.text(px + 114, 82 + i * 21, label, { st, tone }));
 
     g.text(px, 210, tr('矽驗證與 AI-EDA 閉環最佳化', 'SILICON-TO-EDA / AI-EDA LOOP'), { st: 'title' });
@@ -1039,7 +1039,7 @@
     const hub = { cx: 681, cy: 218, w: 122, h: 48 };
     for (let i = 0; i < 9; i += 1) g.path(`M${hub.cx - 48 + i * 12} ${hub.cy - 31}v62`, { tone: 'blue', sw: 2, cap: 'butt' });
     g.rect(hub.cx - hub.w / 2, hub.cy - hub.h / 2, hub.w, hub.h, { rx: 3, fill: blue.line });
-    g.text(hub.cx, hub.cy + 5, tr('SoC 流片量產', 'SoC Tape-Out'), { st: 'h', a: 'middle', c: ON_ACCENT });
+    g.text(hub.cx, hub.cy + 5, tr('SoC 投片量產', 'SoC Tape-Out'), { st: 'h', a: 'middle', c: ON_ACCENT });
     const [hl, hr] = [hub.cx - hub.w / 2, hub.cx + hub.w / 2];
     [[fe, hl, -9], [be, hr, -9], [ams, hl, 9]].forEach(([b, edge, dy]) => g.wire([[b.cx, dy < 0 ? b.b : b.t], [b.cx, hub.cy + dy], [edge + (edge === hl ? -2 : 2), hub.cy + dy]], { tone: 'blue', sw: 2, r: 8 }));
     g.wire([[hr, hub.cy + 9], [si.cx, hub.cy + 9], [si.cx, si.t - 2]], { tone: 'blue', sw: 2, r: 8 });

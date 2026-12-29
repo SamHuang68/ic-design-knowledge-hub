@@ -339,7 +339,7 @@
     [
       ['1. RTL (.sv)', ['assign y = (a & b) | ~c;', TONE.blue.line, 600], ['always_ff: q <= y;', TEXT]],
       ['2. SDC (1 GHz Target)', ['create_clock -period 1 [get_ports clk]', TONE.green.line, 600], ['set_max_transition .08 [current_design]', TEXT]],
-      ['3. Liberty (.lib)', ['NLDM Delay & Power LUTs', TEXT], ['NAND2_X2 · INV_X1 · OR2_X2 · DFFR', TEXT]],
+      ['3. Liberty (.lib)', ['NLDM Delay & Power LUTs', TEXT], ['NAND2_X2 · INV_X1 · OR2_X2 · DFF', TEXT]],
     ].forEach(([name, ...lines], i) => {
       const [x, y, w, h, fold] = [20, 58 + i * 104, 300, 94, 16];
       g.path(`M${x} ${y}H${x + w - fold}L${x + w} ${y + fold}V${y + h}H${x}ZM${x + w - fold} ${y}V${y + fold}H${x + w}`, { stroke: TONE.ink.line, fill: SURFACE, sw: 1.4 });
@@ -374,7 +374,7 @@
     label(or, 'OR2_X2', '(a&b)|~c');
 
     const ff = g.dff(772, mid - 24, 56, 106, null, { ck: 'left' });
-    g.text(ff.cx, ff.t - 10, 'DFFR_X1', { st: 'k', c: TEXT, a: 'middle' });
+    g.text(ff.cx, ff.t - 10, 'DFF_X1', { st: 'k', c: TEXT, a: 'middle' });
     net([or.out, ff.d]);
     g.text(746, mid - 8, 'y', { st: 'sig', s: 14, c: TEXT, a: 'middle' });
     g.text(714, ff.ck[1] + 4, 'CLK', { st: 'sig', tone: 'green' });
@@ -384,7 +384,8 @@
 
     g.rect(388, 284, 472, 76, { rx: 10, fill: TONE.ink.soft });
     g.text(402, 310, tr('合成品質 (QoR) 摘要', 'SYNTHESIS QoR SUMMARY'), { st: 'k', c: MUTED });
-    g.text(402, 338, tr('元件：5 顆標準元件 (10.5 GE)  |  面積：依 PDK 決定  |  WNS: +0.12 ns', 'Cells: 5 Std Cells (10.5 GE)  |  Area: PDK-Scaled  |  WNS: +0.12 ns'), { st: 't' });
+    g.text(402, 330, tr('元件：5 顆標準元件 (≈10.3 GE，Nangate 45nm)', 'Cells: 5 Std Cells (≈10.3 GE, Nangate 45nm)'), { st: 't' });
+    g.text(402, 350, tr('面積：依 PDK 決定  |  WNS: +0.12 ns', 'Area: PDK-Scaled  |  WNS: +0.12 ns'), { st: 't' });
     g.tag(810, 306, '1G MET', { tone: 'green', look: 'solid', w: 72, h: 24 });
     return g.done();
   }

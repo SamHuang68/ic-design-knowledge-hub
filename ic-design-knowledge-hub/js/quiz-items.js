@@ -74,7 +74,7 @@
       pillar: 'P3', chapters: ['ch12'], order: [2, 1, 0], answer: 0,
       q: { zh: 'DFT 掃描鏈（Scan Chain）搭配 ATPG 的核心價值為何？', en: 'What is the core engineering value of Scan Chains + ATPG in DFT?' },
       options: {
-        zh: ['讓內部正反器可控制、可觀測，用來篩出製造缺陷', '在流片前找出 RTL 的功能錯誤，減少 UVM 模擬量', '讓記憶體陣列在晶片內自行產生測試向量並比對結果'],
+        zh: ['讓內部正反器可控制、可觀測，用來篩出製造缺陷', '在投片前找出 RTL 的功能錯誤，減少 UVM 模擬量', '讓記憶體陣列在晶片內自行產生測試向量並比對結果'],
         en: ['Makes internal flip-flops controllable and observable to screen manufacturing defects', 'Finds RTL functional bugs before tape-out, so less UVM simulation is needed', 'Lets memory arrays generate their own test patterns and compare the results on chip'],
       },
       explain: {
@@ -98,11 +98,11 @@
       pillar: 'P4', chapters: ['ch14'], order: [0, 2, 1], answer: 1,
       q: { zh: '關於 STA 中的 Hold Time 違規，下列哪一項正確？', en: 'Which statement about STA Hold Time violations is correct?' },
       options: {
-        zh: ['降低時脈頻率就能修復，因為每個週期變長了', '與時脈週期無關，流片前須加延遲緩衝器或調整偏斜', '在 SS Corner 最嚴重，因為此時元件與連線延遲都最大'],
+        zh: ['降低時脈頻率就能修復，因為每個週期變長了', '與時脈週期無關，投片前須加延遲緩衝器或調整偏斜', '在 SS Corner 最嚴重，因為此時元件與連線延遲都最大'],
         en: ['Lowering the clock frequency fixes them, because every cycle gets longer', 'They do not depend on T_clk; add delay buffers or adjust skew before tape-out', 'They are worst at the SS corner, because cell and wire delays are largest there'],
       },
       explain: {
-        zh: '詳見 Ch 14：Hold 為 0-cycle 檢查且通常在 FF Corner 最嚴峻，流片後無法降頻補救。',
+        zh: '詳見 Ch 14：Hold 為 0-cycle 檢查且通常在 FF Corner 最嚴峻，投片後無法降頻補救。',
         en: 'See Ch 14: Hold is a 0-cycle check (usually worst at the FF corner); silicon with hold failures fails at any frequency.',
       },
     },

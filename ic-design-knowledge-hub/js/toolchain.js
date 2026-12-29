@@ -386,8 +386,8 @@
         handoff: '.fsdb / UVM',
       },
       'fe-formal-lec': {
-        en: ['Formal Verif.', '& LEC Signoff'],
-        zh: ['形式驗證與', '邏輯等價 LEC'],
+        en: ['Formal Verif.', '& Post-Syn LEC'],
+        zh: ['形式驗證與', 'LEC（合成後）'],
         handoff: '.sva / CEX',
       },
       'fe-emulation-fpga': {
@@ -519,6 +519,7 @@
     [['blue', '.def / .gds', 3], ['copper', '.oa / .cdl', 2]].forEach(([tone, files, sw], i) => {
       g.wire([[224, mid[i]], [cluster.l - 2, mid[i]]], { tone, sw });
       g.text(261, mid[i] - 11, files, { st: 'k', tone, a: 'middle' });
+      if (i === 0) g.text(261, mid[i] + 21, '.v', { st: 'k', tone, a: 'middle' });
     });
 
     const out = { x: 826, w: 194 };
