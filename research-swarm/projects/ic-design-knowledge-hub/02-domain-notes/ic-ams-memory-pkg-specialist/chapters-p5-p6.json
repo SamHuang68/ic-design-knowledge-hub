@@ -1314,6 +1314,24 @@
         {
           "heading": "從單點專才到系統級架構師的 IC 工程師能力地圖",
           "explanation": "完整晶片開發仰賴高度分工卻緊密銜接的角色網：系統架構師定義規格與軟硬體劃分；前端 RTL 與驗證（DV）工程師保障功能正確性與微架構效率；DFT 工程師植入可測性；數位後端（APR/STA/PD）工程師征服時序、功耗與物理收斂；類比/混合訊號與佈局工程師守護物理訊號品質；封裝、測試（TE）與產品/矽後驗證工程師（PE/Validation）則將晶片推向量產與客戶系統。資深工程師的關鍵躍升點在於具備「T 型跨界視角」——精通自身領域之餘，能讀懂上下游交接契約並預判系統級連鎖影響。"
+        },
+        {
+          "heading": "從輔助到代理：AI 能自己跑工具之後，要管什麼",
+          "explanation": "輔助型 AI 只給建議，由人決定要不要執行。AI 代理（AI Agent）則會自己下指令跑工具、讀報告、修改設計或約束，再重跑一次，直到達標或停下來。三大 EDA 廠商在 2026 年都發布了這類產品：Cadence ChipStack AI Super Agent（2 月 10 日，前端設計與驗證，發布時為早期試用）、Siemens Fuse EDA AI Agent（3 月 16 日，串接設計、驗證到製造簽核的多種工具），以及 Synopsys AgentEngineer 與 Autopilot 平台（9 月 28 日，廠商預計 2026 年底供貨）。以上資料來自廠商新聞稿；效能倍數為廠商自述，這裡不引用。導入時要守住三條底線。一、限制範圍：只開放必要的檔案與指令，時序例外、簽核豁免清單與測試判定標準設為唯讀。二、留下紀錄：每次指令、修改與報告都能回溯，並納入版本控制。三、分開簽核：代理不能修改自己的驗收條件，也不能核准自己的結果；簽核仍由確定性工具與負責的工程師決定。最要提防的是，代理為了讓報告變乾淨，去加 False Path 或放寬檢查，而沒有修好設計。",
+          "links": [
+            {
+              "label": "Cadence 新聞稿",
+              "url": "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unleashes-chipstack-ai-super-agent-pioneering-a-new.html"
+            },
+            {
+              "label": "Siemens 新聞稿",
+              "url": "https://news.siemens.com/en-us/siemens-fuse-eda-ai-agent/"
+            },
+            {
+              "label": "Synopsys 新聞稿",
+              "url": "https://news.synopsys.com/2026-09-28-Synopsys-Powers-Autonomous-Engineering-with-a-Broad-Portfolio-of-Long-Horizon-Agents-and-Autopilot-Platform"
+            }
+          ]
         }
       ],
       "equations": [
@@ -1430,6 +1448,24 @@
             {
               "label": "DOI",
               "url": "https://doi.org/10.1201/b19714"
+            }
+          ]
+        },
+        {
+          "tier": "E3",
+          "citation": "Vendor press releases, 2026: Cadence, ChipStack AI Super Agent (February 10); Siemens, Fuse EDA AI Agent (March 16); Synopsys, AgentEngineer and Autopilot Platform (September 28).",
+          "links": [
+            {
+              "label": "Cadence",
+              "url": "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unleashes-chipstack-ai-super-agent-pioneering-a-new.html"
+            },
+            {
+              "label": "Siemens",
+              "url": "https://news.siemens.com/en-us/siemens-fuse-eda-ai-agent/"
+            },
+            {
+              "label": "Synopsys",
+              "url": "https://news.synopsys.com/2026-09-28-Synopsys-Powers-Autonomous-Engineering-with-a-Broad-Portfolio-of-Long-Horizon-Agents-and-Autopilot-Platform"
             }
           ]
         }

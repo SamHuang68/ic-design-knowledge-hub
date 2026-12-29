@@ -33,19 +33,19 @@
       tc_lead: '依前端、後端與先進製程（≤7nm / GAA / 2nm BSPDN / 3D-IC）拆解業界事實標準與四廠牌對照，點選下方圖中的節點即可直達對應項目。',
       calc_title: '六大 IC 設計即時圖表計算器',
       calc_lead: '即時試算 STA Setup/Hold Slack、CMOS 動靜態功耗、RC 互連延遲、ADC ENOB、晶圓良率（GDPW）與 CDC 同步器 MTBF，圖表隨輸入同步重繪。',
-      glossary_title: 'IC 設計雙語術語表（94 詞條）',
+      glossary_title: 'IC 設計雙語術語表（96 詞條）',
       glossary_lead: '統一跨支柱中英術語口徑並標註 E1–E3 證據等級；工程自檢題庫預設收合於下方。',
       glossary_search_ph: '搜尋中英術語、縮寫或定義...',
-      quiz_drawer_title: '工程自檢題庫（22 題，預設收合 — 點擊展開）',
-      quiz_sub: '涵蓋全部 24 章，各章末也附該章題目；點選選項即時顯示工程解析，作答進度自動保存。',
+      quiz_drawer_title: '工程自檢題庫（30 題，預設收合 — 點擊展開）',
+      quiz_sub: '涵蓋全部 24 章，各章末也附該章題目，8 章的除錯案例前另有一題判斷根因；點選選項即時顯示工程解析，作答進度自動保存。',
       quiz_reset: '重置自檢',
       th_term: '英文術語 / 縮寫',
       th_zh: '繁體中文',
       th_pillar: '支柱 / 章節',
       th_tier: '證據',
       th_def: '工程定義',
-      all_terms: '全部 94 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.71.0 · 積體電路設計工程知識中心',
+      all_terms: '全部 96 詞條',
+      footer_left: 'IC Design Knowledge Hub v2.72.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
       footer_plain_zh: '24 章純網頁版',
       footer_plain_en: '英文純網頁版',
@@ -56,6 +56,11 @@
       sec_math: '核心方程式與數值範例',
       sec_snippet: '實務工程語法與檔案範例',
       sec_case: '實務矽除錯與設計審查案例',
+      case_quiz_lead: '先自己判斷：題目取自下方案例，答案就在「根本原因」。',
+      prereq_label: '建議先讀：',
+      path_label: '學習路徑',
+      path_next: '路徑下一章',
+      path_end: '這是本路徑的最後一章，可回首頁選其他路徑',
       sec_principles: '核心物理與架構原理',
       sec_ppa: 'PPA 權衡與實務地雷',
       sec_check: '本章自檢',
@@ -115,19 +120,19 @@
       tc_lead: 'Separates Front-End, Back-End, and Advanced-Node (≤7nm / GAA / 2nm BSPDN / 3D-IC) golden standards and 4-vendor options. Click any SVG node to jump to its card.',
       calc_title: 'Six Live-Chart IC Design Calculators',
       calc_lead: 'Compute STA Setup/Hold slack, CMOS power, RC interconnect delay, ADC ENOB, wafer yield (GDPW), and CDC synchronizer MTBF with reactive engineering plots.',
-      glossary_title: 'Unified Bilingual IC Design Glossary (94 Terms)',
+      glossary_title: 'Unified Bilingual IC Design Glossary (96 Terms)',
       glossary_lead: 'Consistent English/Chinese IC terminology tagged with E1–E3 evidence tiers; optional self-check remains collapsed below.',
       glossary_search_ph: 'Search English/Chinese terms, acronyms, or definitions...',
-      quiz_drawer_title: 'Engineering Self-Check (22 Items, Collapsed — Click to Expand)',
-      quiz_sub: 'Covers all 24 chapters, and each chapter ends with its own questions. Instant engineering notes; progress saves locally.',
+      quiz_drawer_title: 'Engineering Self-Check (30 Items, Collapsed — Click to Expand)',
+      quiz_sub: 'Covers all 24 chapters, and each chapter ends with its own questions; 8 chapters also ask for the root cause before their debug case. Instant engineering notes; progress saves locally.',
       quiz_reset: 'Reset',
       th_term: 'English Term / Acronym',
       th_zh: 'Traditional Chinese',
       th_pillar: 'Pillar / Chapter',
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
-      all_terms: 'All 94 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.71.0 · Silicon Engineering Knowledge Platform',
+      all_terms: 'All 96 Terms',
+      footer_left: 'IC Design Knowledge Hub v2.72.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
       footer_plain_zh: 'Plain Pages in Chinese',
       footer_plain_en: 'Plain Pages of All 24 Chapters',
@@ -138,6 +143,11 @@
       sec_math: 'Governing Equations',
       sec_snippet: 'Industry Syntax & File Example',
       sec_case: 'Silicon Debug Case Study',
+      case_quiz_lead: 'Decide first: this question comes from the case below, and "Root Cause" holds the answer.',
+      prereq_label: 'Read first: ',
+      path_label: 'Learning path',
+      path_next: 'Next on This Path',
+      path_end: 'This is the last chapter of the path. Choose another one on the home page',
       sec_principles: 'Core Principles',
       sec_ppa: 'PPA Trade-Offs & Pitfalls',
       sec_check: 'Chapter Self-Check',
@@ -276,6 +286,7 @@
     let glossTier = 'all';
     let glossQuery = '';
     let lastChapterId = 'ch01';
+    let activePath = null; // Learning path the open chapter was reached through, from its address
     let currentRoute = 'home';
     let updateTocActive = null; // Re-reads which chapter section is current; null off chapters
     let tocPinnedId = ''; // Section last jumped to; settles ties at the end of the page
@@ -570,6 +581,25 @@
       const prevCh = idx > 0 ? chapters[idx - 1] : null;
       const nextCh = idx >= 0 && idx < chapters.length - 1 ? chapters[idx + 1] : null;
 
+      const prereqs = global.IcLearningPaths.PREREQS[rawCh.id] || [];
+      const prereqHtml = prereqs.length ? `
+                <p class="chapter-prereq"><strong>${esc(dict.prereq_label)}</strong>${prereqs.map(([id, zh, en]) => (
+                  `<a href="#${id}">Ch ${id.slice(2)} ${esc(lang === 'en' ? en : zh)}</a>`)).join(lang === 'en' ? ', ' : '、')}</p>` : '';
+
+      let pathHtml = '';
+      if (activePath) {
+        const step = activePath.chapters.indexOf(rawCh.id) + 1;
+        const next = chapters.find((c) => c.id === activePath.chapters[step]);
+        const name = `${lang === 'en' ? activePath.titleEn : activePath.titleZh} (${step} / ${activePath.chapters.length})`;
+        pathHtml = `
+              <nav class="path-pager" aria-label="${esc(dict.path_label)}">
+                <span>${esc(dict.path_label)}${lang === 'en' ? ': ' : '：'}<strong>${esc(name)}</strong></span>
+                ${next
+                  ? `<a href="${chapterHref(next.id)}" class="pager-link pager-next"><span class="pager-label">${esc(dict.path_next)} · Ch ${esc(next.number)} &rarr;</span><span class="pager-title">${esc(lang === 'en' ? next.titleEn : next.titleZh)}</span></a>`
+                  : `<a href="#home">${esc(dict.path_end)} &rarr;</a>`}
+              </nav>`;
+      }
+
       // One relation per line. A comma or semicolon followed by a space separates relations only
       // outside brackets, so min( P_peak,   I · BW_mem ) and subscripts such as t_cq,max stay whole.
       const splitRelations = (formula) => {
@@ -778,6 +808,9 @@
       const debugCaseHtml = debugCase ? `
         <section id="ch-sec-case" class="chapter-section">
           <h2>${esc(dict.sec_case)}</h2>
+          ${QUIZ_ITEMS.some((item) => item.isCase && item.chapters.includes(rawCh.id)) ? `
+          <p class="case-quiz-lead">${esc(dict.case_quiz_lead)}</p>
+          <div id="chapter-case-quiz" class="case-quiz"></div>` : ''}
           <article class="debug-case-card">
             <div class="debug-case-head">
               <span class="badge badge-warn">${esc(debugCase.node)}</span>
@@ -830,7 +863,7 @@
         ['ch-sec-refs', dict.sec_refs],
       ].filter(Boolean)
         // Full route links, so opening one in a new tab lands on the section instead of home
-        .map(([id, label]) => `<a href="#${esc(rawCh.id)}?sec=${id.replace('ch-sec-', '')}" class="toc-link" data-toc-target="${id}">${esc(label)}</a>`)
+        .map(([id, label]) => `<a href="#${esc(rawCh.id)}?sec=${id.replace('ch-sec-', '')}${activePath ? `&amp;path=${activePath.key}` : ''}" class="toc-link" data-toc-target="${id}">${esc(label)}</a>`)
         .join('');
 
       views.chapter.innerHTML = `
@@ -854,7 +887,7 @@
                 <h1>${esc(ch.titleMain)}</h1>
                 <p class="chapter-sub-en" lang="${lang === 'en' ? 'zh-Hant' : 'en'}">${esc(ch.titleSub)}</p>
                 <p class="chapter-tagline">${esc(ch.tagline)}</p>
-                <p class="chapter-summary-note">${esc(ch.summary)}</p>
+                <p class="chapter-summary-note">${esc(ch.summary)}</p>${prereqHtml}
                 ${siblingBarHtml}
                 ${crossBarHtml}
                 <details class="collapsible-drawer chapter-toc-compact">
@@ -889,9 +922,10 @@
                 <h2>${esc(dict.sec_principles)}</h2>
                 <div class="principles-grid">
                   ${(ch.corePrinciples || []).map((cp) => `
-                    <div class="principle-card">
+                    <div class="principle-card${cp.table ? ' has-table' : ''}">
                       <h3 class="chapter-card-title">${esc(cp.heading)}</h3>
                       <p>${esc(cp.explanation)}</p>
+                      ${cp.table ? principleTableHtml(cp.table, cp.heading, rawCh.id) : ''}
                       ${cp.links ? `<p class="ref-links">${linksHtml(cp.links)}</p>` : ''}
                     </div>
                   `).join('')}
@@ -931,9 +965,10 @@
                 <ul class="ref-list">${refHtml}</ul>${furtherHtml}
               </section>
 
+${pathHtml}
               <footer class="chapter-pager">
-                ${prevCh ? `<a href="#${esc(prevCh.id)}" class="pager-link" rel="prev"><span class="pager-label">&larr; ${esc(dict.prev_ch)} · Ch ${esc(prevCh.number)}</span><span class="pager-title">${esc(lang === 'en' ? prevCh.titleEn : prevCh.titleZh)}</span></a>` : ''}
-                ${nextCh ? `<a href="#${esc(nextCh.id)}" class="pager-link pager-next" rel="next"><span class="pager-label">${esc(dict.next_ch)} · Ch ${esc(nextCh.number)} &rarr;</span><span class="pager-title">${esc(lang === 'en' ? nextCh.titleEn : nextCh.titleZh)}</span></a>` : ''}
+                ${prevCh ? `<a href="${chapterHref(prevCh.id)}" class="pager-link" rel="prev"><span class="pager-label">&larr; ${esc(dict.prev_ch)} · Ch ${esc(prevCh.number)}</span><span class="pager-title">${esc(lang === 'en' ? prevCh.titleEn : prevCh.titleZh)}</span></a>` : ''}
+                ${nextCh ? `<a href="${chapterHref(nextCh.id)}" class="pager-link pager-next" rel="next"><span class="pager-label">${esc(dict.next_ch)} · Ch ${esc(nextCh.number)} &rarr;</span><span class="pager-title">${esc(lang === 'en' ? nextCh.titleEn : nextCh.titleZh)}</span></a>` : ''}
               </footer>
             </article>
 
@@ -1143,10 +1178,27 @@
      * @param {string=} openChapterId Chapter on screen, which needs no link to itself.
      * @return {string} HTML with links.
      */
-    function linkChapterRefs(safeHtml, openChapterId) {
+    function linkChapterRefs(safeHtml, openChapterId, query = '') {
       return safeHtml.replace(/\bCh (0[1-9]|1\d|2[0-4])\b/g, (text, no) => (
-        `ch${no}` === openChapterId ? text : `<a href="#ch${no}">${text}</a>`
+        `ch${no}` === openChapterId ? text : `<a href="#ch${no}${query}">${text}</a>`
       ));
+    }
+
+    /** Address of a chapter; stays on the open learning path when the chapter is part of it. */
+    function chapterHref(chId) {
+      return `#${chId}${activePath && activePath.chapters.includes(chId) ? `?path=${activePath.key}` : ''}`;
+    }
+
+    /** Renders the small table some principle cards carry. */
+    function principleTableHtml(table, label, openChapterId) {
+      return `
+                      <div class="table-wrap tradeoff-wrap">
+                        <table class="data-table tradeoff-table" role="table" aria-label="${esc(label)}">
+                          <thead role="rowgroup"><tr role="row">${table.cols.map((col) => `<th role="columnheader">${esc(col)}</th>`).join('')}</tr></thead>
+                          <tbody role="rowgroup">${table.rows.map((row) => `<tr role="row">${row.map((cell, idx) => (
+                            `<td role="cell"${idx ? ` data-label="${esc(table.cols[idx])}"` : ''}>${idx ? `<span>${linkChapterRefs(esc(cell), openChapterId)}</span>` : `<strong>${esc(cell)}</strong>`}</td>`)).join('')}</tr>`).join('')}</tbody>
+                        </table>
+                      </div>`;
     }
 
     /**
@@ -1183,7 +1235,7 @@
           <div class="quiz-q" id="${idPrefix}-q-${qIdx}">${label}${esc(item.q[lang])}</div>
           <div class="quiz-opts" role="group" aria-labelledby="${idPrefix}-q-${qIdx}">${optionsHtml}</div>
           <div class="quiz-feedback" id="${idPrefix}-feedback-${qIdx}" ${hasAns ? '' : 'hidden'}>
-            ${hasAns ? linkChapterRefs(esc((chosen === item.answer ? dict.correct_prefix : dict.explain_prefix) + item.explain[lang]), openChapterId) : ''}
+            ${hasAns ? linkChapterRefs(esc((chosen === item.answer ? dict.correct_prefix : dict.explain_prefix) + item.explain[lang]), openChapterId, item.isCase ? '?sec=case' : '') : ''}
           </div>
         </div>
       `;
@@ -1199,10 +1251,16 @@
         .map((item, qIdx) => quizCardHtml(qIdx, `${qIdx + 1}. `)).join('');
     }
 
-    /** Renders the questions about a chapter at its end; they share their answers with the full quiz. */
+    /**
+     * Renders the questions about a chapter at its end, and the one about its debug case before
+     * the case; they share their answers with the full quiz.
+     */
     function renderChapterQuiz(chId) {
-      document.getElementById('chapter-quiz').innerHTML = QUIZ_ITEMS
-        .map((item, qIdx) => (item.chapters.includes(chId) ? quizCardHtml(qIdx, '', chId) : '')).join('');
+      const cards = (isCase) => QUIZ_ITEMS
+        .map((item, qIdx) => (item.chapters.includes(chId) && Boolean(item.isCase) === isCase ? quizCardHtml(qIdx, '', chId) : '')).join('');
+      document.getElementById('chapter-quiz').innerHTML = cards(false);
+      const caseBox = document.getElementById('chapter-case-quiz');
+      if (caseBox) caseBox.innerHTML = cards(true);
     }
 
     function resetGlossaryFilters() {
@@ -1276,6 +1334,7 @@
             : (meta.scrollToId === 'ch-sec-case' ? 'case' : ''));
           if (sec) params.set('sec', sec);
           if (sec && meta.item) params.set('item', String(meta.item));
+          if (meta.path) params.set('path', meta.path);
         }
       }
       const qs = params.toString();
@@ -1306,8 +1365,10 @@
     function replaceHashQuery(route, key, val) {
       // While another page loads, the address is already that page's
       if (!global.history || typeof global.history.replaceState !== 'function' || pendingRoute) return;
-      const qs = val ? `?${key}=${encodeURIComponent(val)}` : '';
-      global.history.replaceState(global.history.state, '', withLang(`#${route}${qs}`));
+      const parts = [];
+      if (val) parts.push(`${key}=${encodeURIComponent(val)}`);
+      if (activePath) parts.push(`path=${activePath.key}`);
+      global.history.replaceState(global.history.state, '', withLang(`#${route}${parts.length ? `?${parts.join('&')}` : ''}`));
     }
 
     /** Keeps the shown calculator and its inputs in the address, so reload, Back and sharing agree. */
@@ -1688,6 +1749,8 @@
         currentRoute = 'home';
       }
 
+      activePath = viewKey === 'chapter' ? global.IcLearningPaths.find(hashParams.get('path'), currentRoute) : null;
+
       stopReadTracking();
       updateTocActive = null; // Set again when a chapter renders
 
@@ -1712,7 +1775,7 @@
 
       if (viewKey === 'home' && global.IcHomeView) {
         global.IcHomeView.render(views.home, data, lang, readSet, {
-          onOpenChapter: (chId) => navigate(chId),
+          onOpenChapter: (chId, path) => navigate(chId, { path }),
           onOpenRoute: (r, tab, scrollToId) => {
             if (r === 'calculators') {
               navigate(r, tab ? { calcTab: tab } : null);
@@ -2031,7 +2094,7 @@
       answerQuiz(ev, 'quiz-container', renderQuiz);
     });
     views.chapter.addEventListener('click', (ev) => {
-      answerQuiz(ev, 'chapter-quiz', () => renderChapterQuiz(currentRoute));
+      answerQuiz(ev, 'view-chapter', () => renderChapterQuiz(currentRoute));
     });
 
     global.IcConfirmButton.bind(document.getElementById('quiz-reset-btn'), {
@@ -2082,8 +2145,8 @@
       const route = pendingRoute || currentRoute; // Pressed again while loading, it goes one further
       if (route.startsWith('ch')) {
         const idx = chapters.findIndex((c) => c.id === route);
-        if (ev.key === '[' && idx > 0) navigate(chapters[idx - 1].id);
-        if (ev.key === ']' && idx >= 0 && idx < chapters.length - 1) navigate(chapters[idx + 1].id);
+        const target = chapters[ev.key === '[' ? idx - 1 : (ev.key === ']' ? idx + 1 : -1)];
+        if (target) navigate(target.id, { path: activePath && activePath.chapters.includes(target.id) ? activePath.key : '' });
       }
     });
 

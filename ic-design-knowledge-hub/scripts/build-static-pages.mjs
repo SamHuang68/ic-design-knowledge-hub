@@ -19,7 +19,7 @@ const TEXT = {
     snippet: '工具語法範例', principles: '核心原理', tradeoffs: '方案取捨', cols: ['方案', '效能', '功耗', '面積／成本', '適用情境'],
     toc: '本章目錄', pitfalls: '常見陷阱', symptom: '症狀', cause: '根因', prevention: '預防', debug: '除錯案例',
     steps: ['觀察現象', '報表／波形線索', '根本原因', '修復與防再發門禁'], refs: '參考資料', further: '延伸閱讀與動手做',
-    prev: '上一章', next: '下一章',
+    prev: '上一章', next: '下一章', prereq: '建議先讀：',
     lead: '從規格、RTL、驗證、合成、時序、佈局到封裝測試：24 章中英對照的 IC 設計教材。',
   },
   en: {
@@ -29,7 +29,7 @@ const TEXT = {
     snippet: 'Tool Syntax Example', principles: 'Core Principles', tradeoffs: 'Trade-offs', cols: ['Option', 'Performance', 'Power', 'Area / Cost', 'Best Use Case'],
     toc: 'On This Page', pitfalls: 'Common Pitfalls', symptom: 'Symptom', cause: 'Root Cause', prevention: 'Prevention', debug: 'Debug Case',
     steps: ['Observed Symptom', 'Report / Waveform Clue', 'Root Cause', 'Fix & Signoff Prevention'], refs: 'References', further: 'Further Reading and Practice',
-    prev: 'Previous', next: 'Next',
+    prev: 'Previous', next: 'Next', prereq: 'Read first: ',
     lead: 'A bilingual guide to chip design in 24 chapters: specification, RTL, verification, synthesis, timing, layout, packaging and test.',
   },
 };
@@ -70,7 +70,7 @@ function loadSiteScripts(hubRoot) {
     document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] },
   };
   sandbox.window = sandbox;
-  for (const name of ['svg-frontend', 'svg-backend', 'svg-phone', 'diagrams', 'eda-snippets', 'chapter-scenarios']) {
+  for (const name of ['svg-frontend', 'svg-backend', 'svg-phone', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'learning-paths']) {
     vm.runInNewContext(fs.readFileSync(path.join(hubRoot, `js/${name}.js`), 'utf8'), sandbox, { filename: `${name}.js` });
   }
   return sandbox;
@@ -138,12 +138,17 @@ function chapterBody(chapter, lang, site, prev, next) {
   };
   const snippet = site.IcEdaSnippets.getSnippet(chapter.id, lang);
   const debugCase = site.IcChapterScenarios.getCase(chapter.id, lang);
+  const prereqs = site.IcLearningPaths.PREREQS[chapter.id] || [];
+  const chapterRefs = (html) => html.replace(/\bCh (0[1-9]|1\d|2[0-4])\b/g, (ref, no) => (`ch${no}` === chapter.id ? ref : `<a href="ch${no}.html">${ref}</a>`));
+  const smallTable = (table) => `<div class="table-wrap tradeoff-wrap"><table class="data-table tradeoff-table"><thead><tr>${table.cols.map((col) => `<th>${esc(col)}</th>`).join('')}</tr></thead>
+      <tbody>${table.rows.map((row) => `<tr>${row.map((cell, idx) => (idx ? `<td data-label="${esc(table.cols[idx])}"><span>${chapterRefs(esc(cell))}</span></td>` : `<td><strong>${esc(cell)}</strong></td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
   const pagerLink = (ch, cls, label) => (ch
     ? `<a href="${ch.id}.html" class="pager-link ${cls}"><span class="pager-label">${esc(label)} · Ch ${esc(ch.number)}</span><span class="pager-title">${esc(titleOf(ch))}</span></a>` : '');
 
   const header = `<header class="chapter-hero-head"><span class="badge badge-core">Ch ${esc(chapter.number)}</span><h1>${esc(titleOf(chapter))}</h1>
       <p class="chapter-sub-en" lang="${lang === 'en' ? 'zh-Hant' : 'en'}">${esc(lang === 'en' ? chapter.titleZh : chapter.titleEn)}</p>
-      <p class="chapter-tagline">${esc(text.tagline)}</p><p class="chapter-summary-note">${esc(text.summary)}</p>
+      <p class="chapter-tagline">${esc(text.tagline)}</p><p class="chapter-summary-note">${esc(text.summary)}</p>${prereqs.length ? `
+      <p class="chapter-prereq"><strong>${esc(t.prereq)}</strong>${prereqs.map(([id, zh, en]) => `<a href="${id}.html">Ch ${id.slice(2)} ${esc(lang === 'en' ? en : zh)}</a>`).join(lang === 'en' ? ', ' : '、')}</p>` : ''}
       <p><a href="../index.html#${chapter.id}?lang=${lang}">${esc(t.open)} →</a></p></header>`;
   const sections = [
     section('diagram', t.diagram, site.IcDiagrams.renderChapterDiagram(chapter.id, text.diagramSpec, lang)),
@@ -155,8 +160,8 @@ function chapterBody(chapter, lang, site, prev, next) {
       <p class="equation-meta"><strong>${esc(t.example)}</strong>${esc(eq.workedExample)}</p></div>`).join('')),
     snippet ? section('snippet', t.snippet, `<div class="snippet-card"><div class="snippet-head"><strong>${esc(snippet.title)}</strong> <span class="badge badge-core">${esc(snippet.format)}</span></div>
       <pre class="snippet-code" tabindex="0"><code>${esc(snippet.code)}</code></pre><p class="snippet-caption">${esc(snippet.caption)}</p></div>`) : '',
-    section('principles', t.principles, `<div class="principles-grid">${text.corePrinciples.map((item) => `<div class="principle-card"><h3 class="chapter-card-title">${esc(item.heading)}</h3>
-      <p>${esc(item.explanation)}</p>${item.links ? `<p class="ref-links">${linkList(item.links, lang)}</p>` : ''}</div>`).join('')}</div>`),
+    section('principles', t.principles, `<div class="principles-grid">${text.corePrinciples.map((item) => `<div class="principle-card${item.table ? ' has-table' : ''}"><h3 class="chapter-card-title">${esc(item.heading)}</h3>
+      <p>${esc(item.explanation)}</p>${item.table ? smallTable(item.table) : ''}${item.links ? `<p class="ref-links">${linkList(item.links, lang)}</p>` : ''}</div>`).join('')}</div>`),
     section('ppa', t.tradeoffs, `<div class="table-wrap tradeoff-wrap"><table class="data-table tradeoff-table"><thead><tr>${t.cols.map((col) => `<th>${esc(col)}</th>`).join('')}</tr></thead>
       <tbody>${text.tradeoffs.map((row) => `<tr><td><strong>${esc(row.option)}</strong></td>${[row.performance, row.power, row.area, row.bestUseCase]
         .map((cell, idx) => `<td data-label="${esc(t.cols[idx + 1])}">${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`),

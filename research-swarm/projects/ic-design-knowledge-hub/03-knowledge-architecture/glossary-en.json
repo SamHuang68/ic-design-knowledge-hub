@@ -94,6 +94,8 @@
     "Known Good Die": "A bare die that has passed testing before packaging. In a multi-die package one bad die can scrap the whole assembly, so screening for KGD before assembly matters greatly for cost.",
     "Defective Parts Per Million": "The number of defective parts per million shipped, a measure of defects that escaped testing. It depends on process yield and test fault coverage, and automotive targets are far lower than consumer ones.",
     "Error-Correcting Code": "A code that stores extra check bits with the data on a write and uses them to locate and correct errors on a read. Memories often use SECDED (correct one bit, detect two): 32 data bits need 7 check bits and 64 data bits need 8.",
-    "Automotive Safety Integrity Level": "The automotive safety level that ISO 26262 assigns from the severity, exposure, and controllability of a hazard, from A (lowest) to D (highest). Higher levels set stricter requirements for fault detection and hardware failure rate."
+    "Automotive Safety Integrity Level": "The automotive safety level that ISO 26262 assigns from the severity, exposure, and controllability of a hazard, from A (lowest) to D (highest). Higher levels set stricter requirements for fault detection and hardware failure rate.",
+    "Side-Channel Attack": "An attack that leaves the algorithm alone and instead measures power, electromagnetic emissions, or run time while the chip works, then derives secrets such as keys. Countermeasures include constant-time operation, random masking, and leakage measurement on silicon.",
+    "Fault Injection": "Causing a fault on purpose to see how the chip reacts. In hardware security, an attacker uses a voltage or clock glitch, a laser, or similar means to make the chip skip a check or compute wrongly. In verification and functional safety, engineers insert errors to confirm that checkers and safety mechanisms really report them."
   }
 }

@@ -1033,8 +1033,46 @@
   text-decoration: underline;
 }
 
+/* A card with a table needs the full row */
+.principle-card.has-table {
+  grid-column: 1 / -1;
+}
+
+.principle-card.has-table td:first-child {
+  white-space: nowrap;
+}
+
+.principle-card .table-wrap {
+  margin-top: 12px;
+}
+
 .principle-card .ref-links {
   margin-top: 10px;
+}
+
+.chapter-prereq {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+/* Next chapter of the learning path the reader is on, above the pager in chapter order */
+.path-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-primary-soft);
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.path-pager + .chapter-pager {
+  margin-top: 16px;
 }
 
 /* Chapter Pager */
@@ -1614,6 +1652,16 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+.case-quiz-lead {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.case-quiz {
+  margin-bottom: 16px;
 }
 
 .quiz-card {
@@ -3014,6 +3062,9 @@ summary:focus-visible {
   .chapter-sibling-bar,
   .chapter-cross-bar,
   .chapter-pager,
+  .path-pager,
+  .case-quiz-lead,
+  .case-quiz,
   .atlas-inspector,
   .domain-filter-bar,
   .domain-links-row,

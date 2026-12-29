@@ -429,6 +429,56 @@
         {
           "heading": "Modular RISC-V ISA and Open-Silicon Shift-Left Verification",
           "explanation": "RISC-V pairs a lean base ISA (RV32I/RV64I) with standard modular extensions (M/A/F/D/C/V) and reserved custom opcode space, allowing teams to right-size core area for specialized controllers or add domain-specific instructions without proprietary architectural lock-in. Following open-silicon practices such as OpenTitan, teams launch firmware, secure-boot chains, and compiler development on QEMU and Instruction Set Simulators (ISS) long before RTL completion, sharply compressing post-silicon bring-up time."
+        },
+        {
+          "heading": "Hardware Security Is Decided in the Architecture: Five Common Weaknesses and Related Chapters",
+          "explanation": "By the time verification starts, it is often too late to change the architecture for security. The specification must settle three things: which data is secret (such as keys and fuse contents), which bus masters may reach it, and which interfaces stay open during test, after shipping, and in return analysis. Attacks do not always come through software. A side-channel attack derives a key from power or electromagnetic emissions, and fault injection uses a voltage or clock glitch to make the chip skip a check. The table lists 5 of the 11 entries in the MITRE 2025 list of most important hardware weaknesses and points to the chapters here. The checks are our own summary. For the last two entries, the chapters give only background on power, verification, supplies and clocks, and post-silicon measurement; they do not cover these attacks themselves.",
+          "table": {
+            "cols": [
+              "Weakness",
+              "In Plain Words",
+              "Chapters",
+              "How to Check"
+            ],
+            "rows": [
+              [
+                "CWE-1191",
+                "Debug and test interfaces are not controlled, so anyone holding the chip can read its internal state",
+                "Ch 12, Ch 23",
+                "Try JTAG and scan entry in the shipped state and confirm that both are refused"
+              ],
+              [
+                "CWE-1234",
+                "A debug or internal mode can bypass a lock that was already set",
+                "Ch 11",
+                "Prove formally that no mode can rewrite a protected register once it is locked"
+              ],
+              [
+                "CWE-1262",
+                "The register interface does not limit who may read or write",
+                "Ch 04, Ch 10",
+                "State in the register specification which masters may read or write, then try every register from an unauthorized master"
+              ],
+              [
+                "CWE-1247",
+                "No protection against voltage and clock glitches",
+                "Ch 09, Ch 18, Ch 23",
+                "Encode critical decisions redundantly and check them twice; simulate faults before silicon and apply real glitches after it"
+              ],
+              [
+                "CWE-1300",
+                "Power or electromagnetic emissions reveal what is being computed",
+                "Ch 08, Ch 23",
+                "Estimate leakage with power simulation before silicon; measure traces and test them statistically after it"
+              ]
+            ]
+          },
+          "links": [
+            {
+              "label": "MITRE: 2025 Most Important Hardware Weaknesses",
+              "url": "https://cwe.mitre.org/topHW/archive/2025/2025_CWE_MIHW.html"
+            }
+          ]
         }
       ],
       "equations": [

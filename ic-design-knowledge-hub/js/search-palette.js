@@ -1,7 +1,7 @@
 /**
  * @fileoverview Global Command-K Search Palette for IC Design Knowledge Hub v2.0.0.
  * Provides a native <dialog> modal indexing all 24 chapters, 20 EDA Toolchain items
- * (Front-End, Back-End, and Advanced-Node Gates), and 94 bilingual glossary terms.
+ * (Front-End, Back-End, and Advanced-Node Gates), and 96 bilingual glossary terms.
  * Supports Ctrl+K / Cmd+K / '/' shortcuts, fuzzy/substring ranking, full keyboard
  * navigation, and dynamic ZH/EN localization with zero Han characters in EN mode.
  */
@@ -54,10 +54,10 @@
       dialogLabel: '全域知識檢索',
       filterLabel: '搜尋分類篩選',
       resultsLabel: '搜尋結果',
-      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、24 除錯案例、工具鏈、計算器或 94 術語...',
+      placeholder: '搜尋 24 章節、10 階段圖、24 EDA 語法、24 除錯案例、工具鏈、計算器或 96 術語...',
       closeLabel: '關閉搜尋視窗',
       closeBtn: '關閉',
-      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 24 除錯案例 · 20 工具鏈 · 6 款計算器 · 簽核表 · 94 術語）— 顯示精選 {shown} 筆',
+      statusIndexed: '共索引 {total} 筆（24 章 · 10 階段圖 · 24 語法 · 24 除錯案例 · 20 工具鏈 · 6 款計算器 · 簽核表 · 96 術語）— 顯示精選 {shown} 筆',
       statusCategory: '目前篩選分類：{cat}（共 {total} 筆）',
       statusFound: '找到 {matched} 筆相符項目（顯示前 {shown} 筆，選擇分類可看該類全部）',
       statusFoundAll: '找到 {matched} 筆相符項目',
@@ -84,10 +84,10 @@
       dialogLabel: 'Global Knowledge Search',
       filterLabel: 'Search category filter',
       resultsLabel: 'Search results',
-      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 24 debug cases, tools, calculators, or 94 terms...',
+      placeholder: 'Search 24 chapters, 10 figures, 24 snippets, 24 debug cases, tools, calculators, or 96 terms...',
       closeLabel: 'Close search dialog',
       closeBtn: 'Close',
-      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 24 debug cases, 20 toolchain, 6 calculators, signoff checklist, 94 glossary) - showing {shown} quick jumps',
+      statusIndexed: 'Indexed {total} items (24 chapters, 10 figures, 24 snippets, 24 debug cases, 20 toolchain, 6 calculators, signoff checklist, 96 glossary) - showing {shown} quick jumps',
       statusCategory: 'Filtered category: {cat} ({total} items)',
       statusFound: 'Found {matched} matching items (showing top {shown}; pick a category to see all of its matches)',
       statusFoundAll: 'Matching items: {matched}',
@@ -359,7 +359,8 @@
       // Handoff items are plain strings without a heading
       const read = (item) => {
         const head = (typeof item !== 'string' && item && item[headKey]) || '';
-        const body = typeof item === 'string' ? item : bodyKeys.map((key) => (item && item[key]) || '').join(' ');
+        const table = (item && item.table) ? item.table.rows.flat() : [];
+        const body = typeof item === 'string' ? item : bodyKeys.map((key) => (item && item[key]) || '').concat(table).join(' ');
         // Queries are normalized, so they are compared with normalized text (（PDK） = (pdk), cm² = cm2)
         return { head: head, body: body, headKey: normalizeText(head), bodyKey: normalizeText(body) };
       };
@@ -716,7 +717,7 @@
       });
     });
 
-    // 4. Index 94 Bilingual Glossary Terms (#glossary)
+    // 4. Index 96 Bilingual Glossary Terms (#glossary)
     glossary.forEach((item, idx) => {
       const term = item.term || '';
       const abbr = item.abbr || '';
@@ -1721,7 +1722,7 @@
         }
         setActiveIndex(activeIndex + (ev.key === 'ArrowDown' ? 1 : -1), true);
       } else if ((ev.key === 'PageDown' || ev.key === 'PageUp') && currentMatches.length) {
-        // A category can list 94 rows; paging stops at the ends instead of wrapping around
+        // A category can list 96 rows; paging stops at the ends instead of wrapping around
         ev.preventDefault();
         if (inputEl && ev.target !== inputEl) {
           inputEl.focus();

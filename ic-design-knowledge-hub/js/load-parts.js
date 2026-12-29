@@ -10,14 +10,14 @@
   const STAGE_FIGURES = ['stage-figures-fe', 'stage-figures-be', 'stage-figures-view'];
   const CHAPTER_VIEW = [
     'svg-phone', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'glossary-links',
-    'signoff-checklist', 'chapter-examples', 'svg-inspector',
+    'signoff-checklist', 'chapter-examples', 'learning-paths', 'svg-inspector',
   ];
   const CHAPTER_FIGURES = ['svg-frontend', 'svg-backend'];
   const CHAPTER_TEXTS = CHAPTERS.map((id) => `chapters/${id}`);
 
   /** Script names (under js/, without .js) each page needs before it can be drawn. */
   const PARTS = {
-    home: ['diagrams', 'signoff-checklist', 'phase-overview', 'home-view', 'svg-inspector'].concat(STAGE_FIGURES),
+    home: ['diagrams', 'signoff-checklist', 'phase-overview', 'learning-paths', 'home-view', 'svg-inspector'].concat(STAGE_FIGURES),
     figures: STAGE_FIGURES.concat('svg-inspector'),
     toolchain: ['toolchain', 'svg-inspector'],
     calculators: ['chapter-examples', 'calculators', 'svg-inspector'],

@@ -22,7 +22,7 @@
       metricChapters: '24 章完整圖譜',
       metricToolchain: '20 項 EDA 階段與門禁',
       metricCalculators: '6 組即時計算器',
-      metricGlossary: '94 條雙語術語',
+      metricGlossary: '96 條雙語術語',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: '晶片實現全景指令圖譜',
       atlasHint: '點選 P1–P6 節點定位支柱，或點選 FRONT-END、BACK-END、先進製程色塊進入 EDA 工具鏈',
@@ -60,6 +60,11 @@
       rolesEyebrow: 'ROLE-BASED LEARNING PATHS',
       rolesTitle: '依工程師角色快速切入',
       rolesHint: '不確定自己適合哪個角色？先看 {ch24} 的工程師能力地圖。',
+      startsLabel: '還不是 IC 工程師？從這裡開始',
+      startsManagerTitle: '管理者或非技術背景',
+      startsManagerDesc: '先看總覽表的產出、負責角色與時程，再讀產業分工，最後看簽核要過哪些關。',
+      startsOverview: '12 階段總覽表',
+      startsSignoff: '簽核檢查表',
     },
     en: {
       heroEyebrow: 'SILICON ENGINEERING REFERENCE ATLAS',
@@ -72,7 +77,7 @@
       metricChapters: '24 Chapters',
       metricToolchain: '20 EDA Stages & Gates',
       metricCalculators: '6 Live Calculators',
-      metricGlossary: '94 Glossary Terms',
+      metricGlossary: '96 Glossary Terms',
       atlasEyebrow: 'WHOLE-PICTURE SILICON FLOW',
       atlasTitle: 'Whole-Picture Silicon Realization Command Atlas',
       atlasHint: 'Click a P1–P6 node to locate its pillar, or the FRONT-END, BACK-END, or Advanced-Node block to open the EDA Tool Chain',
@@ -110,6 +115,11 @@
       rolesEyebrow: 'ROLE-BASED LEARNING PATHS',
       rolesTitle: 'Role-Based Engineering Entry Paths',
       rolesHint: 'Not sure which role fits you? Start with the engineer competency map in {ch24}.',
+      startsLabel: 'Not an IC engineer yet? Start here',
+      startsManagerTitle: 'Managers and Non-Engineers',
+      startsManagerDesc: 'Read the outputs, owners and schedule in the overview table first, then industry roles, then the gates before signoff.',
+      startsOverview: '12-Stage Overview Table',
+      startsSignoff: 'Signoff Checklist',
     },
   };
 
@@ -171,60 +181,6 @@
     },
   ];
 
-  /** @const {!Array<!Object>} */
-  const ROLE_ENTRIES = [
-    {
-      id: 'role-architect',
-      tag: 'TRACK 01',
-      accent: 'var(--accent-primary)',
-      titleZh: 'SoC 系統架構師',
-      titleEn: 'SoC Architect',
-      descZh: '聚焦 PPA 預算拆解、AMBA 互連、HW/SW 協同與 2.5D/Chiplet 異質整合。',
-      descEn: 'Focuses on PPA budgeting, AMBA interconnect, HW/SW co-design, and 2.5D/Chiplet partitioning.',
-      chapters: ['ch01', 'ch02', 'ch03', 'ch04', 'ch21'],
-    },
-    {
-      id: 'role-digital',
-      tag: 'TRACK 02',
-      accent: 'var(--accent-pass)',
-      titleZh: '數位前端與簽核工程師',
-      titleEn: 'Digital Front-End & Signoff',
-      descZh: '涵蓋可合成 RTL、CDC/UPF、UVM 覆蓋率、邏輯合成、STA 與 Tape-Out 簽核。',
-      descEn: 'Covers synthesizable RTL, CDC/UPF, UVM closure, synthesis, STA, and tape-out signoff.',
-      chapters: ['ch06', 'ch07', 'ch08', 'ch10', 'ch13', 'ch14', 'ch16'],
-    },
-    {
-      id: 'role-analog',
-      tag: 'TRACK 03',
-      accent: 'var(--accent-secondary)',
-      titleZh: '類比設計與矽後驗證工程師',
-      titleEn: 'Analog & Silicon Bring-Up',
-      descZh: '貫穿 Op-Amp/PLL、ADC/SerDes、SRAM/eNVM 佈局匹配、ATE 測試與 Shmoo 除錯。',
-      descEn: 'Spans Op-Amp/PLL, ADC/SerDes, SRAM/eNVM layout matching, ATE testing, and Shmoo debug.',
-      chapters: ['ch17', 'ch18', 'ch19', 'ch20', 'ch22', 'ch23'],
-    },
-    {
-      id: 'role-verification',
-      tag: 'TRACK 04',
-      accent: 'var(--accent-warn)',
-      titleZh: '功能驗證工程師',
-      titleEn: 'Design Verification',
-      descZh: '從 RTL 基礎與 CDC 出發，涵蓋驗證計畫、SVA、UVM 覆蓋率收斂、Formal/LEC 與 FPGA 原型驗證。',
-      descEn: 'Starts from RTL basics and CDC, then covers planning, SVA, UVM coverage closure, Formal/LEC, and FPGA prototyping.',
-      chapters: ['ch05', 'ch06', 'ch07', 'ch09', 'ch10', 'ch11', 'ch12'],
-    },
-    {
-      id: 'role-physical',
-      tag: 'TRACK 05',
-      accent: 'var(--text-secondary)',
-      titleZh: 'DFT 與實體設計工程師',
-      titleEn: 'DFT & Physical Design',
-      descZh: '串起時序基礎、掃描鏈與 ATPG、合成約束、STA、P&R 到 DRC/LVS 與 IR Drop 簽核。',
-      descEn: 'Links timing basics, scan and ATPG, synthesis constraints, STA, and P&R to DRC/LVS and IR drop signoff.',
-      chapters: ['ch05', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16'],
-    },
-  ];
-
   /** @const {!Object<string, string>} Whitelisted localStorage keys for portable progress IO. */
   const STORAGE_KEYS = {
     readChapters: 'ic_hub_read_chapters',
@@ -240,8 +196,10 @@
   /** @const {!RegExp} Valid signoff gate ID pattern (sg-01-sg-18). */
   const SIGNOFF_ID_RE = /^sg-(0[1-9]|1[0-8])$/;
 
-  /** @const {!RegExp} Valid quiz question index pattern (0-21). */
-  const QUIZ_KEY_RE = /^(?:[0-9]|1[0-9]|2[01])$/;
+  /** Whether a saved answer belongs to a question of the site ("0", "1" … as written by the app). */
+  function isQuizKey(key) {
+    return /^(?:0|[1-9]\d*)$/.test(key) && Number(key) < global.IcQuizItems.length;
+  }
 
   /** @const {number} Number of options per quiz question. */
   const QUIZ_OPTION_COUNT = 3;
@@ -334,7 +292,7 @@
       if (rawQuiz && typeof rawQuiz === 'object' && !Array.isArray(rawQuiz)) {
         Object.keys(rawQuiz).forEach((k) => {
           const v = rawQuiz[k];
-          if (QUIZ_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < QUIZ_OPTION_COUNT) {
+          if (isQuizKey(k) && Number.isInteger(v) && v >= 0 && v < QUIZ_OPTION_COUNT) {
             quizAnswers[k] = v;
           }
         });
@@ -402,7 +360,7 @@
     for (let i = 0; i < quizKeys.length; i += 1) {
       const k = quizKeys[i];
       const v = parsed.quizAnswers[k];
-      if (!QUIZ_KEY_RE.test(k) || !Number.isInteger(v) || v < 0 || v >= QUIZ_OPTION_COUNT) {
+      if (!isQuizKey(k) || !Number.isInteger(v) || v < 0 || v >= QUIZ_OPTION_COUNT) {
         return { ok: false };
       }
       quizClean[k] = v;
@@ -652,7 +610,7 @@
     const eyebrow = version ? `${copy.heroEyebrow} · v${version}` : copy.heroEyebrow;
     const chLabel = copy.metricChapters.replace('24', String(counts.chapters));
     const tcLabel = copy.metricToolchain.replace('20', String(counts.toolchain));
-    const glLabel = copy.metricGlossary.replace('94', String(counts.glossary));
+    const glLabel = copy.metricGlossary.replace('96', String(counts.glossary));
 
     return `
       <section class="home-hero" aria-labelledby="home-hero-h1">
@@ -775,13 +733,13 @@
    * @param {!Set<string>} readSet Set of read chapter IDs.
    * @return {string} Chapter link HTML.
    */
-  function renderChapterLinks(list, copy, lang, readSet) {
+  function renderChapterLinks(list, copy, lang, readSet, pathKey) {
     return list.map((ch) => {
       const isRead = readSet.has(ch.id);
       const title = getChapterTitle(ch, lang);
       const statusAria = isRead ? copy.readDoneAria : copy.readUnreadAria;
       return `
-        <a href="#${esc(ch.id)}" class="pillar-ch-link ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(ch.id)}">
+        <a href="#${esc(ch.id)}${pathKey ? `?path=${esc(pathKey)}` : ''}" class="pillar-ch-link ${isRead ? 'is-read' : ''}" data-home-open-ch="${esc(ch.id)}"${pathKey ? ` data-home-path="${esc(pathKey)}"` : ''}>
           <span class="pillar-ch-dot ${isRead ? 'is-read' : ''}" role="img" title="${esc(statusAria)}" aria-label="${esc(statusAria)}"></span>
           <span class="pillar-ch-num tabular-nums">Ch ${esc(ch.number)}</span>
           <span class="pillar-ch-title">${esc(title)}</span>
@@ -921,7 +879,7 @@
           { label: isEn ? 'Analog & 3D-IC Tools' : '類比與封裝工具', route: 'toolchain', subtab: 'backend' },
           { label: isEn ? 'Stage Figures 09–10' : '類比封裝圖 09–10', route: 'figures', scrollToId: 'stage-fig-card-st09' },
           { label: isEn ? 'ADC / Yield Calculators' : 'ADC / 良率計算器', route: 'calculators', subtab: 'adc' },
-          { label: isEn ? '94 Bilingual Terms' : '94 筆雙語術語表', route: 'glossary' },
+          { label: isEn ? '96 Bilingual Terms' : '96 筆雙語術語表', route: 'glossary' },
         ],
       },
     ];
@@ -999,7 +957,7 @@
    */
   function renderRoleEntryStrip(copy, chapters, lang, readSet) {
     const isEn = lang === 'en';
-    const cards = ROLE_ENTRIES.map((role) => {
+    const cards = global.IcLearningPaths.ROLES.map((role) => {
       const title = isEn ? role.titleEn : role.titleZh;
       const desc = isEn ? role.descEn : role.descZh;
       const list = role.chapters
@@ -1009,7 +967,7 @@
       const nextUnread = list.find((c) => !readSet.has(c.id));
       const targetCh = nextUnread || list[0] || null;
       const continueBtnHtml = targetCh
-        ? `<button type="button" class="track-continue-btn" data-home-open-ch="${esc(targetCh.id)}">${esc(nextUnread ? `${copy.continuePrefix}Ch${nextUnread.number}` : `${copy.completedPrefix}Ch${targetCh.number}`)}</button>`
+        ? `<button type="button" class="track-continue-btn" data-home-open-ch="${esc(targetCh.id)}" data-home-path="${esc(role.key)}">${esc(nextUnread ? `${copy.continuePrefix}Ch${nextUnread.number}` : `${copy.completedPrefix}Ch${targetCh.number}`)}</button>`
         : '';
       return `
         <article class="role-entry-card" style="--role-accent:${esc(role.accent)};">
@@ -1022,10 +980,29 @@
           </div>
           <p class="role-entry-desc">${esc(desc)}</p>
           ${continueBtnHtml}
-          <div class="pillar-ch-list">${renderChapterLinks(list, copy, lang, readSet)}</div>
+          <div class="pillar-ch-list">${renderChapterLinks(list, copy, lang, readSet, role.key)}</div>
         </article>
       `;
     }).join('');
+
+    const chapterChip = (chId, pathKey) => {
+      const ch = chapters.find((c) => c.id === chId);
+      const isRead = readSet.has(chId);
+      const title = `${getChapterTitle(ch, lang)}${isRead ? ` (${copy.readDoneAria})` : ''}`;
+      return `<a href="#${chId}${pathKey ? `?path=${pathKey}` : ''}" class="start-chip tabular-nums${isRead ? ' is-read' : ''}" title="${esc(title)}" aria-label="Ch ${esc(ch.number)} ${esc(title)}">Ch ${esc(ch.number)}</a>`;
+    };
+    const startItem = (title, desc, links) => `
+          <li class="start-item">
+            <h3>${esc(title)}</h3>
+            <p>${esc(desc)}</p>
+            <div class="start-chips">${links}</div>
+          </li>`;
+    const starts = global.IcLearningPaths.STARTS
+      .map((item) => startItem(isEn ? item.titleEn : item.titleZh, isEn ? item.descEn : item.descZh,
+        item.chapters.map((chId) => chapterChip(chId, item.key)).join('')))
+      .concat(startItem(copy.startsManagerTitle, copy.startsManagerDesc,
+        `<button type="button" class="start-chip" data-home-open-drawer="phase-overview">${esc(copy.startsOverview)}</button>${chapterChip('ch01', '')}<button type="button" class="start-chip" data-home-open-drawer="signoff-checklist-drawer">${esc(copy.startsSignoff)}</button>`))
+      .join('');
 
     return `
       <section class="role-entry-section" aria-labelledby="home-roles-title">
@@ -1036,6 +1013,9 @@
             <p class="role-entry-hint">${esc(copy.rolesHint).replace('{ch24}', '<a href="#ch24">Ch 24</a>')}</p>
           </div>
         </div>
+        <p class="start-label" id="home-starts-label">${esc(copy.startsLabel)}</p>
+        <ul class="start-strip" aria-labelledby="home-starts-label">${starts}
+        </ul>
         <div class="role-entry-strip">${cards}</div>
       </section>
     `;
@@ -1090,7 +1070,7 @@
    */
   function getDatasetCounts(data) {
     const chapters = Array.isArray(data && data.chapters) ? data.chapters.length : 24;
-    const glossary = Array.isArray(data && data.glossary) ? data.glossary.length : 94;
+    const glossary = Array.isArray(data && data.glossary) ? data.glossary.length : 96;
     let toolchain = 20;
     if (data && data.toolchain) {
       const fe = Array.isArray(data.toolchain.frontend) ? data.toolchain.frontend.length : 0;
@@ -1186,6 +1166,15 @@
       });
     }
 
+    container.querySelectorAll('[data-home-open-drawer]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const drawer = container.querySelector(`#${el.getAttribute('data-home-open-drawer')}`);
+        drawer.open = true;
+        drawer.querySelector('summary').focus({ preventScroll: true });
+        drawer.scrollIntoView({ behavior: (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
+      });
+    });
+
     // Bind chapter links & buttons
     container.querySelectorAll('[data-home-open-ch]').forEach((el) => {
       el.addEventListener('click', (ev) => {
@@ -1193,7 +1182,7 @@
         if (el.tagName === 'A' && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey)) return;
         ev.preventDefault();
         const chId = el.getAttribute('data-home-open-ch');
-        if (chId) onOpenChapter(chId);
+        if (chId) onOpenChapter(chId, el.getAttribute('data-home-path'));
       });
     });
 

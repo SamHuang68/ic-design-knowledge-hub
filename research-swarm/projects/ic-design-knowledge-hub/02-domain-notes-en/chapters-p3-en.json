@@ -436,6 +436,20 @@
         {
           "heading": "Functional Safety: ASIL, Diagnostic Coverage, and In-System Test (ISO 26262)",
           "explanation": "Beyond production test, an automotive chip must show how it stays safe when a fault occurs on the road. ISO 26262 assigns ASIL A to D from the severity, exposure, and controllability of a hazard, then requires the hardware to detect random faults or reach a safe state in time. Three metrics are common: the single-point fault metric (SPFM), the latent-fault metric (LFM), and the probabilistic metric for random hardware failures (PMHF). The targets usually quoted for ASIL D are at least 99%, at least 90%, and below 10 FIT (fewer than 10 failures per billion hours). PMHF is a target for the whole system, so one chip receives only a share of it. Diagnostic coverage (DC) is the fraction of the failure rate that safety mechanisms catch. It is not the same number as ATPG fault coverage, which only says how many faults production test detects. In practice, ECC, dual-core lockstep, and watchdogs catch single-point faults during operation, while in-system test reruns LBIST and MBIST at power-on, at power-off, or in idle windows to find latent faults."
+        },
+        {
+          "heading": "Testability Versus Security: Lock Test and Debug Access After Shipping",
+          "explanation": "Scan chains make flip-flops controllable and observable, and that includes key registers and security state machines. If a shipped chip can still enter test mode, an attacker can run it halfway, switch to scan mode, and shift the internal state out. Three measures are common. First, debug authentication: JTAG and debug ports open only after a check. Second, life-cycle locking: the current stage is stored in one-time-programmable memory (OTP), and in the production state hardware turns off DFT and debug functions, so software cannot turn them back on. Third, clearing on entry: a reset before entering or leaving test mode wipes secret registers. Key registers can also stay out of the normal scan chains, but the lost test coverage must then be recovered another way and documented. The cost is that returned chips are harder to analyze, so a return-analysis (RMA) state has to be planned early. In OpenTitan, for example, moving from production to RMA takes an unlock token that differs for every chip, and hardware first erases the owner content in flash.",
+          "links": [
+            {
+              "label": "OpenTitan: device life cycle specification",
+              "url": "https://opentitan.org/book/doc/security/specs/device_life_cycle/index.html"
+            },
+            {
+              "label": "CWE-1191",
+              "url": "https://cwe.mitre.org/data/definitions/1191.html"
+            }
+          ]
         }
       ],
       "equations": [

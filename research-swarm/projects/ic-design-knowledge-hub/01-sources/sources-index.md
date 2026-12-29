@@ -30,6 +30,7 @@
 | S-14 | E1 | **ACM/IEEE DAC & ICCAD Proceedings** — *Design Automation Conference / International Conference on Computer-Aided Design* | P2, P3, P4 | 邏輯合成、靜態時序分析（POCV/SSTA）、實體繞線、形式驗證、IR Drop 與電子設計自動化（EDA）演算法權威發表平台。 |
 | S-31 | E1 | **ISO 26262-5:2018 / ISO 26262-11:2018** — *Road Vehicles: Functional Safety (Hardware Level; Semiconductors)* | P3, P6 | 車用安全等級 ASIL、硬體指標（SPFM／LFM／PMHF）、診斷覆蓋率與系統內測試。標準全文需付費，本站數值依多份公開二手資料互相核對，未直接讀取標準內文。 |
 | S-32 | E1 | **JEDEC JESD270-4A (HBM4)、JESD209-6 (LPDDR6)** — *High Bandwidth Memory / Low Power Double Data Rate* | P1, P6 | HBM4 的介面寬度、通道數、速率與堆疊容量；標準數值取自 JEDEC 公開新聞稿；HBM4 產品數值取自美光與三星新聞稿（廠商數字）。 |
+| S-33 | E1 | **MITRE CWE** — *2025 CWE Most Important Hardware Weaknesses* | P1, P3, P6 | 重要硬體弱點清單（11 項）。Ch 04 引用其中 5 項並對到負責章節：CWE-1191、1234、1247、1262、1300。 |
 
 ---
 
