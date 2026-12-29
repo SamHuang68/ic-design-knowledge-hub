@@ -945,6 +945,104 @@
               "url": "https://news.synopsys.com/2026-09-28-Synopsys-Powers-Autonomous-Engineering-with-a-Broad-Portfolio-of-Long-Horizon-Agents-and-Autopilot-Platform"
             }
           ]
+        },
+        {
+          "heading": "Practice Route: Take One Small Design from Simulation to Tape-out",
+          "explanation": "Taking the same small design through seven steps shows what each step hands over and what the next one checks. Start with the pm32 multiplier in the LibreLane newcomers' tutorial, to confirm that the tools are installed and the flow finishes. Then repeat the route with pipe_mac from Ch 06. Every tool below is free to use. LibreLane calls steps 2 to 6 in order, and each tool can also run alone. The steps and file names come from the official documents of each tool and may change between versions; this site has not run the whole flow itself.",
+          "table": {
+            "cols": [
+              "Step",
+              "Related chapters",
+              "Free tools",
+              "Report to read",
+              "How you know it passed"
+            ],
+            "rows": [
+              [
+                "1. Simulation",
+                "Ch 06, Ch 09",
+                "Icarus Verilog or Verilator",
+                "Testbench output and waveforms",
+                "Reset, clear, and back-to-back accumulation match a hand calculation; with Icarus Verilog, no output is X after reset"
+              ],
+              [
+                "2. Synthesis",
+                "Ch 13",
+                "Yosys",
+                "Cell counts from stat, findings from check",
+                "No latches, and check reports no problems; pipe_mac with default parameters should have 75 flip-flops (32 + 40 + 3)"
+              ],
+              [
+                "3. Timing analysis",
+                "Ch 14",
+                "OpenSTA",
+                "summary.rpt (one file that lists every corner), plus checks.rpt in each corner folder",
+                "Look before and after layout: no corner has negative setup or hold slack, and no path is unconstrained"
+              ],
+              [
+                "4. Place and route",
+                "Ch 15",
+                "LibreLane (includes OpenROAD)",
+                "GDS and metrics.csv in the final folder",
+                "The flow finishes without errors, and KLayout opens the GDS and shows cell rows and routing"
+              ],
+              [
+                "5. DRC",
+                "Ch 16",
+                "Magic and KLayout",
+                "The DRC report of each tool",
+                "Both show 0 violations; each tool has blind spots, so read both"
+              ],
+              [
+                "6. LVS",
+                "Ch 16",
+                "Netgen",
+                "netgen-lvs.log",
+                "The log ends with Circuits match uniquely"
+              ],
+              [
+                "7. Submission",
+                "Ch 16",
+                "Tiny Tapeout Verilog template",
+                "GitHub Actions results",
+                "Every automatic check passes; only 8 input, 8 output, and 8 bidirectional pins are available, so narrow pipe_mac and add an interface around it first"
+              ]
+            ]
+          },
+          "links": [
+            {
+              "label": "LibreLane newcomers' tutorial",
+              "url": "https://librelane.readthedocs.io/en/latest/getting_started/newcomers/index.html"
+            },
+            {
+              "label": "Icarus Verilog introduction",
+              "url": "https://steveicarus.github.io/iverilog/usage/getting_started.html"
+            },
+            {
+              "label": "Verilator example",
+              "url": "https://verilator.org/guide/latest/example_binary.html"
+            },
+            {
+              "label": "Yosys synthesis tutorial",
+              "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/getting_started/example_synth.html"
+            },
+            {
+              "label": "OpenSTA example files",
+              "url": "https://github.com/parallaxsw/OpenSTA/tree/master/examples"
+            },
+            {
+              "label": "LibreLane timing closure",
+              "url": "https://librelane.readthedocs.io/en/latest/usage/timing_closure/index.html"
+            },
+            {
+              "label": "Tiny Tapeout template",
+              "url": "https://github.com/TinyTapeout/ttsky-verilog-template"
+            },
+            {
+              "label": "Tiny Tapeout shuttles and specs",
+              "url": "https://tinytapeout.com/"
+            }
+          ]
         }
       ],
       "equations": [

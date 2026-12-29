@@ -29,7 +29,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -100,6 +100,22 @@ function main() {
     }
   }
   const squash = (text) => text.replace(/\s+/g, '');
+  const comparePhoneFigure = (name, wideSvg, svg) => {
+    phoneFigureCount += 1;
+    const wideLabels = Array.from(sandbox.IcSvgPhone.readLabels(wideSvg).labels);
+    const have = Array.from(sandbox.IcSvgPhone.readLabels(svg).labels, squash);
+    for (const label of wideLabels) {
+      const at = have.indexOf(squash(label));
+      if (at < 0) phoneFigureIssues.push(`${name}: missing "${label}"`);
+      else have.splice(at, 1);
+    }
+    // Repeating a wide label is fine (ch07 names its clock domains in both halves); a new one is not
+    const known = new Set(wideLabels.map(squash));
+    const extras = have.filter((label) => !known.has(label));
+    if (extras.length) phoneFigureIssues.push(`${name}: extra "${extras.join('", "')}"`);
+    const sizes = Array.from(svg.matchAll(/font-size="([\d.]+)"/g), (m) => Number(m[1]));
+    if (!sizes.length || Math.min(...sizes) < 11.5) phoneFigureIssues.push(`${name}: type below 11.5`);
+  };
   for (let i = 1; i <= 24; i += 1) {
     const id = 'ch' + String(i).padStart(2, '0');
     for (const lang of ['zh', 'en']) {
@@ -107,22 +123,15 @@ function main() {
       const wide = html.split('fig-wide">').slice(1).map((part) => part.slice(0, part.indexOf('</svg>') + 6));
       const phone = html.split('fig-phone">').slice(1).map((part) => part.slice(0, part.indexOf('</svg>') + 6));
       if (!wide.length || wide.length !== phone.length) phoneFigureIssues.push(`${id} ${lang}: ${phone.length} phone drawings`);
-      phone.forEach((svg, n) => {
-        phoneFigureCount += 1;
-        const have = Array.from(sandbox.IcSvgPhone.readLabels(svg).labels, squash);
-        for (const label of sandbox.IcSvgPhone.readLabels(wide[n]).labels) {
-          const at = have.indexOf(squash(label));
-          if (at < 0) phoneFigureIssues.push(`${id} ${lang}: missing "${label}"`);
-          else have.splice(at, 1);
-        }
-        // Repeating a wide label is fine (ch07 names its clock domains in both halves); a new one is not
-        const known = new Set(Array.from(sandbox.IcSvgPhone.readLabels(wide[n]).labels, squash));
-        const extras = have.filter((label) => !known.has(label));
-        if (extras.length) phoneFigureIssues.push(`${id} ${lang}: extra "${extras.join('", "')}"`);
-        const sizes = Array.from(svg.matchAll(/font-size="([\d.]+)"/g), (m) => Number(m[1]));
-        if (!sizes.length || Math.min(...sizes) < 11.5) phoneFigureIssues.push(`${id} ${lang}: type below 11.5`);
-      });
+      phone.forEach((svg, n) => comparePhoneFigure(`${id} ${lang}`, wide[n], svg));
     }
+  }
+  const stagesOf = (lang) => [sandbox.IcStageFiguresFE, sandbox.IcStageFiguresBE].flatMap((figures) => Array.from(figures.getStages(lang)));
+  const zhStages = stagesOf('zh');
+  for (const lang of ['zh', 'en']) {
+    stagesOf(lang).forEach((stage, n) => {
+      comparePhoneFigure(`${stage.id} ${lang}`, stage.svg, sandbox.IcSvgPhone.getDiagram(stage.id, zhStages[n].svg, stage.svg));
+    });
   }
 
   // 1b. Self-check questions: valid indexes, every chapter covered, and no giveaway in where the
@@ -394,20 +403,24 @@ function main() {
   let calcRcUnitScaleOk = false;
   let calcApplyParamsOk = false;
   const calcLinkMismatches = [];
+  const calcPhoneIssues = [];
   if (sandbox.IcCalculators && typeof sandbox.IcCalculators.mountCalculators === 'function') {
     const runCalc = (calcId, langKey) => {
       const chartBox = { innerHTML: '' };
       const resultsBox = { innerHTML: '', isConnected: false };
+      const narrowBox = { innerHTML: '' };
+      const briefBox = { innerHTML: '' };
+      const boxes = { '#calc-chart-box': chartBox, '#calc-results-box': resultsBox, '.calc-chart-narrow': narrowBox, '.calc-brief': briefBox };
       const tabsStub = { innerHTML: '', querySelectorAll: () => [], onclick: null, onkeydown: null };
       const panelStub = {
         innerHTML: '',
         setAttribute: () => {},
-        querySelector: (sel) => (sel === '#calc-chart-box' ? chartBox : (sel === '#calc-results-box' ? resultsBox : null)),
+        querySelector: (sel) => boxes[sel] || null,
         querySelectorAll: () => [],
       };
       sandbox.IcCalculators.selectTab(calcId);
       sandbox.IcCalculators.mountCalculators(tabsStub, panelStub, langKey);
-      return { tabsHtml: tabsStub.innerHTML, panelHtml: panelStub.innerHTML, chartHtml: chartBox.innerHTML, resultsHtml: resultsBox.innerHTML };
+      return { tabsHtml: tabsStub.innerHTML, panelHtml: panelStub.innerHTML, chartHtml: chartBox.innerHTML, resultsHtml: resultsBox.innerHTML, narrowHtml: narrowBox.innerHTML, briefHtml: briefBox.innerHTML };
     };
     const staRes = runCalc('sta', 'en');
     const pwrRes = runCalc('power', 'en');
@@ -417,6 +430,18 @@ function main() {
       && r.resultsHtml.includes('calc-result-row')
       && !/\b(?:NaN|Infinity)\b/.test(r.chartHtml + r.resultsHtml)
     );
+    // Phone charts say the same as the wide ones, and the line above the inputs repeats real results
+    const chartLabels = (html) => Array.from(html.matchAll(/<text[^>]*>([^<]*)</g), (m) => m[1]).sort().join('|');
+    for (const calcId of ['sta', 'power', 'rc', 'adc', 'yield', 'mtbf']) {
+      for (const langKey of ['zh', 'en']) {
+        const r = runCalc(calcId, langKey);
+        const sizes = Array.from(r.narrowHtml.matchAll(/font-size="([\d.]+)"/g), (m) => Number(m[1]));
+        const briefValues = Array.from(r.briefHtml.matchAll(/<strong[^>]*>([^<]*)</g), (m) => m[1]);
+        if (!r.narrowHtml.includes('viewBox="0 0 280 ') || chartLabels(r.narrowHtml) !== chartLabels(r.chartHtml)) calcPhoneIssues.push(`${calcId} ${langKey}: chart text differs`);
+        if (Math.min(...sizes) < 9.5) calcPhoneIssues.push(`${calcId} ${langKey}: type below 9.5`);
+        if (!briefValues.length || !briefValues.every((value) => value && r.resultsHtml.includes(value))) calcPhoneIssues.push(`${calcId} ${langKey}: key results`);
+      }
+    }
     const staValuesOk = staRes.resultsHtml.includes('0.770 ns')
       && staRes.resultsHtml.includes('0.130 ns')
       && staRes.resultsHtml.includes('calc-status-pass');
@@ -608,6 +633,7 @@ function main() {
     extraFigureOk,
     phoneFigureCount,
     phoneFigureIssues,
+    calcPhoneIssues,
     hasEmoji,
     cdnCount,
     undefinedCssVarCount: undefinedCssVars.size,
@@ -670,8 +696,9 @@ function main() {
     quizIssues.length > 0 ||
     pathIssues.length > 0 ||
     !extraFigureOk ||
-    phoneFigureCount !== 50 ||
+    phoneFigureCount !== 70 ||
     phoneFigureIssues.length > 0 ||
+    calcPhoneIssues.length > 0 ||
     hasEmoji ||
     cdnCount > 0 ||
     undefinedCssVars.size > 0 ||

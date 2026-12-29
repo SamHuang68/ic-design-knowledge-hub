@@ -181,6 +181,20 @@
             }
           ]
         }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "Yosys 合成教學：以 FPGA 為例，一步一步看 RTL 變成網表",
+          "labelEn": "Yosys synthesis tutorial: watch RTL become a netlist step by step (FPGA example)",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/getting_started/example_synth.html"
+        },
+        {
+          "kind": "do",
+          "labelZh": "Ch 24 練習路線（在「核心原理」最後）：同一個設計從模擬走到投片",
+          "labelEn": "Ch 24 practice route (at the end of Core Principles): one design from simulation to tape-out",
+          "url": "#ch24?sec=principles"
+        }
       ]
     },
     {
@@ -348,6 +362,20 @@
               "url": "https://github.com/The-OpenROAD-Project/OpenSTA"
             }
           ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "kind": "do",
+          "labelZh": "OpenSTA 範例檔：含網表、.lib、SDC 與 SPEF，可直接跑時序報告",
+          "labelEn": "OpenSTA example files: netlists, .lib, SDC, and SPEF ready for timing reports",
+          "url": "https://github.com/parallaxsw/OpenSTA/tree/master/examples"
+        },
+        {
+          "kind": "do",
+          "labelZh": "Ch 24 練習路線（在「核心原理」最後）：同一個設計從模擬走到投片",
+          "labelEn": "Ch 24 practice route (at the end of Core Principles): one design from simulation to tape-out",
+          "url": "#ch24?sec=principles"
         }
       ]
     },

@@ -45,7 +45,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 96 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.73.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.74.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
       footer_plain_zh: '24 章純網頁版',
       footer_plain_en: '英文純網頁版',
@@ -132,7 +132,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 96 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.73.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.74.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
       footer_plain_zh: 'Plain Pages in Chinese',
       footer_plain_en: 'Plain Pages of All 24 Chapters',
@@ -569,7 +569,11 @@
       readObserver.observe(endEl);
     }
 
-    function renderChapterPage(chId) {
+    /**
+     * @param {string} chId Chapter ID.
+     * @param {boolean=} isFirstPage Whether the visit opens here, at the top of the chapter.
+     */
+    function renderChapterPage(chId, isFirstPage) {
       const rawCh = chapters.find((c) => c.id === chId) || chapters[0];
       if (!rawCh) return;
       lastChapterId = rawCh.id;
@@ -1087,7 +1091,32 @@ ${pathHtml}
           else a.removeAttribute('aria-current');
         });
       };
+      if (isFirstPage) layOutRest(views.chapter.querySelector('.chapter-rest'));
       updateTocActive();
+    }
+
+    /**
+     * Shows the top of the first chapter before the rest is laid out, then lays out the rest one
+     * section at a time while the browser is idle.
+     * @param {!HTMLElement} rest Article below the opening screen.
+     */
+    function layOutRest(rest) {
+      const whenIdle = global.requestIdleCallback || ((fn) => global.setTimeout(fn, 50));
+      const next = () => {
+        const section = rest.querySelector(':scope > .chapter-section:not(.is-laid-out)');
+        if (!section || !rest.classList.contains('is-deferred')) {
+          rest.classList.remove('is-deferred');
+          return;
+        }
+        section.classList.add('is-laid-out');
+        whenIdle(next);
+      };
+      rest.classList.add('is-deferred');
+      // A click or a key such as End may jump, which needs the real heights above the target
+      ['click', 'keydown'].forEach((type) => {
+        document.addEventListener(type, () => rest.classList.remove('is-deferred'), { capture: true, once: true });
+      });
+      global.requestAnimationFrame(() => global.setTimeout(next));
     }
 
     function renderGlossaryView() {
@@ -1851,9 +1880,9 @@ ${pathHtml}
           }, 60);
         }
       } else if (viewKey === 'chapter') {
-        renderChapterPage(currentRoute);
         const secParam = targetParams.get('sec');
         const targetId = `ch-sec-${secParam}`;
+        renderChapterPage(currentRoute, !hasRenderedOnce && !keepsPlace && !secParam);
         // Not every chapter has a case study; unknown sections open the chapter at the top
         if (secParam && document.getElementById(targetId)) {
           hasInPageTarget = true;
