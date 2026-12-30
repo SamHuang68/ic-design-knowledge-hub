@@ -9,7 +9,6 @@
   'use strict';
 
   const FONT_SANS = 'Inter, Segoe UI, Noto Sans TC, Microsoft JhengHei, sans-serif';
-  const FONT_MONO = 'Consolas, Cascadia Code, Courier New, Noto Sans TC, Microsoft JhengHei, PingFang TC, monospace';
 
   /**
    * Returns a finite number or a safe fallback.
@@ -66,18 +65,316 @@
     return safeNum(n, 0).toFixed(1);
   }
 
+  /** Chart colours: blue is the data, green passes, copper needs attention, red violates. */
+  const C = {
+    surface: 'var(--bg-surface, #FFFFFF)',
+    text: 'var(--text-primary, #0F172A)',
+    sub: 'var(--text-secondary, #334155)',
+    muted: 'var(--text-muted, #4B5B6E)',
+    hair: 'var(--border-subtle, #D8E1EB)',
+    edge: 'var(--border-strong, #AEBBCB)',
+    subtle: 'var(--bg-surface-subtle, #EDF2F7)',
+    blue: 'var(--accent-primary, #0B4A7E)',
+    blueSoft: 'var(--accent-primary-soft, #E6F0F8)',
+    green: 'var(--accent-pass, #145A3D)',
+    greenSoft: 'var(--accent-pass-soft, #E5F3EC)',
+    copper: 'var(--accent-secondary, #9A4A1C)',
+    copperSoft: 'var(--accent-secondary-soft, #FDF1E8)',
+    red: 'var(--accent-hold, #992323)',
+    redSoft: 'var(--accent-hold-soft, #FBEAEA)',
+  };
+
+  /** Writes 10 to a whole power with superscript digits. */
+  function pow10(exp10) {
+    return `10${String(exp10).replace(/./g, (ch) => (ch === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[ch]))}`;
+  }
+
+  /** Writes 10 to a (possibly huge) power as "8.48×10⁷". */
+  function sci(log10Val) {
+    let exp10 = Math.floor(log10Val + 1e-9);
+    let mant = Number(Math.pow(10, log10Val - exp10).toFixed(2));
+    if (mant >= 10) {
+      mant = 1;
+      exp10 += 1;
+    }
+    return mant === 1 ? pow10(exp10) : `${mant}×${pow10(exp10)}`;
+  }
+
+  /** Writes a number with min to max decimals (no padding from 1000 up), a real minus sign, and powers of ten from 100,000 up. */
+  function num(val, min, max) {
+    const size = Math.abs(val);
+    const full = Number(size.toFixed(max || min));
+    const digits = size >= 1e5 ? sci(Math.log10(size)) : (size < 1e3 && Number(full.toFixed(min)) === full ? full.toFixed(min) : String(full));
+    return (val < 0 && full > 0 ? '−' : '') + digits;
+  }
+
+  /** Round steps (1, 2, 5 × 10ⁿ) that cover lo to hi in at most `most` intervals. */
+  function niceTicks(lo, hi, most) {
+    const raw = (hi - lo) / most;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = mag * [1, 2, 5, 10].find((m) => m * mag >= raw * 0.999);
+    const ticks = [];
+    for (let i = Math.floor(lo / step + 1e-6); i <= Math.ceil(hi / step - 1e-6); i += 1) ticks.push(Number((i * step).toPrecision(9)));
+    return ticks;
+  }
+
+  /** Labels ticks with the same decimals for all, or powers of ten for very large or small ones. */
+  function tickLabels(ticks) {
+    const top = Math.max(...ticks.map(Math.abs));
+    const decimals = Math.max(...ticks.map((t) => (String(t).split('.')[1] || '').length));
+    return ticks.map((t) => {
+      if (!t) return '0';
+      return (t < 0 ? '−' : '') + (top >= 1e4 || top < 0.001 ? sci(Math.log10(Math.abs(t))) : Math.abs(t).toFixed(decimals));
+    });
+  }
+
+  /** Largest unit that keeps the axis top at 1 or more. units: [scale, label], largest unit first. */
+  function pickUnit(top, units) {
+    const [scale, label] = units.find((u) => top * u[0] >= 1) || units[units.length - 1];
+    return { scale, label };
+  }
+
+  /** Writes a delay in ps, ns or µs. */
+  function fmtPs(ps) {
+    if (ps >= 1e9) return `${num(ps / 1e6, 0)} µs`;
+    return ps >= 1e6 ? `${(ps / 1e6).toPrecision(3)} µs` : (ps >= 1e4 ? `${(ps / 1e3).toPrecision(3)} ns` : `${ps.toFixed(ps < 100 ? 1 : 0)} ps`);
+  }
+
   /** @const {number} Width of a phone chart; its type then shows at about the size it is drawn. */
   const NARROW_W = 280;
 
   /**
-   * Wraps inner SVG markup in a responsive viewport: 460x190, or a taller 280-wide one for phones.
-   * @param {string} ariaLabel Accessible chart label.
-   * @param {string} inner SVG inner elements.
-   * @param {number=} narrowH Height of a phone chart; leave out for the wide chart.
-   * @return {string}
+   * Opens a chart, 460 wide or NARROW_W for phones. Both versions must print the same labels, so what
+   * to label may depend on the values but never on the width.
+   * @param {boolean=} narrow Whether to draw the phone version.
+   * @return {!Object} Drawing helpers; done() returns the markup.
    */
-  function wrapSvg(ariaLabel, inner, narrowH) {
-    return `<svg viewBox="0 0 ${narrowH ? `${NARROW_W} ${narrowH}` : '460 190'}" width="100%" role="img" aria-label="${ariaLabel}" style="display:block;height:auto;">${inner}</svg>`;
+  function sheet(narrow) {
+    const out = [];
+    const w = narrow ? NARROW_W : 460;
+    const g = { l: 14, r: w - 14, s: narrow ? 11 : 13, big: narrow ? 13 : 15 };
+    const esc = (val) => String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+    /** Text width estimate; generous, because readers have different system fonts. */
+    g.width = (label, o = {}) => Array.from(String(label)).reduce((em, ch) => em + (/[\u2E80-\uFFEF]/.test(ch) ? 1
+      : (/[mwMW%×≥≤≈−+=<→]/.test(ch) ? 0.86 : (/[A-Z&]/.test(ch) ? 0.68 : (/[a-zτα0-9_]/.test(ch) ? 0.56 : 0.36)))), 0) * (o.s || g.s) * (o.b ? 1.07 : 1.02);
+
+    g.text = (x, y, label, o = {}) => out.push(`<text x="${f1(x)}" y="${f1(y)}"${o.a ? ` text-anchor="${o.a}"` : ''} font-size="${o.s || g.s}"${o.b ? ' font-weight="700"' : ''} fill="${o.c || C.sub}"${o.halo ? ` stroke="${o.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(label)}</text>`);
+    g.title = (label, y) => g.text(g.l, y || 22, label, { s: g.big, b: true, c: C.text });
+    g.rect = (x, y, rw, h, fill, o = {}) => out.push(`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, rw))}" height="${f1(h)}" fill="${fill}"${o.stroke ? ` stroke="${o.stroke}" stroke-width="${o.w || 1}"` : ''}${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}></rect>`);
+    g.line = (pts, c, o = {}) => out.push(`<polyline points="${pts.map((p) => `${f1(p[0])},${f1(p[1])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${o.w || 1}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''} stroke-linejoin="round"></polyline>`);
+    g.area = (pts, base, fill) => out.push(`<polygon points="${[[pts[0][0], base]].concat(pts, [[pts[pts.length - 1][0], base]]).map((p) => `${f1(p[0])},${f1(p[1])}`).join(' ')}" fill="${fill}"></polygon>`);
+    g.dot = (x, y, c, o = {}) => out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${o.r || 5}" fill="${o.hollow ? C.surface : c}" stroke="${o.hollow ? c : C.surface}" stroke-width="${o.hollow ? 2 : 1.5}"></circle>`);
+
+    /** Names a tinted area above the plot, where nothing can cross the text. Right aligned unless x is given. */
+    g.key = (y, label, c, fill, x = g.r - g.width(label, { b: true }) - g.s - 4) => {
+      g.rect(x, y - g.s + 2, g.s - 1, g.s - 1, fill, { stroke: c });
+      g.text(x + g.s + 4, y, label, { b: true, c });
+    };
+    /** Names a line above the plot, at the right, when there is often no room beside it. */
+    g.lineKey = (y, label, c, style) => {
+      const x = g.r - g.width(label);
+      g.line([[x - 24, y - g.s * 0.35], [x - 5, y - g.s * 0.35]], c, style);
+      g.text(x, y, label, { c });
+    };
+    /** Dimension line between two x positions; heads point inwards from outside when there is no room. */
+    g.span = (xa, xb, y, c) => {
+      const [x1, x2] = [Math.min(xa, xb), Math.max(xa, xb)];
+      const dir = x2 - x1 < 16 ? -1 : 1;
+      const head = (x, d) => out.push(`<polygon points="${f1(x)},${f1(y)} ${f1(x + d * 7)},${f1(y - 3.5)} ${f1(x + d * 7)},${f1(y + 3.5)}" fill="${c}"></polygon>`);
+      if (dir > 0) g.line([[x1 + 5, y], [x2 - 5, y]], c, { w: 2 });
+      else g.line([[x1, y], [x2, y]], c);
+      head(x1, dir);
+      head(x2, -dir);
+    };
+
+    /** Row of centred labels [x, text, color, bold], moved sideways just enough not to touch. Moved ones get a leader from y0, if given. */
+    g.row = (y, y0, items) => {
+      const row = items.map(([x, label, c, b]) => ({ x, label, c, b, w: g.width(label, { b }) })).sort((a, b) => a.x - b.x);
+      let edge = g.l;
+      row.forEach((it) => {
+        it.at = Math.max(it.x - it.w / 2, edge);
+        edge = it.at + it.w + 7;
+      });
+      edge = g.r;
+      row.reverse().forEach((it) => {
+        it.at = Math.min(it.at, edge - it.w);
+        edge = it.at - 7;
+        const mid = it.at + it.w / 2;
+        if (y0 && Math.abs(mid - it.x) > 6) g.line([[it.x, y0], [mid, y0 > y ? y + 4 : y - g.s * 0.85]], it.c);
+        g.text(mid, y, it.label, { a: 'middle', c: it.c, b: it.b });
+      });
+    };
+
+    /**
+     * Draws axes from the first to the last tick and returns the scales, plus put(), which finds a free place
+     * for a label. o: {top, bottom, xs, ys: ticks, xName, yName, yText: tick labels, target: y tick to stress,
+     * drop: extra room above xName, tint: background at (x, y) when not the surface}.
+     */
+    g.plot = (o) => {
+      const [xLabels, yLabels] = [tickLabels(o.xs), o.yText ? o.ys.map(o.yText) : tickLabels(o.ys)];
+      const [xa, xb, ya, yb] = [o.xs[0], o.xs[o.xs.length - 1], Math.min(...o.ys), Math.max(...o.ys)];
+      const left = g.l + Math.max(...yLabels.map((t) => g.width(t, { b: true }))) + 7;
+      const right = g.r - g.width(xLabels[xLabels.length - 1]) / 2;
+      const p = {
+        left, right, foot: o.bottom + 11 + g.s * 2 + (o.drop || 0),
+        x: (val) => left + ((clamp(val, xa, xb) - xa) / (xb - xa)) * (right - left),
+        y: (val) => o.bottom - ((clamp(val, ya, yb) - ya) / (yb - ya)) * (o.bottom - o.top),
+      };
+      o.ys.forEach((t, i) => {
+        const hit = t === o.target;
+        if (!hit) g.line([[left, p.y(t)], [right, p.y(t)]], t === ya ? C.edge : C.hair);
+        g.text(left - 7, p.y(t) + g.s * 0.35, yLabels[i], { a: 'end', c: hit ? C.green : C.muted, b: hit });
+      });
+      o.xs.forEach((t, i) => {
+        g.line([[p.x(t), o.bottom], [p.x(t), o.bottom + 4]], C.edge);
+        g.text(p.x(t), o.bottom + 6 + g.s, xLabels[i], { a: 'middle', c: C.muted });
+      });
+      g.text(g.l, o.top - 12, o.yName, { c: C.muted });
+      g.text(g.r, p.foot, o.xName, { a: 'end', c: C.muted });
+
+      const taken = []; // Points that labels keep clear of: [x, y, cost]
+      const dots = [];
+      const labels = [];
+      p.line = (pts, c, style, cost) => {
+        g.line(pts, c, style);
+        pts.slice(1).forEach(([x, y], i) => {
+          const [fx, fy] = pts[i];
+          const n = Math.ceil(Math.hypot(x - fx, y - fy) / 3);
+          for (let k = 1; k <= n; k += 1) taken.push([fx + ((x - fx) * k) / n, fy + ((y - fy) * k) / n, cost || 300]);
+        });
+      };
+      /** Draws fn over the axis and returns its points, which can serve as label anchors. */
+      p.curve = (fn, c, style) => {
+        const pts = Array.from({ length: 81 }, (_, i) => xa + ((xb - xa) * i) / 80).map((val) => [p.x(val), p.y(fn(val))]);
+        p.line(pts, c, style);
+        return pts;
+      };
+      p.guide = (pts, c, style) => p.line(pts, c, Object.assign({ dash: '3 3', w: 1.2 }, style), 30);
+      /** off: -1 or 1 when the value lies beyond the top or bottom, so an arrow points there instead. */
+      p.dot = (x, y, c, style = {}) => {
+        if (style.off) {
+          p.line([[x, y - style.off * 22], [x, y - style.off * 8]], c, { w: 3 });
+          g.area([[x - 7, y - style.off * 10], [x, y], [x + 7, y - style.off * 10]], y - style.off * 10, c);
+        } else g.dot(x, y, c, style);
+        dots.push([x - 6, y - 6, x + 6, y + 6]);
+      };
+      /**
+       * Prints a label beside the first anchor [x, y] that has room, with a leader when it must stand off.
+       * side: -1 or 1 to prefer above or below.
+       */
+      p.put = (anchors, label, style = {}) => labels.push({ anchors, label, style, bw: g.width(label, style), bh: (style.s || g.s) * 1.05 });
+
+      const place = (it) => {
+        const { style, bw, bh } = it;
+        const others = labels.filter((t) => t !== it && t.box);
+        const points = others.reduce((all, t) => all.concat(t.trail), taken);
+        const sum = (list, value) => list.reduce((total, t) => total + value(t), 0);
+        const crossed = (x0, y0, x1, y1) => sum(points, (t) => (t[0] > x0 && t[0] < x1 && t[1] > y0 && t[1] < y1 ? t[2] : 0));
+        const covered = (list, x0, y0, x1, y1) => sum(list, (b) => (b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0 ? 1 : 0));
+        const texts = others.map((t) => t.box);
+        const distance = (px, py, x, y) => Math.hypot(Math.max(x - px, 0, px - x - bw), Math.max(y - py, 0, py - y - bh)); // Point to label
+        let best = null;
+        it.anchors.forEach(([ax, ay], rank) => {
+          const isDot = dots.some((d) => d[0] + 6 === ax && d[1] + 6 === ay);
+          [10, 15, 22, 34, 48, 66, 90, 120].forEach((gap) => {
+            [[-1, -1], [1, -1], [0, -1], [-1, 0], [1, 0], [1, 1], [-1, 1], [0, 1]].forEach(([dx, dy], turn) => {
+              const x = clamp(ax + dx * (dy ? gap / 2 : gap) + ((dx - 1) / 2) * bw, left + 4, g.r - bw);
+              const y = clamp(ay + dy * gap + ((dy - 1) / 2) * bh, o.top + 1, o.bottom - bh - 3);
+              const far = distance(ax, ay, x, y);
+              const lead = far > 18 ? [[ax, ay], [clamp(ax, x, x + bw), clamp(ay, y, y + bh)]] : null;
+              let cost = far + turn + rank * 3 + (lead ? 15 : 0) + (style.side ? Math.abs(dy - style.side) * 60 : 0);
+              if (isDot && !lead && dots.some((d) => distance(d[0] + 6, d[1] + 6, x, y) < far)) cost += 80; // Would be read as the value of the other point
+              if (best && cost >= best.cost) return;
+              const box = [x - 3, y - 2, x + bw + 3, y + bh + 2];
+              cost += crossed(...box) + covered(texts.concat(dots), ...box) * 1e4;
+              if (best && cost >= best.cost) return;
+              const trail = [];
+              for (let d = 0; lead && d < far; d += 4) {
+                const [lx, ly] = lead[0].map((from, i) => from + ((lead[1][i] - from) * d) / far);
+                trail.push([lx, ly, 1000]);
+                if (d < 10) continue; // Still on its own point
+                const spot = [lx - 1.5, ly - 1.5, lx + 1.5, ly + 1.5];
+                cost += Math.min(150, crossed(...spot)) + covered(dots, ...spot) * 200 + covered(texts, ...spot) * 1000; // A leader may cross a line, never a text
+              }
+              if (!best || cost < best.cost) best = { cost, lead, trail, box: [x, y, x + bw, y + bh] };
+            });
+          });
+        });
+        Object.assign(it, best);
+      };
+      g.settle = () => {
+        /** Places all labels from scratch; the later rounds make way for labels that came after. */
+        const attempt = (order) => {
+          labels.forEach((t) => delete t.box);
+          for (let round = 0; round < 4; round += 1) order.forEach(place);
+          return { cost: labels.reduce((total, t) => total + t.cost, 0), spots: labels.map(({ lead, box }) => ({ lead, box })) };
+        };
+        let best = attempt(labels);
+        if (best.cost > 400) best = [best, attempt(labels.slice().reverse())].sort((a, b) => a.cost - b.cost)[0]; // Something is still hit
+        labels.forEach((t, i) => Object.assign(t, best.spots[i]));
+        labels.forEach(({ lead, style }) => lead && g.line(lead, style.c || C.sub));
+        labels.forEach(({ label, style, box: [x, y], bw, bh }) => {
+          g.text(x + bw / 2, y + bh * 0.82, label, Object.assign({ a: 'middle', halo: (o.tint && o.tint(x + bw / 2, y + bh / 2)) || C.surface }, style));
+        });
+      };
+      return p;
+    };
+
+    g.done = (h, aria) => {
+      if (g.settle) g.settle();
+      return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(aria).replace(/"/g, '&quot;')}" font-family="${FONT_SANS}" style="display:block;height:auto;"><rect x="0" y="0" width="${w}" height="${h}" fill="${C.surface}" rx="6"></rect>${out.join('')}</svg>`;
+    };
+    return g;
+  }
+
+  /** Dynamic and static power in watts, for both the result table and the chart, so that they round alike. */
+  function powerParts(alpha, capNf, vdd, freqGhz, ileakMa) {
+    return { dyn: alpha * (capNf * 1e-9) * vdd * vdd * (freqGhz * 1e9), stat: (ileakMa * 1e-3) * vdd };
+  }
+
+  /** Writes an MTBF, given as the natural log of its seconds, in the unit that suits it. */
+  function fmtMtbf(lnMtbfSec, isEn) {
+    const lnMtbfYr = lnMtbfSec - Math.log(365.25 * 86400);
+    const log10MtbfYr = lnMtbfYr / Math.LN10;
+    const log10MtbfSec = lnMtbfSec / Math.LN10;
+
+    /**
+     * Formats a quantity given its base-10 logarithm in scientific notation (a.bc x 10^n).
+     * @param {number} log10Val Base-10 logarithm of the value.
+     * @param {string} unit Unit suffix.
+     * @return {string}
+     */
+    const fmtSciLog10 = (log10Val, unit) => {
+      let exp10 = Math.floor(log10Val);
+      let mant = Math.pow(10, log10Val - exp10);
+      if (mant >= 9.995) {
+        mant = 1;
+        exp10 += 1;
+      }
+      return `${mant.toFixed(2)} × 10^${exp10} ${unit}`;
+    };
+
+    let mtbfText = '';
+    if (log10MtbfYr >= 6) {
+      mtbfText = fmtSciLog10(log10MtbfYr, isEn ? 'yr' : '年');
+    } else if (log10MtbfYr >= 0) {
+      const yr = Math.exp(lnMtbfYr);
+      const unit = isEn ? 'yr' : '年';
+      mtbfText = yr >= 1000
+        ? `${Math.round(yr).toLocaleString('en-US')} ${unit}`
+        : (yr >= 10 ? `${yr.toFixed(1)} ${unit}` : `${yr.toFixed(2)} ${unit}`);
+    } else if (lnMtbfSec > -700) {
+      const sec = Math.exp(lnMtbfSec);
+      if (sec >= 86400) mtbfText = `${(sec / 86400).toFixed(1)} ${isEn ? 'days' : '天'}`;
+      else if (sec >= 3600) mtbfText = `${(sec / 3600).toFixed(1)} ${isEn ? 'hr' : '小時'}`;
+      else if (sec >= 60) mtbfText = `${(sec / 60).toFixed(1)} ${isEn ? 'min' : '分'}`;
+      else if (sec >= 1e-3) mtbfText = `${sec.toFixed(3)} ${isEn ? 's' : '秒'}`;
+      else mtbfText = fmtSciLog10(log10MtbfSec, isEn ? 's' : '秒');
+    } else {
+      mtbfText = fmtSciLog10(log10MtbfSec, isEn ? 's' : '秒');
+    }
+    return mtbfText;
   }
 
   /**
@@ -126,56 +423,38 @@
    * @return {string} SVG markup.
    */
   function repeaterCountChart(wirePs, n, tBufPs, isEn, narrow) {
+    const total = (k) => repeaterTotalPs(wirePs, k, tBufPs);
     const nOpt = bestSegmentCount(wirePs, tBufPs);
     const nMax = Math.max(8, Math.ceil(1.25 * n), 2 * (nOpt || 1));
-    const total = (k) => repeaterTotalPs(wirePs, k, tBufPs);
-    const yMax = Math.max(1, total(1), total(nMax)) * 1.12;
-    const fmtPs = (ps) => (ps >= 1e6 ? `${(ps / 1e6).toPrecision(3)} µs` : (ps >= 1e4 ? `${(ps / 1e3).toPrecision(3)} ns` : `${ps.toFixed(ps < 100 ? 1 : 0)} ps`));
-    const px0 = 62;
-    const px1 = narrow ? 268 : 442;
-    const py0 = 34;
-    const py1 = 142;
-    const leg = narrow ? { total: 14, wire: 140, cur: 19, curY: 191 } : { total: 62, wire: 186, cur: 292, curY: 176 };
-    const toX = (k) => px0 + ((k - 1) / (nMax - 1)) * (px1 - px0);
-    const toY = (ps) => py1 - (clamp(ps, 0, yMax) / yMax) * (py1 - py0);
-    const line = (fn) => {
-      const pts = [];
-      for (let i = 0; i <= 60; i += 1) {
-        const k = 1 + ((nMax - 1) * i) / 60;
-        pts.push(`${f1(toX(k))},${f1(toY(fn(k)))}`);
-      }
-      return pts.join(' ');
-    };
-    const curText = `N=${n}: ${fmtPs(total(n))}`;
+    const xs = nMax <= 10 ? Array.from({ length: nMax }, (_, i) => i + 1) : [1].concat(niceTicks(0, nMax, 6).slice(1));
+    const top = Math.max(1, total(1), total(xs[xs.length - 1]));
+    const axisUnit = pickUnit(top, [[1e-6, 'µs'], [1e-3, 'ns'], [1, 'ps']]);
+    const g = sheet(narrow);
+    const title = isEn ? 'Total Delay vs. Segment Count N' : '總延遲與分段數 N';
+    g.title(title);
+    const bottom = narrow ? 226 : 200;
+    const p = g.plot({
+      top: 56, bottom, xs, ys: niceTicks(0, top * axisUnit.scale, 5),
+      xName: isEn ? 'Segments N' : '分段數 N', yName: `${isEn ? 'Delay' : '延遲'} (${axisUnit.label})`,
+    });
+    const at = (k, ps) => [p.x(k), p.y(ps * axisUnit.scale)];
+    if (nOpt !== null) p.guide([[p.x(nOpt), bottom], at(nOpt, total(nOpt))], C.green);
+    p.curve((k) => (wirePs / k) * axisUnit.scale, C.sub, { w: 1.6, dash: '5 4' });
+    const sum = p.curve((k) => total(k) * axisUnit.scale, C.blue, { w: 2.6 });
+    if (xs.length === nMax) xs.forEach((k) => g.dot(...at(k, total(k)), C.blue, { r: 3 })); // Only whole counts can be built
+    const isBest = n === nOpt;
+    const curText = `${isBest ? (isEn ? 'Now = best N_opt' : '現在＝最佳 N_opt') : (isEn ? 'Now N' : '現在 N')} = ${num(n, 0)}${isEn ? ': ' : '：'}${fmtPs(total(n))}`;
     const optText = nOpt === null
       ? (isEn ? 't_buf ≈ 0: no optimum' : 't_buf ≈ 0：沒有最佳段數')
-      : `N_opt=${nOpt}: ${fmtPs(total(nOpt))}`;
-    const title = isEn ? 'Total Delay vs. Segment Count N' : '總延遲與分段數 N';
-    const legTotal = isEn ? 'Wire + repeaters' : '導線＋Repeater';
-    const legWire = isEn ? 'Wire only' : '只含導線';
-    return wrapSvg(`${title}. ${curText}, ${optText}`, `
-      <rect x="0" y="0" width="${narrow ? NARROW_W : 460}" height="${narrow ? 222 : 190}" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
-      <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-      <text x="${narrow ? 14 : 446}" y="${narrow ? 34 : 18}" text-anchor="${narrow ? 'start' : 'end'}" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">${optText}</text>${narrow ? '<g transform="translate(0 18)">' : ''}
-      <line x1="${px0}" y1="${f1((py0 + py1) / 2)}" x2="${px1}" y2="${f1((py0 + py1) / 2)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-      <line x1="${px0}" y1="${py1}" x2="${px1}" y2="${py1}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-      <line x1="${px0}" y1="${py0}" x2="${px0}" y2="${py1}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-      <text x="56" y="${py0 + 4}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtPs(yMax)}</text>
-      <text x="56" y="${py1 + 3}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 ps</text>
-      <polyline points="${line((k) => wirePs / k)}" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
-      <polyline points="${line(total)}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4" stroke-linejoin="round"></polyline>
-      ${nOpt === null ? '' : `<line x1="${f1(toX(nOpt))}" y1="${py0}" x2="${f1(toX(nOpt))}" y2="${py1}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2" stroke-dasharray="3 3"></line>
-      <circle cx="${f1(toX(nOpt))}" cy="${f1(toY(total(nOpt)))}" r="4.5" fill="var(--accent-pass, #165B3E)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>`}
-      <circle cx="${f1(toX(n))}" cy="${f1(toY(total(n)))}" r="6.5" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2"></circle>
-      <text x="${px0}" y="156" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">N=1</text>
-      <text x="${px1}" y="156" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">N=${nMax}</text>
-      <line x1="${leg.total}" y1="176" x2="${leg.total + 20}" y2="176" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4"></line>
-      <text x="${leg.total + 25}" y="179.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legTotal}</text>
-      <line x1="${leg.wire}" y1="176" x2="${leg.wire + 20}" y2="176" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.6" stroke-dasharray="4 2"></line>
-      <text x="${leg.wire + 25}" y="179.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legWire}</text>
-      <circle cx="${leg.cur}" cy="${leg.curY}" r="5" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2"></circle>
-      <text x="${leg.cur + 10}" y="${leg.curY + 3.5}" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-primary, #0F4C81)">${curText}</text>${narrow ? '</g>' : ''}
-    `, narrow ? 222 : 0);
+      : `${isEn ? 'Best' : '最佳'} N_opt = ${num(nOpt, 0)}${isEn ? ': ' : '：'}${fmtPs(total(nOpt))}`;
+    p.dot(...at(n, total(n)), isBest ? C.green : C.blue, { r: 6 });
+    if (nOpt !== null && !isBest) p.dot(...at(nOpt, total(nOpt)), C.green, { hollow: true });
+    p.put([at(n, total(n))], curText, { b: true, c: isBest ? C.green : C.blue });
+    if (!isBest) p.put(nOpt === null ? [sum[60], sum[40], sum[20]] : [at(nOpt, total(nOpt))], optText, { b: true, c: C.green });
+    const along = [70, 60, 50, 40, 30, 20, 10, 6, 3];
+    p.put(along.map((i) => sum[i]), isEn ? 'Wire + repeaters' : '導線＋Repeater', { c: C.blue, side: -1 });
+    g.lineKey(44, isEn ? 'Wire only' : '只含導線', C.sub, { w: 1.6, dash: '5 4' });
+    return g.done(p.foot + 12, `${title}. ${curText}${isBest ? '' : `, ${optText}`}`);
   }
 
   const CALCULATORS = [
@@ -250,135 +529,78 @@
         ];
       },
       renderChart: (v, isEn, narrow) => {
-        const tClk = safeNum(v.tClk, 0);
-        const tCq = Math.max(0, safeNum(v.tCq, 0));
-        const tComb = Math.max(0, safeNum(v.tComb, 0));
-        const tSetup = Math.max(0, safeNum(v.tSetup, 0));
-        const tHold = Math.max(0, safeNum(v.tHold, 0));
-        const tSkew = safeNum(v.tSkew, 0);
-        const tUncert = Math.max(0, safeNum(v.tUncert, 0));
-
-        const totalBudget = Math.max(0, tClk + tSkew);
-        const reqSetup = tClk + tSkew - tSetup - tUncert;
-        const reqPos = Math.max(0, reqSetup);
+        const [tClk, tSkew] = [safeNum(v.tClk, 0), safeNum(v.tSkew, 0)];
+        const [tCq, tComb, tSetup, tHold, tUncert] = [v.tCq, v.tComb, v.tSetup, v.tHold, v.tUncert].map((t) => Math.max(0, safeNum(t, 0)));
         const arrival = tCq + tComb;
-        const setupSlack = snapNs(reqSetup - arrival);
-        const holdReq = tSkew + tHold + tUncert;
-        const holdSlack = snapNs(arrival - holdReq);
+        const edge = tClk + tSkew; // Capture edge of the setup check; the hold check uses the one at tSkew
+        const reqSetup = edge - tSetup - tUncert;
+        const reqHold = tSkew + tUncert + tHold;
 
-        const x0 = narrow ? 74 : 78;
-        const plotW = narrow ? 194 : 362;
-        const legX = narrow ? [14, 68, 134, 204] : [78, 132, 204, 276];
-        const maxT = Math.max(0.1, totalBudget, arrival, reqPos + tSetup + tUncert) * 1.08;
-        const toX = (t) => x0 + (clamp(t, 0, maxT) / maxT) * plotW;
-        const toW = (dt) => (clamp(dt, 0, maxT) / maxT) * plotW;
+        const g = sheet(narrow);
+        const names = isEn ? ['Launch', 'Data', 'Capture', 'Time (ns)'] : ['發射時脈', '資料', '擷取時脈', '時間 (ns)'];
+        const x0 = g.l + Math.max(...names.map((t) => g.width(t))) + 6;
+        const lo = Math.min(0, tSkew, reqSetup);
+        const hi = Math.max(edge, arrival, reqHold);
+        const X = (t) => x0 + 10 + ((clamp(t, lo, hi) - lo) / (hi - lo || 1)) * (g.r - 54 - x0); // Leaves room to name the capture edge
+        const name = (i, y) => g.text(g.l, y, names[i]);
+        const [arrMark, reqMark] = isEn ? ['Arrival', 'Req.'] : ['到達', '需求'];
+        const stacked = narrow || hi - lo >= 1000; // Numbers too long for one line
+        const title = isEn ? 'Timing Budget & Slack' : '時序預算與 Slack';
+        g.title(title);
 
-        const reqX = toX(reqPos);
-        const cqW = toW(tCq);
-        const combW = Math.max(0, toX(arrival) - (x0 + cqW));
-        const setupW = Math.min(toW(tSetup), Math.max(0, x0 + plotW - reqX));
-        const uncertX = reqX + setupW;
-        const uncertW = Math.min(toW(tUncert), Math.max(0, x0 + plotW - uncertX));
-        const arrX = toX(arrival);
+        /** Clock whose first active edge is at t; both active edges carry an arrow. */
+        const clock = (i, t, y) => {
+          const [rise, fall, next] = [0, 0.5, 1].map((k) => X(t + k * tClk));
+          g.line([[x0, y + 14], [rise, y + 14], [rise, y], [fall, y], [fall, y + 14], [next, y + 14], [next, y], [g.r, y]], C.muted, { w: 1.6 });
+          [0, 1].forEach((k) => g.line([[X(t + k * tClk) - 4, y + 10], [X(t + k * tClk), y + 4], [X(t + k * tClk) + 4, y + 10]], C.text, { w: 1.8 }));
+          name(i, y + 12);
+        };
+        clock(0, 0, 38);
+        g.rect(X(0), 62, X(tCq) - X(0), 20, `color-mix(in srgb, ${C.blue} 55%, ${C.surface})`);
+        g.rect(X(tCq), 62, X(arrival) - X(tCq), 20, C.blue);
+        g.rect(X(arrival), 62, g.r - X(arrival), 20, C.blueSoft, { stroke: C.blue });
+        name(1, 77);
+        g.row(86 + g.s, 82, [[X(tCq / 2), 'T_cq', C.blue], [X(tCq + tComb / 2), 'T_comb', C.blue], [X(arrival), arrMark, C.text, true]]);
+        clock(2, tSkew, 108);
 
-        const setupPass = setupSlack >= 0;
-        const holdPass = holdSlack >= 0;
-
-        // Hold bar normalization
-        const holdTrackX = x0;
-        const holdTrackW = narrow ? plotW : 248;
-        const holdScale = Math.max(0.2, Math.abs(holdSlack) * 1.4, arrival, Math.abs(holdReq));
-        const holdRatio = holdPass
-          ? clamp(holdSlack / holdScale, 0.08, 1)
-          : clamp(Math.abs(holdSlack) / holdScale, 0.12, 1);
-        const holdFillW = holdRatio * holdTrackW;
-
-        const title = isEn ? 'Timing Budget & Slack' : '時序預算與 Slack 視覺化';
-        const reqLabel = isEn ? 'Required' : '需求時間';
-        const arrLabel = isEn ? 'Arrival' : '到達時間';
-        const holdLabel = isEn ? 'Hold Margin' : 'Hold 裕度';
-        const badgeText = setupPass
-          ? (isEn ? `Setup Slack +${setupSlack.toFixed(3)} ns` : `Setup 裕度 +${setupSlack.toFixed(3)} ns`)
-          : (isEn ? `Setup Slack ${setupSlack.toFixed(3)} ns` : `Setup 違規 ${setupSlack.toFixed(3)} ns`);
-        const holdBadgeText = `${holdPass ? '+' : ''}${holdSlack.toFixed(3)} ns ${holdPass ? 'PASS' : 'FAIL'}`;
-
-        // Slack / violation visual region on Arrival row
-        let slackVisual = '';
-        if (setupPass) {
-          const gapW = Math.max(0, reqX - arrX);
-          if (gapW > 1) {
-            slackVisual = `
-              <rect x="${f1(arrX)}" y="74" width="${f1(gapW)}" height="24" rx="2" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2" stroke-dasharray="3 2"></rect>
-              ${gapW >= 44 ? `<text x="${f1(arrX + gapW / 2)}" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-pass, #165B3E)">+${setupSlack.toFixed(2)}</text>` : ''}
-            `;
-          }
-        } else {
-          const overStart = Math.min(reqX, arrX);
-          const overW = Math.max(2, arrX - overStart);
-          slackVisual = `
-            <rect x="${f1(overStart)}" y="72" width="${f1(overW)}" height="28" rx="2" fill="var(--accent-hold-soft, #FBEAEA)" fill-opacity="0.72" stroke="var(--accent-hold, #992323)" stroke-width="1.5"></rect>
-            ${overW >= 40 ? `<text x="${f1(overStart + overW / 2)}" y="90" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${setupSlack.toFixed(2)}</text>` : ''}
-          `;
-        }
-
-        const reqNeg = reqSetup < 0;
-        const reqNegW = Math.min(plotW, 184);
-        const reqNegLabel = isEn
-          ? `Req < 0 (${reqSetup.toFixed(2)} ns)`
-          : `需求 < 0 (${reqSetup.toFixed(2)} ns)`;
-        const reqBarMarkup = reqNeg
-          ? `
-          <rect x="${f1(x0)}" y="34" width="${f1(reqNegW)}" height="24" rx="3" fill="var(--accent-hold-soft, #FBEAEA)" stroke="var(--accent-hold, #992323)" stroke-width="1.2" stroke-dasharray="3 2"></rect>
-          <text x="${f1(x0 + reqNegW / 2)}" y="50" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--accent-hold, #992323)">${reqNegLabel}</text>
-          `
-          : `
-          <rect x="${f1(x0)}" y="34" width="${f1(Math.max(0, reqX - x0))}" height="24" rx="3" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="1"></rect>
-          ${(reqX - x0) >= 62 ? `<text x="${f1(x0 + (reqX - x0) / 2)}" y="50" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">${reqSetup.toFixed(2)} ns</text>` : ''}
-          ${setupW > 0.5 ? `<rect x="${f1(reqX)}" y="34" width="${f1(setupW)}" height="24" fill="var(--accent-secondary, #9A4A1C)"></rect>` : ''}
-          ${uncertW > 0.5 ? `<rect x="${f1(uncertX)}" y="34" width="${f1(uncertW)}" height="24" rx="2" fill="var(--text-muted, #64748B)"></rect>` : ''}
-          `;
-
-        const inner = `
-          <rect x="0" y="0" width="${narrow ? NARROW_W : 460}" height="${narrow ? 230 : 190}" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
-          <text x="12" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-          <rect x="${narrow ? 14 : 304}" y="${narrow ? 26 : 5}" width="144" height="19" rx="9.5" fill="${setupPass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${setupPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
-          <text x="${narrow ? 86 : 376}" y="${narrow ? 39 : 18}" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${setupPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${badgeText}</text>${narrow ? '<g transform="translate(0 22)">' : ''}
-
-          <line x1="${f1(x0)}" y1="30" x2="${f1(x0)}" y2="108" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-          <line x1="${f1(x0 + plotW * 0.5)}" y1="30" x2="${f1(x0 + plotW * 0.5)}" y2="108" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(x0 + plotW)}" y1="30" x2="${f1(x0 + plotW)}" y2="108" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-
-          <text x="${x0 - 6}" y="50" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${reqLabel}</text>
-          ${reqBarMarkup}
-
-          <text x="${x0 - 6}" y="90" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${arrLabel}</text>
-          ${cqW > 0.5 ? `<rect x="${f1(x0)}" y="74" width="${f1(cqW)}" height="24" rx="2" fill="color-mix(in srgb, var(--accent-primary, #0F4C81) 62%, var(--bg-surface, #FFFFFF))"></rect>` : ''}
-          ${combW > 0.5 ? `<rect x="${f1(x0 + cqW)}" y="74" width="${f1(combW)}" height="24" rx="2" fill="var(--accent-primary, #0F4C81)"></rect>` : ''}
-          ${slackVisual}
-
-          <line x1="${f1(reqX)}" y1="29" x2="${f1(reqX)}" y2="109" stroke="${setupPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.5" stroke-dasharray="4 2"></line>
-
-          <text x="${f1(x0)}" y="121" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 ns</text>
-          <text x="${f1(x0 + plotW * 0.5)}" y="121" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${(maxT * 0.5).toFixed(2)} ns</text>
-          <text x="${f1(x0 + plotW)}" y="121" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${maxT.toFixed(2)} ns</text>
-
-          <rect x="${legX[0]}" y="131" width="9" height="9" rx="2" fill="color-mix(in srgb, var(--accent-primary, #0F4C81) 62%, var(--bg-surface, #FFFFFF))"></rect>
-          <text x="${legX[0] + 13}" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_cq</text>
-          <rect x="${legX[1]}" y="131" width="9" height="9" rx="2" fill="var(--accent-primary, #0F4C81)"></rect>
-          <text x="${legX[1] + 13}" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_comb</text>
-          <rect x="${legX[2]}" y="131" width="9" height="9" rx="2" fill="var(--accent-secondary, #9A4A1C)"></rect>
-          <text x="${legX[2] + 13}" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_setup</text>
-          <rect x="${legX[3]}" y="131" width="9" height="9" rx="2" fill="var(--text-muted, #64748B)"></rect>
-          <text x="${legX[3] + 13}" y="139" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">T_uncert</text>
-
-          <line x1="12" y1="150" x2="${narrow ? 268 : 448}" y2="150" stroke="var(--bg-surface-subtle, #EEF2F6)" stroke-width="1"></line>
-          <text x="${x0 - 6}" y="171" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${holdLabel}</text>
-          <rect x="${f1(holdTrackX)}" y="160" width="${f1(holdTrackW)}" height="14" rx="7" fill="var(--bg-surface-subtle, #EEF2F6)" stroke="var(--border-subtle, #D8E0EA)" stroke-width="1"></rect>
-          <rect x="${f1(holdTrackX)}" y="160" width="${f1(holdFillW)}" height="14" rx="7" fill="${holdPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}"></rect>
-          <text x="${narrow ? 268 : 336}" y="${narrow ? 191 : 171}"${narrow ? ' text-anchor="end"' : ''} font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${holdPass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${holdBadgeText}</text>${narrow ? '</g>' : ''}
-        `;
-
-        return wrapSvg(title, inner, narrow ? 230 : 0);
+        /** One check: the slack as a distance in time, above the window the data must stay out of. */
+        const check = (y, kind, limit, slack, equation, parts) => {
+          const pass = slack >= 0;
+          const [c, soft] = pass ? [C.green, C.greenSoft] : [C.red, C.redSoft];
+          const text = `${kind} ${isEn ? 'Slack' : (pass ? '裕度' : '違規')} ${slack > 0 ? '+' : ''}${num(slack, 3)} ns ${pass ? 'PASS' : 'FAIL'}`;
+          g.text(g.l, y, text, { s: g.big, b: true, c });
+          g.text(stacked ? g.l : g.r, stacked ? y + 14 : y, equation, { a: stacked ? '' : 'end' });
+          const top = y + (stacked ? 20 : 8);
+          g.rect(Math.min(X(arrival), X(limit)), top, Math.abs(X(arrival) - X(limit)), 28, soft);
+          parts.forEach(([from, to, , fill]) => g.rect(X(from), top + 16, X(to) - X(from), 12, fill));
+          g.line([[X(arrival), top - 2], [X(arrival), top + 30]], C.text, { w: 1.4, dash: '3 2' });
+          g.line([[X(limit), top - 2], [X(limit), top + 30]], c, { w: 1.6 });
+          g.span(X(arrival), X(limit), top + 8, c);
+          const dir = arrival < limit || (arrival === limit && kind === 'Setup') ? 1 : -1; // Side without the arrow
+          const room = Math.abs(X(arrival) - X(limit)) < 16 ? 11 : 5; // The arrowhead is outside a short span
+          g.text(X(limit) + dir * room, top + 12, reqMark, { a: dir < 0 ? 'end' : '', b: true, c });
+          g.row(top + 35 + g.s, top + 28, parts.map(([from, to, label, fill]) => [X((from + to) / 2), label, fill]));
+          return text;
+        };
+        const required = isEn ? 'Required' : reqMark;
+        const minus = (a, b, isSetup) => `${isSetup ? required : arrMark} ${num(a, 3)} − ${isSetup ? arrMark : required} ${b < 0 ? `(${num(b, 3)})` : num(b, 3)}`;
+        const step = stacked ? 86 : 78;
+        const verdicts = [
+          check(150, 'Setup', reqSetup, snapNs(reqSetup - arrival), minus(reqSetup, arrival, true),
+            [[reqSetup, reqSetup + tSetup, 'T_setup', C.copper], [edge - tUncert, edge, 'T_uncert', C.muted]]),
+          check(150 + step, 'Hold', reqHold, snapNs(arrival - reqHold), minus(arrival, reqHold, false),
+            [[tSkew, tSkew + tUncert, 'T_uncert', C.muted], [tSkew + tUncert, reqHold, 'T_hold', C.copper]]),
+        ];
+        const base = 150 + step * 2 - 12;
+        g.line([[x0, base], [g.r, base]], C.edge);
+        const ticks = niceTicks(lo, hi > lo ? hi : lo + 1, hi - lo < 1000 ? 6 : 3).filter((t) => t >= lo && t <= hi);
+        const labels = tickLabels(ticks);
+        ticks.forEach((t, i) => {
+          g.line([[X(t), base], [X(t), base + 4]], C.edge);
+          g.text(X(t), base + 6 + g.s, labels[i], { a: 'middle', c: C.muted });
+        });
+        name(3, base + 6 + g.s);
+        return g.done(base + 30, `${title}. ${verdicts.join(', ')}`);
       },
     },
     {
@@ -415,8 +637,7 @@
       ],
       brief: [{ row: 2, zh: '總功耗', en: 'Total' }, { row: 3, zh: '動態佔比', en: 'Dynamic' }], // Rows of compute() kept in view on phones
       compute: (v, isEn) => {
-        const pDyn = v.alpha * (v.capNf * 1e-9) * v.vdd * v.vdd * (v.freqGhz * 1e9);
-        const pStat = (v.ileakMa * 1e-3) * v.vdd;
+        const { dyn: pDyn, stat: pStat } = powerParts(v.alpha, v.capNf, v.vdd, v.freqGhz, v.ileakMa);
         const pTotal = pDyn + pStat;
         const dynPct = pTotal > 0 ? (pDyn / pTotal) * 100 : 0;
         return [
@@ -427,135 +648,63 @@
         ];
       },
       renderChart: (v, isEn, narrow) => {
-        const alpha = Math.max(0, safeNum(v.alpha, 0));
-        const capNf = Math.max(0, safeNum(v.capNf, 0));
-        const vdd = Math.max(0, safeNum(v.vdd, 0));
-        const freqGhz = Math.max(0, safeNum(v.freqGhz, 0));
-        const ileakMa = Math.max(0, safeNum(v.ileakMa, 0));
+        const [alpha, capNf, vdd, freqGhz, ileakMa] = [v.alpha, v.capNf, v.vdd, v.freqGhz, v.ileakMa].map((n) => Math.max(0, safeNum(n, 0)));
+        const partsAt = (u) => powerParts(alpha, capNf, u, freqGhz, ileakMa);
+        const [dynAt, statAt] = [(u) => partsAt(u).dyn, (u) => partsAt(u).stat];
+        const totalAt = (u) => dynAt(u) + statAt(u);
+        const total = totalAt(vdd);
+        const dynPct = total > 0 ? (dynAt(vdd) / total) * 100 : 0;
+        const statPct = total > 0 ? 100 - dynPct : 0;
+        const vLow = vdd * 0.9;
+        const savedPct = total > 0 ? (1 - totalAt(vLow) / total) * 100 : 0;
+        const watts = (w) => (w >= 1e6 ? `${num(w, 0)} W` : fmtPower(w));
 
-        const evalPower = (u) => {
-          const pD = alpha * (capNf * 1e-9) * u * u * (freqGhz * 1e9);
-          const pS = (ileakMa * 1e-3) * u;
-          return { pD, pS, pT: pD + pS };
-        };
-
-        const cur = evalPower(vdd);
-        const dynPct = cur.pT > 0 ? clamp((cur.pD / cur.pT) * 100, 0, 100) : 0;
-        const statPct = cur.pT > 0 ? clamp(100 - dynPct, 0, 100) : 0;
-
-        const vddLow = vdd * 0.9;
-        const low = evalPower(vddLow);
-        const dvfsDropPct = cur.pT > 0 ? clamp(((cur.pT - low.pT) / cur.pT) * 100, 0, 100) : 0;
-
-        // Top 100% stacked bar geometry
-        const barX = 14;
-        const barW = narrow ? 252 : 432;
-        const dynW = (dynPct / 100) * barW;
-        const statW = Math.max(0, barW - dynW);
-
-        // Bottom V_DD^2 scaling curve (dynamically covers [vddLow, vdd])
-        const vMin = Math.max(0.05, Math.min(0.5, Math.floor(vddLow * 10) / 10));
-        const vMax = Math.max(vMin + 0.4, Math.max(1.2, Math.ceil(vdd * 10) / 10));
-        const px0 = 54;
-        const px1 = narrow ? 268 : 442;
-        const pw = px1 - px0;
-        const py0 = 84;
-        const py1 = 160;
-        const ph = py1 - py0;
-
-        // Fall back only when power is zero; a fixed floor would flatten low-power curves
-        const maxCurveP = (Math.max(evalPower(vMax).pT, cur.pT) || 0.05) * 1.12;
-        const toX = (u) => px0 + ((clamp(u, vMin, vMax) - vMin) / (vMax - vMin)) * pw;
-        const toY = (p) => py1 - (clamp(p, 0, maxCurveP) / maxCurveP) * ph;
-
-        const pts = [];
-        const steps = 28;
-        for (let i = 0; i <= steps; i += 1) {
-          const u = vMin + ((vMax - vMin) * i) / steps;
-          const p = evalPower(u).pT;
-          pts.push(`${f1(toX(u))},${f1(toY(p))}`);
+        const g = sheet(narrow);
+        const title = isEn ? 'Dynamic / Static Power Share' : '動態／靜態功耗佔比';
+        g.title(title);
+        const barY = narrow ? 47 : 50;
+        const split = g.l + (g.r - g.l) * (dynPct / 100);
+        g.rect(g.l, barY, g.r - g.l, 16, C.hair);
+        if (total > 0) {
+          g.rect(g.l, barY, split - g.l, 16, C.blue);
+          g.rect(split, barY, g.r - split, 16, C.copperSoft, { stroke: C.copper });
         }
-        const areaPath = `M ${f1(px0)} ${f1(py1)} L ${pts.join(' L ')} L ${f1(px1)} ${f1(py1)} Z`;
+        g.text(g.l, barY - 7, `P_dyn ${dynPct.toFixed(1)}% (${watts(dynAt(vdd))})`, { b: true, c: C.blue });
+        g.text(g.r, narrow ? barY + 29 : barY - 7, `P_stat ${statPct.toFixed(1)}% (${watts(statAt(vdd))})`, { a: 'end', b: true, c: C.copper });
 
-        const curX = toX(vdd);
-        const curY = toY(cur.pT);
-        const lowX = toX(vddLow);
-        const lowY = toY(low.pT);
-        const vTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => vMin + (vMax - vMin) * f);
-
-        // Pick the unit and decimals from the axis top, so ticks stay inside the viewBox
-        const axisUnit = maxCurveP >= 1e9
-          ? { scale: 1e-9, label: 'GW' }
-          : (maxCurveP >= 1e6
-            ? { scale: 1e-6, label: 'MW' }
-            : (maxCurveP >= 1e3
-              ? { scale: 1e-3, label: 'kW' }
-              : (maxCurveP >= 1
-                ? { scale: 1, label: 'W' }
-                : (maxCurveP >= 1e-3 ? { scale: 1e3, label: 'mW' } : { scale: 1e6, label: 'µW' }))));
-        const axisTop = maxCurveP * axisUnit.scale;
-        const axisDigits = axisTop < 10 ? 2 : (axisTop < 100 ? 1 : 0);
-        const fmtAxisW = (p) => {
-          const scaled = p * axisUnit.scale;
-          if (axisTop >= 1e4 && scaled > 0) return `${scaled.toExponential(0)}${axisUnit.label}`;
-          return `${scaled.toFixed(axisDigits)}${axisUnit.label}`;
-        };
-
-        const title = isEn ? 'Power Breakdown & V_DD² Curve (Fixed f)' : '動態/靜態功耗佔比與 V_DD² 降壓曲線（f 固定）';
-        const rangeLabel = `${vMin.toFixed(1)}V–${vMax.toFixed(1)}V`;
-        const curveSub = isEn ? `V_DD² Scaling (${rangeLabel})` : `V_DD² 功耗曲線 (${rangeLabel})`;
-        const dvfsLabel = isEn
-          ? `-10% V_DD (${vddLow.toFixed(2)}V): -${dvfsDropPct.toFixed(1)}% P`
-          : `-10% V_DD (${vddLow.toFixed(2)}V): 省電 ${dvfsDropPct.toFixed(1)}%`;
-
-        const inner = `
-          <rect x="0" y="0" width="${narrow ? NARROW_W : 460}" height="${narrow ? 242 : 190}" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
-          <text x="14" y="16" font-family="${FONT_SANS}" font-size="11.5" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-          <text x="${narrow ? 14 : 446}" y="${narrow ? 33 : 16}" text-anchor="${narrow ? 'start' : 'end'}" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--accent-primary, #0F4C81)">${fmtPower(cur.pT)}</text>${narrow ? '<g transform="translate(0 18)">' : ''}
-
-          <rect x="${f1(barX)}" y="24" width="${f1(barW)}" height="18" rx="4" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
-          ${cur.pT > 0 && dynW > 0.5 ? `<rect x="${f1(barX)}" y="24" width="${f1(dynW)}" height="18" rx="3" fill="var(--accent-primary, #0F4C81)"></rect>` : ''}
-          ${cur.pT > 0 && statW > 0.5 ? `<rect x="${f1(barX + dynW)}" y="24" width="${f1(statW)}" height="18" rx="3" fill="var(--accent-secondary, #9A4A1C)"></rect>` : ''}
-          ${dynW >= 62 ? `<text x="${f1(barX + dynW / 2)}" y="36.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">${dynPct.toFixed(1)}%</text>` : ''}
-          ${statW >= 54 ? `<text x="${f1(barX + dynW + statW / 2)}" y="36.5" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="var(--text-on-accent, #FFFFFF)">${statPct.toFixed(1)}%</text>` : ''}
-
-          <rect x="14" y="48" width="8" height="8" rx="2" fill="var(--accent-primary, #0F4C81)"></rect>
-          <text x="26" y="55.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_dyn ${dynPct.toFixed(1)}% (${fmtPower(cur.pD)})</text>
-          <rect x="${narrow ? 14 : 242}" y="${narrow ? 62 : 48}" width="8" height="8" rx="2" fill="var(--accent-secondary, #9A4A1C)"></rect>
-          <text x="${narrow ? 26 : 254}" y="${narrow ? 69.5 : 55.5}" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">P_stat ${statPct.toFixed(1)}% (${fmtPower(cur.pS)})</text>${narrow ? '</g><g transform="translate(0 32)">' : ''}
-
-          <line x1="14" y1="65" x2="${narrow ? 266 : 446}" y2="65" stroke="var(--bg-surface-subtle, #EEF2F6)" stroke-width="1"></line>
-          <text x="${narrow ? 14 : 54}" y="78" font-family="${FONT_SANS}" font-size="10.5" font-weight="600" fill="var(--text-secondary, #334155)">${curveSub}</text>
-          <rect x="${narrow ? 14 : 240}" y="${narrow ? 85 : 67}" width="202" height="16" rx="8" fill="var(--accent-pass-soft, #E6F4EC)" stroke="var(--accent-pass, #165B3E)" stroke-width="0.8"></rect>
-          <text x="${narrow ? 115 : 341}" y="${narrow ? 96.5 : 78.5}" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">${dvfsLabel}</text>${narrow ? '</g><g transform="translate(0 54)">' : ''}
-
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px1)}" y2="${f1(py0)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1((py0 + py1) / 2)}" x2="${f1(px1)}" y2="${f1((py0 + py1) / 2)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-
-          <text x="48" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisW(maxCurveP)}</text>
-          <text x="48" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisW(maxCurveP / 2)}</text>
-          <text x="48" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0${axisUnit.label}</text>
-
-          <path d="${areaPath}" fill="var(--accent-primary-soft, #E8F1F8)" fill-opacity="0.7"></path>
-          <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.2" stroke-linejoin="round"></polyline>
-
-          <line x1="${f1(lowX)}" y1="${f1(lowY)}" x2="${f1(lowX)}" y2="${f1(py1)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.3" stroke-dasharray="3 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(lowY)}" x2="${f1(lowX)}" y2="${f1(lowY)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1" stroke-dasharray="2 2" opacity="0.65"></line>
-          <circle cx="${f1(lowX)}" cy="${f1(lowY)}" r="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-pass, #165B3E)" stroke-width="2"></circle>
-
-          <line x1="${f1(curX)}" y1="${f1(curY)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="var(--accent-primary, #0F4C81)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.6"></line>
-          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="6.5" fill="var(--accent-primary, #0F4C81)" fill-opacity="0.18"></circle>
-          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="4" fill="var(--accent-primary, #0F4C81)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
-
-          ${vTicks.map((vt, idx) => {
-            const anchor = idx === 0 ? 'start' : (idx === vTicks.length - 1 ? 'end' : 'middle');
-            return `<text x="${f1(toX(vt))}" y="175" text-anchor="${anchor}" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${vt.toFixed(2)}V</text>`;
-          }).join('')}${narrow ? '</g>' : ''}
-        `;
-
-        return wrapSvg(title, inner, narrow ? 242 : 0);
+        const head = 98;
+        g.title(isEn ? 'V_DD² Scaling (Fixed f)' : 'V_DD² 降壓曲線（f 固定）', head);
+        const lowVolts = `${num(vLow, 2, 3)} V`;
+        const lowText = isEn
+          ? `−10% V_DD (${lowVolts}): −${savedPct.toFixed(1)}% P`
+          : `−10% V_DD (${lowVolts})：省電 ${savedPct.toFixed(1)}%`;
+        g.text(narrow ? g.l : g.r, narrow ? head + 17 : head, lowText, { a: narrow ? '' : 'end', b: true, c: C.green });
+        const vMin = clamp(Math.floor(vLow * 10 - 1) / 10, 0, 0.5);
+        const xs = niceTicks(vMin, Math.max(vMin + 0.4, 1.2, Math.ceil(vdd * 10) / 10), 6);
+        const top = totalAt(xs[xs.length - 1]) || 0.05;
+        const axisUnit = pickUnit(top, [[1e-9, 'GW'], [1e-6, 'MW'], [1e-3, 'kW'], [1, 'W'], [1e3, 'mW'], [1e6, 'µW']]);
+        const bottom = head + (narrow ? 182 : 166);
+        const p = g.plot({
+          top: bottom - 134, bottom, xs, ys: niceTicks(0, top * axisUnit.scale, 5),
+          xName: 'V_DD (V)', yName: `${isEn ? 'Power' : '功耗'} (${axisUnit.label})`,
+          tint: (x, y) => (y > p.y(totalAt(xs[0] + ((x - p.left) / (p.right - p.left)) * (xs[xs.length - 1] - xs[0])) * axisUnit.scale) ? C.blueSoft : ''),
+        });
+        const at = (fn, u) => [p.x(u), p.y(fn(u) * axisUnit.scale)];
+        const edgeOf = (fn) => Array.from({ length: 41 }, (_, i) => at(fn, xs[0] + ((xs[xs.length - 1] - xs[0]) * i) / 40));
+        const area = (fn, c) => g.area(edgeOf(fn), bottom, c);
+        area(totalAt, C.blueSoft); // The same two colours as the bar, which is the slice at V_DD
+        area(statAt, C.copperSoft);
+        p.line(edgeOf(statAt), C.copper, { w: 1.4 });
+        p.line(edgeOf(totalAt), C.blue, { w: 2.6 });
+        const [cur, low] = [at(totalAt, vdd), at(totalAt, vLow)];
+        p.guide([cur, [cur[0], bottom]], C.blue);
+        p.guide([low, [low[0], bottom]], C.green);
+        p.dot(...low, C.green, { hollow: true });
+        p.dot(...cur, C.blue, { r: 6 });
+        const curText = `${num(vdd, 2, 3)} V${isEn ? ': ' : '：'}${watts(total)}`;
+        p.put([cur], curText, { b: true, c: C.blue, s: g.big });
+        p.put([low], lowVolts, { b: true, c: C.green });
+        return g.done(p.foot + 12, `${title}. ${curText}, ${lowText}`);
       },
     },
     {
@@ -618,106 +767,40 @@
         ];
       },
       renderChart: (v, isEn, narrow) => {
-        const r = Math.max(0, safeNum(v.rPerMm, 0));
-        const c = Math.max(0, safeNum(v.cPerMm, 0));
-        const len = Math.max(0, safeNum(v.lengthMm, 0));
+        const [r, c, len] = [v.rPerMm, v.cPerMm, v.lengthMm].map((val) => Math.max(0, safeNum(val, 0)));
         const n = Math.max(1, Math.round(safeNum(v.segments, 1)));
+        const wirePs = (l) => 0.38 * r * (c * 1e-15) * l * l * 1e12;
 
-        const delayUnbuf = (l) => 0.38 * r * (c * 1e-15) * l * l * 1e12;
-        const delayRep = (l) => delayUnbuf(l) / n;
-
-        // Pick the smallest axis that fits L so sub-millimeter nets stay readable
-        const xNeed = 1.4 * len;
-        const xMax = len > 0 ? ([0.5, 1, 2, 4].find((s) => s >= xNeed) || xNeed) : 4;
-        const fmtMm = (l) => l.toFixed(Math.abs(l * 10 - Math.round(l * 10)) < 1e-6 ? 1 : 2);
-        const yMax = Math.max(10, delayUnbuf(xMax)) * 1.1;
-        const yUnit = yMax >= 1e9
-          ? { scale: 1e-9, label: 'ms' }
-          : (yMax >= 1e6
-            ? { scale: 1e-6, label: 'µs' }
-            : (yMax >= 1e3 ? { scale: 1e-3, label: 'ns' } : { scale: 1, label: 'ps' }));
-        const yAxisTop = yMax * yUnit.scale;
-        const yDigits = yUnit.scale === 1 ? 0 : (yAxisTop < 10 ? 2 : (yAxisTop < 100 ? 1 : 0));
-        const fmtAxisT = (ps) => {
-          const scaled = ps * yUnit.scale;
-          if (yAxisTop >= 1e4 && scaled > 0) return `${scaled.toExponential(0)}${yUnit.label}`;
-          return `${scaled.toFixed(yDigits)}${yUnit.label}`;
-        };
-
-        const px0 = 56;
-        const px1 = narrow ? 268 : 442;
-        const pw = px1 - px0;
-        const py0 = 34;
-        const py1 = 148;
-        const ph = py1 - py0;
-
-        const toX = (l) => px0 + (clamp(l, 0, xMax) / xMax) * pw;
-        const toY = (ps) => py1 - (clamp(ps, 0, yMax) / yMax) * ph;
-
-        const unbufPts = [];
-        const repPts = [];
-        const steps = 32;
-        for (let i = 0; i <= steps; i += 1) {
-          const l = (xMax * i) / steps;
-          unbufPts.push(`${f1(toX(l))},${f1(toY(delayUnbuf(l)))}`);
-          repPts.push(`${f1(toX(l))},${f1(toY(delayRep(l)))}`);
-        }
-        const repArea = `M ${f1(px0)} ${f1(py1)} L ${repPts.join(' L ')} L ${f1(px1)} ${f1(py1)} Z`;
-
-        const dUnbufCur = delayUnbuf(len);
-        const dRepCur = delayRep(len);
-        const redPct = dUnbufCur > 0 ? clamp(((dUnbufCur - dRepCur) / dUnbufCur) * 100, 0, 100) : 0;
-
-        const curX = toX(len);
-        const curYUnbuf = toY(dUnbufCur);
-        const curYRep = toY(dRepCur);
-
+        const xs = niceTicks(0, len > 0 ? 1.3 * len : 4, 6);
+        const top = wirePs(xs[xs.length - 1]) || 10;
+        const axisUnit = pickUnit(top, [[1e-9, 'ms'], [1e-6, 'µs'], [1e-3, 'ns'], [1, 'ps']]);
+        const bottom = narrow ? 232 : 216;
+        const g = sheet(narrow);
         const title = isEn ? 'RC Delay vs. Wire Length (L²)' : 'RC 互連延遲與長度平方曲線 (L²)';
-        const badgeText = n > 1
-          ? `-${redPct.toFixed(0)}% (N=${n})`
-          : (isEn ? '0% (N=1 Unbuffered)' : '0% (N=1 無分段)');
-        const legUnbuf = isEn ? 'Unbuffered (L²)' : '無 Repeater (L²)';
-        const legRep = isEn ? `Repeater (N=${n})` : `分段 Repeater (N=${n})`;
-
-        const legX = narrow ? [14, 134] : [56, 200];
-
-        const inner = `
-          <rect x="0" y="0" width="${narrow ? NARROW_W : 460}" height="${narrow ? 226 : 190}" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
-          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-          <rect x="${narrow ? 14 : 316}" y="${narrow ? 26 : 5}" width="130" height="19" rx="9.5" fill="${n > 1 ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--bg-surface-subtle, #EEF2F6)'}" stroke="${n > 1 ? 'var(--accent-pass, #165B3E)' : 'var(--border-strong, #AEBBCB)'}" stroke-width="0.9"></rect>
-          <text x="${narrow ? 79 : 381}" y="${narrow ? 39 : 18}" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${n > 1 ? 'var(--accent-pass, #165B3E)' : 'var(--text-secondary, #334155)'}">${badgeText}</text>${narrow ? '<g transform="translate(0 22)">' : ''}
-
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px1)}" y2="${f1(py0)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1((py0 + py1) / 2)}" x2="${f1(px1)}" y2="${f1((py0 + py1) / 2)}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-
-          <text x="50" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisT(yMax)}</text>
-          <text x="50" y="${f1((py0 + py1) / 2 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtAxisT(yMax / 2)}</text>
-          <text x="50" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0${yUnit.label}</text>
-
-          <path d="${repArea}" fill="var(--accent-pass-soft, #E6F4EC)" fill-opacity="0.55"></path>
-          <polyline points="${unbufPts.join(' ')}" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
-          <polyline points="${repPts.join(' ')}" fill="none" stroke="var(--accent-pass, #165B3E)" stroke-width="2.4" stroke-linejoin="round"></polyline>
-
-          <line x1="${f1(curX)}" y1="${f1(py0)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="var(--text-muted, #526071)" stroke-width="1.1" stroke-dasharray="3 3"></line>
-          ${n > 1 && Math.abs(curYRep - curYUnbuf) > 4 ? `<line x1="${f1(curX)}" y1="${f1(curYUnbuf)}" x2="${f1(curX)}" y2="${f1(curYRep)}" stroke="var(--accent-pass, #165B3E)" stroke-width="2"></line>` : ''}
-          <circle cx="${f1(curX)}" cy="${f1(curYUnbuf)}" r="4" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2"></circle>
-          <circle cx="${f1(curX)}" cy="${f1(curYRep)}" r="4.5" fill="var(--accent-pass, #165B3E)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
-
-          <text x="${f1(px0)}" y="162" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 mm</text>
-          <text x="${f1(px0 + pw * 0.5)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtMm(xMax * 0.5)} mm</text>
-          <text x="${f1(px1)}" y="162" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${fmtMm(xMax)} mm</text>
-
-          <line x1="${legX[0]}" y1="179" x2="${legX[0] + 20}" y2="179" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2" stroke-dasharray="4 2"></line>
-          <text x="${legX[0] + 25}" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legUnbuf}</text>
-          <line x1="${legX[1]}" y1="179" x2="${legX[1] + 20}" y2="179" stroke="var(--accent-pass, #165B3E)" stroke-width="2.4"></line>
-          <text x="${legX[1] + 25}" y="182.5" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legRep}</text>
-          <text x="${px1}" y="${narrow ? 197 : 182.5}" text-anchor="end" font-family="${FONT_MONO}" font-size="10" font-weight="600" fill="var(--accent-primary, #0F4C81)">L=${fmtMm(len)} mm</text>${narrow ? '</g>' : ''}
-        `;
+        g.title(title);
+        const p = g.plot({
+          top: 56, bottom, xs, ys: niceTicks(0, top * axisUnit.scale, 5),
+          xName: isEn ? 'Wire length (mm)' : '線長 (mm)', yName: `${isEn ? '50% wire delay' : '導線 50% 延遲'} (${axisUnit.label})`,
+        });
+        const at = (ps) => [p.x(len), p.y(ps * axisUnit.scale)];
+        const [whole, cut] = [at(wirePs(len)), at(wirePs(len) / n)];
+        const main = p.curve((l) => wirePs(l) * axisUnit.scale, C.copper, { w: 2.2, dash: n > 1 ? '6 4' : '' });
+        if (n > 1) p.curve((l) => (wirePs(l) / n) * axisUnit.scale, C.blue, { w: 2.6 });
+        p.guide([[cut[0], 56], [cut[0], bottom]], C.sub);
+        if (cut[1] - whole[1] > 14) p.line([[whole[0], whole[1] + 6], [cut[0], cut[1] - 6]], C.green, { w: 3 });
+        if (n > 1) p.dot(...cut, C.blue, { r: 6 });
+        p.dot(...whole, C.copper, { hollow: true });
+        const saving = n > 1 ? (wirePs(len) > 0 ? `${isEn ? 'Wire' : '導線'} −${(100 - 100 / n).toFixed(0)}%` : '0%') : (isEn ? '0% (N=1 Unbuffered)' : '0% (N=1 無分段)');
+        p.put([[cut[0], 58]], `L = ${num(len, 1, 2)} mm`, { b: true, c: C.text });
+        p.put([whole], fmtPs(wirePs(len)), { b: true, c: C.copper, s: g.big });
+        if (n > 1) p.put([cut], fmtPs(wirePs(len) / n), { b: true, c: C.blue, s: g.big });
+        if (n > 1) g.lineKey(44, `${isEn ? 'Split' : '分段'} (N=${num(n, 0)})`, C.blue, { w: 2.6 });
+        p.put([0.5, 0.35, 0.2].map((f) => [whole[0], whole[1] + (cut[1] - whole[1]) * f]), saving, { b: true, c: n > 1 ? C.green : C.sub, s: n > 1 ? g.big : g.s });
+        const along = [70, 62, 54, 46, 38, 30, 22, 14];
+        p.put(along.map((i) => main[i]), `${isEn ? 'Unbuffered' : '無 Repeater'} (L²)`, { c: C.copper, side: -1 });
 
         // The inspector opens one drawing per wrapper, so the second chart has its own
-        return `${wrapSvg(title, inner, narrow ? 226 : 0)}<div class="diagram-svg-wrap">${repeaterCountChart(delayUnbuf(len), n, Math.max(0, safeNum(v.tBufPs, 0)), isEn, narrow)}</div>`;
+        return `${g.done(p.foot + 12, `${title}. ${fmtPs(wirePs(len))}, ${saving}`)}<div class="diagram-svg-wrap">${repeaterCountChart(wirePs(len), n, Math.max(0, safeNum(v.tBufPs, 0)), isEn, narrow)}</div>`;
       },
     },
     {
@@ -772,104 +855,59 @@
         ];
       },
       renderChart: (v, isEn, narrow) => {
-        const bits = Math.max(0, safeNum(v.bits, 0));
+        const bits = Math.max(1, Math.round(safeNum(v.bits, 1)));
         const sinad = safeNum(v.sinad, 0);
         const idealSnr = 6.02 * bits + 1.76;
         const enob = (sinad - 1.76) / 6.02;
         const lossBits = Math.max(0, bits - enob);
         const pass = Number(enob.toFixed(2)) >= bits - 2; // same rounding as the result table
 
-        // Top bullet gauge: 0..max(16, N) bits with evenly spaced ticks
-        const maxBits = Math.max(16, Math.ceil(bits));
-        const gx0 = 24;
-        const gx1 = narrow ? 258 : 438;
-        const gw = gx1 - gx0;
-        const toBX = (b) => gx0 + (clamp(b, 0, maxBits) / maxBits) * gw;
+        // Bits and dB share one ruler: dB = 6.02 × bits + 1.76, so ENOB and SINAD sit at the same place
+        const g = sheet(narrow);
+        const X = (b) => g.l + (clamp(b, 0, bits) / bits) * (g.r - g.l);
+        const xEnob = X(enob);
+        const title = isEn ? 'ENOB vs. SNR / SINAD' : 'ENOB 有效位元與 SNR / SINAD';
+        g.title(title);
+        const enobText = `${isEn ? 'ENOB' : '有效 ENOB'} ${num(enob, 2)} b ${pass ? (isEn ? 'PASS' : '達標') : (isEn ? 'LOSS > 2 BITS' : '損失 > 2 Bits')}`;
+        const half = g.width(enobText, { s: g.big, b: true }) / 2;
+        g.text(clamp(xEnob, g.l + half, g.r - half), 50, enobText, { a: 'middle', s: g.big, b: true, c: pass ? C.green : C.red });
+        g.line([[xEnob, 55], [xEnob, 66]], pass ? C.green : C.red, { w: 2 });
 
-        const nomX = toBX(bits);
-        const enobX = Math.min(nomX, toBX(Math.max(0, enob)));
-        const threshBits = Math.max(0, bits - 2);
-        const threshX = toBX(threshBits);
-        const lossStart = Math.min(enobX, nomX);
-        const lossW = Math.max(0, nomX - lossStart);
-
-        const tickStep = maxBits <= 16 ? 4 : Math.ceil(maxBits / 4);
-        const ticks = [0];
-        for (let t = tickStep; t < maxBits; t += tickStep) {
-          if (maxBits - t >= tickStep * 0.45) {
-            ticks.push(t);
-          }
+        // One cell per bit: solid while effective, pale once lost to noise and distortion
+        g.rect(g.l, 66, g.r - g.l, 32, C.copperSoft);
+        for (let i = 1; i < bits; i += 1) if (X(i) > xEnob) g.line([[X(i), 66], [X(i), 98]], C.copper, { dash: '2 2' });
+        g.rect(g.l, 66, xEnob - g.l, 32, C.blue);
+        for (let i = 1; i < bits; i += 1) if (X(i) <= xEnob) g.line([[X(i), 66], [X(i), 98]], C.surface);
+        g.rect(g.l, 66, g.r - g.l, 32, 'none', { stroke: C.sub });
+        for (let i = bits; i >= 0; i -= 1) {
+          const isGoal = i === bits - 2;
+          if (!isGoal && (bits > 16 ? (bits - i) % 4 || i === bits : (bits - i) % 2)) continue;
+          g.text(X(i), 102 + g.s, i, { a: i === bits ? 'end' : (i ? 'middle' : 'start'), b: isGoal, c: isGoal ? C.green : C.muted });
         }
-        ticks.push(maxBits);
+        g.line([[X(bits - 2), 61], [X(bits - 2), 102]], C.surface, { w: 4 });
+        g.line([[X(bits - 2), 61], [X(bits - 2), 102]], C.green, { w: 2, dash: '4 3' });
+        g.row(114 + 2 * g.s, 106 + g.s, [
+          [X(bits - 2), `${isEn ? 'Threshold' : '門檻'} N − 2 = ${num(bits - 2, 0)} b`, C.green, true],
+          [g.r, `${isEn ? 'Nominal' : '標稱'} N = ${bits} b`, C.sub],
+        ]);
 
-        // Bottom companion Ideal SNR vs. Measured SINAD bars
-        const dbMax = Math.max(100, idealSnr, sinad) * 1.08;
-        const bx0 = narrow ? 80 : 96;
-        const bw = narrow ? 136 : 278;
-        const legX = narrow ? [14, 98, 176] : [24, 150, 278];
-        const hatchId = narrow ? 'adc-loss-hatch-narrow' : 'adc-loss-hatch'; // Both charts are in the page
-        const snrW = (clamp(idealSnr, 0, dbMax) / dbMax) * bw;
-        const sinadW = (clamp(sinad, 0, dbMax) / dbMax) * bw;
-
-        const title = isEn ? 'ENOB Bullet Gauge & SNR / SINAD' : 'ENOB 有效位元量表與 SNR / SINAD 對照';
-        const statusText = pass
-          ? (isEn ? 'ENOB PASS' : 'ENOB 達標')
-          : (isEn ? 'LOSS > 2 BITS' : '損失 > 2 Bits');
-        const snrLabel = isEn ? 'Ideal SNR' : '理想 SNR';
-        const sinadLabel = isEn ? 'SINAD' : '實測 SINAD';
-        const legEnob = isEn ? `ENOB ${enob.toFixed(2)}b` : `有效 ${enob.toFixed(2)}b`;
-        const legLoss = isEn ? `Loss ${lossBits.toFixed(2)}b` : `損失 ${lossBits.toFixed(2)}b`;
-        const legNom = isEn ? `Nominal ${bits.toFixed(0)}b` : `標稱 ${bits.toFixed(0)}b`;
-
-        const inner = `
-          <defs>
-            <pattern id="${hatchId}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="6" height="6" fill="var(--accent-secondary-soft, #FDF1E8)"></rect>
-              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="2"></line>
-            </pattern>
-          </defs>
-          <rect x="0" y="0" width="${narrow ? NARROW_W : 460}" height="${narrow ? 218 : 190}" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
-          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-          <rect x="${narrow ? 14 : 348}" y="${narrow ? 26 : 5}" width="98" height="19" rx="9.5" fill="${pass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
-          <text x="${narrow ? 63 : 397}" y="${narrow ? 39 : 18}" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${statusText}</text>${narrow ? '<g transform="translate(0 28)">' : ''}
-
-          <rect x="${f1(gx0)}" y="38" width="${f1(gw)}" height="24" rx="4" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
-          <rect x="${f1(gx0)}" y="40" width="${f1(Math.max(0, nomX - gx0))}" height="20" rx="3" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="1"></rect>
-          ${lossW > 0.5 ? `<rect x="${f1(lossStart)}" y="40" width="${f1(lossW)}" height="20" fill="url(#${hatchId})" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1"></rect>` : ''}
-          <rect x="${f1(gx0)}" y="43" width="${f1(Math.max(0, enobX - gx0))}" height="14" rx="2.5" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-primary, #0F4C81)'}"></rect>
-
-          <line x1="${f1(threshX)}" y1="31" x2="${f1(threshX)}" y2="68" stroke="var(--accent-hold, #992323)" stroke-width="1.6" stroke-dasharray="3 2"></line>
-          <text x="${f1(clamp(threshX, gx0 + 18, gx1 - 18))}" y="30" text-anchor="middle" font-family="${FONT_MONO}" font-size="${narrow ? 9.5 : 9}" font-weight="700" fill="var(--accent-hold, #992323)">N-2</text>
-
-          ${ticks.map((t) => {
-            const tx = toBX(t);
-            const anchor = t === 0 ? 'start' : (t === maxBits ? 'end' : 'middle');
-            return `<line x1="${f1(tx)}" y1="62" x2="${f1(tx)}" y2="66" stroke="var(--text-muted, #94A3B8)" stroke-width="1"></line><text x="${f1(tx)}" y="77" text-anchor="${anchor}" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${t}b</text>`;
-          }).join('')}
-
-          <rect x="${legX[0]}" y="87" width="9" height="9" rx="2" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-primary, #0F4C81)'}"></rect>
-          <text x="${legX[0] + 13}" y="95" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legEnob}</text>
-          <rect x="${legX[1]}" y="87" width="9" height="9" rx="2" fill="url(#${hatchId})" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="0.8"></rect>
-          <text x="${legX[1] + 13}" y="95" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legLoss}</text>
-          <rect x="${legX[2]}" y="87" width="9" height="9" rx="2" fill="var(--accent-primary-soft, #E8F1F8)" stroke="var(--border-strong, #AEBBCB)" stroke-width="0.8"></rect>
-          <text x="${legX[2] + 13}" y="95" font-family="${FONT_SANS}" font-size="10" fill="var(--text-secondary, #334155)">${legNom}</text>
-
-          <line x1="14" y1="108" x2="${narrow ? 266 : 446}" y2="108" stroke="var(--bg-surface-subtle, #EEF2F6)" stroke-width="1"></line>
-
-          <text x="${bx0 - 8}" y="133" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${snrLabel}</text>
-          <rect x="${f1(bx0)}" y="121" width="${f1(bw)}" height="16" rx="3" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
-          <rect x="${f1(bx0)}" y="121" width="${f1(snrW)}" height="16" rx="3" fill="var(--accent-primary, #0F4C81)"></rect>
-          <text x="${bx0 + bw + 8}" y="133" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="var(--accent-primary, #0F4C81)">${idealSnr.toFixed(1)} dB</text>
-
-          <text x="${bx0 - 8}" y="160" text-anchor="end" font-family="${FONT_SANS}" font-size="11" font-weight="600" fill="var(--text-secondary, #334155)">${sinadLabel}</text>
-          <rect x="${f1(bx0)}" y="148" width="${f1(bw)}" height="16" rx="3" fill="var(--bg-surface-subtle, #EEF2F6)"></rect>
-          <rect x="${f1(bx0)}" y="148" width="${f1(sinadW)}" height="16" rx="3" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-secondary, #9A4A1C)'}"></rect>
-          <text x="${bx0 + bw + 8}" y="160" font-family="${FONT_MONO}" font-size="10.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-secondary, #9A4A1C)'}">${sinad.toFixed(1)} dB</text>
-
-          <text x="${narrow ? 268 : 444}" y="181" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${isEn ? 'SNR - SINAD Gap' : 'SNR - SINAD 落差'}: ${(idealSnr - sinad).toFixed(2)} dB</text>${narrow ? '</g>' : ''}
-        `;
-
-        return wrapSvg(title, inner, narrow ? 218 : 0);
+        const axis = narrow ? 178 : 186;
+        g.row(axis - 19, axis - 6, [
+          [xEnob, `${isEn ? 'SINAD' : '實測 SINAD'} ${num(sinad, 1)} dB`, C.blue, true],
+          [g.r, `${isEn ? 'Ideal SNR' : '理想 SNR'} ${num(idealSnr, 1)} dB`, C.sub, true],
+        ]);
+        g.line([[g.l, axis], [g.r, axis]], C.edge);
+        niceTicks(0, idealSnr, 5).filter((t) => t >= 1.76 && t < idealSnr).forEach((t) => {
+          const x = X((t - 1.76) / 6.02);
+          g.line([[x, axis], [x, axis + 4]], C.edge);
+          g.text(clamp(x, g.l + 16, g.r - 16), axis + 6 + g.s, `${t} dB`, { a: 'middle', c: C.muted });
+        });
+        g.dot(g.r, axis, C.sub, { hollow: true });
+        g.dot(xEnob, axis, C.blue);
+        const gapText = `${isEn ? 'Loss' : '損失'} ${num(lossBits, 2)} b${isEn ? ', ' : '，'}SNR − SINAD ${isEn ? 'gap' : '落差'} ${num(idealSnr - sinad, 2)} dB`;
+        if (lossBits > 0) g.span(xEnob, g.r, axis + 32, C.copper);
+        g.row(axis + 39 + g.s, 0, [[(xEnob + g.r) / 2, gapText, C.copper, true]]);
+        return g.done(axis + 50 + g.s, `${title}. ${enobText}, ${gapText}`);
       },
     },
     {
@@ -952,106 +990,48 @@
       renderChart: (v, isEn, narrow) => {
         const area = Math.max(0.01, safeNum(v.dieAreaMm2, 0.01));
         const d0 = Math.max(0, safeNum(v.d0, 0));
-
-        const yieldPct = (a) => clamp(Math.exp(-d0 * (Math.max(0, a) / 100)) * 100, 0, 100);
         const alpha = Math.max(0.1, safeNum(v.alpha, 3));
-        const nbPct = (a) => clamp(yieldNegBinomial(Math.max(0, a) / 100, d0, alpha) * 100, 0, 100);
         const parts = Math.max(1, Math.round(safeNum(v.chiplets, 1)));
-        const curY = yieldPct(area);
-        const pass = Number(curY.toFixed(1)) >= 70; // same rounding as the result table
+        const poisson = (a) => Math.exp((-d0 * a) / 100) * 100;
+        const negBin = (a) => yieldNegBinomial(a / 100, d0, alpha) * 100;
+        const pass = Number(poisson(area).toFixed(1)) >= 70; // same rounding as the result table
+        const c = pass ? C.green : C.red;
 
-        const xMax = Math.max(500, 1.6 * area);
-        const px0 = 50;
-        const px1 = narrow ? 268 : 442;
-        const pw = px1 - px0;
-        const py0 = 32;
-        const py1 = 148;
-        const ph = py1 - py0;
+        const g = sheet(narrow);
+        const title = isEn ? 'Poisson Yield Y(A) = exp(−D0 · A)' : 'Poisson 良率 Y(A) = exp(−D0 · A)';
+        g.title(title);
+        const [top, bottom] = [56, 214];
+        const p = g.plot({
+          top, bottom, xs: niceTicks(0, Math.max(500, 1.3 * area), 5), ys: [0, 20, 40, 60, 70, 80, 100], target: 70,
+          yText: (t) => `${t}%`, xName: isEn ? 'Die area A (mm²)' : '晶粒面積 A (mm²)', yName: isEn ? 'Yield Y' : '良率 Y',
+          drop: g.s + 8, tint: (px, py) => (py < p.y(70) ? C.greenSoft : ''),
+        });
+        g.rect(p.left, top, p.right - p.left, p.y(70) - top, C.greenSoft);
+        p.guide([[p.left, p.y(70)], [p.right, p.y(70)]], C.green, { w: 1.6, dash: '5 3' });
+        const nb = p.curve(negBin, C.copper, { w: 1.8, dash: '6 4' });
+        const main = p.curve(poisson, C.blue, { w: 2.6 });
+        const [x, y] = [p.x(area), p.y(poisson(area))];
+        p.guide([[x, y], [x, bottom]], C.sub);
+        if (Math.abs(y - p.y(70)) > 12) p.line([[x, y], [x, p.y(70)]], c, { w: 3 }); // Distance from the target
+        p.dot(x, p.y(negBin(area)), C.copper, { hollow: true, r: 4 });
+        p.dot(x, y, c, { r: 6 });
+        const piece = [p.x(area / parts), p.y(negBin(area / parts))];
+        if (parts > 1) p.dot(...piece, C.copper);
+        const nowText = `Y = ${poisson(area).toFixed(1)}%`;
+        p.put([[x, y]], nowText, { s: g.big, b: true, c });
+        p.put([[x, bottom - 12]], `${num(area, 0, 2)} mm²`, { b: true, c: C.text });
+        g.key(top - 12, isEn ? '≥ 70% target zone' : '≥ 70% 目標區間', C.green, C.greenSoft);
+        if (parts > 1) p.put([[x, p.y(negBin(area))]], `${isEn ? 'Neg. bin. ' : '負二項 '}${negBin(area).toFixed(1)}%`, { b: true, c: C.copper, side: -1 }); // Same model as the split die
+        if (parts > 1) p.put([piece], `1/${parts} ${isEn ? 'area (neg. bin.): ' : '面積（負二項）：'}${negBin(area / parts).toFixed(1)}%`, { b: true, c: C.copper });
+        const along = [74, 66, 58, 50, 42, 34, 26, 18, 10];
+        if (parts === 1) p.put(along.map((i) => nb[i]), isEn ? 'Neg. binomial' : '負二項', { c: C.copper, side: -1 }); // Never below Poisson
+        p.put(along.map((i) => main[i]), 'Poisson', { c: C.blue, side: 1 });
 
-        const toX = (a) => px0 + (clamp(a, 0, xMax) / xMax) * pw;
-        const toY = (pct) => py1 - (clamp(pct, 0, 100) / 100) * ph;
-
-        const pts = [];
-        const nbPts = [];
-        const steps = 40;
-        for (let i = 0; i <= steps; i += 1) {
-          const a = (xMax * i) / steps;
-          pts.push(`${f1(toX(a))},${f1(toY(yieldPct(a)))}`);
-          nbPts.push(`${f1(toX(a))},${f1(toY(nbPct(a)))}`);
-        }
-
-        const y70 = toY(70);
-        const xChiplet = toX(80);
-        const xSoc = toX(400);
-        // On very wide axes the two reference labels would collide; keep only the SoC marker
-        const showChiplet = xSoc - xChiplet >= 76 * (pw / 392);
-        // Small dies need decimals: 0.4 mm² must not read as 0 mm²
-        const areaText = String(Math.round(area * 100) / 100);
-        const curX = toX(area);
-        const curPy = toY(curY);
-
-        const placeLeft = curX > (narrow ? 155 : 315);
-        const calloutX = placeLeft ? curX - 10 : curX + 10;
-        const calloutAnchor = placeLeft ? 'end' : 'start';
-        // The curve falls to the right: on a phone the label goes above it there and below it on the left
-        const calloutY = narrow
-          ? (placeLeft || curPy < py0 + 12 ? Math.min(curPy + 16, py1 - 4) : curPy - 8)
-          : (curPy < py0 + 22 ? curPy + 16 : curPy - 8);
-
-        const title = isEn ? 'Poisson Yield Curve Y(A) = exp(-D0 · A)' : 'Poisson 良率曲線 Y(A) = exp(-D0 · A)';
-        const targetLabel = isEn ? '>=70% Target Zone' : '>=70% 目標區間';
-        const chipletLabel = '80 (Chiplet)';
-        const socLabel = isEn ? '400 (Large SoC)' : '400 (大型 SoC)';
-
-        const leg = narrow ? { y: 200, poisson: 14, nb: 82, part: 176 } : { y: 176, poisson: 104, nb: 172, part: isEn ? 274 : 240 };
-        const axisY = narrow ? 187 : 179;
-
-        const inner = `
-          <rect x="0" y="0" width="${narrow ? NARROW_W : 460}" height="${narrow ? 230 : 190}" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
-          <text x="14" y="18" font-family="${FONT_SANS}" font-size="12" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-          <rect x="${narrow ? 14 : 360}" y="${narrow ? 26 : 5}" width="86" height="19" rx="9.5" fill="${pass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
-          <text x="${narrow ? 57 : 403}" y="${narrow ? 39 : 18}" text-anchor="middle" font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">Y = ${curY.toFixed(1)}%</text>${narrow ? '<g transform="translate(0 22)">' : ''}
-
-          <rect x="${f1(px0)}" y="${f1(py0)}" width="${f1(pw)}" height="${f1(Math.max(0, y70 - py0))}" fill="var(--accent-pass-soft, #E6F4EC)" fill-opacity="0.72"></rect>
-          <line x1="${f1(px0)}" y1="${f1(y70)}" x2="${f1(px1)}" y2="${f1(y70)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.2" stroke-dasharray="4 3"></line>
-          <text x="${f1(px1 - 6)}" y="${f1(py0 + (narrow ? -5 : 13))}" text-anchor="end" font-family="${FONT_SANS}" font-size="9.5" font-weight="600" fill="var(--accent-pass, #165B3E)">${targetLabel}</text>
-
-          <line x1="${f1(px0)}" y1="${f1(toY(50))}" x2="${f1(px1)}" y2="${f1(toY(50))}" stroke="var(--border-subtle, #E2E8F0)" stroke-width="1" stroke-dasharray="2 2"></line>
-          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-
-          <text x="44" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">100%</text>
-          <text x="44" y="${f1(y70 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">70%</text>
-          <text x="44" y="${f1(toY(50) + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">50%</text>
-          <text x="44" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0%</text>
-
-          ${showChiplet ? `<line x1="${f1(xChiplet)}" y1="${f1(py0)}" x2="${f1(xChiplet)}" y2="${f1(py1)}" stroke="var(--text-muted, #64748B)" stroke-width="1" stroke-dasharray="3 3"></line>
-          <text x="${f1(xChiplet)}" y="162" text-anchor="middle" font-family="${FONT_MONO}" font-size="${narrow ? 9.5 : 9}" fill="var(--text-secondary, #334155)">${chipletLabel}</text>` : ''}
-
-          <line x1="${f1(xSoc)}" y1="${f1(py0)}" x2="${f1(xSoc)}" y2="${f1(py1)}" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1" stroke-dasharray="3 3"></line>
-          <text x="${f1(Math.min(xSoc, px1 - 44))}" y="${narrow ? 174 : 162}" text-anchor="middle" font-family="${FONT_MONO}" font-size="${narrow ? 9.5 : 9}" fill="var(--accent-secondary, #9A4A1C)">${socLabel}</text>
-
-          <polyline points="${nbPts.join(' ')}" fill="none" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.8" stroke-dasharray="5 3" stroke-linejoin="round"></polyline>
-          <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4" stroke-linejoin="round"></polyline>
-          <circle cx="${f1(curX)}" cy="${f1(toY(nbPct(area)))}" r="3.6" fill="var(--bg-surface, #FFFFFF)" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.8"></circle>
-          ${parts > 1 ? `<circle cx="${f1(toX(area / parts))}" cy="${f1(toY(nbPct(area / parts)))}" r="5" fill="var(--accent-secondary, #9A4A1C)" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>` : ''}
-
-          <line x1="${f1(curX)}" y1="${f1(curPy)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.2" stroke-dasharray="2 2"></line>
-          <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="7" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" fill-opacity="0.18"></circle>
-          <circle cx="${f1(curX)}" cy="${f1(curPy)}" r="4.2" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
-          <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}"${narrow ? ' stroke="var(--bg-surface, #FFFFFF)" stroke-width="3" paint-order="stroke"' : ''} font-family="${FONT_MONO}" font-size="10" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${areaText} mm², ${curY.toFixed(1)}%</text>
-
-          <text x="${f1(px0)}" y="${axisY}" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 mm²</text>
-          <line x1="${leg.poisson}" y1="${leg.y}" x2="${leg.poisson + 18}" y2="${leg.y}" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4"></line>
-          <text x="${leg.poisson + 22}" y="${leg.y + 3}" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">Poisson</text>
-          <line x1="${leg.nb}" y1="${leg.y}" x2="${leg.nb + 18}" y2="${leg.y}" stroke="var(--accent-secondary, #9A4A1C)" stroke-width="1.8" stroke-dasharray="4 2"></line>
-          <text x="${leg.nb + 22}" y="${leg.y + 3}" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">${isEn ? 'Neg. binomial' : '負二項'}</text>
-          ${parts > 1 ? `<circle cx="${leg.part}" cy="${leg.y}" r="4.5" fill="var(--accent-secondary, #9A4A1C)"></circle>
-          <text x="${leg.part + 8}" y="${leg.y + 3}" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">1/${parts} ${isEn ? 'area' : '面積'}, ${nbPct(area / parts).toFixed(1)}%</text>` : ''}
-          <text x="${f1(px1)}" y="${axisY}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax)} mm²</text>${narrow ? '</g>' : ''}
-        `;
-
-        return wrapSvg(title, inner, narrow ? 230 : 0);
+        // Two common die sizes for reference, marked on the axis
+        const refs = [[80, '80 (Chiplet)'], [400, isEn ? '400 (Large SoC)' : '400 (大型 SoC)']].map(([a, label]) => [p.x(a), label, C.sub]);
+        refs.forEach(([rx]) => g.line([[rx, bottom], [rx, bottom + 6]], C.text, { w: 2 }));
+        g.row(bottom + 15 + g.s * 2, bottom + 9 + g.s, refs);
+        return g.done(p.foot + 12, `${title}. ${num(area, 0, 2)} mm², ${nowText}`);
       },
     },
     {
@@ -1102,44 +1082,8 @@
         const lnMtbfSec = (trPs / tauPs) - lnDenom;
         const lnMtbfYr = lnMtbfSec - Math.log(SEC_PER_YEAR);
         const log10MtbfYr = lnMtbfYr / Math.LN10;
-        const log10MtbfSec = lnMtbfSec / Math.LN10;
 
-        /**
-         * Formats a quantity given its base-10 logarithm in scientific notation (a.bc x 10^n).
-         * @param {number} log10Val Base-10 logarithm of the value.
-         * @param {string} unit Unit suffix.
-         * @return {string}
-         */
-        const fmtSciLog10 = (log10Val, unit) => {
-          let exp10 = Math.floor(log10Val);
-          let mant = Math.pow(10, log10Val - exp10);
-          if (mant >= 9.995) {
-            mant = 1;
-            exp10 += 1;
-          }
-          return `${mant.toFixed(2)} × 10^${exp10} ${unit}`;
-        };
-
-        let mtbfText = '';
-        if (log10MtbfYr >= 6) {
-          mtbfText = fmtSciLog10(log10MtbfYr, isEn ? 'yr' : '年');
-        } else if (log10MtbfYr >= 0) {
-          const yr = Math.exp(lnMtbfYr);
-          const unit = isEn ? 'yr' : '年';
-          mtbfText = yr >= 1000
-            ? `${Math.round(yr).toLocaleString('en-US')} ${unit}`
-            : (yr >= 10 ? `${yr.toFixed(1)} ${unit}` : `${yr.toFixed(2)} ${unit}`);
-        } else if (lnMtbfSec > -700) {
-          const sec = Math.exp(lnMtbfSec);
-          if (sec >= 86400) mtbfText = `${(sec / 86400).toFixed(1)} ${isEn ? 'days' : '天'}`;
-          else if (sec >= 3600) mtbfText = `${(sec / 3600).toFixed(1)} ${isEn ? 'hr' : '小時'}`;
-          else if (sec >= 60) mtbfText = `${(sec / 60).toFixed(1)} ${isEn ? 'min' : '分'}`;
-          else if (sec >= 1e-3) mtbfText = `${sec.toFixed(3)} ${isEn ? 's' : '秒'}`;
-          else mtbfText = fmtSciLog10(log10MtbfSec, isEn ? 's' : '秒');
-        } else {
-          mtbfText = fmtSciLog10(log10MtbfSec, isEn ? 's' : '秒');
-        }
-
+        const mtbfText = fmtMtbf(lnMtbfSec, isEn);
         const minSafeTrPs = Math.max(0, tauPs * (Math.log(100 * SEC_PER_YEAR) + lnDenom));
         // Two flops resolve within one destination clock period, so a longer t_r cannot be built
         const periodPs = 1000 / fClkGhz;
@@ -1177,90 +1121,68 @@
 
         const denom = (twPs * 1e-12) * (fClkGhz * 1e9) * (fDataMhz * 1e6);
         const lnBase = Math.log(denom) + Math.log(SEC_PER_YEAR);
-        const evalLog10Yr = (tr) => ((tr / tauPs) - lnBase) / Math.LN10;
-
-        const curLog10 = evalLog10Yr(trPs);
-        const feasible = trPs < 1000 / fClkGhz;
+        const log10Yr = (tr) => ((tr / tauPs) - lnBase) / Math.LN10;
+        const trAt = (lg) => tauPs * (lg * Math.LN10 + lnBase);
+        const curLog10 = log10Yr(trPs);
+        const periodPs = 1000 / fClkGhz;
+        const feasible = trPs < periodPs;
         const pass = feasible && curLog10 >= 2;
-        const minSafeTr = Math.max(0, tauPs * (Math.log(100) + lnBase));
+        const c = pass ? C.green : C.red;
+        const minSafeTr = Math.max(0, trAt(2));
 
-        const xMax = Math.max(1000, Math.ceil((Math.max(trPs, minSafeTr) * 1.25) / 100) * 100);
-        const yEnd = evalLog10Yr(xMax);
-        const yStart = evalLog10Yr(0);
+        const reach = Math.max(1000, 1.25 * Math.max(trPs, minSafeTr));
+        const xs = niceTicks(0, reach, 6);
+        const xEnd = xs[xs.length - 1];
+        const lo = clamp(Math.min(log10Yr(0), curLog10), -18, -4);
+        const hi = clamp(Math.max(Math.min(log10Yr(xEnd), 20), curLog10), 10, 40);
+        const ys = niceTicks(lo, hi, 7);
+        const [yLo, yHi] = [ys[0], ys[ys.length - 1]];
 
-        // Keep 10^2 (100 yr) threshold and current operating point clearly inside the plot window
-        const yMin = Math.max(-18, Math.min(-6, Math.floor(Math.min(yStart, curLog10) / 2) * 2));
-        const yMax = Math.min(40, Math.max(12, Math.ceil(Math.max(Math.min(yEnd, 24), curLog10) / 2) * 2));
-        const ySpan = Math.max(4, yMax - yMin);
-
-        const px0 = 56;
-        const px1 = narrow ? 268 : 442;
-        const pw = px1 - px0;
-        const py0 = 32;
-        const py1 = 148;
-        const ph = py1 - py0;
-
-        const toX = (tr) => px0 + (clamp(tr, 0, xMax) / xMax) * pw;
-        const toY = (lg) => py1 - ((clamp(lg, yMin, yMax) - yMin) / ySpan) * ph;
-
-        const pts = [];
-        const steps = 36;
-        for (let i = 0; i <= steps; i += 1) {
-          const tr = (xMax * i) / steps;
-          pts.push(`${f1(toX(tr))},${f1(toY(evalLog10Yr(tr)))}`);
+        const limit = Math.min(periodPs, xEnd);
+        const g = sheet(narrow);
+        const title = isEn ? 'CDC 2-FF MTBF vs. Resolution Time' : 'CDC 雙級同步器 MTBF 與 t_r';
+        g.title(title);
+        const badge = pass ? (isEn ? 'PASS ≥ 100 yr' : 'PASS ≥ 100 年') : (feasible ? (isEn ? 'FAIL < 100 yr' : 'FAIL < 100 年') : 'FAIL t_r ≥ T_clk');
+        g.text(narrow ? g.l : g.r, narrow ? 40 : 22, badge, { a: narrow ? '' : 'end', s: g.big, b: true, c });
+        const [top, bottom] = narrow ? [92, 246] : [60, 218];
+        const p = g.plot({
+          top, bottom, xs, target: 2, ys: ys.filter((t) => Math.abs(t - 2) > (yHi - yLo) * 0.09).concat(2), // Leaves room for the target tick
+          yText: (t) => (t ? sci(t) : '1'), xName: isEn ? 'Resolution time t_r (ps)' : '解析時間 t_r (ps)', yName: isEn ? 'MTBF (yr, log scale)' : 'MTBF（年，對數尺度）',
+          tint: (px, py) => (px > p.x(limit) ? C.subtle : (py < p.y(2) ? C.greenSoft : '')),
+        });
+        g.rect(p.left, top, p.x(limit) - p.left, p.y(2) - top, C.greenSoft);
+        if (periodPs < xEnd) {
+          g.rect(p.x(limit), top, p.right - p.x(limit), bottom - top, C.subtle); // Two flops must resolve within one period
+          p.line([[p.x(limit), top], [p.x(limit), bottom]], C.copper, { w: 1.5 });
         }
-
-        const yThresh = toY(2);
-        const curX = toX(trPs);
-        const curY = toY(curLog10);
-        const placeLeft = curX > (narrow ? 156 : 305);
-        // A phone chart is hardly twice as wide as this label, so keep the label inside the axes
-        const calloutX = narrow
-          ? clamp(placeLeft ? curX - 118 : curX + 10, px0 + 4, px1 - 108)
-          : (placeLeft ? curX - 10 : curX + 10);
-        const calloutAnchor = placeLeft && !narrow ? 'end' : 'start';
-        // The curve rises to the right, so a label on that side goes below the point
-        const calloutY = !placeLeft || curY < py0 + (narrow ? 12 : 22) ? Math.min(curY + 16, py1 - 4) : curY - 8;
-
-        const title = isEn ? 'CDC 2-FF MTBF vs. Resolution Time (log10 yr)' : 'CDC 雙級同步器 MTBF 曲線（log10 年 vs t_r）';
-        const failText = feasible ? (isEn ? 'FAIL < 100 yr' : 'FAIL < 100 年') : 'FAIL t_r ≥ T_clk';
-        const badgeText = pass ? (isEn ? 'PASS ≥ 100 yr' : 'PASS ≥ 100 年') : failText;
-        const safeZoneLabel = isEn ? 'Safe Zone ≥ 100 yr (10²)' : '安全區 ≥ 100 年 (10²)';
-        const ptLabel = `t_r=${Math.round(trPs)}ps, 10^${curLog10.toFixed(1)}yr`;
-
-        const inner = `
-          <rect x="0" y="0" width="${narrow ? NARROW_W : 460}" height="${narrow ? 226 : 190}" fill="var(--bg-surface, #FFFFFF)" rx="6"></rect>
-          <text x="14" y="18" font-family="${FONT_SANS}" font-size="${narrow ? 10.5 : 11.5}" font-weight="700" fill="var(--text-primary, #0F172A)">${title}</text>
-          <rect x="${narrow ? 14 : 344}" y="${narrow ? 26 : 5}" width="102" height="19" rx="9.5" fill="${pass ? 'var(--accent-pass-soft, #E6F4EC)' : 'var(--accent-hold-soft, #FBEAEA)'}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="0.9"></rect>
-          <text x="${narrow ? 65 : 395}" y="${narrow ? 39 : 18}" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${badgeText}</text>${narrow ? '<g transform="translate(0 22)">' : ''}
-
-          <rect x="${f1(px0)}" y="${f1(py0)}" width="${f1(pw)}" height="${f1(Math.max(0, yThresh - py0))}" fill="var(--accent-pass-soft, #E6F4EC)" fill-opacity="0.7"></rect>
-          <line x1="${f1(px0)}" y1="${f1(yThresh)}" x2="${f1(px1)}" y2="${f1(yThresh)}" stroke="var(--accent-pass, #165B3E)" stroke-width="1.3" stroke-dasharray="4 3"></line>
-          <text x="${f1(px1 - 6)}" y="${f1(py0 + (narrow ? -5 : 13))}" text-anchor="end" font-family="${FONT_SANS}" font-size="9.5" font-weight="600" fill="var(--accent-pass, #165B3E)">${safeZoneLabel}</text>
-
-          <line x1="${f1(px0)}" y1="${f1(py1)}" x2="${f1(px1)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-          <line x1="${f1(px0)}" y1="${f1(py0)}" x2="${f1(px0)}" y2="${f1(py1)}" stroke="var(--border-subtle, #CBD5E1)" stroke-width="1"></line>
-
-          <text x="50" y="${f1(py0 + 4)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">10^${yMax}</text>
-          <text x="50" y="${f1(yThresh + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="var(--accent-pass, #165B3E)">10^2</text>
-          <text x="50" y="${f1(py1 + 3)}" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">10^${yMin}</text>
-
-          <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-primary, #0F4C81)" stroke-width="2.4" stroke-linejoin="round"></polyline>
-
-          <line x1="${f1(curX)}" y1="${f1(curY)}" x2="${f1(curX)}" y2="${f1(py1)}" stroke="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke-width="1.2" stroke-dasharray="2 2"></line>
-          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="7" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" fill-opacity="0.18"></circle>
-          <circle cx="${f1(curX)}" cy="${f1(curY)}" r="4.2" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}" stroke="var(--bg-surface, #FFFFFF)" stroke-width="1.5"></circle>
-          <text x="${f1(calloutX)}" y="${f1(calloutY)}" text-anchor="${calloutAnchor}"${narrow ? ' stroke="var(--bg-surface, #FFFFFF)" stroke-width="3" paint-order="stroke"' : ''} font-family="${FONT_MONO}" font-size="9.5" font-weight="700" fill="${pass ? 'var(--accent-pass, #165B3E)' : 'var(--accent-hold, #992323)'}">${ptLabel}</text>
-
-          <text x="${f1(px0)}" y="164" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">0 ps</text>
-          <text x="${f1(px0 + pw * 0.5)}" y="164" text-anchor="middle" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax * 0.5)} ps</text>
-          <text x="${f1(px1)}" y="164" text-anchor="end" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">${Math.round(xMax)} ps</text>
-
-          <text x="${narrow ? 14 : f1(px0)}" y="180" font-family="${FONT_SANS}" font-size="9.5" fill="var(--text-secondary, #334155)">${isEn ? 'Min Safe t_r' : '最小安全 t_r'}: ${minSafeTr.toFixed(0)} ps</text>
-          <text x="${narrow ? 14 : f1(px1)}" y="${narrow ? 194 : 180}" text-anchor="${narrow ? 'start' : 'end'}" font-family="${FONT_MONO}" font-size="9.5" fill="var(--text-muted, #526071)">f_clk=${fClkGhz}GHz · f_data=${fDataMhz}MHz · τ=${tauPs}ps</text>${narrow ? '</g>' : ''}
-        `;
-
-        return wrapSvg(title, inner, narrow ? 226 : 0);
+        p.guide([[p.left, p.y(2)], [p.right, p.y(2)]], C.green, { w: 1.6, dash: '5 3' });
+        const [from, to] = [Math.max(0, trAt(yLo)), Math.min(xEnd, trAt(yHi))];
+        const end = [p.x(to), p.y(log10Yr(to))];
+        p.line([[p.x(from), p.y(log10Yr(from))], end], C.blue, { w: 2.6 });
+        const [x, y] = [p.x(trPs), p.y(curLog10)];
+        const safe = [p.x(minSafeTr), p.y(2)];
+        p.guide([[x, y], [x, bottom]], C.sub);
+        const safeColor = minSafeTr < periodPs ? C.green : C.copper; // Copper when two flops cannot give that much time
+        p.dot(...safe, safeColor, { hollow: true });
+        p.dot(x, y, c, { r: 6, off: curLog10 > yHi ? -1 : (curLog10 < yLo ? 1 : 0) });
+        const curText = fmtMtbf(trPs / tauPs - Math.log(denom), isEn).replace(/ × 10\^(-?\d+)/, (_, exp10) => `×${pow10(exp10)}`);
+        p.put([[x, y]], curText, { s: g.big, b: true, c });
+        p.put([[x, bottom - 12], [x, (y + bottom) / 2]], `t_r = ${num(trPs, 0, 2)} ps`, { b: true, c: C.text });
+        p.put([safe], `${isEn ? 'Min safe t_r' : '最小安全 t_r'} ${num(minSafeTr, 0)} ps`, { b: true, c: safeColor });
+        g.key(narrow ? 60 : top - 12, isEn ? 'Safe zone ≥ 100 yr (10²)' : '安全區 ≥ 100 年 (10²)', C.green, C.greenSoft, narrow ? g.l : undefined);
+        if (periodPs < xEnd) p.put([0.98, 0.8, 0.6].map((f) => [p.x(limit), bottom - f * 20]).concat([[p.x(limit), top + 10]]), `T_clk ${num(periodPs, 0)} ps`, { b: true, c: C.copper });
+        const at = [g.l, p.foot + g.s + 10];
+        [`f_clk = ${num(fClkGhz, 0, 4)} GHz`, `f_data = ${num(fDataMhz, 0, 4)} MHz`, `τ = ${num(tauPs, 0, 4)} ps`].forEach((label) => {
+          if (at[0] + g.width(label) > g.r) at.splice(0, 2, g.l, at[1] + g.s + 4);
+          g.text(...at, label);
+          at[0] += g.width(label) + 16;
+        });
+        if (periodPs < xEnd) {
+          const label = isEn ? 'Not reachable with 2 FFs' : '兩級同步器做不到';
+          if (at[0] + g.width(label, { b: true }) + g.s + 4 > g.r) at.splice(0, 2, g.l, at[1] + g.s + 4);
+          g.key(at[1], label, C.copper, C.subtle, at[0]);
+        }
+        return g.done(at[1] + 12, `${title}. t_r = ${num(trPs, 0, 2)} ps, ${curText}, ${badge}`);
       },
     },
   ];

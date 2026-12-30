@@ -258,7 +258,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "Setup and Hold Windows Between Launch and Capture Clocks",
-        "caption": "Aligns the launch clock, the data path, and a skewed capture clock, marking T_cq, T_comb, the setup and hold windows, and setup slack. The formulas shown exclude OCV derating and CPPR credit.",
+        "caption": "Aligns the launch clock, Q, D_cap, and a skewed capture clock on one time axis. The data transition at D_cap must fall after the hold window and before the setup window; the room on each side is the hold slack and the setup slack. The formulas shown exclude OCV derating and CPPR credit.",
         "nodes": [
           "Common Clock Path (CPPR)",
           "Launch Clock & T_cq + T_comb",

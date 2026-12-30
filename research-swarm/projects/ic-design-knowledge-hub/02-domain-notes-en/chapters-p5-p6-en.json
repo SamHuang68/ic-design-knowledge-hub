@@ -116,7 +116,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "Differential-Pair Gain Stage and Charge-Pump PLL Loop",
-        "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18.",
+        "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18. Arrow width shows each branch current when Vin+ rises: M4 copies the extra current of M3 while M2 takes less, and the difference, 2Δi, leaves through Vout.",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -242,7 +242,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Bandgap Reference, LDO, and Charge-Pump PLL Architecture",
-        "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider.",
+        "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider. The waveforms sketch the lock transient (divider ratio N = 4): UP lasts as long as F_fb lags F_ref, each pulse lifts V_ctrl, and F_out speeds up until the edges align.",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -368,7 +368,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram.",
+        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials; the clock recovered by the CDR samples at the center of the eye.",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -639,7 +639,7 @@
       "diagramSpec": {
         "type": "cross-section",
         "title": "2.5D Silicon Interposer Heterogeneous Integration Cross-Section",
-        "caption": "Illustrates vertical interconnect hierarchy from logic chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls.",
+        "caption": "Illustrates the vertical interconnect hierarchy from logic and I/O chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls. The panel on the right compares the relative pitch of each joint.",
         "nodes": [
           "Logic Chiplet & HBM Stack",
           "Micro-Bumps (uBump) / Hybrid Bond",
@@ -765,7 +765,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Production Test Flow (CP to FT), Binning, and Wafer Map",
-        "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning. Below are the yield split by bin and the wafer map used for spatial defect diagnosis and outlier screening.",
+        "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning. Below are the wafer map used for spatial defect diagnosis and outlier screening, and the yield split by bin.",
         "nodes": [
           "Wafer Sort (CP) & Trimming",
           "Memory Repair & KGD Map",
@@ -1121,7 +1121,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA Optimization Loop and IC Engineer Role Map",
-        "caption": "First drawing: the optimization loop of graph features, reinforcement-learning decisions, EDA engines, and PPA reward. Second drawing: how front-end, back-end, analog, and silicon roles divide the work around SoC tape-out, with their handoff interfaces.",
+        "caption": "First drawing: the reinforcement-learning loop, where actions drive the EDA engines and the PPA reward and graph-feature state return to the agent. Second drawing: how front-end, back-end, and analog work is handed over to SoC tape-out, then measured by the silicon team and fed back, with the handoff interfaces.",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",

@@ -121,7 +121,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "差動對放大級與電荷幫浦 PLL 迴路",
-        "caption": "第一張圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；第二張圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。",
+        "caption": "第一張圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；第二張圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。箭頭粗細表示 Vin+ 上升時各支路電流的大小：M4 複製 M3 增加的電流，M2 同時少取電流，兩者的差 2Δi 由 Vout 流出。",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -295,7 +295,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "能隙參考電壓、LDO 與電荷幫浦 PLL 架構",
-        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。",
+        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。波形為鎖定過程示意（除頻比 N = 4）：F_fb 落後 F_ref 多久，UP 脈衝就有多寬；脈衝抬高 V_ctrl，使 F_out 加快，直到兩個時脈緣對齊。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -457,7 +457,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC 轉換鏈與高速 SerDes 通道等化",
-        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；CDR 回復的時脈在眼圖中央取樣。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -832,7 +832,7 @@
       "diagramSpec": {
         "type": "cross-section",
         "title": "2.5D 矽中介層異質整合封裝剖面結構",
-        "caption": "呈現邏輯小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級。",
+        "caption": "呈現邏輯與 I/O 小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級；右側對照各層接點間距的相對大小。",
         "nodes": [
           "Logic Chiplet & HBM Stack",
           "Micro-Bumps (uBump) / Hybrid Bond",
@@ -1036,7 +1036,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "量產測試流程（CP 到 FT）、分級與晶圓圖",
-        "caption": "呈現晶圓針測、封裝、成品測試到軟硬分級的流程，下方為各分級的良率分佈，以及用於空間缺陷診斷與異常值篩選的晶圓圖。",
+        "caption": "呈現晶圓針測、封裝、成品測試到軟硬分級的流程，中段為用於空間缺陷診斷與異常值篩選的晶圓圖，下方為各分級的良率分佈。",
         "nodes": [
           "Wafer Sort (CP) & Trimming",
           "Memory Repair & KGD Map",
@@ -1508,7 +1508,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA 最佳化閉環與 IC 工程師角色地圖",
-        "caption": "第一張圖為圖特徵、強化學習決策、EDA 引擎與 PPA 獎勵構成的最佳化閉環；第二張圖為前端、後端、類比與矽驗證四類角色圍繞 SoC 設計定案的分工與交接介面。",
+        "caption": "第一張圖為強化學習代理的最佳化閉環：動作交給 EDA 引擎執行，PPA 獎勵與圖特徵狀態再回到代理；第二張圖為前端、後端與類比把成果交到 SoC 投片，再由矽驗證量測並回饋的分工與交接介面。",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",

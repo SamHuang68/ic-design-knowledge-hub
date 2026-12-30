@@ -36,7 +36,9 @@
   };
 
   const CJK = /[\u2E80-\u9FFF\uFF00-\uFFEF\u3000-\u303F]/;
-  const NO_LINE_START = /[，、。）：；！]/;
+  const NO_LINE_START = /[，、。）：；！·/]/;
+  /** Chinese words that must stay on one line. A fixed list, so every browser breaks labels alike. */
+  const WORDS = /共用|收斂|程式碼|證明|屬性|迭代|漏電流|時序|面積|電路|分數|除頻|未切斷/g;
 
   function esc(value) {
     return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -58,11 +60,15 @@
   /** Breaks a label into lines at spaces, after slashes, and between Chinese characters. */
   function wrap(str, maxW, size, bold) {
     const tokens = [];
+    const inWord = new Set();
+    for (const m of str.matchAll(WORDS)) for (let i = 1; i < m[0].length; i++) inWord.add(m.index + i);
+    let at = -1;
     for (const ch of str) {
+      at += 1;
       const last = tokens.length - 1;
       const prev = last >= 0 ? tokens[last] : '';
       const prevCh = prev.slice(-1);
-      const glue = last >= 0 && (NO_LINE_START.test(ch) || prevCh === '（' || prevCh === '(' || (ch === ' ')
+      const glue = last >= 0 && (inWord.has(at) || NO_LINE_START.test(ch) || prevCh === '（' || prevCh === '(' || (ch === ' ')
         || (!CJK.test(ch) && !CJK.test(prevCh) && prevCh !== ' ' && !(prevCh === '/' && /[A-Za-z]{3}/.test(prev)) && !/(?!RISC)[A-Za-z]{4}-$/.test(prev)));
       if (glue) tokens[last] += ch;
       else tokens.push(ch);

@@ -88,10 +88,10 @@
     const [dieW, dieH, top] = [180, 206, 54];
     const RAMS = [20, 98];
     const steps = [
-      [tr('(1) 平面規劃 Floorplan', '(1) Floorplan'), tr('SRAM 巨集 + 電源環', 'SRAM Macros + Power Ring')],
-      [tr('(2) 標準元件擺放 Placement', '(2) Placement'), tr('標準元件列對齊與密度控制', 'Std-Cell Rows & Legalize')],
-      [tr('(3) 時脈樹合成 CTS', '(3) Clock Tree (CTS)'), tr('對稱 H-Tree (偏斜 <15ps)', 'Balanced H-Tree (Skew <15ps)')],
-      [tr('(4) 金屬繞線 Routing', '(4) Routing'), tr('M1-M4 正交繞線與貫孔', 'M1-M4 Manhattan Tracks')],
+      [tr('平面規劃 Floorplan', 'Floorplan'), tr('SRAM 巨集 + 電源環', 'SRAM Macros + Power Ring')],
+      [tr('標準元件擺放 Placement', 'Placement'), tr('標準元件列對齊與密度控制', 'Std-Cell Rows & Legalize')],
+      [tr('時脈樹合成 CTS', 'Clock Tree (CTS)'), tr('對稱 H-Tree (偏斜 <15ps)', 'Balanced H-Tree (Skew <15ps)')],
+      [tr('金屬繞線 Routing', 'Routing'), tr('M1-M4 正交繞線與貫孔', 'M1-M4 Manhattan Tracks')],
     ];
 
     /** Six rows of cells; the bottom row leaves room for the PLL. */
@@ -125,8 +125,15 @@
         if (isNew) g.path(`M${cx + dx * 0.4} ${cy - 5.5}v11l${Math.sign(dx) * 9} -5.5Z`, { tone: 'green', fill: kit.SURFACE });
       });
       if (isNew) g.path(`M${cx - 6} ${cy + 26}h12l-6 -10Z`, { tone: 'green', fill: kit.SURFACE });
-      g.rect(cx - 19, y + 170, 38, 17, { rx: 2, fill: isNew ? green.line : green.soft, stroke: isNew ? green.line : green.edge });
-      if (isNew) g.text(cx, y + 183, 'PLL', { st: 'sig', s: 12, a: 'middle', c: kit.ON_ACCENT });
+    };
+    /** The PLL is a macro: it is placed with the SRAMs in step 1 and becomes the clock root in step 3. */
+    const pll = (cx, y, n) => {
+      const [fill, stroke, label] = [
+        [blue.soft, blue.line, blue.line], [kit.SUBTLE, ink.edge, kit.MUTED], [green.line, green.line, kit.ON_ACCENT], [green.soft, green.edge, kit.MUTED],
+      ][n];
+      if (n === 0) g.rect(cx - 23, y + 166, 46, 25, { rx: 0, stroke: copper.line, sw: 1, dash: '3 3' });
+      g.rect(cx - 19, y + 170, 38, 17, { rx: n === 0 ? 1 : 2, fill, stroke, sw: 1.4 });
+      g.text(cx, y + 183, 'PLL', { st: 'sig', s: 12, a: 'middle', c: label });
     };
     /** Nets: one metal runs across (dark), the other up and down (light); a via joins them. */
     const routes = (x, y) => {
@@ -148,7 +155,8 @@
       const x = 20 + n * 220;
       const first = n === 0;
       const cx = x + dieW / 2;
-      g.text(cx, 34, title, { st: 't', a: 'middle' });
+      g.text(x, 34, `(${n + 1})`, { st: 't' });
+      g.text(x + 22, 34, title, { st: 't' });
       g.rect(x, top, dieW, dieH, { rx: 2, stroke: ink.line, sw: 1.5 });
       [[6, 3], [12, 1.6]].forEach(([d, sw]) => g.rect(x + d, top + d, dieW - 2 * d, dieH - 2 * d, { rx: 0, fill: 'none', stroke: first ? copper.line : copper.edge, sw: first ? sw : 1.2 }));
       if (n > 0) placeCells(x, top, n === 1);
@@ -161,12 +169,13 @@
       });
       if (first) {
         g.rect(x + 18, top + 80, 144, 107, { rx: 0, fill: 'none', stroke: ink.edge, dash: true });
-        g.text(cx, top + 122, 'Core Area', { a: 'middle' });
-        g.text(cx, top + 166, 'VDD / VSS Ring', { st: 'k', tone: 'copper', a: 'middle' });
-        g.wire([[cx, top + 172], [cx, top + 192]], { tone: 'copper', sw: 1.3 });
+        g.text(cx, top + 112, 'Core Area', { a: 'middle' });
+        g.text(cx, top + 148, 'VDD / VSS Ring', { st: 'k', tone: 'copper', a: 'middle' });
+        g.wire([[cx - 36, top + 154], [cx - 36, top + 192]], { tone: 'copper', sw: 1.3 });
       } else {
         g.wire([[x - 32, top + dieH / 2], [x - 8, top + dieH / 2]], { tone: 'ink', sw: 2 });
       }
+      pll(cx, top, n);
       g.text(cx, top + dieH + 24, caption, { a: 'middle' });
     });
     return g.done();
@@ -181,7 +190,7 @@
     const kit = global.IcSvgKit;
     const g = kit.canvas({ h: 344, isEn, aria: isEn ? 'Physical Verification Signoff Examples: DRC, LVS, and IR Drop' : '實體簽核驗證實例：DRC、LVS 與 IR Drop' });
     const { tr } = g;
-    const { ink, blue, green, copper } = kit.TONE;
+    const { ink, blue, green, copper, red } = kit.TONE;
     const col = [20, 308, 596];
     const colW = 264;
     [tr('(1) DRC 間距違規與修正', '(1) DRC Spacing Violation'), tr('(2) LVS 電路與佈局比對', '(2) LVS Schematic == Layout'), tr('(3) 動態壓降 IR Drop 簽核', '(3) Dynamic IR Drop Signoff')]
@@ -218,12 +227,16 @@
     g.mos('n', sx, cy, { h: 58, lead: 20 });
     g.path(`M${sx - 20} ${cy - 13}v26M${sx - 20} ${cy}h-27.6`, { tone: 'copper', sw: 2.2, cap: 'butt' });
     g.text(sx - 53, cy + 4.5, 'G', { st: 'sig', tone: 'copper', a: 'end' });
-    g.text(sx + 8, cy - 44, 'D', { st: 'sig' });
-    g.text(sx + 8, cy + 53, 'S', { st: 'sig' });
-    g.rect(lx - 27, cy - 58, 54, 116, { rx: 0, fill: green.soft, stroke: green.line, sw: 1.5 });
-    g.rect(lx - 70, cy - 5, 106, 10, { rx: 0, fill: copper.soft, stroke: copper.line, sw: 1.5 });
+    [sx + 9, lx + 34].forEach((tx) => {
+      g.text(tx, cy - 29.5, 'D', { st: 'sig' });
+      g.text(tx, cy + 38.5, 'S', { st: 'sig' });
+    });
+    // One gate stripe splits the diffusion into drain and source; its pad at the left carries the gate contact
+    g.rect(lx - 27, cy - 58, 54, 116, { rx: 0, fill: ink.soft, stroke: ink.line, sw: 1.5 });
+    g.path(`M${lx - 80} ${cy - 11}h22v6H${lx + 36}v10H${lx - 58}v6h-22Z`, { fill: copper.soft, stroke: copper.line });
+    g.rect(lx - 74, cy - 5, 10, 10, { rx: 0, fill: copper.line });
     [-1, 1].forEach((side) => [-1, 1].forEach((i) => g.rect(lx + i * 12 - 5, cy + side * 34 - 5, 10, 10, { rx: 0, fill: ink.line })));
-    g.text(lx - 34, cy + 22, 'Poly(G)', { st: 'sig', s: 12, tone: 'copper', a: 'end' });
+    g.text(lx - 32, cy + 27, 'Poly(G)', { st: 'sig', s: 12, tone: 'copper', a: 'end' });
     g.dot(col[1] + 114, cy, { r: 15, fill: green.soft, stroke: green.line });
     g.text(col[1] + 114, cy + 4.5, '==', { st: 'sig', s: 13, tone: 'green', a: 'middle' });
     g.stack(col[1] + 54, 252, [['MN0: W/L=240/16', 'n', { mono: true }], ['.sp Netlist', 'n', { mono: true }]]);
@@ -242,14 +255,15 @@
       rows.forEach(([dy, added]) => strap(px, y + dy, px + colW, y + dy, added, dy === 55));
       rows.filter(([dy]) => dy !== 55).forEach(([dy]) => cols.forEach(([dx]) => g.dot(px + dx, y + dy, { r: 2.6, tone: 'copper' })));
     };
-    const spot = (y, rx, ry, tone, dash) => g.raw(`<ellipse cx="${px + 132}" cy="${y + 44}" rx="${rx}" ry="${ry}" fill="${kit.TONE[tone].soft}" stroke="${kit.TONE[tone].line}" stroke-width="1.5"${dash ? ' stroke-dasharray="4 3"' : ''}/>`);
-    spot(60, 92, 38, 'copper', true);
-    spot(60, 52, 24, 'red');
+    // Voltage drop in steps of one shared scale: the deepest step is the hotspot, the repair leaves only the palest
+    const SHADES = [[red.soft, 1], [red.edge, 0.5], [red.edge, 1], [red.line, 1]];
+    const drop = (y, sizes) => sizes.forEach(([rx, ry], i) => g.raw(`<ellipse cx="${px + 132}" cy="${y + 44}" rx="${rx}" ry="${ry}" fill="${SHADES[i][0]}" opacity="${SHADES[i][1]}"/>`));
+    drop(60, [[122, 42], [97, 34], [71, 26], [44, 17]]);
     grid(60, false);
-    g.text(px + 132, 109, '92 mV', { st: 'sig', s: 15, tone: 'red', a: 'middle' });
+    g.text(px + 132, 109, '92 mV', { st: 'sig', s: 15, c: kit.ON_ACCENT, a: 'middle' });
     g.text(px + 132, 166, tr('熱點壓降：92 mV (>50mV)', 'Hotspot: 92 mV (>50mV)'), { st: 'k', tone: 'red', a: 'middle' });
     fix(px, tr('+ 去耦電容與 M8 電源網格', '+ Decap & M8 Power Mesh'));
-    spot(212, 62, 36, 'green', true);
+    drop(212, [[84, 38]]);
     grid(212, true);
     [44, 88, 176, 220].forEach((dx) => {
       g.path(`M${px + dx} 245v8.5M${px + dx} 258.5v8.5`, { tone: 'ink', cap: 'butt' });
@@ -261,151 +275,228 @@
   }
 
   /**
-   * Stage 09: five-transistor amplifier and the layout of its input pair.
-   * Blue is M1 (A) and copper is M2 (B) on both sides.
+   * Stage 09: five-transistor amplifier and the layout of its input pair, with the proof that a linear
+   * gradient cancels. Blue is M1 (A), copper is M2 (B), red the gradient, green the shared centroid.
    * @param {boolean} isEn True for English labels, false for Traditional Chinese.
    * @return {string} Inline SVG markup.
    */
   function buildSt09Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 352, isEn, aria: isEn ? 'Analog Differential Pair Schematic to ABBA Common-Centroid Layout' : '類比差動對電路轉 ABBA 共質心佈局範例' });
+    const g = kit.canvas({ h: 484, isEn, aria: isEn ? 'Analog Differential Pair Schematic to ABBA Common-Centroid Layout' : '類比差動對電路轉 ABBA 共質心佈局範例' });
     const { tr } = g;
-    const { ink, green } = kit.TONE;
+    const { ink, red } = kit.TONE;
     g.text(20, 30, tr('差動輸入對 (M1/M2) 與電流鏡負載', 'Differential Pair (M1/M2) + Current Mirror'), { st: 'h' });
-    g.text(440, 30, tr('ABBA 共質心陣列 + 虛設元件環 (Dummy Ring)', 'ABBA Common-Centroid Matrix + Dummy Ring'), { st: 'h' });
+    g.text(410, 30, tr('ABBA 共質心陣列 + 虛設元件環 (Dummy Ring)', 'ABBA Common-Centroid Matrix + Dummy Ring'), { st: 'h' });
+
+    // Array geometry first: the input pair of the circuit sits level with the centroid
+    const [ax, ay, cell, pitch] = [410, 146, 56, 62];
+    const side = 3 * pitch + cell;
+    const [cx, cy] = [ax + side / 2, ay + side / 2];
 
     const [L, R, mid] = [120, 260, 190];
     const w = { tone: 'ink', cap: 'butt' };
-    g.line(L - 24, 76, R + 24, 76, { tone: 'ink', sw: 2.6 });
-    g.text(mid, 68, 'VDD', { st: 'sig', a: 'middle' });
-    const m3 = g.mos('p', L, 108, { h: 32, gate: 'right' });
-    const m4 = g.mos('p', R, 108, { h: 32, gate: 'left' });
-    g.text(L - 10, 112, 'M3', { st: 'sig', a: 'end' });
-    g.text(R + 10, 112, 'M4', { st: 'sig' });
+    g.line(L - 24, 90, R + 24, 90, { tone: 'ink', sw: 2.6 });
+    g.text(mid, 82, 'VDD', { st: 'sig', a: 'middle' });
+    const m3 = g.mos('p', L, 124, { h: 34, gate: 'right' });
+    const m4 = g.mos('p', R, 124, { h: 34, gate: 'left' });
+    g.text(L - 10, 128, 'M3', { st: 'sig', a: 'end' });
+    g.text(R + 10, 128, 'M4', { st: 'sig' });
     // M3 is diode-connected: its gate line drops to its own drain
-    g.line(m3.g[0], 108, m4.g[0], 108, w);
-    g.path(`M${mid - 14} 108V150H${L}`, w);
-    g.dot(mid - 14, 108);
-    g.dot(L, 150);
-    const m1 = g.mos('n', L, 212, { h: 32, gate: 'left', tone: 'blue' });
-    const m2 = g.mos('n', R, 212, { h: 32, gate: 'right', tone: 'copper' });
-    [L, R].forEach((x) => g.line(x, 140, x, 180, w));
-    g.wire([[R, 160], [R + 56, 160]], { tone: 'ink' });
-    g.dot(R, 160);
-    g.text(R + 62, 164, 'Vout', { st: 'sig' });
-    g.text(m1.g[0] - 6, 216, 'Vin+', { st: 'sig', tone: 'blue', a: 'end' });
-    g.text(m2.g[0] + 6, 216, 'Vin−', { st: 'sig', tone: 'copper' });
-    g.stack(L + 10, 212, [['M1 (A)', 'sig'], ['W/L', 'n']], { a: 'start', tone: 'blue', gap: 4 });
-    g.stack(R - 10, 212, [['M2 (B)', 'sig'], ['W/L', 'n']], { a: 'end', tone: 'copper', gap: 4 });
-    g.path(`M${L} 244V258H${R}V244`, w);
-    g.dot(mid, 258);
-    g.line(mid, 258, mid, 272, w);
-    g.isrc(mid, 286);
-    g.text(mid + 24, 290, 'I_tail', { st: 'sig' });
-    g.line(mid, 300, mid, 316, w);
-    g.line(mid - 24, 316, mid + 24, 316, { tone: 'ink', sw: 2.6 });
-    g.text(mid + 32, 320, 'VSS', { st: 'sig' });
+    g.line(m3.g[0], 124, m4.g[0], 124, w);
+    g.path(`M${mid - 14} 124V174H${L}`, w);
+    g.dot(mid - 14, 124);
+    g.dot(L, 174);
+    const m1 = g.mos('n', L, cy, { h: 40, gate: 'left', tone: 'blue' });
+    const m2 = g.mos('n', R, cy, { h: 40, gate: 'right', tone: 'copper' });
+    [L, R].forEach((x) => g.line(x, 158, x, cy - 40, w));
+    g.wire([[R, 192], [R + 56, 192]], { tone: 'ink' });
+    g.dot(R, 192);
+    g.text(R + 62, 196, 'Vout', { st: 'sig' });
+    g.text(m1.g[0] - 6, cy + 4, 'Vin+', { st: 'sig', tone: 'blue', a: 'end' });
+    g.text(m2.g[0] + 6, cy + 4, 'Vin−', { st: 'sig', tone: 'copper' });
+    g.stack(L + 10, cy, [['M1 (A)', 'sig'], ['W/L', 'n']], { a: 'start', tone: 'blue', gap: 4 });
+    g.stack(R - 10, cy, [['M2 (B)', 'sig'], ['W/L', 'n']], { a: 'end', tone: 'copper', gap: 4 });
+    g.path(`M${L} ${cy + 40}V322H${R}V${cy + 40}`, w);
+    g.dot(mid, 322);
+    g.line(mid, 322, mid, 340, w);
+    g.isrc(mid, 354);
+    g.text(mid + 24, 358, 'I_tail', { st: 'sig' });
+    g.line(mid, 368, mid, 386, w);
+    g.line(mid - 24, 386, mid + 24, 386, { tone: 'ink', sw: 2.6 });
+    g.text(mid + 32, 390, 'VSS', { st: 'sig' });
 
-    g.wire([[378, 186], [424, 186]], { tone: 'ink', sw: 2.4 });
-    g.text(400, 174, tr('佈局', 'Layout'), { st: 'k', a: 'middle' });
-    g.text(400, 206, tr('匹配', 'Match'), { st: 'k', a: 'middle' });
+    g.wire([[360, cy], [399, cy]], { tone: 'ink', sw: 2.4 });
+    g.text(379, cy - 12, tr('佈局', 'Layout'), { st: 'k', a: 'middle' });
+    g.text(379, cy + 21, tr('匹配', 'Match'), { st: 'k', a: 'middle' });
 
-    // The linear gradient is a wedge beside the array, thick to thin; the dashed axes cross at the centroid
-    const [ax, ay, cell, pitch] = [440, 84, 44, 58];
-    const side = 3 * pitch + cell;
-    const [cx, cy] = [ax + side / 2, ay + side / 2];
-    g.path(`M${ax} 54V74L${ax + side - 16} 66V62Z`, { stroke: null, fill: kit.TONE.red.edge });
-    g.wire([[ax + side - 18, 64], [ax + side, 64]], { tone: 'red', sw: 2.4 });
-    g.path(`M${ax - 8} ${cy}H${ax + side + 8}M${cx} ${ay - 6}V${ay + side + 8}`, { tone: 'green', dash: true, cap: 'butt' });
-    ['DDDD', 'DABD', 'DBAD', 'DDDD'].forEach((row, j) => Array.from(row).forEach((ch, i) => {
-      const [x, y] = [ax + i * pitch, ay + j * pitch];
-      if (ch === 'D') {
-        g.rect(x, y, cell, cell, { rx: 3, stroke: ink.edge, dash: '3 3' });
-        g.text(x + cell / 2, y + cell / 2 + 4.5, 'D', { st: 'sig', b: 400, a: 'middle', c: kit.MUTED });
-      } else {
-        g.box(x, y, cell, cell, [[ch, 'sig', { s: 16, b: 700 }], [ch === 'A' ? 'M1' : 'M2', 'n']], { rx: 3, sw: 1.8, tone: ch === 'A' ? 'blue' : 'copper', gap: 4 });
+    // The gradient is plotted over the columns it acts on: +d above zero in the left one, −d in the right one
+    const SHADES = [0.55, 0.38, 0.22, 0.08];
+    const shade = (x, y, wide, high, i) => g.rect(x, y, wide, high, { rx: 0, fill: red.edge, opacity: SHADES[i] });
+    const zero = 94;
+    const slope = 40 / (side / 2);
+    const d = slope * pitch / 2;
+    g.path(`M${ax} ${zero}V${zero - 40}L${cx} ${zero}L${ax + side} ${zero + 40}V${zero}Z`, { stroke: null, fill: red.soft });
+    g.line(ax, zero, ax + side, zero, { stroke: ink.edge, sw: 1.25 });
+    g.wire([[ax, zero - 40], [ax + side, zero + 40]], { tone: 'red', sw: 2.4 });
+    [[-1, '+d'], [1, '−d']].forEach(([s, label]) => {
+      const x = cx + s * pitch / 2;
+      g.line(x, zero, x, zero + s * d, { tone: 'red', sw: 2, cap: 'butt' });
+      g.dot(x, zero + s * d, { r: 3.6, tone: 'red' });
+      g.text(x + s * 3, zero + s * d + (s < 0 ? -9 : 18), label, { st: 'sig', s: 13, tone: 'red', a: 'middle' });
+    });
+
+    // The bands behind the array repeat the gradient; dummies are open frames, the matched cells are filled
+    for (let i = 0; i < 4; i += 1) shade(ax - 3 + i * pitch, ay - 3, pitch, side + 6, i);
+    const CELLS = [['A1', 'M1', '+d'], ['B1', 'M2', '−d'], ['B2', 'M2', '+d'], ['A2', 'M1', '−d']];
+    const toneOf = (name) => (name[0] === 'A' ? 'blue' : 'copper');
+    for (let j = 0; j < 4; j += 1) {
+      for (let i = 0; i < 4; i += 1) {
+        const [x, y] = [ax + i * pitch, ay + j * pitch];
+        if (i % 3 === 0 || j % 3 === 0) {
+          g.rect(x + 2, y + 2, cell - 4, cell - 4, { rx: 3, fill: 'none', stroke: ink.edge, sw: 1, dash: '3 3' });
+          g.text(x + cell / 2, y + cell / 2 + 4.5, 'D', { st: 'sig', s: 12, b: 400, a: 'middle', c: kit.MUTED });
+        } else {
+          const [name, device, shift] = CELLS[(j - 1) * 2 + i - 1];
+          const tone = toneOf(name);
+          g.rect(x, y, cell, cell, { rx: 3, fill: kit.TONE[tone].soft, stroke: kit.TONE[tone].line, sw: 2.2 });
+          g.text(x + cell / 2, y + 25, name, { st: 'sig', s: 18, b: 700, tone, a: 'middle' });
+          g.text(x + 8, y + 46, device, { tone });
+          g.text(x + cell - 7, y + 46, shift, { st: 'sig', tone: 'red', a: 'end' });
+        }
       }
-    }));
-    g.dot(cx, cy, { r: 5.5, tone: 'green', stroke: kit.SURFACE });
-    g.text(ax, ay + side + 30, tr('D = 虛設元件 (使邊緣蝕刻環境一致)', 'D = Dummy (Uniform Etch)'));
+    }
+    // The centroid axis runs from the zero of the gradient, through the array, to the averages below it
+    const [rowA, rowB] = [412, 440];
+    const dash = { tone: 'green', dash: true, cap: 'butt' };
+    g.line(cx, zero, cx, rowB + 14, dash);
+    g.line(ax - 4, cy, ax + side + 14, cy, dash);
+    g.dot(cx, cy, { r: 6, tone: 'green', stroke: kit.SURFACE });
 
-    const nx = 690;
-    const note = (y, h, tone, rows) => {
-      g.line(nx, y, nx, y + h, { tone, sw: 3, cap: 'butt' });
-      g.stack(nx + 12, y + h / 2, rows, { a: 'start', tone });
+    const chip = (x, y, name) => {
+      g.rect(x - 15, y - 10, 30, 20, { rx: 3, fill: kit.TONE[toneOf(name)].soft, stroke: kit.TONE[toneOf(name)].line, sw: 1.4 });
+      g.text(x, y + 4.5, name, { st: 'sig', tone: toneOf(name), a: 'middle' });
     };
-    note(54, 44, 'red', [[tr('晶圓製程梯度 (+d → −d)', 'Wafer Gradient (+d → −d)'), 'k'], ['dV_th / dT_ox Linear', 'n']]);
-    note(126, 78, 'green', [['Avg(A) = (A1+A2)/2', 'sig', { c: kit.TONE.blue.line }], ['Avg(B) = (B1+B2)/2', 'sig', { c: kit.TONE.copper.line }], [tr('一階製程梯度完全抵銷', '1st-Order Gradient = 0'), 'k']]);
-    note(232, 44, 'green', [[tr('共用質心點', 'Shared Centroid'), 'k', { c: green.line }], ['X_c(A) == X_c(B)', 'sig', { c: kit.TEXT }]]);
+    const mean = (x, y, tone) => g.path(`M${x} ${y - 7}l7 7l-7 7l-7 -7Z`, { fill: kit.TONE[tone].line, stroke: kit.SURFACE });
+    // B2 sits in the left column and B1 in the right one, as in the array above
+    [[rowA, 'A1', 'A2', 'Avg(A) = (A1+A2)/2', '= (+d−d)/2 = 0'], [rowB, 'B2', 'B1', 'Avg(B) = (B1+B2)/2', '= (−d+d)/2 = 0']].forEach(([y, left, right, sum, value]) => {
+      const tone = toneOf(left);
+      g.line(cx - 16, y, cx + 16, y, { tone, sw: 2, cap: 'butt' });
+      chip(cx - pitch / 2, y, left);
+      chip(cx + pitch / 2, y, right);
+      mean(cx, y, tone);
+      g.text(cx - pitch / 2 - 23, y + 4.5, sum, { st: 'sig', tone, a: 'end' });
+      g.text(cx + pitch / 2 + 23, y + 4.5, value, { st: 'sig', tone });
+    });
+    g.text(cx, 470, tr('一階製程梯度完全抵銷', '1st-Order Gradient = 0'), { st: 't', tone: 'green', c: kit.TONE.green.line, a: 'middle' });
+
+    // Remarks stand level with what they describe
+    const nx = ax + side + 22;
+    g.stack(nx, zero, [[tr('晶圓製程梯度 (+d → −d)', 'Wafer Gradient (+d → −d)'), 'k'], ['dV_th / dT_ox Linear', 'n']], { a: 'start', tone: 'red' });
+    g.text(nx, ay + 26, tr(['D = 虛設元件 ', '(使邊緣蝕刻環境一致)'], ['D = Dummy', '(Uniform Etch)']), {});
+    g.stack(nx, cy, [[tr('共用質心點', 'Shared Centroid'), 'k'], ['X_c(A) == X_c(B)', 'sig', { c: kit.TEXT }]], { a: 'start', tone: 'green' });
+
+    // Counterexample: the same four cells side by side, so each device sees one end of the gradient only
+    const [mx, my, small] = [772, 310, 38];
+    g.hair(nx, 296, 860, 296);
+    [1, 2].forEach((i) => shade(mx + (i - 2) * small - 3 * (2 - i), my - 3, small + 3, 2 * small + 4, i));
+    [['A1', 0, 0], ['A2', 0, 1], ['B1', 1, 0], ['B2', 1, 1]].forEach(([name, i, j]) => {
+      const [x, y] = [mx + (i - 1) * small + 1, my + j * small];
+      g.rect(x, y, small - 3, small - 3, { rx: 3, fill: kit.TONE[toneOf(name)].soft, stroke: kit.TONE[toneOf(name)].line, sw: 1.3 });
+      g.text(x + (small - 3) / 2, y + 22, name, { st: 'sig', tone: toneOf(name), a: 'middle' });
+    });
+    g.icon('cross', mx + 50, my + 24, 24, { tone: 'red', sw: 2.6 });
+    g.wire([[mx - 13, rowA], [mx + 13, rowA]], { tone: 'red', head: 'both', size: 7, sw: 2 });
+    mean(mx - small / 2, rowA, 'blue');
+    mean(mx + small / 2, rowA, 'copper');
+    g.text(mx, rowB + 4.5, tr('左右分開：差 2d', 'Side by Side: 2d Offset'), { st: 'k', tone: 'red', a: 'middle' });
     return g.done();
   }
 
   /**
-   * Stage 10: package cross-section, wafer sort map and shmoo plot.
-   * Blue is the SoC-to-HBM link, copper the vertical connections, green / red pass and fail.
+   * Stage 10: wafer sort map, package cross-section and shmoo plot, in the order a die goes through them.
+   * Blue is the SoC and its link to the HBM, copper the vertical connections, green / red pass and fail.
    * @param {boolean} isEn True for English labels, false for Traditional Chinese.
    * @return {string} Inline SVG markup.
    */
   function buildSt10Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 344, isEn, aria: isEn ? '2.5D CoWoS Packaging, ATE Wafer Map, and Shmoo Plot Example' : '2.5D CoWoS 封裝、ATE 晶圓圖與 Shmoo 測試範例' });
+    const g = kit.canvas({ h: 392, isEn, aria: isEn ? 'ATE Wafer Map, 2.5D CoWoS Packaging, and Shmoo Plot Example' : 'ATE 晶圓圖、2.5D CoWoS 封裝與 Shmoo 測試範例' });
     const { tr } = g;
     const { ink, blue, copper, red, green } = kit.TONE;
-    g.text(20, 30, tr('2.5D CoWoS 先進封裝剖面', '2.5D CoWoS Cross-Section'), { st: 'h' });
-    g.text(526, 30, tr('ATE 晶圓測試圖 (300 mm)', 'ATE Wafer Map (300 mm)'), { st: 'h', a: 'middle' });
-    g.text(758, 30, tr('V_DD 與頻率 Shmoo 測試圖', 'V_DD vs. Freq Shmoo Plot'), { st: 'h', a: 'middle' });
-    [414, 638].forEach((x) => g.hair(x, 20, x, 324));
-
-    // Cross-section, top to bottom; each joint is larger than the one above it
-    const [l, r] = [20, 398];
-    const balls = (from, n, step, y, radius) => { for (let i = 0; i < n; i += 1) g.dot(from + i * step, y, { r: radius, tone: 'copper' }); };
-    g.rect(28, 72, 194, 82, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 1.6 });
-    g.stack(125, 100, [[tr('SoC 運算晶片', 'SoC Logic Die'), 't'], ['N3 FinFET / N2 GAA', 'n']]);
-    g.box(158, 134, 62, 20, [['HBM PHY', 'k']], { tone: 'blue', look: 'solid', rx: 2 });
-    g.text(332, 64, 'HBM3E 8-Hi', { st: 't', a: 'middle' });
-    for (let i = 0; i < 8; i += 1) g.rect(274, 72 + i * 7.5, 116, 6, { rx: 1, fill: kit.SUBTLE, stroke: ink.line, sw: 1 });
-    g.box(274, 132, 116, 22, [['Base Logic Die', 'n', { c: kit.TEXT }]], { rx: 2, look: 'line' });
-    balls(36, 17, 11.2, 157.5, 2.6);
-    balls(284, 10, 10.6, 157.5, 2.6);
-    g.rect(l, 161, r - l, 52, { rx: 2, fill: kit.SUBTLE, stroke: ink.line, sw: 1.4 });
-    g.wire([[193, 156], [193, 171], [284, 171], [284, 156]], { tone: 'blue', head: 'none', sw: 2.6, r: 3 });
-    g.text(248, 152, 'RDL', { st: 'k', tone: 'blue', a: 'middle' });
-    const c4 = (i) => 38 + i * 34.2;
-    for (let i = 0; i < 11; i += 1) g.line(c4(i), 179, c4(i), 213, { tone: 'copper', sw: 2.4, cap: 'butt' });
-    // The label covers the middle of the vias; they show above and below it
-    const ipName = tr('矽中介層 (RDL + TSV 矽穿孔)', 'Silicon Interposer (RDL + TSV)');
-    const ipW = g.measure(ipName, 12.5) + 8;
-    g.rect(209 - ipW / 2, 185, ipW, 17, { rx: 2, fill: kit.SUBTLE });
-    g.text(209, 198, ipName, { st: 't', s: 12.5, a: 'middle' });
-    balls(c4(0), 11, 34.2, 219, 5);
-    g.box(l, 225, r - l, 34, [[tr('ABF 載板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
-    balls(44, 8, 47.2, 269, 9);
-    g.box(l, 279, r - l, 32, [[tr('系統主板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
+    g.text(20, 30, tr('ATE 晶圓測試圖 (300 mm)', 'ATE Wafer Map (300 mm)'), { st: 'h' });
+    g.text(248, 30, tr('2.5D CoWoS 先進封裝剖面', '2.5D CoWoS Cross-Section'), { st: 'h' });
+    g.text(862, 30, tr('V_DD 與頻率 Shmoo 測試圖', 'V_DD vs. Freq Shmoo Plot'), { st: 'h', a: 'end' });
 
     // 69 dies, 6 fails (x, solid): 63 / 69 = 91.3%; slow-bin dies (s) still pass, so they are outlined, not solid
-    g.wafer(526, 160, 98, ['  ..x..  ', ' x...... ', '..s....x.', '.........', '.........', '........x', '.......s.', ' .x..... ', '  ....x  '],
-      { '.': 'green', x: 'red' }, { pitch: 18, quiet: '.' });
-    [[2, 2], [7, 6]].forEach(([i, j]) => g.rect(446.3 + i * 18, 80.3 + j * 18, 15.4, 15.4, { rx: 1.5, fill: copper.soft, stroke: copper.line, sw: 1.8 }));
-    g.text(526, 292, tr('良率 91.3% | 良裸晶 / 失效', 'Yield 91.3% | KGD / Fail'), { st: 'k', tone: 'green', a: 'middle' });
-    g.text(526, 311, tr('橘：慢速分級（仍為良品）', 'Orange: Slow Bin (Pass)'), { tone: 'copper', st: 'k', a: 'middle' });
+    const [wx, wy, pitch] = [105, 150, 15.6];
+    const [die, half] = [pitch * 0.86, pitch * 0.43];
+    g.wafer(wx, wy, 85, ['  ..x..  ', ' x...... ', '..s....x.', '.........', '.........', '........x', '.......s.', ' .x..... ', '  ....x  '],
+      { '.': 'green', x: 'red' }, { pitch, quiet: '.' });
+    [[2, 2], [7, 6]].forEach(([i, j]) => g.rect(wx + (i - 4) * pitch - half, wy + (j - 4) * pitch - half, die, die, { rx: 1.5, fill: copper.soft, stroke: copper.line, sw: 1.8 }));
+    // One good die leaves the wafer and becomes the SoC of the package
+    const [kx, ky] = [wx + 4 * pitch, wy - pitch];
+    g.rect(kx - half - 1, ky - half - 1, die + 2, die + 2, { rx: 1.5, fill: green.line });
+    g.wire([[kx + half + 1, ky], [256, ky]], { tone: 'green', sw: 2.4 });
+    g.text(223, ky - 9, tr('良裸晶', 'KGD'), { st: 'k', tone: 'green', a: 'middle' });
+    g.text(20, 266, tr('良率 91.3%', 'Yield 91.3%'), { st: 't', c: green.line });
+    const swatch = (x, y, tone, solid, label) => {
+      g.rect(x, y - 11, 13, 13, { rx: 1.5, fill: solid ? kit.TONE[tone].line : kit.TONE[tone].soft, stroke: tone === 'green' ? green.edge : kit.TONE[tone].line, sw: 1.4 });
+      g.text(x + 20, y, label, { st: 'k', tone });
+    };
+    swatch(20, 292, 'green', false, tr('良裸晶', 'KGD'));
+    swatch(92, 292, 'red', true, tr('失效', 'Fail'));
+    swatch(20, 316, 'copper', false, tr('慢速分級（仍為良品）', 'Slow Bin (Pass)'));
+
+    // Cross-section, top to bottom; each joint is larger than the one above it
+    const [l, r, top] = [248, 612, 72];
+    const balls = (from, n, step, y, radius) => { for (let i = 0; i < n; i += 1) g.dot(from + i * step, y, { r: radius, tone: 'copper' }); };
+    g.rect(256, top, 192, 100, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 2 });
+    g.stack(352, top + 34, [[tr('SoC 運算晶片', 'SoC Logic Die'), 'h'], ['N3 FinFET / N2 GAA', 'n']]);
+    g.box(380, top + 74, 66, 24, [['HBM PHY', 'k']], { tone: 'blue', look: 'solid', rx: 2 });
+    g.text(550, top - 9, 'HBM3E 8-Hi', { st: 't', a: 'middle' });
+    for (let i = 0; i < 8; i += 1) g.rect(496, top + i * 9, 108, 7.2, { rx: 1, fill: kit.SUBTLE, stroke: ink.line, sw: 1 });
+    // The stack has its own vias, from the top memory die down to the base die
+    for (let i = 0; i < 7; i += 1) g.line(514 + i * 12, top + 3.6, 514 + i * 12, top + 72, { tone: 'copper', sw: 1.5, cap: 'butt' });
+    g.box(496, top + 72, 108, 28, [['Base Logic Die', 'n', { c: kit.TEXT }]], { rx: 2, look: 'line' });
+    const joint = top + 104;
+    balls(264, 17, 11, joint, 2.8);
+    balls(504, 9, 11.5, joint, 2.8);
+    // Interposer: wiring layer on top, silicon with through-vias below it, each via ending on a C4 bump
+    const [rdl, si, base] = [joint + 4, joint + 26, joint + 86];
+    g.rect(l, rdl, r - l, base - rdl, { rx: 2, fill: kit.SUBTLE, stroke: ink.line, sw: 1.4 });
+    g.rect(l + 0.7, rdl + 0.7, r - l - 1.4, si - rdl - 0.7, { rx: 1.5, fill: blue.soft });
+    g.line(l, si, r, si, { stroke: blue.edge, sw: 1.5, cap: 'butt' });
+    g.wire([[418, joint], [418, rdl + 12], [515.5, rdl + 12], [515.5, joint]], { tone: 'blue', head: 'none', sw: 3, r: 3 });
+    g.text(472, joint - 4, 'RDL', { st: 'k', tone: 'blue', a: 'middle' });
+    const c4 = (i) => 264 + i * 22.13;
+    [0, 1, 2, 3, 12, 13, 14, 15].forEach((i) => g.line(c4(i), si, c4(i), base + 5, { tone: 'copper', sw: 3, cap: 'butt' }));
+    g.text(430, (si + base) / 2 + 4.5, tr('矽中介層 (RDL + TSV 矽穿孔)', 'Silicon Interposer (RDL + TSV)'), { st: 't', s: 12.5, a: 'middle' });
+    balls(c4(0), 16, 22.13, base + 6, 5.2);
+    const abf = base + 12;
+    g.box(l, abf, r - l, 40, [[tr('ABF 載板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
+    balls(273, 8, 44.86, abf + 49.5, 9);
+    g.box(l, abf + 59, r - l, 36, [[tr('系統主板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
 
     // Rows are V_DD, columns 1.6 to 3.1 GHz in 0.3 GHz steps; each step down in voltage costs one column
-    const [gx, gy, cw, chh] = [690, 62, 28, 32];
+    const [gx, gy, cw, chh] = [712, 72, 25, 33];
+    g.wire([[620, joint + 14], [664, joint + 14]], { tone: 'ink', sw: 2.4 });
+    g.text(642, joint - 16, tr(['成品', '測試'], ['Final', 'Test']), { st: 'k', a: 'middle' });
+    g.text(gx - 7, gy - 7, 'V', { a: 'end', st: 'sig', s: 12 });
     let wall = `M${gx + 6 * cw} ${gy + chh}`;
     ['0.90', '0.85', '0.80', '0.75', '0.70', '0.65'].forEach((volt, j) => {
-      g.text(gx - 7, gy + j * chh + 20.5, volt, { a: 'end', st: 'sig', s: 12, b: j === 2 ? 600 : 400, tone: j === 2 ? 'blue' : 'ink' });
+      g.text(gx - 7, gy + j * chh + 21, volt, { a: 'end', st: 'sig', s: 12, b: j === 2 ? 600 : 400, tone: j === 2 ? 'blue' : 'ink' });
       for (let i = 0; i < 6; i += 1) {
         const pass = i < 6 - j;
         const tn = pass ? green : red;
         g.rect(gx + i * cw, gy + j * chh, cw, chh, { rx: 0, fill: tn.soft, stroke: tn.edge, sw: 1 });
-        g.text(gx + (i + 0.5) * cw, gy + j * chh + 20.5, pass ? 'P' : 'F', { st: 'sig', a: 'middle', tone: pass ? 'green' : 'red' });
+        g.text(gx + (i + 0.5) * cw, gy + j * chh + 21, pass ? 'P' : 'F', { st: 'sig', a: 'middle', tone: pass ? 'green' : 'red' });
       }
       if (j) wall += `H${gx + (6 - j) * cw}V${gy + (j + 1) * chh}`;
     });
     g.path(wall, { tone: 'red', sw: 3, cap: 'butt' });
     g.rect(gx + 2 * cw + 1.5, gy + 2 * chh + 1.5, cw - 3, chh - 3, { rx: 2, fill: 'none', stroke: blue.line, sw: 2.6 });
     [['1.6', 0], ['2.2', 2], ['3.1G', 5]].forEach(([label, i]) => g.text(gx + (i + 0.5) * cw, gy + 6 * chh + 18, label, { a: 'middle', st: 'sig', s: 12, b: i === 2 ? 600 : 400, tone: i === 2 ? 'blue' : 'ink' }));
-    g.text(758, 311, tr('綠：通過 | 紅：時序極限牆', 'Green: Pass | Red: Setup Wall'), { a: 'middle' });
+    g.text(gx + 3 * cw, 316, tr('綠：通過 | 紅：時序極限牆', 'Green: Pass | Red: Setup Wall'), { a: 'middle' });
     return g.done();
   }
 
@@ -515,11 +606,11 @@
         side: 'Pkg & Silicon',
         chapterId: 'ch21',
         title: isEn
-          ? '2.5D CoWoS Packaging, ATE Wafer Sort & Shmoo'
-          : '2.5D CoWoS 先進封裝、ATE 晶圓測試與 Shmoo',
+          ? 'ATE Wafer Sort, 2.5D CoWoS Packaging & Shmoo'
+          : 'ATE 晶圓測試、2.5D CoWoS 先進封裝與 Shmoo',
         subtitle: isEn
-          ? 'SoC + HBM3E on Silicon Interposer (HBM PHY/TSV), 300 mm Wafer Map & V_DD vs. Freq Shmoo'
-          : '矽中介層整合 SoC 與 HBM3E (HBM PHY/TSV)、300 mm 晶圓良率圖與電壓頻率 Shmoo 圖',
+          ? 'Known-Good Dies from the 300 mm Wafer Map, SoC + HBM3E on Silicon Interposer (HBM PHY/TSV), Then V_DD vs. Freq Shmoo'
+          : '300 mm 晶圓良率圖挑出良裸晶，矽中介層整合 SoC 與 HBM3E (HBM PHY/TSV)，成品再做電壓頻率 Shmoo 圖',
         goldenTool: 'Ansys SIwave / Advantest V93000 ATE',
         inputLabel: isEn
           ? 'Known-Good Dies (SoC + HBM3E) + Interposer'
