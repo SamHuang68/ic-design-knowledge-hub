@@ -281,6 +281,7 @@
     const rootStyle = global.getComputedStyle(document.documentElement);
     const copy = svgEl.cloneNode(true);
     copy.removeAttribute('style');
+    copy.querySelectorAll('[data-only]').forEach((el) => el.remove()); // The file holds the whole figure, not one step of it
     stripInteractivity(copy);
     const box = (copy.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
     if (box.length === 4) {

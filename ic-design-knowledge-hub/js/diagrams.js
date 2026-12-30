@@ -645,8 +645,9 @@
         <p class="diagram-caption">${esc((info && info.caption) || '')} ${note}</p>
       </div>
     `;
-    return renderBox(spec, bespokeSvg, phoneSvg(chapterId, mainSvg('zh'), bespokeSvg), ' id="chapter-diagram-box"')
-      + (extra ? renderBox(extra, extra.svg, phoneSvg(`${chapterId}b`, extraFigure('zh').svg, extra.svg), '') : '');
+    const steps = global.IcFigureSteps.wrap;
+    return steps(chapterId, renderBox(spec, bespokeSvg, phoneSvg(chapterId, mainSvg('zh'), bespokeSvg), ' id="chapter-diagram-box"'), lang)
+      + (extra ? steps(`${chapterId}b`, renderBox(extra, extra.svg, phoneSvg(`${chapterId}b`, extraFigure('zh').svg, extra.svg), ''), lang) : '');
   }
 
   global.IcDiagrams = {

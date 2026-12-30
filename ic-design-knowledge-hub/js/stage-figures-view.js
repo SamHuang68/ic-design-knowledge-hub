@@ -372,10 +372,10 @@
           </div>
         </div>
 
-        <div class="stage-fig-canvas fig-wide">
+        ${global.IcFigureSteps.wrap(stage.id, `<div class="stage-fig-canvas fig-wide">
           ${scopeSvgIds(stage.svgMarkup, options.idPrefix)}
         </div>
-        <div class="stage-fig-canvas fig-phone">${stage.phoneSvgMarkup}</div>
+        <div class="stage-fig-canvas fig-phone">${stage.phoneSvgMarkup}</div>`, options.lang)}
       </article>
     `;
   }
@@ -465,6 +465,7 @@
               midLabel: copy.transformLabel,
               idPrefix: 'home-stage-fig-card-',
               headingTag: 'h3',
+              lang: safeLang,
             })}
           </div>
         </section>
@@ -604,6 +605,7 @@
         midLabel: copy.actionLabel,
         idPrefix: 'stage-fig-card-',
         headingTag: 'h2',
+        lang: safeLang,
       })).join('');
 
       const layoutLabel = safeLang === 'en'

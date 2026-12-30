@@ -29,7 +29,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-kit.js', 'js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-kit.js', 'js/figure-steps.js', 'js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -116,6 +116,19 @@ function main() {
     const sizes = Array.from(svg.matchAll(/font-size="([\d.]+)"/g), (m) => Number(m[1]));
     if (!sizes.length || Math.min(...sizes) < 11.5) phoneFigureIssues.push(`${name}: type below 11.5`);
   };
+  // Step-by-step reading: both drawings mark every step of figure-steps.js and no other
+  const figureSteps = sandbox.IcFigureSteps.STEPS;
+  const steppedFigures = new Set();
+  const compareSteps = (figureId, lang, svgs) => {
+    const steps = figureSteps[figureId];
+    if (steps) steppedFigures.add(figureId);
+    const want = steps ? Array.from(steps, (_, n) => n + 1).join() : '';
+    svgs.forEach((svg, n) => {
+      const marks = new Set(Array.from(svg.matchAll(/data-(?:step|only)="([\d ]+)"/g), (m) => m[1].split(' ').map(Number)).flat());
+      const have = Array.from(marks).filter(Boolean).sort((a, b) => a - b).join();
+      if (have !== want) phoneFigureIssues.push(`${figureId} ${lang} ${n ? 'phone' : 'wide'}: marks steps ${have || 'none'} of ${want || 'none'}`);
+    });
+  };
   for (let i = 1; i <= 24; i += 1) {
     const id = 'ch' + String(i).padStart(2, '0');
     for (const lang of ['zh', 'en']) {
@@ -123,15 +136,23 @@ function main() {
       const wide = html.split('fig-wide">').slice(1).map((part) => part.slice(0, part.indexOf('</svg>') + 6));
       const phone = html.split('fig-phone">').slice(1).map((part) => part.slice(0, part.indexOf('</svg>') + 6));
       if (!wide.length || wide.length !== phone.length) phoneFigureIssues.push(`${id} ${lang}: ${phone.length} phone drawings`);
-      phone.forEach((svg, n) => comparePhoneFigure(`${id} ${lang}`, wide[n], svg));
+      phone.forEach((svg, n) => {
+        comparePhoneFigure(`${id} ${lang}`, wide[n], svg);
+        compareSteps(n ? `${id}b` : id, lang, [wide[n], svg]);
+      });
     }
   }
   const stagesOf = (lang) => [sandbox.IcStageFiguresFE, sandbox.IcStageFiguresBE].flatMap((figures) => Array.from(figures.getStages(lang)));
   const zhStages = stagesOf('zh');
   for (const lang of ['zh', 'en']) {
     stagesOf(lang).forEach((stage, n) => {
-      comparePhoneFigure(`${stage.id} ${lang}`, stage.svg, sandbox.IcSvgPhone.getDiagram(stage.id, zhStages[n].svg, stage.svg));
+      const phone = sandbox.IcSvgPhone.getDiagram(stage.id, zhStages[n].svg, stage.svg);
+      comparePhoneFigure(`${stage.id} ${lang}`, stage.svg, phone);
+      compareSteps(stage.id, lang, [stage.svg, phone]);
     });
+  }
+  for (const [figureId, steps] of Object.entries(figureSteps)) {
+    if (!steppedFigures.has(figureId) || !steps.every((s) => s.length === 2 && s.every(Boolean))) phoneFigureIssues.push(`${figureId}: steps without a figure or a text`);
   }
 
   // 1b. Self-check questions: valid indexes, every chapter covered, and no giveaway in where the

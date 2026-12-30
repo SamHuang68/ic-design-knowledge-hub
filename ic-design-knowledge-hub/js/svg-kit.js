@@ -369,6 +369,10 @@
       add('</g>');
     };
 
+    /** Steps of figure-steps.js ('2 3', or 0 for none of them): step() dims its parts outside them; only() shows its parts in them alone. */
+    g.step = (at, fn) => g.group(`data-step="${at}"`, fn);
+    g.only = (at, fn) => g.group(`data-only="${at}" display="none"`, fn);
+
     g.done = () => `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${o.minWidth || 560}px;display:block;" role="${o.role || 'img'}" aria-label="${esc(o.aria)}" font-family="${esc(SANS)}">`
       + `<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="${o.bg === false ? 'none' : SURFACE}"/>${out.join('')}</svg>`;
     return g;
