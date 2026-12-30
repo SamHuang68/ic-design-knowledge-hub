@@ -1063,7 +1063,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "五級 RTL 管線的資料前遞與危害停頓控制",
-        "caption": "呈現 IF、ID、EX、MEM、WB 五級管線，EX/MEM 與 MEM/WB 的資料前遞路徑，以及 Load-Use 危害時凍結 PC 與 IF/ID 並插入氣泡的停頓控制。",
+        "caption": "呈現 IF、ID、EX、MEM、WB 五級管線，EX/MEM 與 MEM/WB 的資料前遞路徑，以及 Load-Use 危害時凍結 PC 與 IF/ID 並插入氣泡的停頓控制。下方逐週期呈現 lw 之後的 add 停一拍，再由 MEM/WB 前遞取得資料。",
         "nodes": [
           "Upstream Producer (Valid / Data)",
           "Skid Buffer (Main + Skid Reg)",
@@ -1398,7 +1398,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "IEEE 1801 UPF 多電源域低功耗架構",
-        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號。",
+        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序。",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",

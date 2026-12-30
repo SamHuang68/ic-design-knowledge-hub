@@ -323,7 +323,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "發射與擷取時脈的建立／保持時間窗",
-        "caption": "對照發射時脈、資料路徑與帶有偏斜的擷取時脈，標示 T_cq、T_comb、建立時間窗、保持時間窗與建立裕度；圖中公式未含 OCV 降額與 CPPR 修正。",
+        "caption": "以同一時間軸對照發射時脈、Q、D_cap 與帶有偏斜的擷取時脈：D_cap 的資料轉換必須落在保持時間窗之後、建立時間窗之前，兩側餘量即為保持裕度與建立裕度；圖中公式未含 OCV 降額與 CPPR 修正。",
         "nodes": [
           "Common Clock Path (CPPR)",
           "Launch Clock & T_cq + T_comb",

@@ -254,7 +254,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "UVM Verification Environment and Coverage-Driven Closed-Loop Architecture",
-        "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model and scoreboard, and coverage results feed back into constraint tuning and directed tests for closure.",
+        "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model, scoreboard, and coverage collector, and coverage results feed back into constraint tuning and directed tests for closure.",
         "nodes": [
           "uvm_test & Virtual Sequence",
           "UVM RAL & Config DB",
@@ -386,7 +386,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Formal Property Verification (FPV) and Logic Equivalence Checking (LEC)",
-        "caption": "Top: RTL and SVA properties enter the proof engine, which returns a proof or a counterexample waveform. Bottom: the golden RTL is compared with the revised gate netlist, giving an equivalent result or a mismatch cone to debug.",
+        "caption": "Top: RTL and SVA properties enter the proof engine. If the reachable set closes without touching a bad state, the property is proven; if a path reaches one, that path becomes a cycle-by-cycle counterexample waveform. Bottom: the golden RTL and the revised gate netlist are compared cone by cone on the same inputs. A different structure with the same function is equivalent; one wrong gate is enough for the miter to find a mismatch.",
         "nodes": [
           "RTL (.sv) & Constraints (.sdc / UPF)",
           "Static Lint & CDC / RDC Signoff",
@@ -534,7 +534,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "SoC DFT Scan Chain and Test Integration Architecture",
-        "caption": "Top: shift and capture paths from the decompressor through the scan chain to the compactor. Bottom: the JTAG/IJTAG access port, OCC at-speed clocking with scan control, and MBIST memory test and repair.",
+        "caption": "Top: the decompressor spreads one scan channel over many short chains of equal length, and the compactor gathers them again. Middle: three scan flip-flops of one chain enlarged, with their shift and capture paths. Bottom: the JTAG/IJTAG access port reaches the OCC (at-speed clocking and scan control) and MBIST (memory test and repair) over a shared bus.",
         "nodes": [
           "Emulation / FPGA SW-HW Bring-Up",
           "IEEE 1149.1 JTAG & 1687 IJTAG TAP",

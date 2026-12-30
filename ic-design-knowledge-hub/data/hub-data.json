@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.75.1",
+  "version": "2.76.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-29T20:47:39.756Z",
+  "generatedUtc": "2026-12-30T14:01:27.934Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 96,
@@ -2707,7 +2707,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "五級 RTL 管線的資料前遞與危害停頓控制",
-        "caption": "呈現 IF、ID、EX、MEM、WB 五級管線，EX/MEM 與 MEM/WB 的資料前遞路徑，以及 Load-Use 危害時凍結 PC 與 IF/ID 並插入氣泡的停頓控制。",
+        "caption": "呈現 IF、ID、EX、MEM、WB 五級管線，EX/MEM 與 MEM/WB 的資料前遞路徑，以及 Load-Use 危害時凍結 PC 與 IF/ID 並插入氣泡的停頓控制。下方逐週期呈現 lw 之後的 add 停一拍，再由 MEM/WB 前遞取得資料。",
         "nodes": [
           "Upstream Producer (Valid / Data)",
           "Skid Buffer (Main + Skid Reg)",
@@ -2870,7 +2870,7 @@
         "diagramSpec": {
           "type": "timing",
           "title": "Five-Stage RTL Pipeline with Data Forwarding and Hazard Stall Control",
-          "caption": "Shows the IF, ID, EX, MEM, and WB stages, the EX/MEM and MEM/WB forwarding paths, and the stall control that holds the PC and IF/ID and inserts a bubble on a load-use hazard.",
+          "caption": "Shows the IF, ID, EX, MEM, and WB stages, the EX/MEM and MEM/WB forwarding paths, and the stall control that holds the PC and IF/ID and inserts a bubble on a load-use hazard. The chart below shows, cycle by cycle, an add after an lw waiting one cycle and then receiving its data from MEM/WB.",
           "nodes": [
             "Upstream Producer (Valid / Data)",
             "Skid Buffer (Main + Skid Reg)",
@@ -3303,7 +3303,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "IEEE 1801 UPF 多電源域低功耗架構",
-        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號。",
+        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序。",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",
@@ -3464,7 +3464,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Multi-Domain Low-Power Architecture Guided by IEEE 1801 UPF",
-          "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals.",
+          "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order.",
           "nodes": [
             "Always-On Domain (PMU Sequencer)",
             "Power Switch Array (Staggered Daisy-Chain)",
@@ -3908,7 +3908,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "UVM 驗證環境與覆蓋率導向閉環收斂架構",
-        "caption": "頂層 Test 透過虛擬序列器驅動 UVM Agent，Monitor 以分析埠將交易廣播給參考模型與 Scoreboard，再由覆蓋率結果回饋調整約束與定向補測以達成收斂。",
+        "caption": "頂層 Test 透過虛擬序列器驅動 UVM Agent，Monitor 以分析埠將交易廣播給參考模型、Scoreboard 與覆蓋率收集器，再由覆蓋率結果回饋調整約束與定向補測以達成收斂。",
         "nodes": [
           "uvm_test & Virtual Sequence",
           "UVM RAL & Config DB",
@@ -4079,7 +4079,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "UVM Verification Environment and Coverage-Driven Closed-Loop Architecture",
-          "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model and scoreboard, and coverage results feed back into constraint tuning and directed tests for closure.",
+          "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model, scoreboard, and coverage collector, and coverage results feed back into constraint tuning and directed tests for closure.",
           "nodes": [
             "uvm_test & Virtual Sequence",
             "UVM RAL & Config DB",
@@ -4216,7 +4216,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "形式屬性驗證（FPV）與邏輯等價性檢查（LEC）",
-        "caption": "上半部以 RTL 與 SVA 屬性輸入證明引擎，得到證明通過或反例波形；下半部以黃金 RTL 比對修訂後閘級網表，判定等價或定位差異邏輯錐。",
+        "caption": "上半部以 RTL 與 SVA 屬性輸入證明引擎：可達狀態範圍封閉且不碰違規狀態即證明通過，若有路徑走進違規狀態，就輸出逐週期對應的反例波形。下半部以同一組輸入比對黃金 RTL 與修訂後閘級網表的邏輯錐：結構不同但功能相同者判定等價；只要一個閘改錯，Miter 就會找出差異。",
         "nodes": [
           "RTL (.sv) & Constraints (.sdc / UPF)",
           "Static Lint & CDC / RDC Sign-Off",
@@ -4390,7 +4390,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "Formal Property Verification (FPV) and Logic Equivalence Checking (LEC)",
-          "caption": "Top: RTL and SVA properties enter the proof engine, which returns a proof or a counterexample waveform. Bottom: the golden RTL is compared with the revised gate netlist, giving an equivalent result or a mismatch cone to debug.",
+          "caption": "Top: RTL and SVA properties enter the proof engine. If the reachable set closes without touching a bad state, the property is proven; if a path reaches one, that path becomes a cycle-by-cycle counterexample waveform. Bottom: the golden RTL and the revised gate netlist are compared cone by cone on the same inputs. A different structure with the same function is equivalent; one wrong gate is enough for the miter to find a mismatch.",
           "nodes": [
             "RTL (.sv) & Constraints (.sdc / UPF)",
             "Static Lint & CDC / RDC Signoff",
@@ -4543,7 +4543,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "SoC DFT 掃描鏈與測試整合架構",
-        "caption": "上半部為解壓縮器、掃描鏈到回應壓縮器的移位與擷取路徑；下半部為 JTAG/IJTAG 存取埠、OCC 全速時脈與掃描控制，以及 MBIST 記憶體自測與修復。",
+        "caption": "上半部為解壓縮器把一個掃描通道展開成多條等長短鏈，再由回應壓縮器收回；中段放大其中三個掃描正反器的移位與擷取路徑；下半部為 JTAG/IJTAG 存取埠，經共用匯流排連到 OCC 全速時脈與掃描控制，以及 MBIST 記憶體自測與修復。",
         "nodes": [
           "Emulation / FPGA SW-HW Bring-Up",
           "IEEE 1149.1 JTAG & 1687 IJTAG TAP",
@@ -4763,7 +4763,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "SoC DFT Scan Chain and Test Integration Architecture",
-          "caption": "Top: shift and capture paths from the decompressor through the scan chain to the compactor. Bottom: the JTAG/IJTAG access port, OCC at-speed clocking with scan control, and MBIST memory test and repair.",
+          "caption": "Top: the decompressor spreads one scan channel over many short chains of equal length, and the compactor gathers them again. Middle: three scan flip-flops of one chain enlarged, with their shift and capture paths. Bottom: the JTAG/IJTAG access port reaches the OCC (at-speed clocking and scan control) and MBIST (memory test and repair) over a shared bus.",
           "nodes": [
             "Emulation / FPGA SW-HW Bring-Up",
             "IEEE 1149.1 JTAG & 1687 IJTAG TAP",
@@ -5229,7 +5229,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "發射與擷取時脈的建立／保持時間窗",
-        "caption": "對照發射時脈、資料路徑與帶有偏斜的擷取時脈，標示 T_cq、T_comb、建立時間窗、保持時間窗與建立裕度；圖中公式未含 OCV 降額與 CPPR 修正。",
+        "caption": "以同一時間軸對照發射時脈、Q、D_cap 與帶有偏斜的擷取時脈：D_cap 的資料轉換必須落在保持時間窗之後、建立時間窗之前，兩側餘量即為保持裕度與建立裕度；圖中公式未含 OCV 降額與 CPPR 修正。",
         "nodes": [
           "Common Clock Path (CPPR)",
           "Launch Clock & T_cq + T_comb",
@@ -5406,7 +5406,7 @@
         "diagramSpec": {
           "type": "timing",
           "title": "Setup and Hold Windows Between Launch and Capture Clocks",
-          "caption": "Aligns the launch clock, the data path, and a skewed capture clock, marking T_cq, T_comb, the setup and hold windows, and setup slack. The formulas shown exclude OCV derating and CPPR credit.",
+          "caption": "Aligns the launch clock, Q, D_cap, and a skewed capture clock on one time axis. The data transition at D_cap must fall after the hold window and before the setup window; the room on each side is the hold slack and the setup slack. The formulas shown exclude OCV derating and CPPR credit.",
           "nodes": [
             "Common Clock Path (CPPR)",
             "Launch Clock & T_cq + T_comb",
@@ -6281,7 +6281,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "差動對放大級與電荷幫浦 PLL 迴路",
-        "caption": "第一張圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；第二張圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。",
+        "caption": "第一張圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；第二張圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。箭頭粗細表示 Vin+ 上升時各支路電流的大小：M4 複製 M3 增加的電流，M2 同時少取電流，兩者的差 2Δi 由 Vout 流出。",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -6459,7 +6459,7 @@
         "diagramSpec": {
           "type": "circuit",
           "title": "Differential-Pair Gain Stage and Charge-Pump PLL Loop",
-          "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18.",
+          "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18. Arrow width shows each branch current when Vin+ rises: M4 copies the extra current of M3 while M2 takes less, and the difference, 2Δi, leaves through Vout.",
           "nodes": [
             "Constant-gm Bias & Start-up",
             "Differential Input Pair (gm1)",
@@ -6599,7 +6599,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "能隙參考電壓、LDO 與電荷幫浦 PLL 架構",
-        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。",
+        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。波形為鎖定過程示意（除頻比 N = 4）：F_fb 落後 F_ref 多久，UP 脈衝就有多寬；脈衝抬高 V_ctrl，使 F_out 加快，直到兩個時脈緣對齊。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -6765,7 +6765,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Bandgap Reference, LDO, and Charge-Pump PLL Architecture",
-          "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider.",
+          "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider. The waveforms sketch the lock transient (divider ratio N = 4): UP lasts as long as F_fb lags F_ref, each pulse lifts V_ctrl, and F_out speeds up until the edges align.",
           "nodes": [
             "Reference Clock (f_ref)",
             "PFD (Phase-Freq Detector)",
@@ -6904,7 +6904,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC 轉換鏈與高速 SerDes 通道等化",
-        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；CDR 回復的時脈在眼圖中央取樣。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -7081,7 +7081,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram.",
+          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials; the clock recovered by the CDR samples at the center of the eye.",
           "nodes": [
             "TX Serializer & FFE",
             "Package & PCB Channel (.s4p)",
@@ -7568,7 +7568,7 @@
       "diagramSpec": {
         "type": "cross-section",
         "title": "2.5D 矽中介層異質整合封裝剖面結構",
-        "caption": "呈現邏輯小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級。",
+        "caption": "呈現邏輯與 I/O 小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級；右側對照各層接點間距的相對大小。",
         "nodes": [
           "Logic Chiplet & HBM Stack",
           "Micro-Bumps (uBump) / Hybrid Bond",
@@ -7789,7 +7789,7 @@
         "diagramSpec": {
           "type": "cross-section",
           "title": "2.5D Silicon Interposer Heterogeneous Integration Cross-Section",
-          "caption": "Illustrates vertical interconnect hierarchy from logic chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls.",
+          "caption": "Illustrates the vertical interconnect hierarchy from logic and I/O chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls. The panel on the right compares the relative pitch of each joint.",
           "nodes": [
             "Logic Chiplet & HBM Stack",
             "Micro-Bumps (uBump) / Hybrid Bond",
@@ -7927,7 +7927,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "量產測試流程（CP 到 FT）、分級與晶圓圖",
-        "caption": "呈現晶圓針測、封裝、成品測試到軟硬分級的流程，下方為各分級的良率分佈，以及用於空間缺陷診斷與異常值篩選的晶圓圖。",
+        "caption": "呈現晶圓針測、封裝、成品測試到軟硬分級的流程，中段為用於空間缺陷診斷與異常值篩選的晶圓圖，下方為各分級的良率分佈。",
         "nodes": [
           "Wafer Sort (CP) & Trimming",
           "Memory Repair & KGD Map",
@@ -8107,7 +8107,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "Production Test Flow (CP to FT), Binning, and Wafer Map",
-          "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning. Below are the yield split by bin and the wafer map used for spatial defect diagnosis and outlier screening.",
+          "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning. Below are the wafer map used for spatial defect diagnosis and outlier screening, and the yield split by bin.",
           "nodes": [
             "Wafer Sort (CP) & Trimming",
             "Memory Repair & KGD Map",
@@ -8673,7 +8673,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA 最佳化閉環與 IC 工程師角色地圖",
-        "caption": "第一張圖為圖特徵、強化學習決策、EDA 引擎與 PPA 獎勵構成的最佳化閉環；第二張圖為前端、後端、類比與矽驗證四類角色圍繞 SoC 設計定案的分工與交接介面。",
+        "caption": "第一張圖為強化學習代理的最佳化閉環：動作交給 EDA 引擎執行，PPA 獎勵與圖特徵狀態再回到代理；第二張圖為前端、後端與類比把成果交到 SoC 投片，再由矽驗證量測並回饋的分工與交接介面。",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",
@@ -8973,7 +8973,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "AI-EDA Optimization Loop and IC Engineer Role Map",
-          "caption": "First drawing: the optimization loop of graph features, reinforcement-learning decisions, EDA engines, and PPA reward. Second drawing: how front-end, back-end, analog, and silicon roles divide the work around SoC tape-out, with their handoff interfaces.",
+          "caption": "First drawing: the reinforcement-learning loop, where actions drive the EDA engines and the PPA reward and graph-feature state return to the agent. Second drawing: how front-end, back-end, and analog work is handed over to SoC tape-out, then measured by the silicon team and fed back, with the handoff interfaces.",
           "nodes": [
             "Architect & RTL / DV Engineers",
             "Digital PD / STA / DFT Engineers",

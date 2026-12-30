@@ -9,43 +9,158 @@
 
   const kit = () => global.IcSvgKit;
 
-  /** Ch01: who hands what to whom. The IC design house is the reader's own seat, so it alone is coloured. */
+  /**
+   * What each company hands on, drawn about 132 x 116 around the origin and without words, so the phone
+   * figure can use the same drawings. Blue is the one chip followed from layout to board.
+   */
+  const VALUE_CHAIN_ART = {
+    /** The four IP blocks: memory array, standard-cell rows, high-speed interface, processor core. */
+    blocks: (g, x, y, w, h, gap, tone) => {
+      const { line, soft, edge } = kit().TONE[tone];
+      const [a, b] = [(w - gap) * 0.56, (h - gap) * 0.5];
+      const fine = { stroke: line, sw: 0.9, cap: 'butt' };
+      const tile = (tx, ty, tw, th) => g.rect(tx, ty, tw, th, { rx: 1.5, fill: tone === 'blue' ? soft : kit().SURFACE, stroke: line, sw: 1.3 });
+      const m = tile(x, y, a, b);
+      let d = '';
+      for (let i = 1; i < 7; i += 1) d += `M${m.l + m.w * i / 7} ${m.t}v${m.h}`;
+      for (let i = 1; i < 5; i += 1) d += `M${m.l} ${m.t + m.h * i / 5}h${m.w}`;
+      g.path(d, { stroke: edge, sw: 1.2, cap: 'butt' });
+      const s = tile(x + a + gap, y, w - a - gap, b);
+      [0.2, 0.5, 0.8].forEach((v, row) => {
+        const cy = s.t + s.h * v;
+        [0.1, 0.24, 0.32, 0.5, 0.58, 0.8].forEach((u, i) => {
+          if ((i + row) % 4 !== 3) g.rect(s.l + s.w * u, cy - s.h * 0.09, s.w * 0.07, s.h * 0.18, { rx: 0, fill: line });
+        });
+        g.path(`M${s.l} ${cy + s.h * 0.15}h${s.w}`, { stroke: edge, sw: 0.9, cap: 'butt' });
+      });
+      const p = tile(x, y + b + gap, a, h - b - gap);
+      g.path(`M${p.l + 5} ${p.cy + 5}h6v-10h6v10h5v-10h10v10h6v-10h6`, Object.assign({}, fine, { sw: 1.4 }));
+      const c = tile(x + a + gap, y + b + gap, w - a - gap, h - b - gap);
+      g.rect(c.cx - c.w * 0.27, c.cy - c.h * 0.27, c.w * 0.54, c.h * 0.54, { rx: 1.5, fill: line });
+    },
+    /** Tool window with the block library in it. */
+    ip: (g) => {
+      const ink = kit().TONE.ink;
+      g.rect(-64, -56, 128, 112, { rx: 7, stroke: ink.line, sw: 1.6 });
+      g.path('M-64 -38H64', { sw: 1.3 });
+      [-54, -46, -38].forEach((x) => g.dot(x, -47, { r: 2.2 }));
+      VALUE_CHAIN_ART.blocks(g, -54, -29, 108, 76, 8, 'ink');
+    },
+    /** Layout: the placed blocks at the bottom, two metal layers above, vias between them. */
+    layout: (g) => {
+      const { line, soft } = kit().TONE.blue;
+      const plate = (dy, opacity, fn) => {
+        g.raw(`<g transform="matrix(0.866 0.4 -0.866 0.4 0 ${dy})">`);
+        g.rect(-38, -38, 76, 76, { rx: 2, fill: kit().SURFACE });
+        g.rect(-38, -38, 76, 76, { rx: 2, fill: soft, stroke: line, sw: 1.4, opacity });
+        fn();
+        g.raw('</g>');
+      };
+      const bars = (list, p) => list.forEach(([x, y, w, h]) => g.rect(x, y, w, h, { rx: 0.8, fill: line, opacity: p }));
+      plate(27, 1, () => VALUE_CHAIN_ART.blocks(g, -34, -34, 68, 68, 4, 'blue'));
+      g.path('M-41 -1V27M41 -1V27M0 16V44', { tone: 'blue', sw: 1, dash: '2 3' });
+      plate(0, 1, () => bars([[-32, -30, 64, 5], [-32, -19, 34, 5], [8, -19, 24, 5], [-32, -8, 50, 5], [-32, 3, 22, 5], [-4, 3, 36, 5], [-32, 14, 64, 5], [-20, 25, 52, 5]], 0.62));
+      g.path('M-41 -28V-1M41 -28V-1M0 -11V16', { tone: 'blue', sw: 1, dash: '2 3' });
+      plate(-27, 1, () => bars([[-31, -32, 8, 64], [-16, -32, 8, 38], [-16, 14, 8, 18], [-1, -32, 8, 64], [14, -10, 8, 42], [14, -32, 8, 14], [27, -32, 5, 64]], 1));
+    },
+    /** Wafer: every die is this chip; the filled one goes on to the package, the crossed ones failed. */
+    wafer: (g) => {
+      const { TONE, SURFACE } = kit();
+      const [r, pitch, size] = [61, 13, 11.2];
+      g.dot(0, 0, { r, fill: SURFACE, stroke: TONE.ink.line, sw: 1.6 });
+      const bad = ['-3,-1', '1,-3', '-1,3'];
+      for (let i = -4; i <= 4; i += 1) {
+        for (let j = -4; j <= 4; j += 1) {
+          if (Math.hypot((Math.abs(i) + 0.5) * pitch, (Math.abs(j) + 0.5) * pitch) > r - 1.5 || (i === 0 && j === 4)) continue; // Edge and notch
+          const fail = bad.includes(`${i},${j}`);
+          const next = i === 2 && j === 0;
+          const tone = TONE[fail ? 'red' : 'blue'];
+          const [x, y] = [i * pitch - size / 2, j * pitch - size / 2];
+          g.rect(x, y, size, size, { rx: 1, fill: next ? tone.line : tone.soft, stroke: next || fail ? tone.line : tone.edge, sw: 1 });
+          if (fail) g.path(`M${x + 2.8} ${y + 2.8}l${size - 5.6} ${size - 5.6}m0 ${5.6 - size}l${5.6 - size} ${size - 5.6}`, { tone: 'red', sw: 1.5 });
+        }
+      }
+      g.path(`M-5.5 ${r - 0.8}L0 ${r - 7}L5.5 ${r - 0.8}`, { fill: SURFACE, sw: 1.6 });
+      g.path(`M-4 ${r + 0.6}H4`, { stroke: SURFACE, sw: 2.4, cap: 'butt' });
+    },
+    /** Package cross-section: lid, die beside a memory stack, interposer, substrate, solder balls. */
+    pkg: (g) => {
+      const { TONE, SURFACE } = kit();
+      const { line, soft, edge } = TONE.ink;
+      const dots = (n, x1, x2, y, r, fill) => { for (let i = 0; i < n; i += 1) g.dot(x1 + (x2 - x1) * i / (n - 1), y, { r, fill: fill || line }); };
+      g.path('M-62 16V-34a5 5 0 0 1 5 -5H57a5 5 0 0 1 5 5V16H53V-30H-53V16Z', { fill: soft, stroke: line, sw: 1.4 });
+      g.rect(-44, -26, 50, 18, { rx: 1, fill: TONE.blue.line });
+      [0, 1, 2, 3].forEach((i) => g.rect(14, -26 + i * 4.5, 30, 4.5, { rx: 0, stroke: line, sw: 1 }));
+      dots(9, -41, 3, -5.4, 1.8, TONE.blue.line);
+      dots(6, 17, 41, -5.4, 1.8);
+      g.rect(-48, -3, 96, 7, { rx: 1, fill: edge, stroke: line, sw: 1.1 });
+      dots(9, -44, 44, 9.6, 3.6);
+      g.rect(-66, 15, 132, 17, { rx: 1.5, stroke: line, sw: 1.5 });
+      g.path('M-60 20.5H-22M-14 20.5H28M36 20.5H60M-60 26.5H-40M-32 26.5H8M16 26.5H60', { stroke: edge, sw: 1.8, cap: 'butt' });
+      dots(9, -56, 56, 38.4, 5.6);
+    },
+    /** Circuit board from above: the packaged chip, memory next to it, edge connector. */
+    board: (g) => {
+      const { TONE, SURFACE } = kit();
+      const { line, soft, edge } = TONE.ink;
+      g.path('M-66 -48a5 5 0 0 1 5 -5H61a5 5 0 0 1 5 5V46H42V56H-34V46H-66Z', { fill: soft, stroke: line, sw: 1.6 });
+      let d = '';
+      [-24, -16, -8, 0, 8].forEach((y, i) => { d += `M10 ${y}h${7 + Math.abs(i - 2) * 2}l5 ${i < 2 ? -5 : 5}H38`; });
+      [-26, -18, -10, -2].forEach((x, i) => { d += `M${x} 17v${11 - i * 2}l6 6V48`; });
+      [-22, -12, -2, 8].forEach((y) => { d += `M-38 ${y}h-8l-5 -5h-5`; });
+      g.path(d, { stroke: line, sw: 1, cap: 'butt' });
+      [[-59, -46], [59, -46], [-59, 39], [59, 39]].forEach(([x, y]) => g.dot(x, y, { r: 3, fill: SURFACE, stroke: line, sw: 1.2 }));
+      [[-30, -20], [-1, 27]].forEach(([y, y2]) => g.rect(32, y - 1, 20, y2 === 27 ? 27 : 25, { rx: 1.5, stroke: line, sw: 1.3 }));
+      g.rect(-38, -34, 50, 50, { rx: 3, stroke: line, sw: 1.8 });
+      g.rect(-27, -23, 28, 28, { rx: 1.5, fill: TONE.blue.line });
+      [[-61, -33], [-61, -23], [-61, -13], [-61, -3]].forEach(([x, y]) => g.rect(x, y + 1, 9, 5, { rx: 1, fill: SURFACE, stroke: line, sw: 1 }));
+      [0, 1, 2, 3].forEach((i) => g.rect(-32 + i * 11, -46, 7, 5, { rx: 1, fill: edge, stroke: line, sw: 0.9 }));
+      for (let i = 0; i < 9; i += 1) g.rect(-30 + i * 8, 47, 4.6, 8, { rx: 0.6, fill: line });
+    },
+  };
+  global.IcValueChainArt = VALUE_CHAIN_ART;
+
+  /** Ch01: the same chip at each company. Blue follows it, copper returns what the fab and the test floor learn. */
   function renderCh01ValueChain(isEn) {
-    const g = kit().canvas({ h: 330, isEn, aria: isEn ? 'Semiconductor Industry Value Chain and Handoff Flow' : '半導體產業價值鏈與晶片交付流程' });
+    const g = kit().canvas({ h: 388, isEn, aria: isEn ? 'Semiconductor Industry Value Chain and Handoff Flow' : '半導體產業價值鏈與晶片交付流程' });
     const { tr } = g;
     g.title(tr('半導體產業價值鏈與晶片交付節點', 'Semiconductor Value Chain & Silicon Handoffs'), tr('交付物：GDSII / OASIS → 晶圓 → 封裝晶片', 'Tape-out: GDSII / OASIS → Wafer → Packaged IC'));
 
     const stages = [
-      ['01 · IP / EDA', 'code', tr('IP 與 EDA 工具', 'IP & EDA'), tr('標準元件 / 介面 IP', 'StdCell / SerDes'), tr('設計與簽核軟體', 'Design & Signoff SW')],
-      ['02 · FABLESS', 'chip', tr('IC 設計公司', 'Fabless IC'), tr('架構 / RTL / P&R', 'Arch / RTL / P&R'), tr('PPA 與簽核', 'PPA & Signoff')],
+      ['01 · IP / EDA', 'ip', tr('IP 與 EDA 工具', 'IP & EDA'), tr('標準元件 / 介面 IP', 'StdCell / SerDes'), tr('設計與簽核軟體', 'Design & Signoff SW')],
+      ['02 · FABLESS', 'layout', tr('IC 設計公司', 'Fabless IC'), tr('架構 / RTL / P&R', 'Arch / RTL / P&R'), tr('PPA 與簽核', 'PPA & Signoff')],
       ['03 · FOUNDRY', 'wafer', tr('晶圓代工廠', 'Foundry'), tr('光罩與微影製程', 'OPC / EUV Mask'), tr('晶圓製造 / WAT', 'Wafer Fab / WAT')],
-      ['04 · OSAT', 'package', tr('封測廠', 'OSAT'), tr('先進封裝與凸塊', '2.5D / 3D Pkg'), tr('CP 針測 / FT 測試', 'ATE CP / FT')],
-      ['05 · SYSTEM', 'device', tr('系統與終端', 'System OEM'), tr('主機板 / 矽驗證', 'PCB / Bring-Up'), tr('AI / 行動 / 車用', 'AI / Mobile / Auto')],
+      ['04 · OSAT', 'pkg', tr('封測廠', 'OSAT'), tr('先進封裝與凸塊', '2.5D / 3D Pkg'), tr('CP 針測 / FT 測試', 'ATE CP / FT')],
+      ['05 · SYSTEM', 'board', tr('系統與終端', 'System OEM'), tr('主機板 / 矽驗證', 'PCB / Bring-Up'), tr('AI / 行動 / 車用', 'AI / Mobile / Auto')],
     ];
-    const [w, gap, top, h] = [136, 40, 72, 138];
+    const [w, gap, axis, top, h] = [136, 40, 124, 200, 92];
     const x = (i) => 20 + i * (w + gap);
-    stages.forEach(([code, icon, name, line1, line2], i) => {
+    stages.forEach(([code, art, name, line1, line2], i) => {
       const own = i === 1;
+      g.group(`transform="translate(${x(i) + w / 2} ${axis})"`, () => VALUE_CHAIN_ART[art](g));
       g.box(x(i), top, w, h, null, { tone: own ? 'blue' : 'ink', look: own ? 'soft' : 'plain', sw: own ? 1.8 : 1.25 });
-      g.icon(icon, x(i) + 10, top + 12, 28, { tone: own ? 'blue' : 'ink' });
-      g.text(x(i) + 10, top + 62, code, { st: 'k', tone: own ? 'blue' : 'ink', c: own ? undefined : kit().MUTED });
-      g.text(x(i) + 10, top + 83, name, { st: 'h' });
-      g.text(x(i) + 10, top + 104, line1);
-      g.text(x(i) + 10, top + 122, line2);
+      g.text(x(i) + 11, top + 21, code, { st: 'k', tone: own ? 'blue' : 'ink', c: own ? undefined : kit().MUTED });
+      g.text(x(i) + 11, top + 42, name, { st: 'h' });
+      g.text(x(i) + 11, top + 62, line1);
+      g.text(x(i) + 11, top + 80, line2);
     });
     // The handed-over item is written above its arrow, in the gap between two companies
     [['IP /', 'EDA'], 'GDSII', 'Wafer', 'Pkg IC'].forEach((item, i) => {
       const from = x(i) + w;
-      g.wire([[from + 3, top + 69], [from + gap - 3, top + 69]], { tone: 'blue', sw: 2 });
-      g.text(from + gap / 2, top + (Array.isArray(item) ? 42 : 58), item, { st: 'k', tone: 'blue', a: 'middle' });
+      g.wire([[from + 2, axis], [from + gap - 2, axis]], { tone: 'blue', sw: 2.2 });
+      g.text(from + gap / 2, axis - (Array.isArray(item) ? 28 : 12), item, { st: 'k', tone: 'blue', a: 'middle' });
     });
 
-    // Feedback runs below, dashed, and lands on the design house
+    // Feedback runs below, dashed: fab and test floor share one line, the field has its own
     const low = top + h;
-    g.wire([[x(4) + w / 2, low], [x(4) + w / 2, 292], [x(1) + 40, 292], [x(1) + 40, low + 3]], { tone: 'ink', dash: true, r: 10 });
-    g.wire([[x(3) + w / 2, low], [x(3) + w / 2, 248], [x(1) + w - 34, 248], [x(1) + w - 34, low + 3]], { tone: 'copper', dash: true, r: 10 });
-    g.tag((x(1) + w - 34 + x(3) + w / 2) / 2, 248, tr('DTCO · 製程良率與 PDK 協同回饋', 'DTCO · PDK / Yield Feedback Loop'), { tone: 'copper' });
-    g.tag((x(1) + 40 + x(4) + w / 2) / 2, 292, tr('場域遙測 / 失效分析', 'Field Telemetry / RMA'), { tone: 'ink' });
+    const [near, far] = [328, 364];
+    const [back, fab] = [x(1) + 44, x(2) + w - 8];
+    g.wire([[x(3) + w / 2, low], [x(3) + w / 2, near], [back, near], [back, low + 3]], { tone: 'copper', dash: true, r: 10, sw: 1.8 });
+    g.wire([[fab, low], [fab, near]], { tone: 'copper', dash: true, sw: 1.8, head: 'none' });
+    g.dot(fab, near, { tone: 'copper', r: 3.6 });
+    g.wire([[x(4) + w / 2, low], [x(4) + w / 2, far], [x(1) + 14, far], [x(1) + 14, low + 3]], { tone: 'ink', dash: true, r: 10 });
+    g.tag((back + fab) / 2, near, tr('DTCO · 製程良率與 PDK 協同回饋', 'DTCO · PDK / Yield Feedback Loop'), { tone: 'copper' });
+    g.tag(448, far, tr('場域遙測 / 失效分析', 'Field Telemetry / RMA'), { tone: 'ink' });
     return g.done();
   }
 
@@ -125,11 +240,12 @@
 
   /**
    * Ch03: a real crossbar, one row per master and one column per slave. Two transfers run at once:
-   * green is the coherent path (CPU to shared cache), blue the bulk data path (NPU to DRAM).
+   * blue is the path to memory: three initiators share the SLC port, and a miss goes on to DRAM. Green is the
+   * coherency point they all pass.
    */
   function renderCh03SocInterconnect(isEn) {
     const { TONE, SURFACE, SUBTLE } = kit();
-    const g = kit().canvas({ h: 474, isEn, aria: isEn ? 'SoC Architecture Bus Interconnect Schematic' : 'SoC 匯流排互連架構圖' });
+    const g = kit().canvas({ h: 484, isEn, aria: isEn ? 'SoC Architecture Bus Interconnect Schematic' : 'SoC 匯流排互連架構圖' });
     const { tr } = g;
     g.title(tr('SoC 匯流排互連架構（AMBA AXI / CHI）', 'SOC INTERCONNECT ARCHITECTURE (AMBA AXI / CHI)'));
 
@@ -137,8 +253,8 @@
     const col = (i) => 340 + i * 146;
     const fab = { l: 256, r: 860, t: 62, b: 350 };
     const svcY = 312; // Services sit on the columns they act on
-    const paths = [{ m: 0, s: 0, tone: 'green' }, { m: 1, s: 2, tone: 'blue' }];
-    const toneOf = (key, i) => (paths.find((p) => p[key] === i) || {}).tone || 'ink';
+    const active = { m: [0, 1, 2], s: [0, 2] };
+    const toneOf = (key, i) => (active[key].includes(i) ? 'blue' : 'ink');
     const masters = [['CPU Cluster', 'CHI / Coherent', 'CHI'], ['NPU / AI Engine', 'AXI5-512b', 'AXI5'], ['GPU / ISP', 'ACE-Lite', 'ACE-L'], ['DMA / Crypto', 'AXI4 Master', 'AXI4']];
     const slaves = [
       ['L3 / SLC', tr('系統共用快取', 'System LLC'), 'CHI'],
@@ -152,101 +268,149 @@
     g.text(20, 86, tr('主控端 Masters', 'INITIATORS (MASTERS)'), { st: 'k' });
     g.text(20, 425, tr('從屬端 Slaves', 'TARGETS (SLAVES)'), { st: 'k' });
 
-    // Idle wires first, the two active paths on top of them
+    // Idle wires first, the active path on top of them
     masters.forEach((m, i) => g.line(fab.l, row(i), col(3), row(i), { stroke: TONE.ink.edge, sw: 1.5 }));
     slaves.forEach((s, i) => g.line(col(i), row(0), col(i), svcY, { stroke: TONE.ink.edge, sw: 1.5 }));
-    paths.forEach(({ m, s, tone }) => g.wire([[fab.l, row(m)], [col(s), row(m)], [col(s), svcY]], { tone, sw: 2.8, head: 'none', r: 0 }));
-    // Every crossing has a switch: open circles are idle, the two solid ones are closed
+    active.m.forEach((m) => g.line(fab.l, row(m), col(0), row(m), { tone: 'blue', sw: 3 }));
+    g.line(col(0), row(0), col(0), svcY, { tone: 'blue', sw: 3 });
+    // Every crossing has a switch: open circles are idle, the solid ones are closed
     masters.forEach((m, i) => slaves.forEach((s, j) => g.dot(col(j), row(i), { r: 4.5, fill: SURFACE, stroke: TONE.ink.edge })));
-    paths.forEach(({ m, s, tone }) => g.dot(col(s), row(m), { r: 7, tone }));
+    active.m.forEach((m) => g.dot(col(0), row(m), { r: 7, tone: 'blue' }));
 
     masters.forEach(([name, note, proto], i) => {
       const tone = toneOf('m', i);
       g.box(20, row(i) - 20, 158, 40, [[name, 't'], [note, 'n']], { tone, a: 'start', gap: 3 });
-      g.wire([[178, row(i)], [fab.l, row(i)]], { tone, sw: tone === 'ink' ? 1.6 : 2.8, size: 9 });
+      g.wire([[178, row(i)], [fab.l, row(i)]], { tone, sw: tone === 'ink' ? 1.6 : 3, size: 9 });
       g.text(214, row(i) - 7, proto, { st: 'k', tone, a: 'middle' });
     });
     slaves.forEach(([name, note, proto], i) => {
       const tone = toneOf('s', i);
-      g.wire([[col(i), svcY], [col(i), 398]], { tone, sw: tone === 'ink' ? 1.6 : 2.8, size: 9 });
-      g.text(col(i) + 9, 377, proto, { st: 'k', tone });
+      const hot = i === 0; // The direct way to the memory controller stays idle in this picture
+      const layers = i === 2 ? [10, 5] : []; // One sheet per memory channel
+      g.wire([[col(i), svcY], [col(i), 398 - (layers[0] || 0)]], { tone: hot ? 'blue' : 'ink', sw: hot ? 3 : 1.6, size: 9 });
+      g.text(col(i) + 9, 377, proto, { st: 'k', tone: hot ? 'blue' : 'ink' });
+      layers.forEach((d) => g.rect(col(i) - 66 + d, 398 - d, 132, 46, { fill: TONE.blue.soft, stroke: TONE.blue.line }));
       g.box(col(i) - 66, 398, 132, 46, [[name, 't'], [note, 'n']], { tone, gap: 4 });
     });
     // A miss in the shared cache goes on to DRAM
-    g.wire([[col(0), 444], [col(0), 460], [col(2), 460], [col(2), 446]], {});
+    g.wire([[col(0), 444], [col(0), 466], [col(2), 466], [col(2), 445]], { tone: 'blue', sw: 3, size: 9, r: 10 });
     g.box(col(0) - 66, svcY - 16, 132, 32, [[tr('快取一致性', 'Coherency'), 'k']], { tone: 'green', look: 'line' });
     g.box(col(1) - 66, svcY - 16, 278, 32, [[tr('QoS 仲裁', 'QoS Arbiter'), 'k']], {});
     g.box(col(3) - 66, svcY - 16, 132, 32, [[tr('NIU / 橋接', 'NIU / Bridge'), 'k']], {});
     return g.done();
   }
 
-  /** Ch04: the same software meets four targets in turn. Blue is the design itself; copper is what profiling feeds back and tunes. */
+  /**
+   * Ch04: time runs left to right. One software image (blue) runs on three targets in turn, two of them before
+   * tape-out; the hardware (ink) is designed alongside. Copper is what profiling feeds back and tunes.
+   */
   function renderCh04HwSwRiscv(isEn) {
-    const g = kit().canvas({ h: 362, isEn, aria: isEn ? 'HW/SW Co-Design and Open-Source RISC-V IP Reuse Architecture Schematic' : '軟硬體協同設計與開源 RISC-V IP 重用架構圖' });
+    const g = kit().canvas({ h: 550, isEn, aria: isEn ? 'HW/SW Co-Design and Open-Source RISC-V IP Reuse Architecture Schematic' : '軟硬體協同設計與開源 RISC-V IP 重用架構圖' });
     const { tr } = g;
+    const blue = kit().TONE.blue;
     g.title(tr('軟硬體協同設計與開源 RISC-V / IP 重用架構', 'HW/SW CO-DESIGN & OPEN-SOURCE RISC-V / IP REUSE'), tr('左移虛擬原型驗證 → 實體晶片', 'Shift-Left Virtual Prototyping → Silicon'));
-    const [top, h, low] = [66, 218, 284];
-    const arrow = (x1, x2, y, label) => {
-      g.wire([[x1 + 2, y], [x2 - 2, y]], { tone: 'blue', sw: 2 });
-      g.text((x1 + x2) / 2, y - 9, label, { st: 'k', tone: 'blue', a: 'middle' });
-    };
+    const [L, R, plat, tape] = [48, 860, 192, 655];
 
-    // Software: layers resting on each other, firmware at the bottom
-    g.panel(20, top, 152, h, 'SW STACK / HAL', { a: 'middle' });
-    [tr('作業系統 / AI 執行期', 'OS / AI Runtime'), tr('驅動程式與 HAL', 'Drivers & HAL'), tr('開機韌體 / BootROM', 'BootROM / FW')].forEach((name, i) => {
-      g.box(29, top + 36 + i * 57, 134, 57, [[name, 't', { s: 12.5 }]], { rx: 0 });
-    });
+    // Software: three layers resting on each other, firmware at the bottom, developed over the whole project
+    const sw = { t: 62, b: 146, tab: 186 };
+    g.path(`M${L + 6} ${sw.t}H${R - 24}L${R} ${(sw.t + sw.b) / 2}L${R - 24} ${sw.b}H${L + 6}a6 6 0 0 1 -6 -6V${sw.t + 6}a6 6 0 0 1 6 -6Z`, { tone: 'blue', fill: blue.soft, sw: 1.8 });
+    g.path(`M${sw.tab} ${sw.t}H${L + 6}a6 6 0 0 0 -6 6V${sw.b - 6}a6 6 0 0 0 6 6H${sw.tab}Z`, { stroke: null, fill: blue.line });
+    g.text((L + sw.tab) / 2, 108.5, 'SW STACK / HAL', { st: 't', a: 'middle', c: kit().ON_ACCENT });
+    [90, 118].forEach((y, i) => g.path(`M${sw.tab} ${y}H${i ? 850 : 846}`, { stroke: blue.edge, sw: 1.25 }));
+    [tr('作業系統 / AI 執行期', 'OS / AI Runtime'), tr('驅動程式與 HAL', 'Drivers & HAL'), tr('開機韌體 / BootROM', 'BootROM / FW')]
+      .forEach((name, i) => g.text(tape - 135, 80.5 + i * 28, name, { st: 't', a: 'middle' }));
 
-    g.panel(212, top, 152, h, 'VIRTUAL PLATFORM', { a: 'middle' });
+    // The boundary everything else is placed against
+    g.path(`M${tape} ${sw.b + 24}V506`, { sw: 3, cap: 'butt' });
+    g.tag(tape, sw.b + 23, tr('投片', 'Tape-out'), { look: 'solid', rx: 4 });
+
+    // Three targets for the same ELF
+    const vp = g.panel(L, plat, 382, 108, 'VIRTUAL PLATFORM', { a: 'middle', edge: true });
     [['ISS / QEMU / Spike', tr('高速指令集功能模擬', 'Fast ISA Simulation')], ['SystemC TLM-2.0', tr('近似週期效能評估', 'Cycle-Approx Perf')]].forEach(([name, note], i) => {
-      g.box(221, top + 36 + i * 89, 134, 82, [[name, 't'], [note, 'n']], {});
+      g.box(L + 12 + i * 183, plat + 36, 175, 60, [[name, 't'], [note, 'n']], {});
+    });
+    const fpga = g.box(478, plat, 132, 108, null, {});
+    g.text(fpga.l + 13, plat + 23, tr('投片前', 'PRE-TAPE-OUT'), { st: 'k' });
+    g.text(fpga.l + 13, plat + 44, tr('FPGA 原型', 'FPGA Proto'), { st: 't' });
+    // Logic blocks in a routing grid
+    [62, 77, 92].forEach((dy) => g.hair(fpga.l + 10, plat + dy, fpga.r - 10, plat + dy, { stroke: kit().TONE.ink.edge }));
+    for (let i = 0; i < 6; i += 1) {
+      const cx = fpga.l + 21 + i * 18;
+      if (i) g.hair(cx - 9, plat + 58, cx - 9, plat + 97, { stroke: kit().TONE.ink.edge });
+      [69.5, 84.5].forEach((dy) => g.rect(cx - 5, plat + dy - 4, 10, 8, { rx: 1, fill: kit().TONE.ink.soft, stroke: kit().TONE.ink.line, sw: 1.1 }));
+    }
+    const si = g.box(700, plat, 160, 124, null, { sw: 1.6 });
+    g.text(si.l + 14, plat + 24, 'SILICON', { st: 'k' });
+    g.text(si.l + 14, plat + 48, tr('實體晶片', 'ASIC / SoC'), { st: 'h' });
+    g.icon('chip', si.r - 50, plat + 13, 36);
+    g.hair(si.l + 14, plat + 66, si.r - 14, plat + 66);
+    g.text(si.l + 14, plat + 88, tr('工程樣品點亮', 'ES Bring-Up'), { st: 't' });
+    g.text(si.l + 14, plat + 110, tr('首日開機驗證', 'Day-1 Boot'), { st: 't' });
+    [vp.cx, fpga.cx, si.cx].forEach((x) => {
+      g.wire([[x, sw.b + 1], [x, plat - 1]], { tone: 'blue', sw: 3 });
+      g.text(x + 11, sw.b + 26, 'ELF', { st: 'k', s: 13, tone: 'blue' });
     });
 
-    // The subsystem is a block diagram: core and accelerator above the bus, reused IP below it
-    const s = { x: 404, w: 276 };
-    g.panel(s.x, top, s.w, h, tr('RISC-V 核心與可重用驗證 IP 子系統', 'RISC-V CORE & VERIFIED IP REUSE'), { tone: 'blue', a: 'middle', line: true });
-    const core = g.box(s.x + 9, top + 36, 112, 54, [['RISC-V Core', 't'], ['RV64GC + Vector', 'n']], { tone: 'blue', look: 'line' });
-    const ext = g.box(s.x + s.w - 121, top + 36, 112, 54, [[tr('客製化指令擴充', 'Custom ISA Ext'), 't'], ['RoCC / X-IF Accel', 'n']], { tone: 'copper' });
+    // Hardware: core and accelerator above the bus, reused IP below it
+    const s = g.panel(L, 344, 382, 162, tr('RISC-V 核心與可重用驗證 IP 子系統', 'RISC-V CORE & VERIFIED IP REUSE'), { a: 'middle', line: true });
+    const [il, ir] = [s.l + 12, s.r - 12];
+    const core = g.box(il, 376, 152, 46, [['RISC-V Core', 't'], ['RV64GC + Vector', 'n']], { gap: 4 });
+    const ext = g.box(ir - 152, 376, 152, 46, [[tr('客製化指令擴充', 'Custom ISA Ext'), 't'], ['RoCC / X-IF Accel', 'n']], { tone: 'copper', gap: 4 });
     g.wire([[core.r, core.cy], [ext.l, ext.cy]], { tone: 'copper', head: 'both', sw: 1.8 });
-    const bus = g.box(s.x + 9, top + 116, s.w - 18, 26, [['AXI4 / TileLink Interconnect', 'k']], { tone: 'blue', look: 'solid', rx: 4 });
-    g.wire([[core.cx, core.b], [core.cx, bus.t]], { tone: 'blue', head: 'both' });
+    const bus = g.box(il, 438, ir - il, 22, [['AXI4 / TileLink Interconnect', 'k']], { look: 'solid', rx: 4 });
+    g.wire([[core.cx, core.b], [core.cx, bus.t]], { head: 'both', size: 6 });
     ['DMA / SRAM', 'Crypto / RoT', 'PCIe / UART'].forEach((name, i) => {
-      const x = s.x + 9 + i * 87;
-      g.wire([[x + 42, bus.b], [x + 42, top + 168]], { tone: 'blue', head: 'both' });
-      g.box(x, top + 168, 84, 36, [[name, 'k']], { rx: 4 });
+      const b = g.box(il + i * 122, 474, 114, 24, [[name, 'k']], { rx: 4 });
+      g.wire([[b.cx, bus.b], [b.cx, b.t]], { head: 'both', size: 5.5 });
     });
 
-    // Two destinations of the same RTL
-    const d = { x: 748, w: 112 };
-    g.box(d.x, top, d.w, 82, null, {});
-    g.text(d.x + 12, top + 25, tr('投片前', 'PRE-TAPE-OUT'), { st: 'k' });
-    g.text(d.x + 12, top + 57, tr('FPGA 原型', 'FPGA Proto'), { st: 't' });
-    g.icon('grid', d.x + d.w - 23, top + 42, 20);
-    g.box(d.x, top + 94, d.w, h - 94, null, {});
-    g.text(d.x + 12, top + 119, 'SILICON', { st: 'k' });
-    g.text(d.x + 12, top + 142, tr('實體晶片', 'ASIC / SoC'), { st: 'h' });
-    g.icon('chip', d.x + d.w - 27, top + 103, 20);
-    g.hair(d.x + 12, top + 156, d.x + d.w - 12, top + 156);
-    g.text(d.x + 12, top + 178, tr('工程樣品點亮', 'ES Bring-Up'), { st: 't' });
-    g.text(d.x + 12, top + 201, tr('首日開機驗證', 'Day-1 Boot'), { st: 't' });
+    // The same RTL becomes a bitstream before tape-out and a layout that crosses it
+    const rtl = 424;
+    g.wire([[s.r, rtl], [si.cx - 20, rtl], [si.cx - 20, si.b + 1]], { sw: 2.2, r: 10 });
+    g.wire([[fpga.cx, rtl], [fpga.cx, fpga.b + 1]], { sw: 2.2 });
+    g.dot(fpga.cx, rtl, { r: 4 });
+    g.text((s.r + fpga.cx) / 2, rtl - 10, 'RTL', { st: 'k', a: 'middle', s: 13 });
+    g.text(fpga.cx + 10, 366, 'Bitstream', { st: 'k', s: 13 });
+    g.text((fpga.cx + tape) / 2, rtl - 10, 'GDSII', { st: 'k', a: 'middle', s: 13 });
 
-    arrow(172, 212, top + h / 2, 'ELF');
-    arrow(364, s.x, top + h / 2, 'RTL');
-    arrow(s.x + s.w, d.x, top + 41, 'Bitstream');
-    arrow(s.x + s.w, d.x, top + 156, 'GDSII');
-
-    const fb = 328;
-    const soc = s.x + s.w / 2;
-    g.wire([[d.x + d.w / 2, low], [d.x + d.w / 2, fb], [96, fb], [96, low + 3]], { tone: 'copper', dash: true, r: 10, sw: 1.8 });
-    g.wire([[soc, fb], [soc, low + 3]], { tone: 'copper', dash: true, sw: 1.8 });
-    g.dot(soc, fb, { tone: 'copper' });
-    g.tag((96 + soc) / 2, fb, tr('左移協同回饋：效能剖析、指令集調優與軟硬體切分', 'Shift-Left Co-Design: Perf Profiling & HW/SW Partitioning'), { tone: 'copper' });
+    // Profiling results: a short loop while the hardware can still change, a long one from silicon
+    const [rail, near, far] = [24, 322, 528];
+    const fb = { tone: 'copper', dash: true, r: 8, sw: 1.8 };
+    g.wire([[fpga.l, plat + 78], [454, plat + 78], [454, near], [rail, near]], Object.assign({}, fb, { head: 'none' }));
+    g.wire([[vp.cx, vp.b], [vp.cx, near]], Object.assign({}, fb, { head: 'none' }));
+    g.wire([[si.cx + 40, si.b], [si.cx + 40, far], [rail, far], [rail, 104], [L - 1, 104]], fb);
+    g.wire([[rail, rtl], [s.l - 1, rtl]], fb);
+    [[vp.cx, near], [rail, near], [rail, rtl]].forEach(([x, y]) => g.dot(x, y, { tone: 'copper', r: 3.6 }));
+    g.tag((L + tape) / 2 + 20, far, tr('左移協同回饋：效能剖析、指令集調優與軟硬體切分', 'Shift-Left Co-Design: Perf Profiling & HW/SW Partitioning'), { tone: 'copper' });
     return g.done();
   }
 
+  /**
+   * Ch05, second stage: the longest chain of gates in copper and a short path in grey, both ending in the last gate.
+   * Drawn along x from (0, 0); the phone figure turns it downwards. No words.
+   */
+  const CH05_PATHS = {
+    draw: (g, exit) => {
+      const grey = kit().TONE.ink.edge;
+      const [pitch, size] = [31, 19];
+      const hot = { tone: 'copper', sw: 2.8, cap: 'butt' };
+      const x = (i) => 14 + i * pitch;
+      g.path(`M6 0V34H${x(1) + 8}M${x(1) + 26} 34H${x(2) + 14}M${x(2) + 32} 34H${x(5) - 9}V5H${x(5) + 3}`, { stroke: grey, sw: 1.8, cap: 'butt' });
+      [x(1) + 8, x(2) + 14].forEach((bx) => g.path(`M${bx} 26v16l18 -8Z`, { stroke: grey, sw: 1.6, fill: kit().SURFACE }));
+      g.path(`M0 0H${exit}`, hot);
+      ['inv', 'nand', 'nor', 'nand', 'nor', 'nand'].forEach((kind, i) => {
+        // Side inputs of the two-input gates on the long path
+        if (kind !== 'inv' && i < 5) g.path(`M${x(i) - 5} -15V-5H${x(i) + 3}`, { stroke: grey, sw: 1.6, cap: 'butt' });
+        g.gate(kind, x(i), -size / 2, 23, size, { tone: 'copper', fill: kit().SURFACE });
+      });
+      g.dot(6, 0, { tone: 'copper', r: 3.6 });
+    },
+  };
+  global.IcCriticalPathArt = CH05_PATHS;
+
   /** Ch05: copper marks the critical path and its setup check, green the clock, blue the state loop. */
   function renderCh05PipelineFsm(isEn) {
-    const g = kit().canvas({ h: 384, isEn, aria: isEn ? 'Synchronous Pipeline and FSM Microarchitecture Schematic' : '同步管線與有限狀態機微架構圖' });
+    const g = kit().canvas({ h: 420, isEn, aria: isEn ? 'Synchronous Pipeline and FSM Microarchitecture Schematic' : '同步管線與有限狀態機微架構圖' });
     const { tr } = g;
     g.title(tr('同步管線、有限狀態機與關鍵路徑架構', 'Synchronous Pipeline, FSM & Critical Path'), 'Tclk ≥ Tcq + Tcomb,max + Tsu − Tskew', { st: 'sig', tone: 'copper' });
 
@@ -262,14 +426,15 @@
 
     // State feedback: from Q back to the next-state logic
     g.wire([[ff1.r + 14, y], [ff1.r + 14, 76], [c1.cx, 76], [c1.cx, 111]], { tone: 'blue', dash: true, r: 10 });
-    g.dot(ff1.r + 14, y, { tone: 'blue' });
     g.tag((c1.cx + ff1.r + 14) / 2, 76, tr('狀態回授', 'State Feedback'), { tone: 'blue' });
 
-    const c2 = { x: 338, w: 216 };
-    g.wire([[ff1.r, y], [c2.x + 8, y]], { tone: 'copper', sw: 2.6 });
-    g.wire([[536, y], [reg2.x, y]], { tone: 'copper', sw: 2.6 });
-    const mid = g.cloud(c2.x, 96, c2.w, 120, { tone: 'copper', sw: 2.2 });
-    g.stack(mid.cx, y + 2, [[tr('組合邏輯 Stage 2', 'Comb Stage 2'), 't'], [tr('關鍵路徑 (Tcomb,max)', 'CRITICAL PATH (Tcomb,max)'), 'k', { tone: 'copper' }], [tr('邏輯深度瓶頸', 'Logic Depth Bottleneck'), 'n']]);
+    // The long chain, not the whole cloud, sets the clock period
+    const mid = g.cloud(328, 56, 236, 162, { tone: 'copper' });
+    g.stack(mid.cx, 103, [[tr('組合邏輯 Stage 2', 'Comb Stage 2'), 't'], [tr('關鍵路徑 (Tcomb,max)', 'CRITICAL PATH (Tcomb,max)'), 'k', { tone: 'copper' }], [tr('邏輯深度瓶頸', 'Logic Depth Bottleneck'), 'n']], { gap: 5 });
+    g.path(`M${ff1.r} ${y}H345`, { tone: 'copper', sw: 2.8, cap: 'butt' });
+    g.group(`transform="translate(344 ${y})"`, () => CH05_PATHS.draw(g, 212));
+    g.wire([[554, y], [reg2.x, y]], { tone: 'copper', sw: 2.8 });
+    g.dot(ff1.r + 14, y, { tone: 'blue' });
     const ff2 = g.dff(reg2.x, 132, reg2.w, 92, 'REG 2', { nameY: 122 });
 
     const c3x = 660;
@@ -280,87 +445,139 @@
     g.text(832, y + 4, 'OUT', { st: 'sig' });
 
     // Clock tree: one root, one buffer level, a matched branch to each register
-    const [ck1, ck2, trunk] = [ff1.ck[0], ff2.ck[0], 336];
+    const [ck1, ck2, trunk, fork] = [ff1.ck[0], ff2.ck[0], 372, 332];
     const root = g.box(20, trunk - 24, 128, 48, [['PLL / CLK', 'k', { tone: 'green' }], [tr('時脈源', 'Clock Root'), 'n']], { tone: 'green' });
     const split = (ck1 + ck2) / 2;
-    g.wire([[root.r, trunk], [split, trunk], [split, 296]], { tone: 'green', head: 'none', r: 0, sw: 1.8 });
+    g.wire([[root.r, trunk], [split, trunk], [split, fork]], { tone: 'green', head: 'none', r: 0, sw: 1.8 });
     g.gate('buf', 196, trunk - 10, 22, 20, { tone: 'green' });
-    g.wire([[split, 296], [ck1, 296], [ck1, ff1.b + 1]], { tone: 'green', sw: 1.8 });
-    g.wire([[split, 296], [ck2, 296], [ck2, ff2.b + 1]], { tone: 'green', sw: 1.8 });
-    g.dot(split, 296, { tone: 'green' });
+    g.wire([[split, fork], [ck1, fork], [ck1, ff1.b + 1]], { tone: 'green', sw: 1.8 });
+    g.wire([[split, fork], [ck2, fork], [ck2, ff2.b + 1]], { tone: 'green', sw: 1.8 });
+    g.dot(split, fork, { tone: 'green' });
     // The two leaf buffers point away from the split, each at the same distance from it
-    g.gate('buf', ck2 - 66, 286, 22, 20, { tone: 'green' });
+    g.gate('buf', ck2 - 66, fork - 10, 22, 20, { tone: 'green' });
     g.raw(`<g transform="translate(${2 * ck1 + 110} 0) scale(-1 1)">`);
-    g.gate('buf', ck1 + 44, 286, 22, 20, { tone: 'green' });
+    g.gate('buf', ck1 + 44, fork - 10, 22, 20, { tone: 'green' });
     g.raw('</g>');
     g.stack(split + 22, trunk + 2, [[tr('時脈樹分配網路 (CTS)', 'Clock Distribution (CTS)'), 'k', { tone: 'green' }], [tr('低偏斜 Skew 與低抖動控制', 'Balanced Skew & Low Jitter'), 'n']], { a: 'start' });
 
-    // Setup check spans from the launching to the capturing clock edge
-    g.wire([[ck1 + 16, 252], [ck2 - 16, 252]], { tone: 'copper', head: 'both' });
-    g.tag(split, 252, tr('建立時間視窗檢查', 'Setup Window Check'), { tone: 'copper' });
+    // Setup check at its limit: the delays on top fill one period plus the skew that delays the capture edge
+    g.text(split, 245, tr('建立時間視窗檢查', 'Setup Window Check'), { st: 'k', s: 13, tone: 'copper', a: 'middle' });
+    [
+      ['copper', 254, [['Tcq', 38], ['Tcomb,max', 234, 'solid'], ['Tsu', 34]]],
+      ['green', 283, [['Tclk', 254], ['+Tskew', 52, 'line']]],
+    ].forEach(([tone, y, parts]) => parts.reduce((x, [name, bw, look]) => {
+      g.box(x, y, bw, 24, [[name, 'sig', { s: 12 }]], { tone, look: look || 'soft', dash: look === 'line', rx: 0 });
+      return x + bw;
+    }, 288));
     return g.done();
   }
 
-  /** Ch06: data runs along one axis. Forwarding (blue) returns above it, stall control (copper, dashed) comes from below. */
+  /** Ch06 pipeline diagram: [label, first cycle, stages]; a stage marked * repeats because of the stall. Shared with the phone figure. */
+  const LOAD_USE_ROWS = [
+    ['lw x1, 0(x2)', 1, ['IF', 'ID', 'EX', 'MEM', 'WB']],
+    ['NOP', 4, ['EX', 'MEM', 'WB']],
+    ['add x4, x1, x5', 2, ['IF', 'ID', 'ID*', 'EX', 'MEM', 'WB']],
+    ['sub x6, x4, x7', 3, ['IF', 'IF*', 'ID', 'EX', 'MEM', 'WB']],
+  ];
+  global.IcLoadUseRows = LOAD_USE_ROWS;
+
+  /**
+   * Ch06: data runs along one axis. Forwarding (blue) returns above it, stall control (copper, dashed) comes from
+   * below. The chart under it shows both at work, cycle by cycle, in the same colours.
+   */
   function renderCh06RtlPipelineHazard(isEn) {
-    const g = kit().canvas({ h: 424, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖' });
+    const g = kit().canvas({ h: 548, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖' });
     const { tr } = g;
     g.title(tr('五級可合成 RTL 管線：資料前遞與危害停頓控制', '5-STAGE RTL PIPELINE: DATA FORWARDING & HAZARD STALL'), tr('RAW 旁路前遞 + Load-Use 氣泡停頓', 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall'));
 
-    const y = 192;
-    const [sw, rw, mw] = [89, 26, 40];
-    const stage = (x, name, line1, line2) => g.box(x, y - 42, sw, 84, [[name, 'title'], [line1, 'n', kit().TEXT], [line2, 'n']], { gap: 5 });
+    const y = 178;
+    const [sw, rw, mw, gap] = [89, 26, 40, 23];
+    let at = 20;
+    const place = (w, space = gap) => { const x = at; at += w + space; return x; };
+    const stage = (name, line1, line2) => g.box(place(sw), y - 38, sw, 76, [[name, 'title'], [line1, 'n', kit().TEXT], [line2, 'n']], { gap: 4 });
     /** Pipeline register: a tall thin flip-flop with its clock triangle at the lower left. */
-    const reg = (x, name) => {
-      const r = g.box(x, y - 60, rw, 120, null, { rx: 3, look: 'soft', sw: 1.6 });
-      g.path(`M${x} ${y + 40}l8 5.5l-8 5.5`);
-      g.text(r.cx + 4.5, y, name, { st: 'k', a: 'middle', rotate: -90 });
+    const reg = (name, space) => {
+      const x = place(rw, space);
+      const r = g.box(x, y - 54, rw, 108, null, { rx: 3, look: 'soft', sw: 1.6 });
+      g.path(`M${x} ${y + 34}l8 5.5l-8 5.5`);
+      g.text(r.cx + 4.5, y - 4, name, { st: 'k', a: 'middle', rotate: -90 });
       return r;
     };
-    const IF = stage(20, 'IF', tr('指令擷取', 'Inst Fetch'), 'PC / I-Cache');
-    const r1 = reg(132, 'IF/ID');
-    const ID = stage(181, 'ID', tr('解碼 / 暫存器', 'Decode / RF'), 'rs1, rs2, rd');
-    const r2 = reg(293, 'ID/EX');
-    const mux = g.mux(362, y - 60, mw, 120, { tone: 'blue', fill: kit().TONE.blue.soft });
+    const IF = stage('IF', tr('指令擷取', 'Inst Fetch'), 'PC / I-Cache');
+    const r1 = reg('IF/ID');
+    const ID = stage('ID', tr('解碼 / 暫存器', 'Decode / RF'), 'rs1, rs2, rd');
+    const r2 = reg('ID/EX', 67);
+    const mux = g.mux(place(mw), y - 54, mw, 108, { tone: 'blue', fill: kit().TONE.blue.soft });
     g.text(mux.cx, y - 3, 'FWD', { st: 'k', tone: 'blue', a: 'middle' });
     g.text(mux.cx, y + 13, 'MUX', { st: 'k', tone: 'blue', a: 'middle' });
-    const EX = stage(425, 'EX', tr('運算 / 分支', 'ALU / Branch'), 'Addr / Zero');
-    const r3 = reg(537, 'EX/MEM');
-    const MEM = stage(598, 'MEM', tr('資料快取存取', 'D-Cache / LD'), 'Load / Store');
-    const r4 = reg(710, 'MEM/WB');
-    const WB = stage(771, 'WB', tr('結果寫回', 'Write-Back'), 'rd → RegFile');
+    const EX = stage('EX', tr('運算 / 分支', 'ALU / Branch'), 'Addr / Zero');
+    const r3 = reg('EX/MEM');
+    const MEM = stage('MEM', tr('資料快取存取', 'D-Cache / LD'), 'Load / Store');
+    const r4 = reg('MEM/WB');
+    const WB = stage('WB', tr('結果寫回', 'Write-Back'), 'rd → RegFile');
     [IF, r1, ID, r2, mux, EX, r3, MEM, r4, WB].forEach((b, i, all) => { if (i) g.wire([[all[i - 1].r, y], [b.l, y]], { sw: 2 }); });
 
     // Forwarding: tapped from each register's output, back to the mux in front of EX; the farther one runs outside
-    [[r4, 76, mux.l - 26, y - 22, 'MEM/WB → EX Fwd'], [r3, 108, mux.l - 13, y - 42, 'EX/MEM → EX Fwd']].forEach(([from, level, drop, pin, label]) => {
-      const tap = from.r + 14;
+    [[r4, 68, mux.l - 26, y - 20, 'MEM/WB → EX Fwd'], [r3, 98, mux.l - 13, y - 38, 'EX/MEM → EX Fwd']].forEach(([from, level, drop, pin, label]) => {
+      const tap = from.r + 11;
       g.wire([[tap, y], [tap, level], [drop, level], [drop, pin], [mux.l, pin]], { tone: 'blue', sw: 2.2, r: 8 });
       g.dot(tap, y, { tone: 'blue', r: 4 });
       g.tag((drop + tap) / 2, level, label, { tone: 'blue' });
     });
 
     // Control units below
-    const top = 312;
-    g.box(20, top, 326, 92, [
+    const [top, uh] = [284, 70];
+    const sel = r2.r + 22;
+    g.box(20, top, sel - 32, uh, [
       [tr('資料危害偵測與停頓控制單元', 'Hazard Detection & Stall Unit'), 'h'],
       [tr('Load-Use 危害：凍結 PC / IF/ID，插入 ID/EX 氣泡', 'Load-Use RAW: PC_Hold + IF/ID.Hold + Bubble'), 'n', kit().TEXT],
       [tr('分支預測失誤 → 沖刷管線 (Flush)', 'Branch Mispredict → Flush IF/ID & ID/EX'), 'n'],
-    ], { tone: 'copper', gap: 8 });
-    g.box(362, top, 498, 92, [
+    ], { tone: 'copper', gap: 5 });
+    g.box(sel - 4, top, 864 - sel, uh, [
       [tr('資料前遞控制單元（旁路多工器選擇）', 'Forwarding Unit (Bypass Mux Control)'), 'h'],
       [tr('比對 ID/EX.(rs1,rs2) 與 EX/MEM.rd、MEM/WB.rd 暫存器', 'Compare ID/EX.(rs1,rs2) vs. EX/MEM.rd & MEM/WB.rd'), 'n', kit().TEXT],
-      [tr('消除 ALU 至 ALU 相依停頓（零週期效能損失）', 'Zero-Cycle Penalty for ALU-to-ALU RAW Dependencies'), 'n'],
-    ], { tone: 'blue', gap: 8 });
-    const control = (x, from, to, label, tone) => {
+    ], { tone: 'blue', gap: 9 });
+    const control = (x, from, to, label, tone, o = {}) => {
       g.wire([[x, from], [x, to]], { tone, dash: true, sw: 1.8 });
-      g.text(x + 9, 288, label, { st: 'sig', tone });
+      g.text(x + (o.a === 'end' ? -8 : 8), o.y || 262, label, { st: 'sig', s: 12, tone, a: o.a, lh: 15 });
     };
     control(IF.cx, top, IF.b + 2, 'PC_Hold', 'copper');
     control(r1.cx, top, r1.b + 2, 'Stall', 'copper');
-    control(r2.cx, top, r2.b + 2, 'NOP', 'copper');
-    control(mux.cx, top, r2.b - 9, 'FwdA/B', 'blue');
+    control(r2.cx, top, r2.b + 2, 'NOP', 'copper', { a: 'end' });
+    control(sel, y, top - 2, ['ID/EX', 'rs1,rs2'], 'blue', { y: 254 });
+    g.dot(sel, y, { tone: 'blue', r: 4 });
+    control(mux.cx, top, r2.b - 8, 'FwdA/B', 'blue');
     control(r3.cx, r3.b, top - 2, 'EX/MEM.rd', 'blue');
     control(r4.cx, r4.b, top - 2, 'MEM/WB.rd', 'blue');
+
+    // One load-use stall, cycle by cycle
+    const [x0, pitch, y0, row, ch] = [142, 62, 402, 33, 24];
+    const edge = (cycle) => x0 + (cycle - 1) * pitch;
+    g.rect(edge(4), 376, pitch, 152, { rx: 8, fill: kit().TONE.copper.soft });
+    g.text(20, 392, tr('週期', 'Cycle'), { st: 'k' });
+    for (let c = 1; c <= 8; c += 1) g.text(edge(c) + pitch / 2, 392, String(c), { st: 'sig', a: 'middle', tone: c === 4 ? 'copper' : 'ink' });
+    g.hair(20, y0, edge(9), y0);
+    const cy = LOAD_USE_ROWS.map((_, i) => y0 + 18 + i * row);
+    LOAD_USE_ROWS.forEach(([label, first, stages], i) => {
+      const bubble = label === 'NOP';
+      g.text(20, cy[i] + 4.5, label, { st: 'sig', tone: bubble ? 'copper' : 'ink' });
+      stages.forEach((name, k) => {
+        const held = name.endsWith('*');
+        const hot = (i === 0 && name === 'MEM') || (i > 1 && name === 'EX');
+        g.box(edge(first + k) + 7, cy[i] - ch / 2, pitch - 14, ch, [[name.replace('*', ''), 'k', bubble || held ? { tone: 'copper' } : hot ? { tone: 'blue' } : undefined]], {
+          tone: bubble || held ? 'copper' : hot ? 'blue' : 'ink', look: bubble || held ? 'line' : hot ? 'soft' : 'plain', dash: bubble ? '3 3' : undefined, rx: bubble ? ch / 2 : 4, sw: held || hot ? 1.8 : 1.25,
+        });
+      });
+    });
+    // A value is forwarded at the clock edge that ends the stage producing it
+    const pass = (cycle, from, to) => g.wire([[edge(cycle) - 7, cy[from]], [edge(cycle), cy[from]], [edge(cycle), cy[to]], [edge(cycle) + 7, cy[to]]], { tone: 'blue', sw: 2.4, r: 3, size: 7 });
+    pass(5, 0, 2);
+    pass(6, 2, 3);
+    const nx = edge(9) + 22;
+    g.text(nx, y0 + 14, 'MEM/WB → EX Fwd', { st: 'k', tone: 'blue' });
+    g.text(nx, y0 + 32, tr(['lw 到週期 4 結束才取得資料，', 'add 停一拍才接得到'], ['lw has its data only at the end of', 'cycle 4, so add waits one cycle']), { lh: 16 });
+    g.text(nx, y0 + 84, 'EX/MEM → EX Fwd', { st: 'k', tone: 'blue' });
+    g.text(nx, y0 + 102, tr(['消除 ALU 至 ALU 相依停頓', '（零週期效能損失）'], ['Zero-Cycle Penalty for', 'ALU-to-ALU RAW Dependencies']), { lh: 16 });
     return g.done();
   }
 
@@ -383,13 +600,24 @@
     g.wire([[236, yIn], [236, skid.qy], [skid.l, skid.qy]], { tone: 'copper', sw: 2.2 });
     g.dot(236, yIn, { tone: 'blue', r: 4 });
     g.wire([[skid.r, skid.qy], [mux.l, ySkid]], { tone: 'copper', sw: 2.2 });
-    const main = g.dff(580, 103, 60, 66, 'Main FF', { tone: 'blue', fill: TONE.blue.soft, pins: false, pin: yOut - 103, nameY: 94 });
+    const main = g.dff(534, 103, 60, 66, 'Main FF', { tone: 'blue', fill: TONE.blue.soft, pins: false, pin: yOut - 103, nameY: 94 });
     g.wire([[mux.r, yOut], [main.l, yOut]], { tone: 'blue', sw: 2.2 });
     g.wire([[main.r, yOut], [down.l, yOut]], { tone: 'blue', sw: 2.2 });
+    g.text((main.r + down.l) / 2, yOut - 9, 'out_valid / out_data', { st: 'sig', tone: 'blue', a: 'middle' });
     const ready = g.dff(290, yReady - 18, 60, 48, 'Ready FF', { tone: 'green', fill: TONE.green.soft, pins: false, pin: 18, nameY: 208 });
-    g.wire([[down.cx, down.b], [down.cx, yReady], [ready.r, yReady]], { tone: 'green', dash: true, sw: 2, r: 10 });
+    // Next ready = out_ready OR skid empty: the slot's own next state, not in_valid, which may be low while the slot stays full
+    const [orIn, orY] = [446, yReady - 9];
+    g.wire([[338, skid.b], [338, 196], [orIn + 22, 196], [orIn + 22, orY], [orIn + 8, orY]], { tone: 'copper', sw: 1.5, size: 7 });
+    g.text(350, 190, 'skid_valid_next', { st: 'sig', s: 12, tone: 'copper' });
+    g.wire([[down.cx, down.b], [down.cx, yReady + 9], [orIn - 2, yReady + 9]], { tone: 'green', dash: true, sw: 2, r: 10 });
+    g.raw(`<g transform="translate(${orIn * 2 - 44} 0) scale(-1 1)">`);
+    g.gate('or', orIn - 44, yReady - 18, 44, 36, { tone: 'green' });
+    g.raw('</g>');
+    g.dot(orIn + 3, orY, { r: 4, fill: kit().SURFACE, stroke: TONE.green.line, sw: 1.6 });
+    g.wire([[orIn - 44, yReady], [ready.r, yReady]], { tone: 'green', dash: true, sw: 2 });
     g.wire([[ready.l, yReady], [up.cx, yReady], [up.cx, up.b + 2]], { tone: 'green', dash: true, sw: 2, r: 10 });
-    g.text((ready.r + down.cx) / 2, yReady - 9, tr('out_ready 或下一拍 Skid 為空', 'out_ready or Skid empty next'), { st: 'k', tone: 'green', a: 'middle' });
+    g.text(orIn - 44, yReady + 36, tr('out_ready 或下一拍 Skid 為空', 'out_ready or Skid empty next'), { st: 'k', tone: 'green' });
+    g.text(670, yReady, 'out_ready', { st: 'sig', tone: 'green', a: 'middle' });
     g.text((up.cx + ready.l) / 2, yReady - 9, 'in_ready', { st: 'sig', tone: 'green', a: 'middle' });
 
     // Timing: ready as waveforms, data as bus cells. The shaded columns are the two stalled cycles.
@@ -436,9 +664,9 @@
 
   /** Ch07: blue is clocked by CLK_A, green by CLK_B; copper marks what is unsafe between them. */
   function renderCh07CdcAsyncFifo(isEn) {
-    const g = kit().canvas({ h: 524, isEn, aria: isEn ? 'CDC 2-FF Synchronizer and Gray-Code Async FIFO Schematic' : 'CDC 雙級同步器與格雷碼非同步 FIFO 架構圖' });
+    const g = kit().canvas({ h: 560, isEn, aria: isEn ? 'CDC 2-FF Synchronizer and Gray-Code Async FIFO Schematic' : 'CDC 雙級同步器與格雷碼非同步 FIFO 架構圖' });
     const { tr } = g;
-    const [top, low, mid] = [48, 508, 440];
+    const [top, low, mid] = [48, 544, 440];
     g.panel(20, top, 404, low - top, null, { tone: 'blue' });
     g.panel(456, top, 404, low - top, null, { tone: 'green' });
     g.text(20, 33, tr('CLK_A 時脈域（發送端）', 'CLK_A DOMAIN (TX)'), { st: 'title', c: kit().TONE.blue.line });
@@ -470,40 +698,63 @@
     g.path(`M${a} ${lo}h14c5 0 5 -18 10 -18q4.5 -9 9 0t9 0q4 -6 8 0t8 0q3 -4 6 0t6 0c8 0 6 -18 14 -18H${b}`, { tone: 'copper', sw: 2 });
     g.stack((s1.r + s2.l) / 2, 160, [[tr('亞穩態收斂視窗', 'Metastability'), 'k', { tone: 'copper' }], ['MTBF Resolution', 'n']]);
 
-    /* 2) Three separate lanes: write pointer, read pointer, data */
+    /* 2) Pointers cross as Gray code between flip-flops; address and data go straight to and from the RAM */
     g.hair(36, 234, 408, 234, { stroke: kit().TONE.blue.edge });
     g.hair(472, 234, 844, 234, { stroke: kit().TONE.green.edge });
     g.text(36, 258, tr('2) 多位元資料匯流排：格雷碼非同步 FIFO', '2) Multi-Bit Data Bus: Gray-Code Async FIFO'), { st: 't' });
-    const [wp, rp, data] = [310, 382, 460];
-    const wr = g.box(36, 276, 148, 136, [['Wr Ctrl / FULL', 'h'], [tr('二進位轉格雷碼', 'Bin → Gray Ptr'), 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
-    const rd = g.box(696, 276, 148, 136, [['Rd Ctrl / EMPTY', 'h'], [tr('同步後寫指標比對讀指標', 'Synced WrPtr vs. RdPtr'), 'n']], { tone: 'green', look: 'line', sw: 1.6 });
-    // Synchronizer pair on a lane; from, to: wire ends; dir 1 runs right, -1 runs left
-    const pair = (cx, ly, tone) => {
-      [-25, 25].forEach((d) => g.dff(cx + d - 15, ly - 18, 30, 36, null, { tone, pins: false }));
-      return { l: cx - 40, r: cx + 40 };
-    };
-    const pw = pair(576, wp, 'green');
-    g.wire([[wr.r, wp], [pw.l, wp]], { tone: 'blue', sw: 2 });
-    g.wire([[pw.l + 30, wp], [pw.r - 30, wp]], { tone: 'green', sw: 1.8, size: 7 });
-    g.wire([[pw.r, wp], [rd.l, wp]], { tone: 'green', sw: 2 });
-    g.text(304, wp - 10, 'Gray WrPtr', { st: 'sig', tone: 'blue', a: 'middle' });
-    g.text(576, wp - 26, '2-FF Gray Sync', { st: 'k', s: 12.5, tone: 'green', a: 'middle' });
-    g.text(576, wp + 36, tr('單一位元翻轉安全', '1-Bit Toggle Safe'), { a: 'middle' });
+    const [wp, rp, addr, data] = [304, 416, 460, 506];
+    const wr = g.box(36, 276, 148, 154, [['Wr Ctrl / FULL', 'h'], [tr('二進位轉格雷碼', 'Bin → Gray Ptr'), 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
+    const rd = g.box(696, 276, 148, 198, [['Rd Ctrl / EMPTY', 'h'], [tr('同步後寫指標比對讀指標', 'Synced WrPtr vs. RdPtr'), 'n']], { tone: 'green', look: 'line', sw: 1.6 });
+    const reg = (x, ly, tone) => g.dff(x, ly - 18, 30, 36, null, { tone, pins: false });
+    const slash = (x, ly, tone) => g.line(x - 4, ly + 7, x + 4, ly - 7, { tone, sw: 1.6 }); // Bus of several bits
 
-    const pr = pair(304, rp, 'blue');
-    g.wire([[rd.l, rp], [pr.r, rp]], { tone: 'green', sw: 2 });
-    g.wire([[pr.r - 30, rp], [pr.l + 30, rp]], { tone: 'blue', sw: 1.8, size: 7 });
-    g.wire([[pr.l, rp], [wr.r, rp]], { tone: 'blue', sw: 2 });
-    g.text(304, rp - 26, 'Gray RdPtr → 2-FF (CLK_A)', { st: 'sig', tone: 'blue', a: 'middle' });
+    // Write pointer: registered in CLK_A, synchronized in CLK_B
+    reg(212, wp, 'blue');
+    g.wire([[wr.r, wp], [212, wp]], { tone: 'blue', sw: 2 });
+    g.wire([[242, wp], [536, wp]], { tone: 'blue', sw: 2.6 });
+    [536, 586].forEach((x) => reg(x, wp, 'green'));
+    g.wire([[566, wp], [586, wp]], { tone: 'green', sw: 1.8, size: 7 });
+    g.wire([[616, wp], [rd.l, wp]], { tone: 'green', sw: 2 });
+    slash(262, wp, 'blue');
+    g.text(338, wp - 11, 'Gray WrPtr', { st: 'sig', tone: 'blue', a: 'middle' });
+    g.text(576, wp - 26, '2-FF Gray Sync', { st: 'k', s: 12.5, tone: 'green', a: 'middle' });
+
+    // Read pointer: the same structure, the other way round
+    reg(640, rp, 'green');
+    g.wire([[rd.l, rp], [670, rp]], { tone: 'green', sw: 2 });
+    g.wire([[640, rp], [344, rp]], { tone: 'green', sw: 2.6 });
+    [264, 314].forEach((x) => reg(x, rp, 'blue'));
+    g.wire([[314, rp], [294, rp]], { tone: 'blue', sw: 1.8, size: 7 });
+    g.wire([[264, rp], [wr.r, rp]], { tone: 'blue', sw: 2 });
+    slash(620, rp, 'green');
+    g.text(304, rp - 27, 'Gray RdPtr → 2-FF (CLK_A)', { st: 'sig', tone: 'blue', a: 'middle' });
+
+    // Why Gray code: the step from 3 to 4, before and after. A filled cell is a bit that flips.
+    g.rect(462, 326, 228, 66, { stroke: kit().TONE.ink.edge, sw: 1 });
+    [['011', '100', 338, 'red', tr('二進位：3 位元翻轉', 'Binary: 3 bits flip')], ['010', '110', 361, 'green', tr('格雷碼：1 位元翻轉', 'Gray: 1 bit flips')]].forEach(([from, to, cy, tone, label]) => {
+      g.text(470, cy + 9, label, { st: 'k', tone });
+      [[from, 582], [to, 642]].forEach(([bits, x0], side) => {
+        const flips = (i) => side === 1 && from[i] !== to[i];
+        g.rect(x0, cy - 4, 42, 17, { rx: 0, stroke: kit().TONE[tone].line, sw: 1.2 });
+        [0, 1, 2].forEach((i) => g.path(`M${x0 + i * 14} ${cy - 4}h14v17h-14z`, { tone, fill: flips(i) ? kit().TONE[tone].line : kit().SURFACE, sw: 1.2 }));
+        g.raw(`<text y="${cy + 9}" text-anchor="middle" font-size="12" font-weight="600">${Array.from(bits, (bit, i) => `<tspan x="${x0 + 7 + i * 14}" fill="${flips(i) ? kit().ON_ACCENT : kit().TONE[tone].line}">${bit}</tspan>`).join('')}</text>`);
+      });
+      g.wire([[626, cy + 4.5], [640, cy + 4.5]], { tone, size: 6 });
+    });
+    g.text(470, 385, tr('單一位元翻轉安全', '1-Bit Toggle Safe'));
 
     // Data goes straight across: the word is stable before the synchronized pointer reports it
-    const ram = g.rect(36, 428, 148, 66, { stroke: kit().TONE.blue.line, sw: 1.6, rx: 3 });
-    g.path(`M${ram.l} 474h148M${ram.l} 484h148${[1, 2, 3, 4, 5, 6, 7].map((i) => `M${ram.l + i * 18.5} 474V${ram.b}`).join('')}`, { stroke: kit().TONE.blue.edge, sw: 1, cap: 'butt' });
-    g.stack(ram.cx, 451, [['Dual-Port RAM', 't'], ['WData[N:0] / WAddr', 'n', { mono: true }]], { gap: 4 });
+    const ram = g.rect(36, 446, 148, 84, { stroke: kit().TONE.blue.line, sw: 1.6, rx: 3 });
+    g.path(`M${ram.l} 502h148M${ram.l} 516h148${[1, 2, 3, 4, 5, 6, 7].map((i) => `M${ram.l + i * 18.5} 502V${ram.b}`).join('')}`, { stroke: kit().TONE.blue.edge, sw: 1, cap: 'butt' });
+    g.stack(ram.cx, 474, [['Dual-Port RAM', 't'], ['WData[N:0] / WAddr', 'n', { mono: true }]], { gap: 5 });
     g.wire([[wr.cx, wr.b], [wr.cx, ram.t]], { tone: 'blue', size: 7 });
-    const out = g.box(696, 434, 148, 52, [[tr('讀出暫存器 (CLK_B)', 'RData FF (CLK_B)'), 't']], { tone: 'green', look: 'line', sw: 1.6, rx: 3 });
+    g.wire([[rd.l, addr], [ram.r, addr]], { tone: 'green', sw: 1.6 });
+    slash(620, addr, 'green');
+    g.text(576, addr - 8, 'RAddr', { st: 'sig', tone: 'green', a: 'middle' });
+    const out = g.box(696, 486, 148, 44, [[tr('讀出暫存器 (CLK_B)', 'RData FF (CLK_B)'), 't']], { tone: 'green', look: 'line', sw: 1.6, rx: 3, dy: -3 });
     g.path(`M${out.cx - 7} ${out.b}l7 -9l7 9`, { tone: 'green' });
     g.wire([[ram.r, data], [out.l, data]], { tone: 'ink', sw: 3.6, size: 12 });
+    slash(198, data, 'ink');
     g.text(304, data - 13, tr('RData[N:0]：EMPTY 解除前已穩定', 'RData[N:0]: stable before EMPTY clears'), { st: 'k', c: kit().TEXT, a: 'middle' });
     g.text(576, data - 13, tr('因此不需 2-FF', 'so it needs no 2-FF'), { st: 'k', c: kit().TEXT, a: 'middle' });
     return g.done();
@@ -511,41 +762,43 @@
 
   /** Ch08: copper is power (solid rail = never cut, broken rail = switched), blue dashes are PMU control, ink is data. */
   function renderCh08UpfPowerDomain(isEn) {
-    const g = kit().canvas({ h: 434, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
+    const g = kit().canvas({ h: 554, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
     const { tr } = g;
     g.title(tr('UPF 多電源域低功耗架構（IEEE 1801）', 'UPF MULTI-POWER DOMAIN ARCHITECTURE (IEEE 1801)'), 'VDD_AO (Always-On) vs. VVDD (Switched)');
-    const [top, h, y] = [60, 356, 288]; // y: data line through all domains
+    const [top, h, y] = [58, 306, 290]; // y: data line through all domains
     g.panel(20, top, 456, h, tr('PD_SW · 電源閘控域（可斷電 VVDD）', 'PD_SW · POWER-GATED DOMAIN (VVDD)'), { tone: 'copper', edge: true, dash: true });
     g.panel(664, top, 196, h, tr('PD_AO · 常開電源域', 'PD_AO · ALWAYS-ON'), { tone: 'blue', edge: true });
     const power = { tone: 'copper', sw: 3.4, cap: 'butt' };
-    const [vdd, vvdd, ctl] = [106, 174, 140];
+    const [vdd, vvdd, ctl] = [104, 172, 138];
 
     // Rails and the header switch between them
     g.line(36, vdd, 460, vdd, power);
     g.line(36, vvdd, 460, vvdd, Object.assign({ dash: '13 4' }, power));
+    g.text(36, vdd + 17, 'VDD 0.75V', { st: 'sig', s: 12, tone: 'copper' });
+    g.text(36, vvdd + 17, 'VVDD', { st: 'sig', s: 12, tone: 'copper' });
     const sw = g.mos('p', 426, ctl, { tone: 'copper', gate: 'right', h: 34, lead: 8 });
     g.dot(426, vdd, { tone: 'copper', r: 4 });
     g.dot(426, vvdd, { tone: 'copper', r: 4 });
-    g.text(412, ctl - 6, tr('電源開關 Power Switch', 'Power Switch (MTCMOS)'), { st: 't', a: 'end' });
-    g.text(412, ctl + 13, 'VDD 0.75V → VVDD', { st: 'sig', s: 12, tone: 'copper', a: 'end' });
+    g.text(412, tr(ctl - 6, ctl - 16), tr('電源開關 Power Switch', ['Power Switch', '(MTCMOS)']), { st: 't', a: 'end', lh: 16 });
+    g.text(412, tr(ctl + 13, ctl + 18), 'VDD 0.75V → VVDD', { st: 'sig', s: 12, tone: 'copper', a: 'end' });
 
     // Switched logic hangs on VVDD only
     g.line(112, vvdd, 112, 236, Object.assign({ dash: '13 4' }, power));
     g.dot(112, vvdd, { tone: 'copper', r: 4 });
-    g.wire([[170, y], [230, y]], { sw: 2 });
+    g.wire([[170, y], [222, y]], { sw: 2 });
     const logic = g.cloud(30, 226, 166, 116, { fill: kit().SURFACE });
     g.stack(logic.cx, y, [[tr('可斷電運算邏輯', 'Switched Logic'), 't'], ['VVDD = 0.75V / 0V', 'sig', { s: 12, tone: 'copper' }]]);
 
     // Retention flip-flop: the body runs on VVDD, its balloon latch stays on VDD
-    const ff = g.dff(230, 266, 76, 64, null, { pins: false, pin: y - 266 });
-    const latch = g.rect(230, 222, 36, 28, { rx: 3, stroke: kit().TONE.copper.line, sw: 1.8, fill: kit().TONE.copper.line });
-    g.path(`M248 ${vdd}V${vvdd - 8}a8 8 0 0 1 0 16V${latch.t}`, power);
-    g.dot(248, vdd, { tone: 'copper', r: 4 });
-    g.line(289, vvdd, 289, ff.t, Object.assign({ dash: '13 4' }, power));
-    g.dot(289, vvdd, { tone: 'copper', r: 4 });
-    g.wire([[248, latch.b], [248, ff.t]], { head: 'both', size: 6 });
-    g.text(312, 212, tr('資料保留正反器 (RFF)', 'Retention FF (RFF)'), { st: 't' });
-    g.text(312, 232, tr(['保留鎖存器接未切斷的', 'VDD 0.75V'], ['Balloon Latch on', 'Unswitched VDD 0.75V']), { c: kit().TONE.copper.line });
+    const ff = g.dff(222, y - 22, 76, 64, null, { pins: false, pin: 22 });
+    const latch = g.rect(245, 220, 36, 30, { rx: 3, stroke: kit().TONE.copper.line, sw: 1.8, fill: kit().TONE.copper.line });
+    g.path(`M263 ${vdd}V${vvdd - 8}a8 8 0 0 1 0 16V${latch.t}`, power);
+    g.dot(263, vdd, { tone: 'copper', r: 4 });
+    g.line(234, vvdd, 234, ff.t, Object.assign({ dash: '13 4' }, power));
+    g.dot(234, vvdd, { tone: 'copper', r: 4 });
+    g.wire([[263, latch.b], [263, ff.t]], { head: 'both', size: 6 });
+    g.text(312, 316, tr('資料保留正反器 (RFF)', 'Retention FF (RFF)'), { st: 't' });
+    g.text(312, 335, tr(['保留鎖存器接未切斷的 ', 'VDD 0.75V'], ['Balloon Latch on', 'Unswitched VDD 0.75V']), { c: kit().TONE.copper.line });
 
     // Data: gated domain, clamp, level shift, always-on domain
     // Clamp to 0: data and the inverted ISO_EN meet in an AND gate
@@ -561,30 +814,52 @@
     g.text(ls.cx, yo - 32, '0.75V → 0.90V', { a: 'middle' });
 
     // Always-on side
-    const pmu = g.box(680, 104, 156, 70, [[tr('電源管理控制器 PMU', 'PMU Power Controller'), 't'], ['PWR_EN / ISO_EN / RET', 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
-    const ao = g.box(680, 238, 156, 98, null, { sw: 1.6, look: 'line' });
-    g.line(680, 208, 836, 208, power);
-    [[pmu.b, 208], [208, ao.t]].forEach(([p, q]) => g.line(700, p, 700, q, power));
-    g.dot(700, 208, { tone: 'copper', r: 4 });
-    g.text(712, 198, 'VDD_AO = 0.90V', { st: 'sig', s: 12, tone: 'copper' });
+    const pmu = g.box(680, 100, 156, 104, [[tr('電源管理控制器 PMU', 'PMU Power Controller'), 't'], ['PWR_EN / ISO_EN / RET', 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
+    const ao = g.box(680, 252, 156, 86, null, { sw: 1.6, look: 'line' });
+    g.line(680, 234, 836, 234, power);
+    [[pmu.b, 234], [234, ao.t]].forEach(([p, q]) => g.line(700, p, 700, q, power));
+    g.dot(700, 234, { tone: 'copper', r: 4 });
+    g.text(712, 225, 'VDD_AO = 0.90V', { st: 'sig', s: 12, tone: 'copper' });
     g.stack(ao.cx, ao.cy, [[tr('常開接收邏輯', 'Always-On Logic'), 't'], [tr('防止浮接 X 態傳播', 'Protected from X-Prop'), 'n']]);
     g.wire([[ls.r, yo], [ao.l, yo]], { sw: 2 });
 
-    // Control: switch and isolation from the left of the PMU, save and restore around the outside
+    // Three control wires, one label each. PWR_EN = 1 turns the PMOS header on, so it is inverted at the gate
     const c = { tone: 'blue', dash: true, r: 10 };
-    // PWR_EN = 1 turns the PMOS header on, so it is inverted at the gate; ISO_EN is a wire of its own
-    const isoEn = ctl + 24;
+    const [ret, isoEn] = [ctl + 25, ctl + 50];
     g.wire([[pmu.l, ctl], [518, ctl]], c);
     g.wire([[494, ctl], [sw.g[0], ctl]], { tone: 'blue', head: 'none' });
     g.raw(`<g transform="translate(1010 0) scale(-1 1)">`);
     g.gate('inv', 492, ctl - 10, 26, 20, { tone: 'blue' });
     g.raw('</g>');
-    g.wire([[pmu.l, isoEn], [498, isoEn], [498, isoPin], [iso.l - 8, isoPin]], Object.assign({}, c, { size: 7 }));
+    g.wire([[pmu.l, ret], [486, ret], [486, latch.cy], [latch.r, latch.cy]], c);
+    g.wire([[pmu.l, isoEn], [502, isoEn], [502, isoPin], [iso.l - 8, isoPin]], Object.assign({}, c, { size: 7 }));
     g.dot(iso.l - 4, isoPin, { r: 4, fill: kit().SURFACE, stroke: kit().TONE.ink.line, sw: 1.6 });
-    g.text(594, ctl - 8, ['PWR_EN /', 'ISO_EN'], { st: 'sig', s: 12, tone: 'blue', a: 'middle', lh: 25 });
-    g.wire([[pmu.r, ctl], [848, ctl], [848, 376], [248, 376], [248, ff.b]], c);
-    g.text(260, 368, 'SAVE / RESTORE', { st: 'sig', s: 12, tone: 'blue' });
-    g.text(34, 402, tr('休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電', 'Sleep: Switch OFF → Only Switch + RFF Leakage Remains'), { st: 'k', tone: 'copper' });
+    [['PWR_EN', ctl], ['SAVE / RESTORE', ret], ['ISO_EN', isoEn]].forEach(([name, ly]) => g.text(596, ly - 6, name, { st: 'sig', s: 12, tone: 'blue', a: 'middle' }));
+
+    // Sequence. Only the order is meant, not the durations; the shaded span is the time without power
+    const [x0, x1, off, on] = [104, 860, 252, 628];
+    const t = { iso: 146, save: [180, 212], restore: [728, 760], clear: 800 };
+    const line = (i) => 422 + i * 25;
+    const [hi, lo] = [(i) => line(i) - 8, (i) => line(i) + 7];
+    g.rect(off, 380, on - off, 162, { rx: 6, fill: kit().TONE.copper.soft });
+    g.text((x0 + off) / 2, 397, tr('斷電', 'Power-Down'), { st: 'k', a: 'middle' });
+    g.text((off + on) / 2, 397, tr('休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電', 'Sleep: Switch OFF → Only Switch + RFF Leakage Remains'), { st: 'k', tone: 'copper', a: 'middle' });
+    g.text((on + x1) / 2, 397, tr('復電', 'Power-Up'), { st: 'k', a: 'middle' });
+    [t.iso, t.save[0], off, on, t.restore[0], t.clear].forEach((x) => g.line(x, 406, x, 536, { stroke: kit().TONE.ink.edge, sw: 1, dash: '3 3', cap: 'butt' }));
+    // Each row: name, first level, times at which it toggles
+    [['ISO_EN', 0, [t.iso, t.clear]], ['SAVE', 0, t.save], ['PWR_EN', 1, [off, on]], ['VVDD'], ['RESTORE', 0, t.restore]].forEach(([name, first, toggles], i) => {
+      g.text(20, line(i) + 4, name, { st: 'sig', tone: toggles ? 'blue' : 'copper' });
+      if (!toggles) {
+        // The node drains slowly; on the way up the switches close in stages
+        g.path(`M${x0} ${hi(i)}H${off}C${off + 22} ${lo(i) - 2} ${off + 50} ${lo(i)} ${off + 92} ${lo(i)}H${on}L${on + 34} ${lo(i) - 5}L${on + 62} ${hi(i)}H${x1}`, { tone: 'copper', sw: 2.8, cap: 'butt' });
+        return;
+      }
+      let level = first;
+      const at = () => (level ? hi(i) : lo(i));
+      let d = `M${x0} ${at()}`;
+      toggles.forEach((x) => { d += `H${x}`; level = 1 - level; d += `V${at()}`; });
+      g.path(`${d}H${x1}`, { tone: 'blue', sw: 2.2, cap: 'butt' });
+    });
     return g.done();
   }
 
@@ -597,43 +872,97 @@
     return { x, y, w, h, l: x, r: x + w, t: y, b: y + h, cx: x + w / 2, cy: y + h / 2 };
   }
 
-  /** Ch09: the RTL is the subject and the only blue block; copper dashes are the coverage loop. */
+  /** Ch09: one transaction becomes pin activity and is read back. Blue is stimulus, green what is observed, copper the gap that remains. */
   function renderCh09VerificationFormal(isEn) {
-    const g = kit().canvas({ h: 398, isEn, aria: isEn ? 'UVM Verification and Formal Architecture Schematic' : 'UVM 驗證與形式驗證架構圖' });
+    const { TONE, SUBTLE } = kit();
+    const g = kit().canvas({ h: 478, isEn, aria: isEn ? 'UVM Verification and Formal Architecture Schematic' : 'UVM 驗證與形式驗證架構圖' });
     const { tr } = g;
     g.title(tr('UVM 驗證平台、覆蓋率收斂與形式驗證 / LEC 架構', 'UVM VERIFICATION, COVERAGE & FORMAL / LEC ARCHITECTURE'));
-    g.panel(20, 58, 840, 214, 'UVM TESTBENCH ENVIRONMENT (IEEE 1800.2)', { s: 12 });
-    const [y, h] = [158, 64];
-    const m = y + h / 2;
-    const seq = g.box(34, y, 114, h, [['Sequencer', 'h'], [tr('約束隨機激勵', 'CRV Stimulus'), 'n']]);
-    const drv = g.box(176, y, 90, h, [['Driver', 'h'], ['TLM → Pin', 'n']]);
-    const vif = g.box(294, y, 88, 100, [['Interface', 'h'], ['SVA / ClkBlk', 'n']], { rx: 3 });
-    const dut = chip(g, 424, 186, 128, 66, 'blue');
-    g.stack(dut.cx, dut.cy, [['DUT (RTL)', 'h', { tone: 'blue', c: kit().TONE.blue.line }], [tr('待測設計', 'Design Under Test'), 'n']]);
-    const mon = g.box(592, y, 90, h, [['Monitor', 'h'], ['Pin → TLM', 'n']]);
-    const sb = g.box(706, y, 140, h, [['Scoreboard', 'h'], [tr('參考模型比對', 'Golden Ref Compare'), 'n']]);
-    g.wire([[seq.r, m], [drv.l, m]]);
-    g.wire([[drv.r, m], [vif.l, m]]);
-    // Pin level: both directions between interface and DUT; the monitor samples the interface, not the DUT
-    g.wire([[vif.r, 208], [dut.l, 208]], { tone: 'blue' });
-    g.wire([[dut.l, 232], [vif.r, 232]], { tone: 'blue' });
-    g.wire([[vif.r, 169], [mon.l, 169]]);
-    g.wire([[mon.r, m], [sb.l, m]]);
-    const cov = g.box(580, 92, 266, 38, [[tr('功能覆蓋率與程式碼覆蓋率收集器', 'Functional & Code Coverage Collector'), 'k', { tone: 'copper' }]], { tone: 'copper', look: 'line' });
-    g.wire([[mon.cx, mon.t], [mon.cx, cov.b]]);
-    g.wire([[cov.l, cov.cy], [seq.cx, cov.cy], [seq.cx, seq.t]], { tone: 'copper', dash: true, r: 10 });
-    g.tag((seq.cx + cov.l) / 2, cov.cy, tr('覆蓋率導向約束調整', 'Coverage-Driven Feedback'), { tone: 'copper' });
+    g.panel(20, 56, 840, 324, 'UVM TESTBENCH ENVIRONMENT (IEEE 1800.2)', { s: 12, fill: SUBTLE });
+
+    // Upper level: transactions. Lower level: pins. Driver and Monitor translate between the two
+    const [xl, xr, w] = [34, 726, 120];
+    const seq = g.box(xl, 92, w, 62, [['Sequencer', 'h'], [tr('約束隨機激勵', 'CRV Stimulus'), 'n']], { tone: 'blue', look: 'line' });
+    const sb = g.box(xr, 92, w, 62, [['Scoreboard', 'h'], [tr('參考模型比對', ['Golden Ref', 'Compare']), 'n']], { tone: 'green', look: 'line' });
+    const drv = g.box(xl, 230, w, 128, [['Driver', 'h'], ['TLM → Pin', 'n']], { tone: 'blue', look: 'line' });
+    const mon = g.box(xr, 230, w, 128, [['Monitor', 'h'], ['Pin → TLM', 'n']], { tone: 'green', look: 'line' });
+    const card = (cx, words, tone) => {
+      g.rect(cx - 48, 178, 96, 26, { rx: 4, fill: TONE[tone].line, stroke: TONE[tone].line, sw: 2 });
+      words.forEach((word, i) => {
+        g.rect(cx - 46 + i * 31, 180, 30, 22, { rx: 2, fill: TONE[tone].soft });
+        g.text(cx - 31 + i * 31, 195.3, word, { st: 'sig', tone, a: 'middle' });
+      });
+    };
+    const [stim, seen] = [['D0', 'D1', 'D2'], ['Q0', 'Q1', 'Q2']];
+    g.wire([[seq.cx, seq.b], [seq.cx, 178]], { tone: 'blue', sw: 2 });
+    card(seq.cx, stim, 'blue');
+    g.wire([[seq.cx, 204], [seq.cx, drv.t]], { tone: 'blue', sw: 2 });
+    g.wire([[mon.cx, mon.t], [mon.cx, 204]], { tone: 'green', sw: 2 });
+    card(mon.cx, seen, 'green');
+    g.wire([[mon.cx, 178], [mon.cx, sb.b]], { tone: 'green', sw: 2 });
+
+    // Interface: the signals themselves. Inputs end at the DUT, outputs start there
+    const vif = g.rect(182, 230, 516, 128, { stroke: TONE.ink.line, sw: 1.6, rx: 4 });
+    g.text(194, 250, 'Interface', { st: 'h' });
+    g.text(686, 250, 'SVA / ClkBlk', { a: 'end' });
+    const dut = chip(g, 380, 214, 120, 160, 'ink');
+    g.stack(dut.cx, dut.cy, [['DUT (RTL)', 'title'], [tr('待測設計', ['Design', 'Under Test']), 'n']], { gap: 8 });
+    const [cw, clk, valid, data] = [25, 274, 304, 335];
+    const signals = (x, tone, words) => {
+      const end = x + cw * 5;
+      g.path(`M${x} ${clk + 7}${'h6.25v-14h12.5v14h6.25'.repeat(5)}`, { stroke: TONE.ink.line, sw: 1.5, cap: 'butt' });
+      g.wave(x, valid - 8, valid + 8, cw, '01110', { tone, sw: 2.8 });
+      words.forEach((word, i) => {
+        g.busCell(x + cw * (i + 1), x + cw * (i + 2), data - 11, data + 11, { tone, k: 4 });
+        g.text(x + cw * (i + 1.5), data + 4.3, word, { st: 'sig', s: 12, tone, a: 'middle' });
+      });
+      g.line(x, data, x + cw, data, { tone, sw: 1.6 });
+      g.line(end - cw, data, end, data, { tone, sw: 1.6 });
+      return end;
+    };
+    const inEnd = signals(232, 'blue', stim);
+    signals(523, 'green', seen);
+    ['clk', 'valid', 'data'].forEach((name, i) => {
+      const y = [clk, valid, data][i];
+      g.text(194, y + 4, name, { st: 'sig', s: 12, tone: i ? 'blue' : 'ink' });
+      if (i) g.text(655, y + 4, name, { st: 'sig', s: 12, tone: 'green' });
+      const level = [clk + 7, valid + 8, data][i];
+      g.wire([[inEnd, level], [dut.l, level]], { tone: i ? 'blue' : 'ink', sw: i ? 2 : 1.5, size: 7 });
+      if (i) {
+        g.line(dut.r, level, 523, level, { tone: 'green', sw: 2 });
+        g.wire([[drv.r, y], [vif.l, y]], { tone: 'blue', sw: 2 });
+        g.wire([[vif.r, y], [mon.l, y]], { tone: 'green', sw: 2 });
+      }
+    });
+
+    // Bins: upper row from the monitored transactions, lower row read out of the running RTL. Empty ones start the loop
+    const cov = g.box(312, 90, 256, 72, null, { tone: 'copper', look: 'line' });
+    g.text(cov.cx, 108, tr('功能覆蓋率與程式碼覆蓋率收集器', 'Functional & Code Coverage Collector'), { st: 'k', tone: 'copper', a: 'middle' });
+    ['011111101111', '111011111111'].forEach((row, r) => Array.from(row).forEach((hit, i) => {
+      g.rect(326 + i * 19.2, 117 + r * 20, 16, 15, { rx: 2, fill: hit === '1' ? TONE.green.line : TONE.copper.soft, stroke: hit === '1' ? TONE.green.line : TONE.copper.line, sw: hit === '1' ? 1 : 1.5, dash: hit === '1' ? undefined : '3 2' });
+    }));
+    g.wire([[mon.cx - 48, 191], [534, 191], [534, cov.b]], { tone: 'green', sw: 2, r: 10 });
+    g.wire([[dut.cx, dut.t - 6], [dut.cx, cov.b]], { sw: 1.4, size: 7 });
+    g.wire([[326, 124.5], [seq.r, 124.5]], { tone: 'copper', dash: true, sw: 2 });
+    g.text(233, 144, tr(['覆蓋率導向', '約束調整'], ['Coverage-Driven', 'Feedback']), { st: 'k', tone: 'copper', a: 'middle' });
 
     // The same RTL also goes to the two static checks
-    const [fy, fh] = [316, 64];
-    g.wire([[dut.cx, dut.b + 6], [dut.cx, 292], [226, 292], [226, fy]], { tone: 'blue', sw: 2, r: 10 });
-    g.wire([[dut.cx, 280], [dut.cx, 292], [654, 292], [654, fy]], { tone: 'blue', sw: 2, r: 10 });
+    const [fy, fh] = [410, 54];
+    [226, 654].forEach((x) => g.wire([[dut.cx, dut.b + 6], [dut.cx, 395], [x, 395], [x, fy]], { sw: 1.8, r: 8 }));
     [[20, tr('形式驗證 (FPV / SVA 數學證明)', 'Formal Property Verification (FPV / SVA)'), tr('窮舉狀態空間證明 · 死結與安全反例定位', 'Exhaustive State-Space Proof · Deadlock & Security CEX')],
       [448, tr('邏輯等價性驗證 (LEC)', 'Logic Equivalence Check (LEC)'), tr('黃金 RTL vs. 合成後 / 繞線後閘級網表等價檢查', 'Golden RTL vs. Synthesized / Post-P&R Gate Netlist')]].forEach(([x, name, line]) => {
-      g.box(x, fy, 412, fh, [[name, 'h'], [line, 'n']], { tone: 'blue', look: 'line', a: 'start' });
+      g.box(x, fy, 412, fh, [[name, 'h'], [line, 'n']], { look: 'line', a: 'start' });
     });
-    stateGraph(g, 396, 348, 0.62);
-    cones(g, 818, 348, 0.6);
+    // All reachable states closed off from the forbidden ones; two different cones that must agree
+    const m = fy + fh / 2;
+    [19, 13, 7].forEach((r, i) => g.dot(385, m, { r, fill: TONE.blue.soft, stroke: i ? TONE.blue.edge : TONE.blue.line, sw: 1.5 }));
+    g.dot(385, m, { r: 2.6, tone: 'blue' });
+    g.path(`M411 ${m - 14}h11v28h-11zM411 ${m - 3}l11 -11M411 ${m + 8}l11 -11M414 ${m + 14}l8 -8`, { tone: 'red', sw: 1.3 });
+    [806, 838].forEach((x, i) => {
+      g.path(`M${x - 13} ${m - 17}h26l-13 28z`, { tone: 'blue', fill: i ? kit().SURFACE : TONE.blue.soft, sw: 1.5 });
+      g.dot(x, m + 15, { tone: 'blue', r: 3 });
+    });
+    g.path(`M818 ${m + 13}h8M818 ${m + 17}h8`, { tone: 'green', sw: 1.8 });
     return g.done();
   }
 
@@ -678,146 +1007,276 @@
     [[vseq, seq], [seq, drv], [drv, vif], [vif, dut]].forEach(([p, q]) => g.wire([[p.r, y], [q.l, y]], blue));
     [[dut, vif], [vif, mon]].forEach(([p, q]) => g.wire([[p.l, mon.cy], [q.r, mon.cy]], green));
 
-    // One analysis port, broadcast to the model and to the checker
-    const [ly, lh, bus] = [326, 80, 300];
+    // One analysis port, broadcast to the model, the checker and the functional coverage
+    const [ly, lh, bus] = [326, 80, 302];
     const ref = g.box(202, ly, 190, lh, [[tr('黃金參考模型 (C / SV)', 'Reference Model (Golden)'), 't'], [tr('運算預期交易輸出', 'Predict Expected Outputs'), 'n']], { tone: 'green', look: 'line' });
     const sb = g.box(428, ly, 188, lh, [[tr('UVM 記分板比對器', 'UVM Scoreboard'), 't'], [tr('實際 vs. 預期自動檢查', 'Actual vs. Expected Check'), 'n']], { tone: 'green', look: 'line' });
     const cov = g.box(652, ly, 208, lh, [[tr('功能覆蓋率與程式碼覆蓋率收斂', ['Functional & Code', 'Coverage Closure']), 't'], [['Covergroup / Cross /', 'Branch / Toggle ≥ 99%'], 'n']], { tone: 'copper', look: 'soft' });
-    g.wire([[mon.cx, mon.b], [mon.cx, bus], [ref.cx, bus], [ref.cx, ly]], green);
-    g.wire([[mon.cx, bus - 12], [mon.cx, bus], [sb.cx, bus], [sb.cx, ly]], green);
-    g.text(sb.cx + 12, bus + 4, 'TLM uvm_analysis_port', { st: 'sig', tone: 'green' });
+    g.wire([[mon.cx, bus], [ref.cx, bus], [ref.cx, ly]], green);
+    g.wire([[mon.cx, mon.b], [mon.cx, bus], [720, bus], [720, ly]], green);
+    g.wire([[sb.cx, bus], [sb.cx, ly]], green);
+    [mon.cx, sb.cx].forEach((x) => g.dot(x, bus, { tone: 'green', r: 4 }));
+    g.text(sb.cx + 12, bus - 8, 'TLM uvm_analysis_port', { st: 'sig', tone: 'green' });
     g.wire([[ref.r, ly + lh / 2], [sb.l, ly + lh / 2]], green);
-    g.wire([[sb.r, ly + lh / 2], [cov.l, ly + lh / 2]], green);
+    // Code coverage is read out of the simulated RTL, not out of the transactions
+    g.wire([[dut.cx, dut.b + 6], [dut.cx, ly]], { sw: 1.4, size: 8 });
 
     g.wire([[cov.cx, cov.b], [cov.cx, 438], [vseq.cx, 438], [vseq.cx, vseq.b]], { tone: 'copper', dash: true, r: 10, sw: 1.8 });
     g.tag((cov.cx + vseq.cx) / 2, 438, tr('CDV 收斂閉環：調整約束權重與定向補測', 'CDV Closure: Tune Constraints & Directed Tests'), { tone: 'copper', h: 24 });
     return g.done();
   }
 
-  /** Ch11: two engines, same shape: two inputs left, one verdict right. Green passes, red fails. */
+  /** Ch11: what each engine decides, drawn twice: once with the verdict that passes (green), once with the one that fails (red). */
   function renderCh11FormalLec(isEn) {
-    const g = kit().canvas({ h: 418, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
+    const g = kit().canvas({ h: 568, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
     const { tr } = g;
+    const { TONE, SURFACE } = kit();
     g.title(tr('形式驗證（FPV / SVA 屬性證明）與邏輯等價性檢查（LEC）', 'FORMAL VERIFICATION (FPV / SVA) & LOGIC EQUIVALENCE CHECKING (LEC)'));
-    const lanes = [
-      { y: 58, name: tr('1) 形式屬性驗證 (FPV / SVA)', '1) FORMAL PROPERTY VERIFICATION (FPV / SVA)'),
-        inputs: [tr('RTL 設計 (.sv)', 'RTL Design (.sv)'), tr('SVA 屬性斷言', 'SVA Properties')],
-        engine: [[tr('形式數學證明引擎', 'Formal Proof Engine'), 'h'], ['SAT / SMT · BMC · k-Induction', 'k', { tone: 'blue' }], [tr(['窮舉狀態空間證明', '（assert / assume / cover）'], 'Exhaustive State-Space Proof'), 'n']],
-        pass: tr(['證明通過', '(Proven · 全可達狀態安全)'], ['Proven', '(All Reachable States Safe)']), fail: tr(['反例追蹤波形', '(CEX · 死結與違規定位)'], ['Counterexample Trace', '(CEX Waveform)']) },
-      { y: 232, name: tr('2) 邏輯等價性驗證 (LEC)', '2) LOGIC EQUIVALENCE CHECKING (LEC)'),
-        inputs: [tr('黃金 RTL (.sv)', 'Golden RTL (.sv)'), tr('修訂後閘級網表 (.v)', 'Revised Gate Netlist')],
-        engine: [[tr('影響錐等價比對引擎 (COI)', 'Cone-of-Influence Engine'), 'h'], ['Key-Point Map (DFF/PO) · BDD/SAT', 'k', { tone: 'blue' }], [tr('合成 / 繞線 / ECO 邏輯等價驗證', 'Synthesis / P&R / ECO Equivalence'), 'n']],
-        pass: tr(['完全等價', '(Equivalent · 簽核通過)'], ['Equivalent', '(Signoff Pass)']), fail: tr(['不等價', '(Non-Eq · 差異邏輯錐除錯)'], ['Non-Equivalent', '(Mismatch Cone Debug)']) },
-    ];
-    lanes.forEach((lane, i) => {
-      g.panel(20, lane.y, 840, 166, lane.name);
-      const rows = [lane.y + 62, lane.y + 124];
-      const engine = g.box(244, lane.y + 38, 336, 110, null, { tone: 'blue', look: 'line', sw: 1.8 });
-      if (i === 0) stateGraph(g, 292, engine.cy, 1); else cones(g, 292, engine.cy, 0.95);
-      g.stack(454, engine.cy, lane.engine, { gap: 8 });
-      lane.inputs.forEach((label, n) => {
-        // Source file: a sheet with a folded corner
-        const [x, y, w, h] = [34, rows[n] - 24, 160, 48];
-        g.path(`M${x} ${y}h${w - 13}l13 13v${h - 13}h${-w}Z`, { fill: kit().SURFACE, sw: 1.4 });
-        g.path(`M${x + w - 13} ${y}v13h13`, { sw: 1.2 });
-        g.text(x + w / 2 - 4, rows[n] + 4.5, label, { st: 't', a: 'middle' });
-        g.wire([[x + w, rows[n]], [engine.l, rows[n]]], { sw: 1.8 });
+
+    /** Tinted lane with the engine frame in the middle; its texts stay on the two header lines. */
+    const lane = (y, h, name, note, engine, method) => {
+      g.panel(20, y, 840, h, name);
+      g.text(846, y + 23, note, { a: 'end' });
+      const f = g.rect(184, y + 32, 438, h - 40, { stroke: TONE.blue.line, sw: 1.8 });
+      g.text(f.l + 14, f.t + 20, engine, { st: 'h', s: 13.5 });
+      g.text(f.r - 12, f.t + 20, method, { st: 'k', tone: 'blue', a: 'end' });
+      return f;
+    };
+    /** Source file: a sheet with a folded corner. */
+    const source = (cy, label, tone) => {
+      const c = { stroke: TONE[tone || 'ink'].line, sw: 1.4 };
+      g.path(`M34 ${cy - 20}h113l11 11v29h-124Z`, Object.assign({ fill: tone ? TONE[tone].soft : SURFACE }, c));
+      g.path(`M147 ${cy - 20}v11h11`, Object.assign({}, c, { sw: 1.2 }));
+      g.stack(95, cy, [[label, 't', { s: 12.5 }]]);
+      g.wire([[158, cy], [184, cy]], { tone, sw: 1.8 });
+    };
+    const verdict = (x, cy, pass, label) => {
+      const tone = pass ? 'green' : 'red';
+      const out = g.box(652, cy - 24, 198, 48, null, { tone });
+      g.wire([[x, cy], [out.l, cy]], { tone, sw: 2.2, dash: pass ? undefined : '6 3' });
+      g.icon(pass ? 'check' : 'cross', out.l + 6, cy - 12, 24, { tone, sw: 2.6 });
+      g.text(out.l + 34, cy - 4.5, label, { st: 'k', s: 12.5, tone, lh: 17.5 });
+    };
+
+    /* ---- FPV: the reachable set grows from reset; it either closes short of the bad states or a path gets there ---- */
+    const fpv = lane(52, 246, tr('1) 形式屬性驗證 (FPV / SVA)', '1) FORMAL PROPERTY VERIFICATION (FPV / SVA)'), tr('窮舉狀態空間證明（assert / assume / cover）', 'Exhaustive State-Space Proof'),
+      tr('形式數學證明引擎', 'Formal Proof Engine'), 'SAT / SMT · BMC · k-Induction');
+    const at = (k) => 226 + k * 76; // State k is reached in clock cycle k
+    const space = (cy, closed) => {
+      [[3, 200, 28], [2, 206, 21], [1, 212, 13]].forEach(([k, l, ry]) => {
+        const rx = (at(k) + 20 - l) / 2;
+        const rim = closed && k === 3;
+        g.path(`M${l} ${cy}a${rx} ${ry} 0 1 1 ${rx * 2} 0a${rx} ${ry} 0 1 1 ${-rx * 2} 0Z`, { stroke: rim ? TONE.green.line : TONE.blue.line, sw: rim ? 3 : 1, opacity: rim ? undefined : k === 3 ? 0.7 : 0.5, fill: k === 3 ? TONE.blue.soft : 'none' });
       });
-      [[lane.pass, 'green'], [lane.fail, 'red']].forEach(([label, tone], n) => {
-        const out = g.box(630, rows[n] - 24, 216, 48, null, { tone });
-        g.wire([[engine.r, rows[n]], [out.l, rows[n]]], { tone, sw: 2, dash: n ? '7 4' : undefined });
-        if (n === 0) g.icon('check', out.l + 9, rows[n] - 13, 26, { tone, sw: 2.6 });
-        else if (i === 0) {
-          // Trace: legal cycles, then the cycle that breaks the property
-          g.wave(out.l + 8, rows[n] - 11, rows[n] - 1, 7, '0101', { tone, sw: 1.6 });
-          g.path(`M${out.l + 8} ${rows[n] + 11}h14v-7h14`, { tone, sw: 1.6 });
-          g.line(out.l + 29, rows[n] - 16, out.l + 29, rows[n] + 16, { tone, sw: 1.2, dash: '3 2' });
-        } else cones(g, out.l + 22, rows[n], 0.42, tone, true);
-        g.text(out.l + 44, rows[n] - 4.5, label, { st: 'k', s: 12.5, tone, lh: 17.5 });
-      });
+      // Bad states: hatched, so they also stand out without colour
+      const bad = { x: at(4) - 22, y: cy - 28, w: 98, h: 38 };
+      g.rect(bad.x, bad.y, bad.w, bad.h, { fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.4 });
+      let hatch = '';
+      for (let o = 9 - bad.h; o < bad.w; o += 9) {
+        const [t0, t1] = [Math.max(0, -o), Math.min(bad.h, bad.w - o)];
+        hatch += `M${bad.x + o + t0} ${bad.y + bad.h - t0}L${bad.x + o + t1} ${bad.y + bad.h - t1}`;
+      }
+      g.path(hatch, { stroke: TONE.red.edge, sw: 1 });
+      const s = [[at(0), 0], [at(1), -7], [at(2), 9], [at(3), -11], [at(1) - 16, 7], [at(2) - 30, -14], [at(3) - 42, 15]].map(([x, dy]) => [x, cy + dy]);
+      [[0, 1], [0, 4], [1, 5], [4, 2], [1, 2], [5, 3], [2, 6], [2, 3], [6, 3]].forEach(([i, j]) => g.line(s[i][0], s[i][1], s[j][0], s[j][1], { stroke: TONE.blue.edge, sw: 1.5 }));
+      s.forEach(([x, y]) => g.dot(x, y, { r: 4.2, tone: 'blue' }));
+      return { bad, path: s.slice(0, 4) };
+    };
+    const [ok, cex] = [142 + 2, 214];
+    const safe = space(ok, true);
+    g.rect(safe.bad.x + 15, ok - 20, 68, 22, { rx: 3 });
+    g.text(safe.bad.x + 49, ok - 4.7, tr('違規狀態', 'Bad States'), { st: 'k', tone: 'red', a: 'middle' });
+    g.hair(fpv.l + 1, 179, fpv.r - 1, 179);
+    const { path } = space(cex, false);
+    path.push([at(4), cex - 4]);
+    // The counterexample is that path replayed as a waveform, one clock cycle per state
+    const [ckHi, ckLo, sigHi, sigLo] = [250, 260, 267, 280];
+    path.forEach(([x, y], k) => g.line(x, y + 6, x, k === 4 ? sigLo : ckLo, k === 4 ? { tone: 'red', sw: 1.2, dash: '3 2' } : { stroke: TONE.ink.edge, sw: 1, dash: '2 3' }));
+    g.wire(path, { tone: 'red', sw: 3, r: 0, size: 10 });
+    path.slice(0, 4).forEach(([x, y]) => g.dot(x, y, { r: 5, tone: 'red' }));
+    g.path(`M200 ${ckLo}${path.map(([x]) => `H${x}V${ckHi}H${x + 38}V${ckLo}`).join('')}H608`, { sw: 1.6, cap: 'butt' });
+    g.path(`M200 ${sigLo}H${at(4)}V${sigHi}H608`, { tone: 'red', sw: 2.4, cap: 'butt' });
+    source(ok, tr('RTL 設計 (.sv)', 'RTL Design (.sv)'));
+    source(cex + 12, tr('SVA 屬性斷言', 'SVA Properties'));
+    // The proof leaves from the closed rim and passes the bad states by
+    verdict(441, ok + 19, true, tr(['證明通過', '(Proven · 全可達狀態安全)'], ['Proven', '(All Reachable States Safe)']));
+    verdict(fpv.r, 262, false, tr(['反例追蹤波形', '(CEX · 死結與違規定位)'], ['Counterexample Trace', '(CEX Waveform)']));
+
+    /* ---- LEC: golden (a & b) | (a & c) in the middle; a & (b | c) above equals it, a & ~(b | c) below does not ---- */
+    const lec = lane(306, 248, tr('2) 邏輯等價性驗證 (LEC)', '2) LOGIC EQUIVALENCE CHECKING (LEC)'), tr('合成 / 繞線 / ECO 邏輯等價驗證', 'Synthesis / P&R / ECO Equivalence'),
+      tr('影響錐等價比對引擎 (COI)', 'Cone-of-Influence Engine'), 'Key-Point Map (DFF/PO) · BDD/SAT');
+    const rows = [396, 454, 512];
+    const rail = { a: 204, b: 217, c: 230 };
+    const thin = { sw: 1.4, cap: 'butt' };
+    Object.keys(rail).forEach((name) => {
+      g.text(rail[name], 377, name, { st: 'sig', s: 12, a: 'middle' });
+      g.line(rail[name], 382, rail[name], rows[2] + { a: -14, b: 3, c: 14 }[name], thin);
     });
+    const [x1, x2, tap] = [246, 462, 484];
+    const tapIn = (name, y, x) => { g.line(rail[name], y, x, y, thin); g.dot(rail[name], y, { r: 2.6 }); };
+    rows.forEach((y, i) => {
+      const golden = i === 1;
+      const tone = golden ? 'blue' : 'ink';
+      g.path(`M${x1} ${y - 26}L${x2} ${y - 7}V${y + 7}L${x1} ${y + 26}Z`, { tone, sw: 1.6, fill: TONE[tone].soft });
+      if (golden) {
+        tapIn('b', y - 15, 308);
+        tapIn('c', y + 15, 308);
+        tapIn('a', y, 284);
+        g.path(`M308 ${y - 6}H284V${y + 6}H308M325 ${y - 10}H352V${y - 4}H390M325 ${y + 10}H352V${y + 4}H390`, thin);
+        g.dot(284, y, { r: 2.6 });
+        [[316, -10, '&'], [316, 10, '&'], [398, 0, '|']].forEach(([x, dy, op]) => {
+          g.dot(x, y + dy, { r: 9, fill: SURFACE, stroke: TONE.blue.line });
+          g.text(x, y + dy + 4.2, op, { st: 'sig', s: 12, b: 700, tone: 'blue', a: 'middle' });
+        });
+      } else {
+        const wrong = i === 2;
+        tapIn('a', y - 14, 360);
+        tapIn('b', y + 3, 310);
+        tapIn('c', y + 14, 310);
+        g.path(`M360 ${y - 14}V${y - 5}H388M${wrong ? 340 : 332} ${y + 8.5}H360V${y + 5}H388`, thin);
+        g.gate(wrong ? 'nor' : 'or', 306, y - 1, wrong ? 36 : 28, 19, { tone: wrong ? 'red' : undefined, fill: wrong ? TONE.red.soft : SURFACE });
+        g.gate('and', 388, y - 11, 28, 22, { fill: SURFACE });
+      }
+      g.line(golden ? 407 : 416, y, 506, y, thin);
+      // The cone ends at a compare point: the D pin of a register
+      g.dff(506, y - 13, 28, 26, null, { pins: false, tone });
+      source(y, golden ? tr('黃金 RTL (.sv)', 'Golden RTL (.sv)') : tr(['修訂後', '閘級網表 (.v)'], ['Revised', 'Gate Netlist']), golden ? 'blue' : undefined);
+    });
+    [0, 1].forEach((i) => {
+      const y = (rows[i] + rows[i + 1]) / 2;
+      const upper = i ? { tone: 'blue' } : {};
+      const lower = i ? {} : { tone: 'blue' };
+      g.wire([[tap, rows[i]], [tap, y - 5], [566, y - 5]], Object.assign({ head: 'none', r: 3 }, upper));
+      g.wire([[tap, rows[i + 1]], [tap, y + 5], [566, y + 5]], Object.assign({ head: 'none', r: 3 }, lower));
+      const tone = i ? 'red' : 'green';
+      g.gate('or', 563, y - 12, 30, 24, { tone });
+      g.path(`M558 ${y - 12}Q565 ${y} 558 ${y + 12}`, { tone, sw: 1.6 });
+      g.text(577, i ? y + 27 : y - 18, 'Miter', { st: 'k', tone, a: 'middle' });
+      verdict(593, y, !i, i ? tr(['不等價', '(Non-Eq · 差異邏輯錐除錯)'], ['Non-Equivalent', '(Mismatch Cone Debug)']) : tr(['完全等價', '(Equivalent · 簽核通過)'], ['Equivalent', '(Signoff Pass)']));
+    });
+    rows.forEach((y, i) => g.dot(tap, y, { r: 3, tone: i === 1 ? 'blue' : 'ink' }));
     return g.done();
   }
 
-  /** Ch12: blue solid = scan shift, copper dashed = functional capture; everything else stays ink. */
+  /** Ch12: one tester channel fans out into many short chains. Blue solid = scan shift, copper dashed = functional capture, green = clock. */
   function renderCh12DftScan(isEn) {
-    const g = kit().canvas({ h: 384, isEn, aria: isEn ? 'DFT Scan Chain and Test Architecture Schematic' : 'DFT 掃描鏈與測試架構圖' });
+    const g = kit().canvas({ h: 556, isEn, aria: isEn ? 'DFT Scan Chain and Test Architecture Schematic' : 'DFT 掃描鏈與測試架構圖' });
     const { tr } = g;
+    const { TONE, SURFACE } = kit();
     g.title(tr('DFT 掃描鏈、ATPG 壓縮、MBIST 與 JTAG 測試架構', 'DFT SCAN CHAIN, ATPG COMPRESSION, MBIST & JTAG TAP'), 'SE=1: Shift · SE=0: Capture');
-    const [si, q, cap] = [138, 164, 190]; // Heights of the scan input, the flip-flop pins and the functional input
-    const shift = { tone: 'blue', sw: 3 };
+    const shift = { tone: 'blue', sw: 3.2 };
     const capture = { tone: 'copper', sw: 1.8, dash: '6 3' };
-    const legend = tr('粗實線：掃描移位路徑 (SE=1) | 虛線：功能擷取組合邏輯 (SE=0)', 'Thick: Scan-Shift Path (SE=1) | Dashed: Functional Capture Cloud (SE=0)');
-    const half = tr(179, 209);
-    g.text(440, 70, legend, { a: 'middle', c: kit().TEXT2, b: 600 });
-    g.line(440 - half - 44, 66, 440 - half - 12, 66, Object.assign({ cap: 'butt' }, shift));
-    g.line(440 + half + 12, 66, 440 + half + 44, 66, Object.assign({ cap: 'butt' }, capture));
 
-    // The shapes widen and narrow with the number of chains
-    g.text(20, q + 4, 'SI', { st: 'sig', tone: 'blue' });
-    g.path('M58 122L156 100V228L58 206Z', { fill: kit().TONE.ink.soft });
-    g.stack(107, q, [[tr('ATPG 測試', 'ATPG'), 't'], [tr('解壓縮器', 'Decompressor'), 't', { s: tr(13, 12.2) }]]);
-    g.wire([[38, q], [58, q]], shift);
-    g.path('M724 100L822 122V206L724 228Z', { fill: kit().TONE.ink.soft });
-    g.stack(773, q, [[tr('回應壓縮器', 'MISR /'), 't'], [tr(['MISR', 'Compactor'], 'Compactor'), tr('n', 't')]]);
-    g.wire([[822, q], [840, q]], Object.assign({ size: 9 }, shift));
-    g.text(843, q + 4, 'SO', { st: 'sig', tone: 'blue' });
+    // The fan: every chain is equally short, and all of them shift at the same time
+    const mid = 132;
+    const chainY = (i) => 72 + i * 24;
+    const cellX = (j) => 216 + j * 60;
+    g.path('M64 102L174 58V206L64 162Z', { fill: TONE.ink.soft });
+    g.stack(121, mid, [[tr('ATPG 測試', 'ATPG'), 't'], [tr('解壓縮器', 'Decompressor'), 't', { s: tr(13, 12.2) }]]);
+    g.path('M706 58L816 102V162L706 206Z', { fill: TONE.ink.soft });
+    g.stack(759, mid, [[tr('回應壓縮器', 'MISR /'), 't'], [tr(['MISR', 'Compactor'], 'Compactor'), tr('n', 't')]]);
+    g.text(20, mid + 4, 'SI', { st: 'sig', tone: 'blue' });
+    g.wire([[39, mid], [64, mid]], { tone: 'blue', sw: 5, size: 11 });
+    g.wire([[816, mid], [841, mid]], { tone: 'blue', sw: 5, size: 11 });
+    g.text(845, mid + 4, 'SO', { st: 'sig', tone: 'blue' });
+
+    // Lens: the first three cells of the lowest chain, drawn large below
+    const lens = { x: 40, y: 234, w: 800, h: 166 };
+    g.path(`M208 202L${lens.x + 8} ${lens.y + 1}H${lens.x + lens.w - 8}L372 202Z`, { fill: TONE.blue.soft, stroke: null });
+    g.rect(lens.x, lens.y, lens.w, lens.h, { rx: 10, fill: TONE.blue.soft });
+    g.rect(207, chainY(5) - 11, 166, 22, { rx: 5, fill: TONE.blue.soft, stroke: TONE.blue.line, sw: 1.4 });
+    [0, 1, 2, 3, 4, 5].forEach((i) => {
+      g.wire([[174, chainY(i)], [706, chainY(i)]], { tone: 'blue', sw: 2.2 });
+      [0, 1, 2, 3, 4, 5, 6, 7].forEach((j) => g.rect(cellX(j), chainY(i) - 7, 28, 14, { rx: 2, fill: i === 5 && j < 3 ? TONE.blue.line : SURFACE, stroke: TONE.blue.line, sw: 1.5 }));
+    });
+
+    // Each half of the legend is underlined in the line style it names
+    const legend = tr([161, 172], [167, 239]);
+    const legendX = 440 - (legend[0] + legend[1] + 11) / 2;
+    g.text(440, 254, tr('粗實線：掃描移位路徑 (SE=1) | 虛線：功能擷取組合邏輯 (SE=0)', 'Thick: Scan-Shift Path (SE=1) | Dashed: Functional Capture Cloud (SE=0)'), { a: 'middle', c: kit().TEXT2, b: 600 });
+    g.line(legendX, 262, legendX + legend[0], 262, Object.assign({}, shift, { cap: 'butt' }));
+    g.line(legendX + legend[0] + 11, 262, legendX + legend[0] + 11 + legend[1], 262, capture);
 
     // Scan flip-flops: a multiplexer picks the scan input or the functional input
-    const x = (i) => 190 + i * 194;
+    const [si, q, cap] = [308, 322, 336];
+    const x = (i) => 212 + i * 204;
     const cells = [0, 1, 2].map((i) => {
-      g.rect(x(i) - 8, 88, 112, 128, { fill: kit().TONE.blue.soft, rx: 8 });
-      const mux = g.mux(x(i), 122, 28, 84, {});
-      const ff = g.dff(x(i) + 44, 130, 52, 72, null, { pins: false, pin: q - 130 });
+      g.rect(x(i) - 10, 272, 116, 88, { rx: 8 });
+      const mux = g.mux(x(i), 292, 28, 60, {});
+      const ff = g.dff(x(i) + 46, 296, 50, 52, null, { pins: false, pin: 26 });
       g.wire([[mux.r, q], [ff.l, q]], { size: 7 });
       g.text(mux.cx - 1, q + 4, 'M', { st: 't', a: 'middle' });
-      g.text(ff.cx, q + 4, 'D/Q', { st: 'sig', s: 12, a: 'middle' });
-      g.text(x(i) + 48, 108, `SFF${i}`, { st: 'k', s: 13, a: 'middle', tone: 'blue' });
+      g.text(ff.cx, q + 2, 'D/Q', { st: 'sig', s: 12, a: 'middle' });
+      g.text(x(i) + 48, 288, `SFF${i}`, { st: 'k', s: 13, a: 'middle', tone: 'blue' });
       return { mux, ff };
     });
-    g.wire([[158, si], [cells[0].mux.l, si]], shift);
-    // The first cell captures from logic of its own, not from the decompressor
-    const comb0 = g.cloud(92, 234, 56, 42, { tone: 'copper' });
-    g.wire([[comb0.r, 255], [170, 255], [170, cap], [cells[0].mux.l, cap]], capture);
+    const cloud = (cx) => {
+      const c = g.cloud(cx - 28, cap - 20, 56, 42, { tone: 'copper', fill: TONE.copper.soft });
+      g.text(cx, cap + 5, 'Comb', { st: 'k', tone: 'copper', a: 'middle' });
+      return c;
+    };
+    // The first cell shifts in from the decompressor and captures from logic of its own
+    g.wire([[lens.x, si], [cells[0].mux.l, si]], shift);
+    const comb0 = cloud(140);
+    g.wire([[lens.x + 20, cap], [comb0.l, cap]], Object.assign({ head: 'none' }, capture));
+    g.wire([[comb0.r, cap], [cells[0].mux.l, cap]], capture);
     [0, 1].forEach((i) => {
       const [out, next] = [cells[i].ff.r, cells[i + 1].mux.l];
-      const fork = out + 16;
+      const fork = out + 20;
       g.line(out, q, fork, q, { sw: 2 });
       g.wire([[fork, q], [fork, si], [next, si]], shift);
-      const comb = g.cloud(fork + 7, cap - 20, 56, 42, { tone: 'copper' });
+      const comb = cloud(fork + 40);
       g.wire([[fork, q], [fork, cap], [comb.l, cap]], Object.assign({ head: 'none' }, capture));
       g.wire([[comb.r, cap], [next, cap]], capture);
       g.dot(fork, q, { r: 3.6 });
-      g.text(comb.cx, cap + 5, 'Comb', { st: 'k', tone: 'copper', a: 'middle' });
     });
-    g.wire([[cells[2].ff.r, q], [724, q]], shift);
+    g.wire([[cells[2].ff.r, q], [lens.x + lens.w, q]], shift);
 
-    // Test control below: the scan enable fans out to every multiplexer
-    const [by, bh, bus] = [292, 72, 250];
-    const occ = g.box(cells[1].mux.cx - 104, by, 208, bh, [[tr('片上時脈 OCC 與掃描控制', 'OCC & Scan Ctrl'), 't'], [tr('全速時序轉換測試', 'At-Speed Transition Test'), 'n']], { look: 'line' });
-    const tap = g.box(20, by, 236, bh, [[tr('JTAG TAP 測試存取埠', 'JTAG TAP (IEEE 1149.1 / 1687)'), 't'], ['TDI / TDO / TMS / TCK / IJTAG', 'n']], { look: 'line' });
-    const bist = g.box(540, by, 320, bh, null, { look: 'line' });
-    g.stack(644, by + bh / 2, [[tr('MBIST 記憶體內建自測', 'MBIST Controller (SRAM)'), 't'], [tr('March-C+ 演算法 · 冗餘修復', 'March-C+ Algo · BISR Repair'), 'n']]);
-    // Memory under test: one failing row, replaced by the spare row at the bottom
-    [0, 1, 2, 3].forEach((r) => [0, 1, 2, 3, 4, 5].forEach((c) => {
-      const tone = kit().TONE.ink;
-      g.rect(752 + c * 15, by + 9 + r * 12 + (r === 3 ? 5 : 0), 13, 10, { rx: 1, fill: r === 1 ? tone.edge : kit().SURFACE, stroke: tone.edge, sw: 1, dash: r === 3 ? '3 2' : undefined });
-    }));
-    g.wire([[tap.r, occ.cy], [occ.l, occ.cy]], { sw: 1.8 });
-    g.wire([[occ.r, occ.cy], [bist.l, occ.cy]], { sw: 1.8 });
+    // Scan enable and clock come from the OCC and reach every cell
+    const [by, bh] = [418, 100];
+    const occ = g.box(254, by, 280, bh, null, { look: 'line' });
     const [m0, m1, m2] = cells.map((c) => c.mux.cx);
-    const pin = cells[0].mux.b - 84 * 0.09;
-    // At-speed clock from the OCC to every flip-flop
-    const clk = { tone: 'green', head: 'none', sw: 1.6 };
-    g.wire([[cells[0].ff.cx, cells[0].ff.b], [cells[0].ff.cx, 272], [cells[2].ff.cx, 272], [cells[2].ff.cx, cells[2].ff.b]], clk);
-    g.wire([[cells[1].ff.cx, by], [cells[1].ff.cx, cells[1].ff.b]], clk);
-    g.dot(cells[1].ff.cx, 272, { tone: 'green' });
-    const se = { sw: 1.5, dash: '2 3' };
-    g.wire([[m1, bus], [m0, bus], [m0, pin]], se);
-    g.wire([[m1, bus], [m2, bus], [m2, pin]], se);
+    const [f0, f1, f2] = cells.map((c) => c.ff.cx);
+    const clk = { tone: 'green', head: 'none', sw: 1.8 };
+    g.wire([[f0, 348], [f0, 390], [f2, 390], [f2, 348]], clk);
+    g.wire([[f1, by], [f1, 348]], clk);
+    g.dot(f1, 390, { tone: 'green' });
+    const se = { sw: 1.6, dash: '2 3' };
+    const pin = cells[0].mux.b - 60 * 0.09;
+    g.wire([[m1, 376], [m0, 376], [m0, pin]], se);
+    g.wire([[m1, 376], [m2, 376], [m2, pin]], se);
     g.wire([[m1, by], [m1, pin]], se);
-    g.dot(m1, bus);
-    [m0, m1, m2].forEach((mx) => g.text(mx + 8, 234, 'SE', { st: 'sig', s: 12 }));
+    g.dot(m1, 376);
+    [m0, m1, m2].forEach((mx) => g.text(mx + 7, 372, 'SE', { st: 'sig', s: 12 }));
+
+    // What the OCC sends: slow shift clocks while SE is high, then two back-to-back pulses at speed while it is low
+    g.text(occ.cx, by + 20, tr('片上時脈 OCC 與掃描控制', 'OCC & Scan Ctrl'), { st: 't', a: 'middle' });
+    g.text(occ.cx, by + 37, tr('全速時序轉換測試', 'At-Speed Transition Test'), { a: 'middle' });
+    g.rect(400, by + 45, 58, 49, { rx: 3, fill: TONE.copper.soft });
+    g.text(occ.l + 12, by + 60, 'SE', { st: 'sig', s: 12 });
+    g.path(`M288 ${by + 50}H400V${by + 60}H458V${by + 50}H520`, { sw: 1.6, dash: '2 3', cap: 'butt' });
+    const pulses = [[296, 16], [330, 16], [364, 16], [417, 6], [429, 6], [470, 16], [504, 16]];
+    g.path(`M288 ${by + 90}${pulses.map(([px, w]) => `H${px}V${by + 71}H${px + w}V${by + 90}`).join('')}`, { tone: 'green', sw: 1.8, cap: 'butt' });
+
+    // The access port reaches every instrument over one shared bus
+    const tap = g.rect(28, by, 206, 124, { stroke: TONE.ink.line });
+    [0, 1, 2, 3].forEach((i) => g.rect(20, by + 20 + i * 24, 16, 12, { rx: 2, stroke: TONE.ink.line }));
+    g.stack(136, by + 62, [[tr('JTAG TAP 測試存取埠', 'JTAG TAP (IEEE 1149.1 / 1687)'), 't', { s: tr(13, 12.2) }], ['TDI / TDO / TMS / TCK / IJTAG', 'n', { s: 12 }]]);
+    const bist = g.box(554, by, 306, bh, null, { look: 'line' });
+    const bus = by + bh + 16;
+    g.wire([[tap.r, bus], [bist.cx, bus], [bist.cx, bist.b]], { sw: 3, size: 10 });
+    g.wire([[occ.cx, bus], [occ.cx, occ.b]], { sw: 3, size: 10 });
+    g.dot(occ.cx, bus, { r: 4.5 });
+
+    // Memory under test: the failing row is replaced by the spare row
+    g.stack(652, by + bh / 2, [[tr('MBIST 記憶體內建自測', 'MBIST Controller (SRAM)'), 't'], [tr('March-C+ 演算法 · 冗餘修復', 'March-C+ Algo · BISR Repair'), 'n']]);
+    const rowY = (r) => by + 12 + r * 14 + (r === 4 ? 6 : 0);
+    [0, 1, 2, 3, 4].forEach((r) => [0, 1, 2, 3, 4, 5].forEach((c) => {
+      const look = r === 1 ? [TONE.red.soft, TONE.red.line] : r === 4 ? [TONE.green.soft, TONE.green.line] : [SURFACE, TONE.ink.edge];
+      g.rect(752 + c * 14, rowY(r), 12, 11, { rx: 1, fill: look[0], stroke: look[1], sw: 1.1, dash: r === 4 ? '3 2' : undefined });
+    }));
+    g.path(`M749 ${rowY(1) + 5.5}H838`, { tone: 'red', sw: 1.6 });
+    g.wire([[838, rowY(1) + 5.5], [849, rowY(1) + 5.5], [849, rowY(4) + 5.5], [836, rowY(4) + 5.5]], { tone: 'green', sw: 1.6, r: 4, size: 7 });
     return g.done();
   }
 

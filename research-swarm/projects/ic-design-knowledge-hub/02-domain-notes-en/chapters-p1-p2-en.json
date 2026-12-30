@@ -809,7 +809,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "Five-Stage RTL Pipeline with Data Forwarding and Hazard Stall Control",
-        "caption": "Shows the IF, ID, EX, MEM, and WB stages, the EX/MEM and MEM/WB forwarding paths, and the stall control that holds the PC and IF/ID and inserts a bubble on a load-use hazard.",
+        "caption": "Shows the IF, ID, EX, MEM, and WB stages, the EX/MEM and MEM/WB forwarding paths, and the stall control that holds the PC and IF/ID and inserts a bubble on a load-use hazard. The chart below shows, cycle by cycle, an add after an lw waiting one cycle and then receiving its data from MEM/WB.",
         "nodes": [
           "Upstream Producer (Valid / Data)",
           "Skid Buffer (Main + Skid Reg)",
@@ -1070,7 +1070,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Multi-Domain Low-Power Architecture Guided by IEEE 1801 UPF",
-        "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals.",
+        "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order.",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",
