@@ -315,7 +315,7 @@
       f.line([[right(vp), mid(vp)], [rail, mid(vp)]], { ...fb, head: false });
       [vp, soc, fpga].forEach((r) => f.dot(rail, mid(r), { tone: 'copper', r: 3.4 }));
       f.y = back + 7;
-      f.note('左移協同回饋：效能剖析、指令集調優與軟硬體切分', { st: 'k', tone: 'copper', w: 304 });
+      f.note('左移協同回饋：效能剖析、指令集調校與軟硬體切分', { st: 'k', tone: 'copper', w: 304 });
     },
 
     ch05: (f) => {
@@ -727,7 +727,7 @@
       const ao = f.box(24, ao0 + 30, 250, [['常開接收邏輯', 'n'], ['防止浮接 X 態傳播', 'm']], line('grey'));
       g.wire([[54, ls + 38], [54, ao.y]], { sw: 2 });
       const rail = bottom(ao) + 24;
-      const pmu = f.box(24, rail + 24, 250, [['電源管理控制器 PMU', 'n'], ['PWR_EN / ISO_EN / RET', 'm']], line('blue'));
+      const pmu = f.box(24, rail + 24, 250, [['電源管理控制器 PMU', 'n'], ['PWR_EN / ISO_EN / SAVE / RESTORE', 'm']], line('blue'));
       g.line(140, rail, 274, rail, power);
       g.line(256, bottom(ao), 256, pmu.y, power);
       node(256, rail);
@@ -901,7 +901,7 @@
       f.down('', { x: 131, tone: 'green' });
       const sb = f.stack([['UVM 記分板比對器', 'h'], ['實際 vs. 預期自動檢查', 'm']], green);
       f.y += 26;
-      const cov = f.stack([['功能覆蓋率與程式碼覆蓋率收斂', 'h'], ['Covergroup / Cross / Branch / Toggle ≥ 99%', 'm']], { ...col, tone: 'copper' });
+      const cov = f.stack([['功能覆蓋率與程式碼覆蓋率收斂', 'h'], ['Covergroup / Cross / Branch / Toggle 達各項簽核門檻', 'm']], { ...col, tone: 'copper' });
       // One analysis port, broadcast to the model, the checker and the functional coverage
       f.line([[mon.x, mid(mon)], [18, mid(mon)], [18, mid(cov)], [cov.x, mid(cov)]], { tone: 'green', sw: 2 });
       [ref, sb].forEach((r) => { f.line([[18, mid(r)], [r.x, mid(r)]], { tone: 'green', sw: 2 }); f.dot(18, mid(r), { tone: 'green' }); });
@@ -985,7 +985,7 @@
         const from = f.mark();
         cards.forEach((r, i) => f.line([[cx[i], bottom(r)], [cx[i], top]], { tone: i === 1 ? 'blue' : 'grey' }));
         f.y = top + 7;
-        [['影響錐等價比對引擎 (COI)', 'h', TEXT], ['Key-Point Map (DFF/PO) · BDD/SAT', 'k'], ['合成 / 繞線 / ECO 邏輯等價驗證', 'm']].forEach(([l, st, c]) => { f.y += f.text(160, f.y, l, { st, c, w: 284 }) + 1; });
+        [['邏輯錐等價比對引擎', 'h', TEXT], ['Key-Point Map (DFF/PO) · BDD/SAT', 'k'], ['合成 / 繞線 / ECO 邏輯等價驗證', 'm']].forEach(([l, st, c]) => { f.y += f.text(160, f.y, l, { st, c, w: 284 }) + 1; });
         const y0 = f.y + 14;
         const rail = { a: y0, b: y0 + 13, c: y0 + 26 };
         const thin = { sw: 1.4, cap: 'butt' };
@@ -1123,7 +1123,7 @@
       // What the OCC sends: slow shift clocks while SE is high, then two back-to-back pulses at speed while it is low
       const box = (h) => { const r = f.rect(40, f.y, 260, h, { stroke: TONE.grey[0] }); f.y += h; return r; };
       const occ = box(96);
-      words(f, 170, occ.y + 21, 250, [['片上時脈 OCC 與掃描控制', 'n'], ['全速時序轉換測試', 'm']]);
+      words(f, 170, occ.y + 21, 250, [['片上時脈 OCC 與掃描控制', 'n'], ['全速轉態測試', 'm']]);
       g.rect(176, occ.y + 42, 54, 46, { rx: 3, fill: T.copper.soft });
       at(f, 50, occ.y + 51, 'SE', { a: 'start', w: 30 });
       g.path(`M72 ${occ.y + 46}H176V${occ.y + 56}H230V${occ.y + 46}H290`, { sw: 1.6, dash: '2 3', cap: 'butt' });
@@ -1131,7 +1131,7 @@
       g.path(`M72 ${occ.y + 84}${pulses.map(([px, w]) => `H${px}V${occ.y + 66}H${px + w}V${occ.y + 84}`).join('')}`, { tone: 'green', sw: 1.8, cap: 'butt' });
       f.y += 12;
       const bist = box(88);
-      words(f, 123, mid(bist), 180, [['MBIST 記憶體內建自測', 'n'], ['March-C+ 演算法 · 冗餘修復', 'm']]);
+      words(f, 123, mid(bist), 180, [['MBIST 記憶體內建自測', 'n'], ['March C- 演算法 · 冗餘修復', 'm']]);
       // Memory under test: the failing row is replaced by the spare row
       const rowY = (r) => bist.y + 10 + r * 13 + (r === 4 ? 5 : 0);
       [0, 1, 2, 3, 4].forEach((r) => [0, 1, 2, 3, 4].forEach((c) => {
@@ -1637,7 +1637,7 @@
         const y = f.y + 4;
         const [l, r] = [44, 292];
         const [pfd, cp, lpf, vco] = [[y + 26, 106], [y + 154, 54], [y + 230, 78], [y + 330, 54]].map(([top, h]) => f.rect(l, top, r - l, h, { stroke: EDGE }));
-        [[pfd, 'PFD', '相位頻率檢波'], [cp, 'CP', ''], [lpf, 'LPF', 'R-C Z(s)'], [vco, 'VCO', 'K_vco']].forEach(([b, name, sub]) => {
+        [[pfd, 'PFD', '相位頻率偵測'], [cp, 'CP', ''], [lpf, 'LPF', 'R-C Z(s)'], [vco, 'VCO', 'K_vco']].forEach(([b, name, sub]) => {
           f.text(l + 9, b.y + 6, name, { st: 'h', a: 'start', c: TEXT });
           if (sub) f.text(l + 44, b.y + 7, sub, { st: 'm', a: 'start' });
         });
@@ -1959,7 +1959,7 @@
       at(f, 160, pcb + 14, '系統主機板 (PCB)', { c: KIT.ON_ACCENT });
       joints(22, 23, 12, c4, sub, 13);
       slab(6, 314, sub, bga, { fill: SUBTLE });
-      at(f, 160, sub + 16, '有機封裝載板 (ABF Substrate)', { st: 'n' });
+      at(f, 160, sub + 16, '有機封裝基板 (ABF Substrate)', { st: 'n' });
       // Interposer: redistribution wiring on top, a via through the silicon above every C4 bump
       slab(8, 312, ip, c4, { fill: TONE.blue[1], stroke: TONE.blue[0], sw: 1.5 });
       for (let i = 0; i < 12; i += 1) g.rect(20.3 + i * 23, ip + 24, 3.4, c4 - ip - 24, { rx: 0, fill: ink });
@@ -2105,7 +2105,7 @@
         g.line(24, base, 296, base, { sw: 1.4 });
         g.dot(mean + 8.6 * sigma, base - 6, { r: 4, tone: 'red' });
         f.y = base + 6;
-        f.note('STDF 數據→ PAT / SBL 異常值剔除');
+        f.note('STDF 數據→ PAT 異常值剔除');
       }, { fill: SURFACE });
       f.y += 10;
       f.panel(null, () => {
@@ -2250,7 +2250,7 @@
         const hub = g.rect(mx + 6, bottom(be) + gap, mw - 12, 42, { rx: 3, fill: TONE.blue[0] });
         const si = role(mx, hub.b + gap, mw, 'probe', '矽驗證與量產', 'Bring-Up · Shmoo', 'CP/FT · Yield · FA');
         for (let i = 0; i < 4; i += 1) g.path(`M${hub.l - 7} ${hub.t + 7.5 + i * 9}h7M${hub.r} ${hub.t + 7.5 + i * 9}h7`, { tone: 'blue', sw: 2, cap: 'butt' });
-        at(f, hub.cx, hub.cy, 'SoC 投片量產', { st: 'h', c: KIT.ON_ACCENT, w: 108 });
+        at(f, hub.cx, hub.cy, 'SoC 投片', { st: 'h', c: KIT.ON_ACCENT, w: 108 });
         // One line of delivery down to silicon, and what silicon teaches back up
         const give = { tone: 'blue', sw: 2 };
         [[bottom(fe), be.y, 'RTL/SDC'], [bottom(be), hub.y, 'GDSII'], [hub.b, si.y, '實測晶片']].forEach(([a, b, what]) => {
@@ -2283,7 +2283,7 @@
       };
       const next = (l) => f.down(l, { x: cx, w: 60, h: 22, sw: 2 });
       f.down('F_ref', { x: cx, h: 22, tone: 'green', sw: 2 });
-      const pfd = block('pfd', 'PFD', '相位頻率檢波');
+      const pfd = block('pfd', 'PFD', '相位頻率偵測');
       next('UP/DN');
       block('cp', 'CP', 'I_cp');
       next('');

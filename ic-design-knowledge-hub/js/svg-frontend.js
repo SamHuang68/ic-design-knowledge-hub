@@ -124,7 +124,7 @@
   function renderCh01ValueChain(isEn) {
     const g = kit().canvas({ h: 388, isEn, aria: isEn ? 'Semiconductor Industry Value Chain and Handoff Flow' : '半導體產業價值鏈與晶片交付流程' });
     const { tr } = g;
-    g.title(tr('半導體產業價值鏈與晶片交付節點', 'Semiconductor Value Chain & Silicon Handoffs'), tr('交付物：GDSII / OASIS → 晶圓 → 封裝晶片', 'Tape-out: GDSII / OASIS → Wafer → Packaged IC'));
+    g.title(tr('半導體產業價值鏈與晶片交付節點', 'Semiconductor Value Chain & Silicon Handoffs'), tr('交付物：GDSII / OASIS → 晶圓 → 封裝晶片', 'Deliverables: GDSII / OASIS → Wafer → Packaged IC'));
 
     const stages = [
       ['01 · IP / EDA', 'ip', tr('IP 與 EDA 工具', 'IP & EDA'), tr('標準元件 / 介面 IP', 'StdCell / SerDes'), tr('設計與簽核軟體', 'Design & Signoff SW')],
@@ -381,7 +381,7 @@
     g.wire([[si.cx + 40, si.b], [si.cx + 40, far], [rail, far], [rail, 104], [L - 1, 104]], fb);
     g.wire([[rail, rtl], [s.l - 1, rtl]], fb);
     [[vp.cx, near], [rail, near], [rail, rtl]].forEach(([x, y]) => g.dot(x, y, { tone: 'copper', r: 3.6 }));
-    g.tag((L + tape) / 2 + 20, far, tr('左移協同回饋：效能剖析、指令集調優與軟硬體切分', 'Shift-Left Co-Design: Perf Profiling & HW/SW Partitioning'), { tone: 'copper' });
+    g.tag((L + tape) / 2 + 20, far, tr('左移協同回饋：效能剖析、指令集調校與軟硬體切分', 'Shift-Left Co-Design: Perf Profiling, ISA Tuning & HW/SW Partitioning'), { tone: 'copper' });
     return g.done();
   }
 
@@ -814,7 +814,7 @@
     g.text(ls.cx, yo - 32, '0.75V → 0.90V', { a: 'middle' });
 
     // Always-on side
-    const pmu = g.box(680, 100, 156, 104, [[tr('電源管理控制器 PMU', 'PMU Power Controller'), 't'], ['PWR_EN / ISO_EN / RET', 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
+    const pmu = g.box(680, 100, 156, 104, [[tr('電源管理控制器 PMU', 'PMU Power Controller'), 't'], [['PWR_EN / ISO_EN /', 'SAVE / RESTORE'], 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
     const ao = g.box(680, 252, 156, 86, null, { sw: 1.6, look: 'line' });
     g.line(680, 234, 836, 234, power);
     [[pmu.b, 234], [234, ao.t]].forEach(([p, q]) => g.line(700, p, 700, q, power));
@@ -949,7 +949,7 @@
     // The same RTL also goes to the two static checks
     const [fy, fh] = [410, 54];
     [226, 654].forEach((x) => g.wire([[dut.cx, dut.b + 6], [dut.cx, 395], [x, 395], [x, fy]], { sw: 1.8, r: 8 }));
-    [[20, tr('形式驗證 (FPV / SVA 數學證明)', 'Formal Property Verification (FPV / SVA)'), tr('窮舉狀態空間證明 · 死結與安全反例定位', 'Exhaustive State-Space Proof · Deadlock & Security CEX')],
+    [[20, tr('形式驗證 (FPV / SVA 數學證明)', 'Formal Property Verification (FPV / SVA)'), tr('窮舉狀態空間證明 · 死結與安全反例定位', 'Exhaustive State-Space Proof · Deadlock & Safety CEX')],
       [448, tr('邏輯等價性驗證 (LEC)', 'Logic Equivalence Check (LEC)'), tr('黃金 RTL vs. 合成後 / 繞線後閘級網表等價檢查', 'Golden RTL vs. Synthesized / Post-P&R Gate Netlist')]].forEach(([x, name, line]) => {
       g.box(x, fy, 412, fh, [[name, 'h'], [line, 'n']], { look: 'line', a: 'start' });
     });
@@ -993,7 +993,7 @@
     const green = { tone: 'green', sw: 2 };
 
     const test = g.box(20, 62, 146, 48, [['UVM Test', 't'], [tr('組態與工廠覆寫', 'Config / Factory'), 'n']], { tone: 'blue', look: 'line' });
-    const vseq = g.box(20, 132, 146, 84, [[tr('虛擬序列器', 'Virtual Seq'), 't'], ['v_sequencer', 'code', { s: 12 }], [tr('約束隨機序列', 'CRV Sequences'), 'n']], { tone: 'blue', look: 'line' });
+    const vseq = g.box(20, 132, 146, 84, [[tr('虛擬序列器', 'Virtual Sequencer'), 't'], ['v_sequencer', 'code', { s: 12 }], [tr('約束隨機序列', 'CRV Sequences'), 'n']], { tone: 'blue', look: 'line' });
     g.wire([[test.cx, test.b], [test.cx, vseq.t]], { tone: 'blue', size: 7 });
 
     const agent = g.panel(202, 62, 312, 212, 'uvm_agent (Active)', { tone: 'blue', edge: true, st: 'sig', s: 12.5 });
@@ -1011,7 +1011,7 @@
     const [ly, lh, bus] = [326, 80, 302];
     const ref = g.box(202, ly, 190, lh, [[tr('黃金參考模型 (C / SV)', 'Reference Model (Golden)'), 't'], [tr('運算預期交易輸出', 'Predict Expected Outputs'), 'n']], { tone: 'green', look: 'line' });
     const sb = g.box(428, ly, 188, lh, [[tr('UVM 記分板比對器', 'UVM Scoreboard'), 't'], [tr('實際 vs. 預期自動檢查', 'Actual vs. Expected Check'), 'n']], { tone: 'green', look: 'line' });
-    const cov = g.box(652, ly, 208, lh, [[tr('功能覆蓋率與程式碼覆蓋率收斂', ['Functional & Code', 'Coverage Closure']), 't'], [['Covergroup / Cross /', 'Branch / Toggle ≥ 99%'], 'n']], { tone: 'copper', look: 'soft' });
+    const cov = g.box(652, ly, 208, lh, [[tr('功能覆蓋率與程式碼覆蓋率收斂', ['Functional & Code', 'Coverage Closure']), 't'], [tr(['Covergroup / Cross / Branch /', 'Toggle 達各項簽核門檻'], ['Covergroup / Cross / Branch /', 'Toggle Meet Signoff Targets']), 'n']], { tone: 'copper', look: 'soft' });
     g.wire([[mon.cx, bus], [ref.cx, bus], [ref.cx, ly]], green);
     g.wire([[mon.cx, mon.b], [mon.cx, bus], [720, bus], [720, ly]], green);
     g.wire([[sb.cx, bus], [sb.cx, ly]], green);
@@ -1104,7 +1104,7 @@
 
     /* ---- LEC: golden (a & b) | (a & c) in the middle; a & (b | c) above equals it, a & ~(b | c) below does not ---- */
     const lec = lane(306, 248, tr('2) 邏輯等價性驗證 (LEC)', '2) LOGIC EQUIVALENCE CHECKING (LEC)'), tr('合成 / 繞線 / ECO 邏輯等價驗證', 'Synthesis / P&R / ECO Equivalence'),
-      tr('影響錐等價比對引擎 (COI)', 'Cone-of-Influence Engine'), 'Key-Point Map (DFF/PO) · BDD/SAT');
+      tr('邏輯錐等價比對引擎', 'Logic-Cone Equivalence Engine'), 'Key-Point Map (DFF/PO) · BDD/SAT');
     const rows = [396, 454, 512];
     const rail = { a: 204, b: 217, c: 230 };
     const thin = { sw: 1.4, cap: 'butt' };
@@ -1251,7 +1251,7 @@
 
     // What the OCC sends: slow shift clocks while SE is high, then two back-to-back pulses at speed while it is low
     g.text(occ.cx, by + 20, tr('片上時脈 OCC 與掃描控制', 'OCC & Scan Ctrl'), { st: 't', a: 'middle' });
-    g.text(occ.cx, by + 37, tr('全速時序轉換測試', 'At-Speed Transition Test'), { a: 'middle' });
+    g.text(occ.cx, by + 37, tr('全速轉態測試', 'At-Speed Transition Test'), { a: 'middle' });
     g.rect(400, by + 45, 58, 49, { rx: 3, fill: TONE.copper.soft });
     g.text(occ.l + 12, by + 60, 'SE', { st: 'sig', s: 12 });
     g.path(`M288 ${by + 50}H400V${by + 60}H458V${by + 50}H520`, { sw: 1.6, dash: '2 3', cap: 'butt' });
@@ -1269,7 +1269,7 @@
     g.dot(occ.cx, bus, { r: 4.5 });
 
     // Memory under test: the failing row is replaced by the spare row
-    g.stack(652, by + bh / 2, [[tr('MBIST 記憶體內建自測', 'MBIST Controller (SRAM)'), 't'], [tr('March-C+ 演算法 · 冗餘修復', 'March-C+ Algo · BISR Repair'), 'n']]);
+    g.stack(652, by + bh / 2, [[tr('MBIST 記憶體內建自測', 'MBIST Controller (SRAM)'), 't'], [tr('March C- 演算法 · 冗餘修復', 'March C- Algo · BISR Repair'), 'n']]);
     const rowY = (r) => by + 12 + r * 14 + (r === 4 ? 6 : 0);
     [0, 1, 2, 3, 4].forEach((r) => [0, 1, 2, 3, 4, 5].forEach((c) => {
       const look = r === 1 ? [TONE.red.soft, TONE.red.line] : r === 4 ? [TONE.green.soft, TONE.green.line] : [SURFACE, TONE.ink.edge];

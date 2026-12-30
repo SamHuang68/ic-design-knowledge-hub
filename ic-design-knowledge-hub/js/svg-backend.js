@@ -539,7 +539,7 @@
     // PLL, down the page and back up through the divider: control signals blue, clocks green
     const [bx, bw, bh, pitch] = [612, 138, 52, 96];
     const y = (i) => 70 + i * pitch;
-    const [pfd, cp, lpf, vco] = [['pfd', 'PFD', tr('相位頻率檢波', 'Phase/Freq')], ['cp', 'CP', 'I_cp'], ['lpf', 'LPF', 'R-C Z(s)'], ['vco', 'VCO', 'K_vco']].map(([kind, name, sub], i) => pllBlock(g, kind, bx, y(i), bw, bh, name, sub));
+    const [pfd, cp, lpf, vco] = [['pfd', 'PFD', tr('相位頻率偵測', 'Phase/Freq')], ['cp', 'CP', 'I_cp'], ['lpf', 'LPF', 'R-C Z(s)'], ['vco', 'VCO', 'K_vco']].map(([kind, name, sub], i) => pllBlock(g, kind, bx, y(i), bw, bh, name, sub));
     [[pfd, cp, 'UP/DN'], [cp, lpf], [lpf, vco, 'V_ctrl']].forEach(([from, to, label]) => {
       g.wire([[from.cx, from.b + 1], [from.cx, to.t - 2]], { tone: 'blue', sw: 1.8 });
       if (label) g.text(from.cx + 10, (from.b + to.t) / 2 + 3.5, label, { st: 'sig', s: 12, tone: 'blue' });
@@ -689,7 +689,7 @@
     [['F_ref', rows.ref, 'green'], ['F_fb', rows.fb, 'green'], ['UP', rows.up, 'blue'], ['I_cp', rows.cp, 'blue'], ['V_ctrl', 460, 'blue'], ['F_out', rows.vco, 'green']].forEach(([label, y, tone]) => g.text(312, y + 4.3, label, { st: 'sig', tone, a: 'end' }));
 
     // Blocks in front of their bands
-    const [pfd, cp, lpf, vco] = [['pfd', 'PFD', tr('相位頻率檢波', 'Phase/Freq')], ['cp', 'CP', ''], ['lpf', 'LPF', 'R-C Z(s)'], ['vco', 'VCO', 'K_vco']].map(([kind, name, sub], i) => {
+    const [pfd, cp, lpf, vco] = [['pfd', 'PFD', tr('相位頻率偵測', 'Phase/Freq')], ['cp', 'CP', ''], ['lpf', 'LPF', 'R-C Z(s)'], ['vco', 'VCO', 'K_vco']].map(([kind, name, sub], i) => {
       const [b, h] = [bands[i], [52, 46, 48, 42][i]];
       const box = g.box(b.x, b.cy - h / 2, 138, h);
       PLL_GLYPH[kind](g, box.x + 30, box.cy);
@@ -1047,7 +1047,7 @@
     slab(32, 604, c4, sub, { fill: SUBTLE });
     g.hair(32, c4 + 10, 604, c4 + 10, { stroke: TONE.ink.edge });
     g.hair(32, sub - 10, 604, sub - 10, { stroke: TONE.ink.edge });
-    g.text(318, (c4 + sub) / 2 + 4.5, tr('有機封裝載板 (ABF Substrate)', 'Organic Package Substrate (ABF)'), { st: 't', a: 'middle' });
+    g.text(318, (c4 + sub) / 2 + 4.5, tr('有機封裝基板 (ABF Substrate)', 'Organic Package Substrate (ABF)'), { st: 't', a: 'middle' });
 
     // Interposer: redistribution wiring on top, a via through the silicon above every C4 bump
     slab(48, 588, ipTop, ipBot, { fill: TONE.blue.soft, stroke: TONE.blue.line, sw: 1.6 });
@@ -1211,7 +1211,7 @@
     [lo, hi].forEach((v) => g.line(v, 300, v, base, { dash: '4 3', sw: 1.4, cap: 'butt' }));
     g.line(660, base, 860, base, { sw: 1.4 });
     g.dot(mean + 8.2 * sigma, base - 7, { r: 4.5, tone: 'red' });
-    g.text(660, 398, tr(['STDF 數據', '→ PAT / SBL 異常值剔除'], ['STDF', '→ PAT / SBL Outlier Screening']), { lh: 17 });
+    g.text(660, 398, tr(['STDF 數據', '→ PAT 異常值剔除'], ['STDF', '→ PAT Outlier Screening']), { lh: 17 });
 
     // Yield bar: segment widths are the real shares of the lot, in the colours of the wafer map
     const [top, h, full] = [466, 34, 840];
@@ -1384,7 +1384,7 @@
     const si = role(mx, 400, mw, 'probe', tr('矽驗證與量產', 'Silicon / ATE'), 'Bring-Up · Shmoo', 'CP/FT · Yield · FA');
     const hub = g.rect(mx + 10, 311, mw - 20, 46, { rx: 3, fill: blue.line });
     for (let i = 0; i < 4; i += 1) g.path(`M${hub.l - 8} ${hub.t + 8 + i * 10}h8M${hub.r} ${hub.t + 8 + i * 10}h8`, { tone: 'blue', sw: 2, cap: 'butt' });
-    g.text(hub.cx, hub.cy + 5, tr('SoC 投片量產', 'SoC Tape-Out'), { st: 'h', a: 'middle', c: ON_ACCENT });
+    g.text(hub.cx, hub.cy + 5, tr('SoC 投片', 'SoC Tape-Out'), { st: 'h', a: 'middle', c: ON_ACCENT });
 
     const give = { tone: 'blue', sw: 2.2 };
     [[fe, be, 'RTL/SDC'], [be, hub, 'GDSII'], [hub, si, tr('實測晶片', 'Silicon')]].forEach(([a, b, what]) => {

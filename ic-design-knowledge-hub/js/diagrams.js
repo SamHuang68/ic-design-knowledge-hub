@@ -157,6 +157,7 @@
         ['P6', 'P6 · Ch 21–24', 'pkg', tr(['封裝、ATE', '與矽驗證'], ['Pkg, ATE &', 'Bring-Up']), ['CoWoS/UCIe ·', 'Shmoo']],
       ],
       fab: tr('晶圓製造', 'Wafer Fab'),
+      handoff: tr(['合成是', '前後端', '交接點'], ['Synthesis:', 'FE-to-BE', 'Handoff']),
       stages: tr('7 階段工具鏈', '7 EDA Stages'),
       analogTitle: tr('平行類比、混合訊號與記憶體', 'PARALLEL ANALOG, AMS & MEMORY'),
     };
@@ -231,6 +232,8 @@
     main(x[1] + w, x[2], 'blue', ['RTL', '+ UPF']);
     station(2);
     main(x[2] + w, x[3], 'blue', ['Verified', 'RTL', '+ SDC', '+ DFT']);
+    // The tool chain lists synthesis as its last front-end stage, so the map says that it is the handoff
+    g.text((x[2] + w + x[3]) / 2, rail + 23, text.handoff, { st: 'k', a: 'middle', lh: 16 });
     header('backend', x[3], 'BACK-END', '(P&R/Signoff/Silicon)', 'green');
     station(3);
     main(x[3] + w, x[4], 'green', ['Netlist']);
@@ -352,11 +355,12 @@
     const feEnd = p3.b + 9;
 
     // Back end; the rail passes to the left of its header and of P5
-    const beTop = feEnd + 48;
+    const beTop = feEnd + 66;
     header('backend', 90, beTop + 9, 'BACK-END', '(P&R/Signoff/Silicon)', 'green');
     const synth = station(3, beTop + 68);
     main(p3.b, synth.t, 'blue');
     g.text(rail + 13, feEnd + 18, 'Verified RTL + SDC + DFT', { st: 'k', tone: 'blue' });
+    g.text(rail + 13, feEnd + 36, join(text.handoff), { st: 'k' });
     const own = { x: 92, r: 316, t: synth.b + 16, h: 186 };
     own.b = own.t + own.h;
     const pnr = station(4, own.b + 36);
@@ -410,7 +414,7 @@
 
     // Loops back: design changes on the right, silicon results along the left edge
     g.wire([[right + 1, synth.cy], [ecoLane, synth.cy], [ecoLane, p2.cy], [right + 2, p2.cy]], { dash: true, r: 6 });
-    g.text(ecoLane - 9, feEnd + 37, 'RTL / SDC ECO', { st: 'k', a: 'end' });
+    g.text(ecoLane - 9, feEnd + 55, 'RTL / SDC ECO', { st: 'k', a: 'end' });
     g.wire([[96, gate.t + 19], [96, pnr.b + 2]], { dash: true });
     g.text(105, pnr.b + 20, 'Metal / Cell ECO', { st: 'k' });
     g.wire([[rail, pkg.b + 1], [rail, beEnd + 14], [homeLane, beEnd + 14], [homeLane, p1.cy], [card.x - 2, p1.cy]], { dash: true, r: 6 });
