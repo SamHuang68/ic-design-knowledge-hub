@@ -53,9 +53,9 @@
           };
           // The bus runs down the left side and across the middle; every block hangs on it.
           // Tensor traffic NPU - SRAM - DRAM is the main path; the PMU is only configured over the bus
-          const area = 19.5; // Units of height per mm²
+          const area = 22.5; // Units of height per mm²
           const [busH, lowH] = [44, 40];
-          const busY = f.y + 9.5 * area + 20;
+          const busY = f.y + 8.2 * area + 20;
           f.g.path(`M10 ${f.y}H24V${busY}H310V${busY + busH}H24V${busY + busH + 8 + 3 * lowH + 12}H10Z`, { fill: SURFACE, sw: 2 });
           const block = (name, what, cost, tone, h, main, head) => {
             const b = f.rect(48, f.y, 262, h, { fill: TONE[tone][1], stroke: TONE[tone][0], sw: name.startsWith('NPU') ? 2.2 : 1.3 });
@@ -67,11 +67,11 @@
             f.y += h + 6;
             return b;
           };
-          // Heights are proportional to block area (4.6 : 2.8 : 2.1 mm²)
-          const npu = block('NPU 加速器', '4 TOPS INT8 MAC Array', '0.77 W · 4.6 mm²', 'blue', 4.6 * area, true);
+          // Heights are proportional to block area (3.6 : 2.8 : 1.8 mm², and 1.5 kept free)
+          const npu = block('NPU 加速器', '4 TOPS INT8 MAC Array', '0.77 W · 3.6 mm²', 'blue', 3.6 * area, true);
           const sram = block('共享 SRAM', '4 MB (8 Banks)', '0.30 W · 2.8 mm²', 'copper', 2.8 * area, true);
-          const cpu = block('CPU 子系統', 'Quad RISC-V · 1.2 GHz', '0.30 W · 2.1 mm²', 'green', 2.1 * area, false);
-          cells(207, npu.y + 28, 8, 5, 9.5, 'blue'); // MAC array
+          const cpu = block('CPU 子系統', 'Quad RISC-V · 1.2 GHz', '0.30 W · 1.8 mm²', 'green', 1.8 * area, false);
+          cells(221.5, npu.y + 25, 8, 5, 8, 'blue'); // MAC array
           cells(251, cpu.y + 24, 4, 1, 10.7, 'green'); // Four cores
           cells(251, sram.y + 25, 4, 2, 10.7, 'copper'); // Eight banks
           f.text(167, busY + 7, 'AXI5 Crossbar Interconnect', { st: 'k', tone: 'grey', w: 280 });
@@ -80,7 +80,9 @@
           block('LPDDR5 控制器與 PHY', '', 'x32 · 6400 MT/s · 0.22 W', 'grey', lowH, true);
           block('DMA 與 MIPI CSI', '', 'Sensor In · 0.09 W', 'grey', lowH, false);
           block('PMU / PLL / 開機', '', 'DVFS Rails · 0.07 W', 'green', lowH, false, 'end');
-          f.y -= 6;
+          const spare = f.rect(48, f.y, 262, 1.5 * area, { fill: SURFACE, stroke: TONE.grey[0], sw: 1.3, dash: '4 3' });
+          f.text(179, mid(spare) - 7.5, '裕度 1.5 mm² · 12.5%', { st: 'k', tone: 'grey', w: 240 });
+          f.y += spare.h;
         }, { tone: 'grey', fill: SURFACE, line: true });
         f.y += 10;
         // Both budgets on one scale; the band of a block that widens on its way down is dense in power
@@ -94,9 +96,10 @@
           f.y += 4 + Math.ceil(labels.length / 2) * 18;
         };
         f.y += f.text(10, f.y, '面積預算切分 (12 mm²)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
-        legend(['NPU 38%', 'SRAM 23%', 'CPU 18%', '其他+PMU 21%']);
+        legend(['NPU 30%', 'SRAM 23.3%', 'CPU 15%', '其他+PMU 19.2%', '裕度 1.5 mm² · 12.5%']);
+        f.text(310, f.y - 22, '合計 10.5 mm²', { st: 'k', tone: 'grey', a: 'end', w: 110 });
         global.IcBudgetBars(f.g, 10, f.y, 300, 20, 36);
-        f.g.line(309, f.y + 52, 309, f.y + 81, { sw: 2.2, cap: 'butt' });
+        [f.y, f.y + 56].forEach((y) => f.g.line(309, y - 4, 309, y + 24, { sw: 2.2, cap: 'butt' }));
         f.y += 84;
         f.y += f.text(10, f.y, '功耗預算切分 (2.0 W)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
         legend(['NPU 38.5%', 'SRAM 15%', 'CPU+PMU 18.5%', 'DDR+IO 15.5%', '裕度 0.25 W · 12.5%']);
