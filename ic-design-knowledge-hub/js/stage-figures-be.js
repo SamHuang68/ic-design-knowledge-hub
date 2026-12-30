@@ -473,9 +473,9 @@
     g.text(430, (si + base) / 2 + 4.5, tr('矽中介層 (RDL + TSV 矽穿孔)', 'Silicon Interposer (RDL + TSV)'), { st: 't', s: 12.5, a: 'middle' });
     balls(c4(0), 16, 22.13, base + 6, 5.2);
     const abf = base + 12;
-    g.box(l, abf, r - l, 40, [[tr('ABF 載板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
+    g.box(l, abf, r - l, 40, [[tr('ABF 基板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
     balls(273, 8, 44.86, abf + 49.5, 9);
-    g.box(l, abf + 59, r - l, 36, [[tr('系統主板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
+    g.box(l, abf + 59, r - l, 36, [[tr('系統主機板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
 
     // Rows are V_DD, columns 1.6 to 3.1 GHz in 0.3 GHz steps; each step down in voltage costs one column
     const [gx, gy, cw, chh] = [712, 72, 25, 33];

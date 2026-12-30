@@ -455,23 +455,18 @@
     };
     [['a', row1 - 12], ['b', row1 + 12]].forEach(([name, y]) => { pin(394, y, name); net([[404, y], [446, y]]); });
     pin(394, row2, 'c');
-    net([[404, row2], [562, row2]]);
-    const nand = g.gate('nand', 444, row1 - 24, 64, 48, { tone: 'blue' });
-    const inv1 = g.gate('inv', 560, row1 - 18, 42, 36, { tone: 'blue' });
-    const inv2 = g.gate('inv', 560, row2 - 18, 42, 36, { tone: 'blue' });
-    net([nand.out, [inv1.l, row1]]);
-    const orX = 660;
-    net([inv1.out, [632, row1], [632, mid - 13], [orX + 7, mid - 13]]);
-    net([inv2.out, [632, row2], [632, mid + 13], [orX + 7, mid + 13]]);
-    const or = g.gate('or', orX, mid - 27, 62, 54, { tone: 'blue' });
-    label(nand, 'NAND2_X2', '~(a & b)');
-    label(inv1, 'INV_X1', 'a & b');
-    label(inv2, 'INV_X1', '~c');
-    label(or, 'OR2_X2', '(a&b)|~c');
+    // ~(~(a & b) & c) is the assign statement after De Morgan, so two NAND gates are enough
+    const nand1 = g.gate('nand', 444, row1 - 24, 64, 48, { tone: 'blue' });
+    const nand2 = g.gate('nand', 622, mid - 24, 64, 48, { tone: 'blue' });
+    net([nand1.out, [566, row1], [566, mid - 12], [624, mid - 12]]);
+    net([[404, row2], [566, row2], [566, mid + 12], [624, mid + 12]]);
+    label(nand1, 'NAND2_X2', '~(a & b)');
+    label(nand2, 'NAND2_X2', '~(~(a&b) & c)');
+    g.text((nand2.l + nand2.r) / 2, nand2.b + 35, '= (a&b)|~c', { st: 'code', s: 12, c: MUTED, a: 'middle' });
 
     const ff = g.dff(772, mid - 24, 56, 106, null, { ck: 'left' });
     g.text(ff.cx, ff.t - 10, 'DFF_X1', { st: 'k', c: TEXT, a: 'middle' });
-    net([or.out, ff.d]);
+    net([nand2.out, ff.d]);
     g.text(746, mid - 8, 'y', { st: 'sig', s: 14, c: TEXT, a: 'middle' });
     g.text(714, ff.ck[1] + 4, 'CLK', { st: 'sig', tone: 'green' });
     net([[744, ff.ck[1]], ff.ck], { tone: 'green', sw: 1.8 });
@@ -480,7 +475,7 @@
 
     g.rect(388, 284, 472, 76, { rx: 10, fill: TONE.ink.soft });
     g.text(402, 310, tr('合成品質 (QoR) 摘要', 'SYNTHESIS QoR SUMMARY'), { st: 'k', c: MUTED });
-    g.text(402, 330, tr('元件：5 顆標準元件 (≈10.3 GE，Nangate 45nm)', 'Cells: 5 Std Cells (≈10.3 GE, Nangate 45nm)'), { st: 't' });
+    g.text(402, 330, tr('元件：3 顆標準元件 (≈9.0 GE，Nangate 45nm)', 'Cells: 3 Std Cells (≈9.0 GE, Nangate 45nm)'), { st: 't' });
     g.text(402, 350, tr('面積：依 PDK 決定  |  WNS: +0.12 ns', 'Area: PDK-Scaled  |  WNS: +0.12 ns'), { st: 't' });
     g.tag(810, 306, '1G MET', { tone: 'green', look: 'solid', w: 72, h: 24 });
     return g.done();

@@ -590,8 +590,8 @@
     const pkg = pick('be-pkg-3dic', 6);
 
     const headerTitle = tr('Back-End 匯聚簽核與 2.5D/3D-IC 流程（點擊區塊跳至對應卡片）', 'Convergent Back-End Signoff & 2.5D/3D-IC Flow (Click Block to Jump)');
-    const note = tr('實體實作 → 四維匯聚簽核 → 2.5D/3D-IC', 'IMPLEMENTATION → 4-WAY SIGNOFF → 2.5D/3D-IC');
-    const clusterName = tr('四維匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)', '4-WAY CONVERGENT SIGNOFF CLUSTER');
+    const note = tr('實體實作 → 四路匯聚簽核 → 2.5D/3D-IC', 'IMPLEMENTATION → 4-WAY SIGNOFF → 2.5D/3D-IC');
+    const clusterName = tr('四路匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)', '4-WAY CONVERGENT SIGNOFF CLUSTER');
     const kit = global.IcSvgKit;
     const { TONE, SURFACE } = kit;
 
@@ -639,7 +639,7 @@
         g.rect(x, y, w, h, { fill: TONE.green.soft, stroke: TONE.green.line, sw: 1.8 });
         const [l, r] = [x + 12, x + w - 12];
         g.text(l, y + 24, code, { st: 'k', tone: 'green' });
-        g.text(r, y + 24, tr('封裝與下線', 'PKG & TAPE-OUT'), { st: 'k', tone: 'green', a: 'end' });
+        g.text(r, y + 24, tr('封裝與投片', 'PKG & TAPE-OUT'), { st: 'k', tone: 'green', a: 'end' });
         g.text(l, y + 49, tr('封裝與 2.5D / 3D-IC', 'Pkg & 2.5D / 3D-IC'), { st: 'h' });
         g.text(l, y + 69, tr('異質整合協同設計與簽核', 'Heterogeneous Co-Design'));
         pkgPicture(g, wideText ? x + w - 88 : x + w / 2, y + (wideText ? 86 : 95));
@@ -782,7 +782,7 @@
           { lv: 'basic', en: 'Static IR', zh: '靜態 IR' },
           { lv: 'triggered', en: 'Dynamic |IR', zh: '動態 IR |分析' },
           { lv: 'mandatory', en: 'IR-STA / |Fin EM', zh: 'IR 時序 / |Fin EM' },
-          { lv: 'mandatory', en: 'BSPDN + |Gate EM', zh: 'BSPDN + |閘極 EM' },
+          { lv: 'mandatory', en: 'BSPDN + |Contact EM', zh: 'BSPDN + |接點 EM' },
         ],
       },
       'adv-esd-latchup-perc': {
