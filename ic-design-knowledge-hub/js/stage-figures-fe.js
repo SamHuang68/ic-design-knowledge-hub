@@ -25,22 +25,23 @@
 
   /**
    * Both budgets of Stage 01, block by block from left to right. Area: 4.6, 2.8, 2.1 (without the PMU) and the remaining
-   * 2.5 of 12 mm². Power: 0.88, 0.34, 0.35 + 0.08 (CPU + PMU) and 0.25 + 0.10 (DDR + IO) of 2.0 W.
+   * 2.5 of 12 mm². Power: 0.77, 0.30, 0.30 + 0.07 (CPU + PMU) and 0.22 + 0.09 (DDR + IO), 1.75 W in all; the rest of the
+   * 2.0 W limit is margin, within the 10% to 15% that Chapter 02 asks for.
    */
-  const BUDGET = { tones: ['blue', 'copper', 'green', 'ink'], area: [4.6, 2.8, 2.1, 2.5], power: [0.88, 0.34, 0.43, 0.35], pmu: 0.08 };
+  const BUDGET = { tones: ['blue', 'copper', 'green', 'ink'], area: [4.6, 2.8, 2.1, 2.5], power: [0.77, 0.3, 0.37, 0.31], pmu: 0.07, powerLimit: 2 };
 
   /**
    * The area bar at y and, gap below it, the power bar, both w wide and h high, without words. The band between them
    * follows each block from its share of the area to its share of the power: one that widens is dense in power. The PMU
    * counts as area under the rest but as power with the CPU, so the last band also reaches the notched end of the green bar.
+   * The dashed end of the power bar is the margin, the last of its segments.
    * @return {{area: !Array<!Object>, power: !Array<!Object>}} Bar segments, for the labels.
    */
   function budgetBars(g, x, y, w, h, gap) {
     const { TONE } = kit();
-    const total = (list) => list.reduce((sum, v) => sum + v, 0);
-    const edges = (list) => list.reduce((at, v) => at.concat(at[at.length - 1] + v / total(list) * w), [x]);
-    const [from, to] = [edges(BUDGET.area), edges(BUDGET.power)];
-    const pmu = to[3] - BUDGET.pmu / total(BUDGET.power) * w;
+    const edges = (list, limit) => list.reduce((at, v) => at.concat(at[at.length - 1] + v / limit * w), [x]);
+    const [from, to] = [edges(BUDGET.area, 12), edges(BUDGET.power, BUDGET.powerLimit)];
+    const pmu = to[3] - BUDGET.pmu / BUDGET.powerLimit * w;
     const bands = [to[0], to[1], to[2], pmu, to[4]];
     const [y1, y2, m] = [y + h, y + h + gap, y + h + gap / 2];
     BUDGET.tones.forEach((tone, i) => {
@@ -49,6 +50,7 @@
     });
     const bar = (at, top) => BUDGET.tones.map((tone, i) => g.rect(at[i], top, at[i + 1] - at[i] - 2, h, { rx: 2, fill: TONE[tone].line }));
     const segments = { area: bar(from, y), power: bar(to, y2) };
+    segments.power.push(g.rect(to[4] + 0.7, y2 + 0.7, x + w - to[4] - 3.4, h - 1.4, { rx: 2, fill: kit().SURFACE, stroke: TONE.ink.line, sw: 1.4, dash: '4 3' }));
     g.path(`M${pmu.toFixed(1)} ${y2}v${h * 0.25}`, { stroke: kit().SURFACE, sw: 2, cap: 'butt' });
     return segments;
   }
@@ -97,9 +99,9 @@
       for (let i = 0; i < columns * rows; i += 1) g.rect(x + (i % columns) * (w + pitch), y + Math.floor(i / columns) * (h + pitch), w, h, { rx: 2, fill: SURFACE, stroke: TONE[tone].line, sw: 1.2 });
     };
     [
-      ['blue', tr('NPU 加速器', 'NPU Accelerator'), '4 TOPS INT8 MAC Array', '0.88 W · 4.6 mm²', [8, 6, 20, 20, 5]],
-      ['copper', tr('共享 SRAM', 'Shared SRAM'), '4 MB (8 Banks)', '0.34 W · 2.8 mm²', [2, 4, 53, 31, 6]],
-      ['green', tr('CPU 子系統', ['CPU', 'Subsystem']), ['Quad RISC-V ·', '1.2 GHz'], ['0.35 W ·', '2.1 mm²'], [2, 2, 36, 36, 6]],
+      ['blue', tr('NPU 加速器', 'NPU Accelerator'), '4 TOPS INT8 MAC Array', '0.77 W · 4.6 mm²', [8, 6, 20, 20, 5]],
+      ['copper', tr('共享 SRAM', 'Shared SRAM'), '4 MB (8 Banks)', '0.30 W · 2.8 mm²', [2, 4, 53, 31, 6]],
+      ['green', tr('CPU 子系統', ['CPU', 'Subsystem']), ['Quad RISC-V ·', '1.2 GHz'], ['0.30 W ·', '2.1 mm²'], [2, 2, 36, 36, 6]],
     ].forEach(([tone, name, what, cost, [nx, ny, cw, ch, pitch]], i) => {
       const b = g.box(cols[i].l, y0, cols[i].w, high, null, { tone, sw: i ? 1.4 : 2.2 });
       g.text(b.x + 10, y0 + 23, name, { st: 'h', s: 14, lh: 18 });
@@ -113,9 +115,9 @@
     const [busT, busB, leg] = [58, 90, cols[3].l];
     const boxH = 78;
     const low = [
-      ['ink', tr(['LPDDR5 ', '控制器與 PHY'], ['LPDDR5', 'Ctrl + PHY']), ['x32 · 6400', 'MT/s · 0.25 W']],
-      ['ink', tr(['DMA 與 ', 'MIPI CSI'], ['DMA &', 'MIPI CSI']), ['Sensor In ·', '0.10 W']],
-      ['green', tr(['PMU / PLL / ', '開機'], ['PMU / PLL /', 'Boot']), ['DVFS Rails ·', '0.08 W']],
+      ['ink', tr(['LPDDR5 ', '控制器與 PHY'], ['LPDDR5', 'Ctrl + PHY']), ['x32 · 6400', 'MT/s · 0.22 W']],
+      ['ink', tr(['DMA 與 ', 'MIPI CSI'], ['DMA &', 'MIPI CSI']), ['Sensor In ·', '0.09 W']],
+      ['green', tr(['PMU / PLL / ', '開機'], ['PMU / PLL /', 'Boot']), ['DVFS Rails ·', '0.07 W']],
     ].map(([tone, name, what], i) => g.box(leg + 24, y0 + i * (boxH + 10), cols[3].w - 24, boxH, [[name, 'h', { s: 13.5, lh: 17 }], [what, 'n', { lh: 15 }]], { tone, look: 'soft', sw: 1.4, gap: 7 }));
     g.path(`M${barX + 2} ${busT}H${barX + barW - 4}V${busB}H${leg + 9}V${low[2].cy + 6}H${leg}V${busB}H${barX + 2}Z`, { fill: SURFACE, sw: 2 });
     g.text(barX + 16, 79, 'AXI5 Crossbar Interconnect', { st: 'h', s: 14 });
@@ -125,12 +127,13 @@
     low.forEach((b, i) => g.wire([[leg + 10, b.cy], [b.l - 1, b.cy]], { tone: i ? 'ink' : 'blue', sw: i ? 1.6 : 2.2, head: i === 2 ? 'end' : 'both', size: 5.5 }));
 
     // Labels of the bars, and what is left of the power limit
-    [['area', ['NPU 38%', 'SRAM 23%', 'CPU 18%', tr('其他+PMU 21%', 'Others+PMU 21%')]], ['power', ['NPU 44%', 'SRAM 17%', 'CPU+PMU 21.5%', 'DDR+IO 17.5%']]].forEach(([bar, labels]) => {
-      labels.forEach((label, i) => g.text(segments[bar][i].cx, segments[bar][i].cy + 4.5, label, { st: 't', a: 'middle', c: kit().ON_ACCENT }));
+    [['area', ['NPU 38%', 'SRAM 23%', 'CPU 18%', tr('其他+PMU 21%', 'Others+PMU 21%')]], ['power', ['NPU 38.5%', 'SRAM 15%', 'CPU+PMU 18.5%', 'DDR+IO 15.5%']]].forEach(([bar, labels]) => {
+      labels.forEach((label, i) => g.text(segments[bar][i].cx, segments[bar][i].cy + 4.5, label, { st: 't', s: bar === 'power' ? 12 : 13, a: 'middle', c: kit().ON_ACCENT }));
     });
     const limit = barX + barW - 1;
     g.line(limit, powerY - 5, limit, powerY + barH + 7, { sw: 2.4, cap: 'butt' });
-    g.text(limit, powerY + barH + 22, tr('合計 2.00 W，剛好等於上限，沒有裕度', 'Total 2.00 W: exactly the limit, no margin left'), { st: 'k', a: 'end' });
+    g.text(segments.power[0].l, powerY + barH + 22, tr('合計 1.75 W', 'Total 1.75 W'), { st: 'k' });
+    g.text(limit, powerY + barH + 22, tr('裕度 0.25 W · 12.5%', 'Margin 0.25 W · 12.5%'), { st: 'k', a: 'end' });
     return g.done();
   }
 

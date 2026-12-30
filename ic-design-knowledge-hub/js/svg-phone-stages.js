@@ -68,29 +68,30 @@
             return b;
           };
           // Heights are proportional to block area (4.6 : 2.8 : 2.1 mm²)
-          const npu = block('NPU 加速器', '4 TOPS INT8 MAC Array', '0.88 W · 4.6 mm²', 'blue', 4.6 * area, true);
-          const sram = block('共享 SRAM', '4 MB (8 Banks)', '0.34 W · 2.8 mm²', 'copper', 2.8 * area, true);
-          const cpu = block('CPU 子系統', 'Quad RISC-V · 1.2 GHz', '0.35 W · 2.1 mm²', 'green', 2.1 * area, false);
+          const npu = block('NPU 加速器', '4 TOPS INT8 MAC Array', '0.77 W · 4.6 mm²', 'blue', 4.6 * area, true);
+          const sram = block('共享 SRAM', '4 MB (8 Banks)', '0.30 W · 2.8 mm²', 'copper', 2.8 * area, true);
+          const cpu = block('CPU 子系統', 'Quad RISC-V · 1.2 GHz', '0.30 W · 2.1 mm²', 'green', 2.1 * area, false);
           cells(207, npu.y + 28, 8, 5, 9.5, 'blue'); // MAC array
           cells(251, cpu.y + 24, 4, 1, 10.7, 'green'); // Four cores
           cells(251, sram.y + 25, 4, 2, 10.7, 'copper'); // Eight banks
           f.text(167, busY + 7, 'AXI5 Crossbar Interconnect', { st: 'k', tone: 'grey', w: 280 });
           f.text(167, busY + 22, '256-bit @ 800 MHz · 25.6 GB/s', { st: 'k', tone: 'grey', w: 280 });
           f.y = busY + busH + 8;
-          block('LPDDR5 控制器與 PHY', '', 'x32 · 6400 MT/s · 0.25 W', 'grey', lowH, true);
-          block('DMA 與 MIPI CSI', '', 'Sensor In · 0.10 W', 'grey', lowH, false);
-          block('PMU / PLL / 開機', '', 'DVFS Rails · 0.08 W', 'green', lowH, false, 'end');
+          block('LPDDR5 控制器與 PHY', '', 'x32 · 6400 MT/s · 0.22 W', 'grey', lowH, true);
+          block('DMA 與 MIPI CSI', '', 'Sensor In · 0.09 W', 'grey', lowH, false);
+          block('PMU / PLL / 開機', '', 'DVFS Rails · 0.07 W', 'green', lowH, false, 'end');
           f.y -= 6;
         }, { tone: 'grey', fill: SURFACE, line: true });
         f.y += 10;
         // Both budgets on one scale; the band of a block that widens on its way down is dense in power
         const legend = (labels) => {
           labels.forEach((label, i) => {
-            const [x, y] = [i % 2 ? 160 : 10, f.y + (i > 1 ? 18 : 0)];
-            bar(f, x, y + 3, 9, 9, TONE[['blue', 'copper', 'green', 'grey'][i]][0]);
-            f.text(x + 14, y, label, { a: 'start', w: 140 });
+            const [x, y] = [i % 2 ? 160 : 10, f.y + Math.floor(i / 2) * 18];
+            if (i < 4) bar(f, x, y + 3, 9, 9, TONE[['blue', 'copper', 'green', 'grey'][i]][0]);
+            else f.g.rect(x + 0.6, y + 3.6, 7.8, 7.8, { rx: 0, fill: SURFACE, stroke: TONE.grey[0], sw: 1.2, dash: '2 1.5' });
+            f.text(x + 14, y, label, { a: 'start', w: i < 4 ? 140 : 190 });
           });
-          f.y += 40;
+          f.y += 4 + Math.ceil(labels.length / 2) * 18;
         };
         f.y += f.text(10, f.y, '面積預算切分 (12 mm²)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
         legend(['NPU 38%', 'SRAM 23%', 'CPU 18%', '其他+PMU 21%']);
@@ -98,8 +99,8 @@
         f.g.line(309, f.y + 52, 309, f.y + 81, { sw: 2.2, cap: 'butt' });
         f.y += 84;
         f.y += f.text(10, f.y, '功耗預算切分 (2.0 W)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
-        legend(['NPU 44%', 'SRAM 17%', 'CPU+PMU 21.5%', 'DDR+IO 17.5%']);
-        f.y += f.text(310, f.y, '合計 2.00 W，剛好等於上限，沒有裕度', { st: 'k', tone: 'grey', a: 'end', w: 300 });
+        legend(['NPU 38.5%', 'SRAM 15%', 'CPU+PMU 18.5%', 'DDR+IO 15.5%', '裕度 0.25 W · 12.5%']);
+        f.y += f.text(310, f.y - 22, '合計 1.75 W', { st: 'k', tone: 'grey', a: 'end', w: 100 }) - 22;
       },
 
       // Copper is line 5 (multiply), blue line 6 (add), green everything clocked
