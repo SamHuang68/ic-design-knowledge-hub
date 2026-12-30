@@ -482,6 +482,26 @@ async function runSmokeTest() {
     await cdp.evaluate(`document.querySelector('[data-theme-btn="light"]').click(); true;`);
     await waitForCondition(cdp, "document.documentElement.dataset.theme === 'light'", 'switch back to light');
 
+    // v2.77.0 Step-by-step reading: forward by button and arrow key, then back to the untouched figure
+    await cdp.evaluate(`window.location.hash = '#ch06'; true;`);
+    await waitForCondition(cdp, "document.querySelector('.fig-stepped #chapter-diagram-box')", '#ch06 offers steps');
+    const stepCheck = await cdp.evaluate(`(() => {
+      const box = document.querySelector('#chapter-diagram-box').closest('.fig-stepped');
+      const svg = box.querySelector('.fig-wide svg[role="img"]');
+      const state = () => [box.dataset.at, svg.querySelectorAll('.is-off').length > 0, svg.querySelectorAll('[data-only]:not([display])').length > 0,
+        box.querySelector('.fig-steps-text').textContent];
+      box.querySelector('.fig-steps-start').focus();
+      box.querySelector('.fig-steps-start').click();
+      const first = state();
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      const second = state();
+      box.querySelector('.fig-steps-all').click();
+      const whole = state();
+      const on = (s, n) => s[0] === n && s[1] && s[2];
+      return { ok: on(first, '1') && on(second, '2') && first[3] !== second[3] && whole[0] === '0' && !whole[1] && !whole[2], first, second, whole };
+    })()`);
+    assert(stepCheck.ok, `Step-by-step figure failed: ${JSON.stringify(stepCheck)}`);
+
     // d. Real-browser getBBox() geometry & marker checks on #figures (after #home)
     await cdp.evaluate(`window.location.hash = '#figures'; true;`);
     await waitForCondition(

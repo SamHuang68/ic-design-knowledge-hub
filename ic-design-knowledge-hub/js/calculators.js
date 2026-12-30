@@ -265,10 +265,15 @@
        */
       p.put = (anchors, label, style = {}) => labels.push({ anchors, label, style, bw: g.width(label, style), bh: (style.s || g.s) * 1.05 });
 
-      const place = (it) => {
+      const [GAPS, SIDES] = [[10, 15, 22, 34, 48, 66, 90, 120], [[-1, -1], [1, -1], [0, -1], [-1, 0], [1, 0], [1, 1], [-1, 1], [0, 1]]];
+      /** strict: tries more places and keeps off guide lines as well. */
+      const place = (it, strict) => {
         const { style, bw, bh } = it;
         const others = labels.filter((t) => t !== it && t.box);
-        const points = others.reduce((all, t) => all.concat(t.trail), taken);
+        const lines = strict ? taken.map(([x, y]) => [x, y, 300]) : taken;
+        const points = others.reduce((all, t) => all.concat(t.trail), lines);
+        const gaps = strict ? GAPS.concat(28, 40, 56, 78, 104) : GAPS;
+        const sides = strict ? SIDES.concat([[-0.5, -1], [0.5, -1], [-0.5, 1], [0.5, 1]]) : SIDES;
         const sum = (list, value) => list.reduce((total, t) => total + value(t), 0);
         const crossed = (x0, y0, x1, y1) => sum(points, (t) => (t[0] > x0 && t[0] < x1 && t[1] > y0 && t[1] < y1 ? t[2] : 0));
         const covered = (list, x0, y0, x1, y1) => sum(list, (b) => (b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0 ? 1 : 0));
@@ -277,8 +282,8 @@
         let best = null;
         it.anchors.forEach(([ax, ay], rank) => {
           const isDot = dots.some((d) => d[0] + 6 === ax && d[1] + 6 === ay);
-          [10, 15, 22, 34, 48, 66, 90, 120].forEach((gap) => {
-            [[-1, -1], [1, -1], [0, -1], [-1, 0], [1, 0], [1, 1], [-1, 1], [0, 1]].forEach(([dx, dy], turn) => {
+          gaps.forEach((gap) => {
+            sides.forEach(([dx, dy], turn) => {
               const x = clamp(ax + dx * (dy ? gap / 2 : gap) + ((dx - 1) / 2) * bw, left + 4, g.r - bw);
               const y = clamp(ay + dy * gap + ((dy - 1) / 2) * bh, o.top + 1, o.bottom - bh - 3);
               const far = distance(ax, ay, x, y);
@@ -303,19 +308,28 @@
         });
         Object.assign(it, best);
       };
+      /** Whether a line runs through the letters of a label placed at box. */
+      const isStruck = (box) => {
+        const [mx, my] = [(box[2] - box[0]) * 0.04, (box[3] - box[1]) * 0.2];
+        return taken.some(([x, y]) => x > box[0] + mx && x < box[2] - mx && y > box[1] + my && y < box[3] - my);
+      };
       g.settle = () => {
         /** Places all labels from scratch; the later rounds make way for labels that came after. */
-        const attempt = (order) => {
+        const attempt = (order, strict) => {
           labels.forEach((t) => delete t.box);
-          for (let round = 0; round < 4; round += 1) order.forEach(place);
-          return { cost: labels.reduce((total, t) => total + t.cost, 0), spots: labels.map(({ lead, box }) => ({ lead, box })) };
+          for (let round = 0; round < 4; round += 1) order.forEach((t) => place(t, strict));
+          return { cost: labels.reduce((total, t) => total + t.cost, 0), struck: labels.filter((t) => isStruck(t.box)).length, spots: labels.map(({ lead, trail, box }) => ({ lead, trail, box })) };
         };
         let best = attempt(labels);
         if (best.cost > 400) best = [best, attempt(labels.slice().reverse())].sort((a, b) => a.cost - b.cost)[0]; // Something is still hit
+        if (best.struck) best = [best, attempt(labels, true), attempt(labels.slice().reverse(), true)].sort((a, b) => a.struck - b.struck || a.cost - b.cost)[0]; // Crowded, from extreme inputs
         labels.forEach((t, i) => Object.assign(t, best.spots[i]));
         labels.forEach(({ lead, style }) => lead && g.line(lead, style.c || C.sub));
-        labels.forEach(({ label, style, box: [x, y], bw, bh }) => {
-          g.text(x + bw / 2, y + bh * 0.82, label, Object.assign({ a: 'middle', halo: (o.tint && o.tint(x + bw / 2, y + bh / 2)) || C.surface }, style));
+        labels.forEach(({ label, style, box, bw, bh }) => {
+          const [x, y] = box;
+          const back = (o.tint && o.tint(x + bw / 2, y + bh / 2)) || C.surface;
+          if (isStruck(box)) g.rect(x - 1, y, bw + 2, bh, back); // No free place at all: interrupt the line behind the label
+          g.text(x + bw / 2, y + bh * 0.82, label, Object.assign({ a: 'middle', halo: back }, style));
         });
       };
       return p;

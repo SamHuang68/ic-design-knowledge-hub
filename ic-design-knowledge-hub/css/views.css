@@ -3195,8 +3195,131 @@ summary:focus-visible {
   }
 }
 
+/* v2.77.0 Figures read step by step (js/figure-steps.js) */
+.fig-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.fig-stepped:not([data-at="0"]) .fig-steps {
+  position: sticky;
+  top: calc(var(--header-offset) + 6px);
+  z-index: 3;
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
+}
+.fig-steps-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.fig-steps-count {
+  min-width: 36px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.fig-steps-text {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.fig-stepped:not([data-at="0"]) .fig-steps-text {
+  color: var(--text-primary);
+}
+.fig-stepped[data-at="0"] .fig-steps-nav > :not(.fig-steps-start),
+.fig-stepped:not([data-at="0"]) .fig-steps-start,
+.fig-steps-list-title,
+.fig-steps-list {
+  display: none;
+}
+[data-step] {
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+[data-step].is-off {
+  opacity: 0.18;
+}
+@media screen and (max-width: 880px) {
+  .fig-steps {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 10px 12px;
+  }
+  .fig-steps-nav {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fig-steps-nav .btn-outline {
+    min-height: 40px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .fig-steps-all {
+    margin-left: auto;
+  }
+}
+/* Plain pages and paper have no buttons: the steps stand as a list below the whole figure */
+.static-page .fig-stepped {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.static-page .fig-steps {
+  display: block;
+  margin-bottom: 18px;
+}
+.static-page :is(.fig-steps-nav, .fig-steps-text) {
+  display: none;
+}
+.static-page :is(.fig-steps-list-title, .fig-steps-list) {
+  display: block;
+}
+.fig-steps-list-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fig-steps-list {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 14px;
+}
+.fig-steps-list li + li {
+  margin-top: 4px;
+}
+
 /* v2.4.0 / v2.10.0 / v2.60.0 Clean Engineering Spec Sheet Print Mode (R11) */
 @media print {
+  .fig-stepped {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .fig-steps {
+    display: block !important;
+    position: static !important;
+    box-shadow: none !important;
+    border-color: var(--border-subtle) !important;
+  }
+  .fig-steps-nav,
+  .fig-steps-text,
+  .fig-stepped [data-only] {
+    display: none !important;
+  }
+  .fig-steps-list-title,
+  .fig-steps-list {
+    display: block !important;
+  }
+  .fig-stepped .is-off {
+    opacity: 1 !important;
+  }
   .skip-link,
   .error-banner,
   .app-header,
