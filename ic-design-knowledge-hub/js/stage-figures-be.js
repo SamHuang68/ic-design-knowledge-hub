@@ -426,21 +426,74 @@
     g.stack(nx, cy, [[tr('共用質心點', 'Shared Centroid'), 'k'], ['X_c(A) == X_c(B)', 'sig', { c: kit.TEXT }]], { a: 'start', tone: 'green' });
 
     // Counterexample: the same four cells side by side, so each device sees one end of the gradient only
-    const [mx, my, small] = [772, 310, 38];
-    g.hair(nx, 296, 860, 296);
-    [1, 2].forEach((i) => shade(mx + (i - 2) * small - 3 * (2 - i), my - 3, small + 3, 2 * small + 4, i));
-    [['A1', 0, 0], ['A2', 0, 1], ['B1', 1, 0], ['B2', 1, 1]].forEach(([name, i, j]) => {
-      const [x, y] = [mx + (i - 1) * small + 1, my + j * small];
-      g.rect(x, y, small - 3, small - 3, { rx: 3, fill: kit.TONE[toneOf(name)].soft, stroke: kit.TONE[toneOf(name)].line, sw: 1.3 });
-      g.text(x + (small - 3) / 2, y + 22, name, { st: 'sig', tone: toneOf(name), a: 'middle' });
+    const [mx, my, small, high, gap] = [772, 304, 48, 43, 12];
+    g.hair(nx, 294, 860, 294);
+    [1, 2].forEach((i) => shade(mx + (i - 2) * small - 3 * (2 - i), my - 3, small + 3, 2 * high + gap + 6, i));
+    // The averages of A and B stand in the gap between the rows, a full column apart
+    [['A1', 0, 0, '+d'], ['A2', 0, 1, '+d'], ['B1', 1, 0, '−d'], ['B2', 1, 1, '−d']].forEach(([name, i, j, shift]) => {
+      const [x, y] = [mx + (i - 1) * small + 1, my + j * (high + gap)];
+      g.rect(x, y, small - 2, high, { rx: 3, fill: kit.TONE[toneOf(name)].soft, stroke: kit.TONE[toneOf(name)].line, sw: 1.6 });
+      g.text(x + small / 2 - 1, y + 18, name, { st: 'sig', s: 14, b: 700, tone: toneOf(name), a: 'middle' });
+      g.text(x + small / 2 - 1, y + 35, shift, { st: 'sig', tone: 'red', a: 'middle' });
     });
-    g.icon('cross', mx + 50, my + 24, 24, { tone: 'red', sw: 2.6 });
-    g.wire([[mx - 13, rowA], [mx + 13, rowA]], { tone: 'red', head: 'both', size: 7, sw: 2 });
-    mean(mx - small / 2, rowA, 'blue');
-    mean(mx + small / 2, rowA, 'copper');
-    g.text(mx, rowB + 4.5, tr('左右分開：差 2d', ['Side by Side:', '2d Offset']), { st: 'k', tone: 'red', a: 'middle' });
+    const seam = my + high + gap / 2;
+    g.wire([[mx - 17, seam], [mx + 17, seam]], { tone: 'red', head: 'both', size: 7, sw: 2 });
+    mean(mx - small / 2, seam, 'blue');
+    mean(mx + small / 2, seam, 'copper');
+    g.icon('cross', mx + 58, seam - 12, 24, { tone: 'red', sw: 2.6 });
+    [[rowA + 6, 'Avg(A) = +d', 'blue'], [rowB + 4.5, 'Avg(B) = −d', 'copper']].forEach(([y, label, tone]) => g.text(mx, y, label, { st: 'sig', tone, a: 'middle' }));
+    g.text(mx, 470, tr('左右分開：差 2d', 'Side by Side: 2d Offset'), { st: 't', c: red.line, a: 'middle' });
     return g.done();
   }
+
+  /**
+   * What a failing die costs, for both drawings of stage 10: thrown away alone, or packaged together with parts that were
+   * good. The parts are green in both cases, so the reader sees the same ones outside the scrap tray and inside it.
+   * u: size of one unit; floor: line the parts stand on. Both return the centres that labels and arrows point at.
+   */
+  const SCRAP_ART = {
+    good: (g, x, y, w, h) => {
+      const { green } = global.IcSvgKit.TONE;
+      g.rect(x, y, w, h, { rx: 1.5, fill: green.soft, stroke: green.line, sw: 1.5 });
+    },
+    hbm: (g, x, y, u) => {
+      for (let i = 0; i < 9; i += 1) SCRAP_ART.good(g, x, y + i * 4.4 * u, 46 * u, (i < 8 ? 3 : 6) * u);
+    },
+    die: (g, x, y, u) => {
+      const { red } = global.IcSvgKit.TONE;
+      g.rect(x, y, 80 * u, 41 * u, { rx: 1.5, fill: red.line });
+      return { cx: x + 40 * u, cy: y + 20.5 * u, t: y };
+    },
+    tray: (g, x, floor, w, h) => {
+      const { red } = global.IcSvgKit.TONE;
+      g.path(`M${x} ${floor - h}V${floor + 4}h${w}V${floor - h}`, { tone: 'red', fill: red.soft, sw: 2.4 });
+    },
+    /** Bad die alone in the tray; memory, interposer and substrate stay on the shelf at x = shelf. */
+    dropped: (g, x, floor, u, shelf) => {
+      SCRAP_ART.tray(g, x, floor, 104 * u, 26 * u);
+      const die = SCRAP_ART.die(g, x + 12 * u, floor - 41 * u - 2, u);
+      SCRAP_ART.hbm(g, shelf, floor - 41.2 * u, u);
+      SCRAP_ART.good(g, shelf + 70 * u, floor - 38 * u, 150 * u, 13 * u);
+      SCRAP_ART.good(g, shelf + 62 * u, floor - 15 * u, 166 * u, 15 * u);
+      return { die };
+    },
+    /** The whole package in the tray. */
+    packaged: (g, x, floor, u) => {
+      SCRAP_ART.tray(g, x, floor, 190 * u, 40 * u);
+      const left = x + 12 * u;
+      const [sub, ip] = [floor - 2 - 15 * u, floor - 2 - 34 * u];
+      const joints = (from, n, step, y, r) => { for (let i = 0; i < n; i += 1) g.dot(from + i * step, y, { r, tone: 'ink' }); };
+      SCRAP_ART.good(g, left, sub, 166 * u, 15 * u);
+      joints(left + 18 * u, 11, 13 * u, sub - 3 * u, 2.4 * u);
+      SCRAP_ART.good(g, left + 8 * u, ip, 150 * u, 13 * u);
+      joints(left + 18 * u, 9, 8.5 * u, ip - 2.4 * u, 1.6 * u);
+      joints(left + 111 * u, 5, 9.5 * u, ip - 2.4 * u, 1.6 * u);
+      const top = ip - 4.6 * u - 41.2 * u;
+      const die = SCRAP_ART.die(g, left + 12 * u, top, u);
+      SCRAP_ART.hbm(g, left + 107 * u, top, u);
+      return { die, hbm: [left + 153 * u, top + 20.5 * u], ip: [left + 158 * u, ip + 6.5 * u], sub: [left + 166 * u, sub + 7.5 * u] };
+    },
+  };
 
   /**
    * Stage 10: wafer sort map, package cross-section and shmoo plot, in the order a die goes through them.
@@ -450,7 +503,7 @@
    */
   function buildSt10Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 408, isEn, aria: isEn ? 'ATE Wafer Map, 2.5D CoWoS Packaging, and Shmoo Plot Example' : 'ATE 晶圓圖、2.5D CoWoS 封裝與 Shmoo 測試範例' });
+    const g = kit.canvas({ h: 610, isEn, aria: isEn ? 'ATE Wafer Map, 2.5D CoWoS Packaging, and Shmoo Plot Example' : 'ATE 晶圓圖、2.5D CoWoS 封裝與 Shmoo 測試範例' });
     const { tr } = g;
     const { ink, blue, copper, red, green } = kit.TONE;
     g.text(20, 30, tr('ATE 晶圓測試圖 (300 mm)', 'ATE Wafer Map (300 mm)'), { st: 'h' });
@@ -476,6 +529,7 @@
     swatch(20, 292, 'green', false, tr('良裸晶', 'KGD'));
     swatch(92, 292, 'red', true, tr('失效', 'Fail'));
     swatch(20, 316, 'copper', false, tr('慢速分級（仍為良品）', 'Slow Bin (Pass)'));
+    swatch(20, 340, 'green', true, tr('送去封裝的這顆', 'Sent to Packaging'));
 
     // Cross-section, top to bottom; each joint is larger than the one above it
     const [l, r, top] = [248, 612, 72];
@@ -491,16 +545,16 @@
     const joint = top + 104;
     balls(264, 17, 11, joint, 2.8);
     balls(504, 9, 11.5, joint, 2.8);
-    // Interposer: wiring layer on top, silicon with through-vias below it, each via ending on a C4 bump
-    const [rdl, si, base] = [joint + 4, joint + 26, joint + 86];
+    // Interposer: wiring layer on top with the name in it, silicon with through-vias below it, one above every C4 bump
+    const [rdl, si, base] = [joint + 4, joint + 46, joint + 86];
     g.rect(l, rdl, r - l, base - rdl, { rx: 2, fill: kit.SUBTLE, stroke: ink.line, sw: 1.4 });
     g.rect(l + 0.7, rdl + 0.7, r - l - 1.4, si - rdl - 0.7, { rx: 1.5, fill: blue.soft });
     g.line(l, si, r, si, { stroke: blue.edge, sw: 1.5, cap: 'butt' });
     g.wire([[418, joint], [418, rdl + 12], [515.5, rdl + 12], [515.5, joint]], { tone: 'blue', head: 'none', sw: 3, r: 3 });
     g.text(472, joint - 4, 'RDL', { st: 'k', tone: 'blue', a: 'middle' });
     const c4 = (i) => 264 + i * 22.13;
-    [0, 1, 2, 3, 12, 13, 14, 15].forEach((i) => g.line(c4(i), si, c4(i), base + 5, { tone: 'copper', sw: 3, cap: 'butt' }));
-    g.text(430, (si + base) / 2 + 4.5, tr('矽中介層 (RDL + TSV 矽穿孔)', 'Silicon Interposer (RDL + TSV)'), { st: 't', s: 12.5, a: 'middle' });
+    for (let i = 0; i < 16; i += 1) g.line(c4(i), si, c4(i), base + 5, { tone: 'copper', sw: 3, cap: 'butt' });
+    g.text(430, si - 11, tr('矽中介層 (RDL + TSV 矽穿孔)', 'Silicon Interposer (RDL + TSV)'), { st: 't', s: 12.5, a: 'middle' });
     balls(c4(0), 16, 22.13, base + 6, 5.2);
     const abf = base + 12;
     g.box(l, abf, r - l, 40, [[tr('ABF 基板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
@@ -529,8 +583,39 @@
     });
     g.path(wall, { tone: 'red', sw: 3, cap: 'butt' });
     g.rect(gx + 2 * cw + 1.5, gy + 2 * chh + 1.5, cw - 3, chh - 3, { rx: 2, fill: 'none', stroke: blue.line, sw: 2.6 });
-    [['1.6', 0], ['2.2', 2], ['3.1G', 5]].forEach(([label, i]) => g.text(gx + (i + 0.5) * cw, gy + 6 * chh + 18, label, { a: 'middle', st: 'sig', s: 12, b: i === 2 ? 600 : 400, tone: i === 2 ? 'blue' : 'ink' }));
+    // Margin of the operating point: how far one axis can move, with the other fixed, before the wall
+    const [ox, oy] = [gx + 3 * cw, gy + 3 * chh];
+    g.wire([[ox, oy - 5.5], [ox + cw - 1.5, oy - 5.5]], { tone: 'blue', sw: 2, size: 6.5 });
+    g.wire([[ox - 5, oy], [ox - 5, oy + chh - 1.5]], { tone: 'blue', sw: 2, size: 6.5 });
+    [['1.6', 0], ['2.2', 2], ['2.5', 3], ['3.1G', 5]].forEach(([label, i]) => g.text(gx + (i + 0.5) * cw, gy + 6 * chh + 18, label, { a: 'middle', st: 'sig', s: 12, b: i === 2 ? 600 : 400, tone: i === 2 ? 'blue' : 'ink' }));
     g.text(gx + 3 * cw, 316, tr('綠：通過 | 紅：時序極限牆', 'Green: Pass | Red: Setup Wall'), { a: 'middle' });
+    g.rect(656, 332, 15, 15, { rx: 2, fill: 'none', stroke: blue.line, sw: 2.6 });
+    g.text(682, 344, tr(['工作點（示意）', '0.80 V、2.2 GHz'], ['Operating Point (Example)', '0.80 V, 2.2 GHz']), { st: 'k', tone: 'blue' });
+    g.wire([[654, 375.5], [674, 375.5]], { tone: 'blue', sw: 2, size: 6.5 });
+    g.text(682, 380, tr(['裕度：頻率 +0.3 GHz ', '或電壓 −0.05 V 仍通過'], ['Margin: Still Passes at', '+0.3 GHz or −0.05 V']), { st: 'k', tone: 'blue' });
+
+    // A failing die leaves the wafer: dropped alone (solid), or packaged and scrapped with its good neighbours (dashed)
+    const fork = 412;
+    const lane = 230;
+    const floor = 556;
+    g.rect(20, 430, 380, 164, { rx: 10, stroke: green.edge });
+    g.rect(420, 430, 440, 164, { rx: 10, stroke: red.edge });
+    const alone = SCRAP_ART.dropped(g, 34, floor, 1, 162);
+    const whole = SCRAP_ART.packaged(g, 440, floor, 1);
+    g.wire([[wx + 4 * pitch + half + 1, wy + pitch], [lane, wy + pitch], [lane, fork], [alone.die.cx, fork], [alone.die.cx, alone.die.t - 3]], { tone: 'red', sw: 2.4 });
+    g.wire([[lane, fork], [whole.die.cx, fork], [whole.die.cx, whole.die.t - 3]], { tone: 'red', sw: 2.4, dash: true });
+    g.dot(lane, fork, { r: 4, tone: 'red' });
+    [alone, whole].forEach(({ die: bad }) => g.text(bad.cx, bad.cy + 4.5, tr('壞裸晶', 'Bad Die'), { st: 'k', c: kit.ON_ACCENT, a: 'middle' }));
+    g.text(alone.die.cx + 18, 455, tr('晶圓階段就挑掉：只丟 1 顆', 'Dropped at Sort: 1 Die Lost'), { st: 't', c: green.line });
+    g.icon('check', 162, floor + 9, 18, { tone: 'green', sw: 2.6 });
+    g.text(188, floor + 23, tr('HBM、中介層、基板都留著用', 'HBM, Interposer, Substrate Kept'), { st: 'k', tone: 'green' });
+    g.text(whole.die.cx + 18, 455, tr('沒挑出來就封裝：整顆一起報廢', 'Packaged Anyway: All of It Is Scrap'), { st: 't', c: red.line });
+    [[whole.hbm, '好的 HBM', 'Good HBM'], [whole.ip, '好的中介層', 'Good Interposer'], [whole.sub, '好的基板', 'Good Substrate']].forEach(([[x, y], zh, en]) => {
+      g.line(x + 4, y, 654, y, { stroke: green.edge, sw: 1.2 });
+      g.text(662, y + 4.5, tr(zh, en), { st: 'k', tone: 'green' });
+    });
+    g.path(`M770 ${whole.hbm[1] - 8}h7V${whole.sub[1] + 8}h-7`, { tone: 'red', sw: 1.6 });
+    g.icon('cross', 794, (whole.hbm[1] + whole.sub[1]) / 2 - 16, 32, { tone: 'red', sw: 3 });
     return g.done();
   }
 
@@ -661,6 +746,7 @@
   }
 
   global.IcStageFiguresBE = {
-    getStages: getStages
+    getStages: getStages,
+    scrapArt: SCRAP_ART
   };
 })(typeof window !== 'undefined' ? window : globalThis);

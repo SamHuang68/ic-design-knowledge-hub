@@ -2603,44 +2603,42 @@
       };
       const via = (x, t, b) => g.line(x, t, x, b, { stroke: EDGE, sw: 2, cap: 'butt' });
       // Numbered key between a layer and its note below; drawn, because only labels of the wide figure are text
-      const DIGIT = ['M-1.8 -2.2L0.4 -3.8V3.8', 'M-2.2 -2.2a2.2 1.9 0 1 1 3.8 1.4L-2.4 3.8H2.4', 'M-2.2 -3.8H2L-0.4 -0.8a2.3 2.3 0 1 1 -2 3.4', 'M1.2 3.8V-3.8L-2.6 1.6H2.8'];
+      const DIGIT = ['M-1.8 -2.2L0.4 -3.8V3.8', 'M-2.2 -2.2a2.2 1.9 0 1 1 3.8 1.4L-2.4 3.8H2.4', 'M-2.2 -3.8H2L-0.4 -0.8a2.3 2.3 0 1 1 -2 3.4', 'M1.2 3.8V-3.8L-2.6 1.6H2.8', 'M2.2 -3.8H-1.6L-2 -0.6a2.4 2.3 0 1 1 -0.3 3.4'];
       const badge = (x, cy, n) => {
-        g.dot(x, cy, { r: 7.5, fill: n === 3 ? TONE.blue[0] : ink, stroke: SURFACE, sw: 1.5 });
+        g.dot(x, cy, { r: 7.5, fill: n === 5 ? TONE.blue[0] : ink, stroke: SURFACE, sw: 1.5 });
         g.raw(`<path d="${DIGIT[n - 1]}" transform="translate(${x} ${cy})" fill="none" stroke="${KIT.ON_ACCENT}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`);
       };
       const [hbm, soc, io] = [[10, 92], [104, 240], [256, 310]];
-      const y = f.y + 18;
-      const [bump, ip, c4, sub, bga] = [y + 96, y + 104, y + 176, y + 188, y + 220];
+      const y = f.y + 30;
+      const [bump, ip, c4, sub, bga] = [y + 96, y + 104, y + 182, y + 194, y + 226];
       const pcb = bga + 17;
-      joints(24, 34, 9, bga, pcb, 20);
+      joints(22, 32, 9, bga, pcb, 20);
       slab(3, 317, pcb, pcb + 28, { fill: ink });
       at(f, 160, pcb + 14, '系統主機板 (PCB)', { c: KIT.ON_ACCENT });
       joints(22, 23, 12, c4, sub, 13);
       slab(6, 314, sub, bga, { fill: SUBTLE });
       at(f, 160, sub + 16, '有機封裝基板 (ABF Substrate)', { st: 'n' });
-      // Interposer: redistribution wiring on top, a via through the silicon above every C4 bump
+      // Interposer: redistribution wiring on top, a via through the silicon above every C4 bump; its name has a layer of its own
       slab(8, 312, ip, c4, { fill: TONE.blue[1], stroke: TONE.blue[0], sw: 1.5 });
-      for (let i = 0; i < 12; i += 1) g.rect(20.3 + i * 23, ip + 24, 3.4, c4 - ip - 24, { rx: 0, fill: ink });
-      [5, 24].forEach((d) => g.hair(12, ip + d, 308, ip + d, { stroke: KIT.TONE.blue.edge, sw: 1.3 }));
-      g.rect(48, ip + 38, 224, 20, { rx: 0, fill: TONE.blue[1] });
-      at(f, 160, ip + 48, '矽中介層（RDL 重佈線 + TSV 矽穿孔）', { tone: 'blue', w: 280 });
+      for (let i = 0; i < 12; i += 1) g.rect(20.3 + i * 23, ip + 46, 3.4, c4 - ip - 46, { rx: 0, fill: ink });
+      [5, 24, 46].forEach((d) => g.hair(12, ip + d, 308, ip + d, { stroke: KIT.TONE.blue.edge, sw: 1.3 }));
+      at(f, 160, ip + 35.5, '矽中介層（RDL 重佈線 + TSV 矽穿孔）', { tone: 'blue', w: 280 });
       joints(15, 9, 9, bump, ip, 5.5);
       joints(109, 9, 15, bump, ip, 5.5);
       joints(260.5, 9, 6, bump, ip, 5.5);
       // HBM: four DRAM tiers over a logic base die, joined by their own vias
-      f.text(51, y - 18, 'HBM3E 3D Stack', { w: 110 });
-      for (let i = 0; i < 4; i += 1) slab(...hbm, y + i * 16, y + i * 16 + 13, { sw: 1.1 });
-      for (let i = 0; i < 5; i += 1) via(23 + i * 14, y, y + 64);
+      f.text(10, y - 29, 'HBM3E 3D Stack', { a: 'start', w: 130 });
+      for (let i = 0; i < 4; i += 1) slab(...hbm, y - 12 + i * 19, y + i * 19 + 4, { sw: 1.1 });
+      for (let i = 0; i < 5; i += 1) via(23 + i * 14, y - 12, y + 64);
       slab(...hbm, y + 64, bump, { fill: SUBTLE });
       at(f, 51, y + 80, 'HBM Base Die', { st: 'n', w: 90 });
       // SoC: hybrid bonding shows as copper pads far denser than any bump; vias carry it through the base die
       slab(...soc, y - 12, y + 34);
       words(f, 172, y + 11, 132, [['3D SoIC Compute Chiplet (3nm / 2nm)', 'n']]);
       slab(...soc, y + 38, bump, { fill: SUBTLE });
-      for (let i = 0; i < 8; i += 1) via(112 + i * 17.1, y + 38, i < 4 ? y + 70 : bump);
+      for (let i = 0; i < 4; i += 1) via(199 + i * 9, y + 38, bump);
       for (let x = soc[0] + 4; x < soc[1]; x += 4) g.rect(x - 1, y + 34, 2, 4, { rx: 0, fill: ink });
-      g.rect(130, y + 45, 84, 18, { rx: 0, fill: SUBTLE });
-      at(f, 172, y + 54, 'SoC Base Die', { st: 'n', w: 110 });
+      at(f, 108, y + 53, 'SoC Base Die', { st: 'n', a: 'start', w: 110 });
       g.rect(108, y + 69, 60, 22, { rx: 3, stroke: TONE.blue[0], sw: 1.5 });
       at(f, 138, y + 80, 'HBM PHY', { tone: 'blue' });
       slab(...io, y + 48, bump);
@@ -2651,8 +2649,9 @@
       at(f, 177, rdl, 'RDL 走線', { tone: 'blue' });
       badge(248, y + 36, 1);
       badge(248, bump + 1, 2);
-      badge(289, rdl, 3);
-      badge(298, (c4 + sub) / 2, 4);
+      badge(298, (c4 + sub) / 2, 3);
+      badge(303, (bga + pcb) / 2, 4);
+      badge(289, rdl, 5);
       f.y = pcb + 40;
       f.panel('PITCH & BANDWIDTH', () => {
         // Every joint to one scale (0.36 unit per µm) over the same length
@@ -2669,8 +2668,11 @@
         };
         item(1, null, 'Hybrid Bond (SoIC)', ['< 9 µm Cu-Cu'], (cy) => { for (let i = 0; i < 40; i += 1) g.rect(x0 + i * 9 * k, cy - 2, 4.5 * k, 4, { rx: 0, fill: ink }); });
         item(2, null, 'Micro-bumps (uBump)', ['≈ 25 - 45 µm'], (cy) => joints(x0 + 3.2, 35 * k, 11, cy - 3.2, cy + 3.2, 6.4));
-        item(3, 'blue', 'UCIe / BoW D2D', ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)']);
-        item(4, null, 'C4 Flip-Chip Bumps', ['≈ 130 - 150 µm'], (cy) => joints(x0 + 13.7, 140 * k, 3, cy - 13.7, cy + 13.7, 27.4));
+        item(3, null, 'C4 Flip-Chip Bumps', ['≈ 130 - 150 µm'], (cy) => joints(x0 + 13.7, 140 * k, 3, cy - 13.7, cy + 13.7, 27.4));
+        item(4, null, 'BGA 焊球', ['間距更大，接主機板']);
+        g.hair(14, f.y, 306, f.y);
+        f.y += 9;
+        item(5, 'blue', 'UCIe / BoW D2D', ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)']);
         item(0, 'copper', 'Thermal & Warpage', []);
         f.y -= 6;
       });

@@ -1495,7 +1495,7 @@
    * layer. Blue is the die-to-die routes through the interposer; copper the reliability concern.
    */
   function renderCh21PackageSection(isEn) {
-    const g = kit().canvas({ h: 452, isEn, aria: isEn ? '2.5D CoWoS and 3D Heterogeneous Package Cross-Section' : '2.5D CoWoS 與 3D 異質整合封裝剖面圖' });
+    const g = kit().canvas({ h: 468, isEn, aria: isEn ? '2.5D CoWoS and 3D Heterogeneous Package Cross-Section' : '2.5D CoWoS 與 3D 異質整合封裝剖面圖' });
     const { tr } = g;
     const { SURFACE, SUBTLE, TONE } = kit();
     const ink = TONE.ink.line;
@@ -1506,15 +1506,10 @@
       for (let i = 0; i < count; i += 1) g.rect(x + pitch * i - w / 2, t, w, b - t, { rx: Math.min(w, b - t) / 2, fill: ink });
     };
     const via = (x, t, b) => g.line(x, t, x, b, { stroke: TONE.ink.edge, sw: 2.4, cap: 'butt' });
-    // Layer name on a patch of its own layer, so the vias pass behind it
-    const name = (x, y, w, label, fill, c) => {
-      g.rect(x - w / 2, y - 14, w, 20, { rx: 0, fill });
-      g.text(x, y, label, { st: 't', a: 'middle', c });
-    };
     const hbm = [62, 186];
     const soc = [230, 450];
     const io = [494, 576];
-    const [bond, die, ubump, ipTop, ipBot, c4, sub, bga] = [122, 126, 182, 194, 286, 310, 360, 396];
+    const [bond, die, ubump, ipTop, ipBot, c4, sub, bga] = [136, 140, 196, 208, 302, 326, 376, 412];
 
     joints(40, 61.8, 10, sub, bga, 34);
     slab(20, 616, bga, bga + 34, { fill: ink });
@@ -1525,60 +1520,67 @@
     g.hair(32, sub - 10, 604, sub - 10, { stroke: TONE.ink.edge });
     g.text(318, (c4 + sub) / 2 + 4.5, tr('有機封裝基板 (ABF Substrate)', 'Organic Package Substrate (ABF)'), { st: 't', a: 'middle' });
 
-    // Interposer: redistribution wiring on top, a via through the silicon above every C4 bump
+    // Interposer: redistribution wiring on top, a via through the silicon above every C4 bump. Its name takes a wiring
+    // layer of its own, so nothing cuts through the vias
     slab(48, 588, ipTop, ipBot, { fill: TONE.blue.soft, stroke: TONE.blue.line, sw: 1.6 });
-    for (let i = 0; i < 15; i += 1) g.rect(66 + 36 * i - 2.5, ipTop + 26, 5, ipBot - ipTop - 26, { rx: 0, fill: ink });
-    [7, 26].forEach((d) => g.hair(56, ipTop + d, 580, ipTop + d, { stroke: TONE.blue.edge, sw: 1.4 }));
-    name(318, ipTop + 63, 250, tr('矽中介層（RDL 重佈線 + TSV 矽穿孔）', 'Silicon Interposer (RDL + TSV)'), TONE.blue.soft, TONE.blue.line);
+    for (let i = 0; i < 15; i += 1) g.rect(66 + 36 * i - 2.5, ipTop + 50, 5, ipBot - ipTop - 50, { rx: 0, fill: ink });
+    [7, 26, 50].forEach((d) => g.hair(56, ipTop + d, 580, ipTop + d, { stroke: TONE.blue.edge, sw: 1.4 }));
+    g.text(318, ipTop + 42.5, tr('矽中介層（RDL 重佈線 + TSV 矽穿孔）', 'Silicon Interposer (RDL + TSV)'), { st: 't', a: 'middle', c: TONE.blue.line });
 
     joints(68, 14, 9, ubump, ipTop, 8);
     joints(235, 14, 16, ubump, ipTop, 8);
     joints(500, 14, 6, ubump, ipTop, 8);
 
     // HBM: four DRAM tiers over a logic base die, joined by their own vias
-    const tier = 17;
-    g.text(124, 74, 'HBM3E 3D Stack', { st: 't', a: 'middle' });
-    for (let i = 0; i < 4; i += 1) slab(hbm[0], hbm[1], 84 + i * tier, 84 + (i + 1) * tier - 3, { sw: 1.1 });
-    for (let i = 0; i < 6; i += 1) via(79 + i * 18, 84, 84 + 4 * tier);
-    slab(hbm[0], hbm[1], 84 + 4 * tier, ubump, { fill: SUBTLE });
-    g.text(124, 171, 'HBM Base Die', { st: 't', a: 'middle' });
+    const tier = 18;
+    g.text(124, 82, 'HBM3E 3D Stack', { st: 't', a: 'middle' });
+    for (let i = 0; i < 4; i += 1) slab(hbm[0], hbm[1], 92 + i * tier, 92 + (i + 1) * tier - 3, { sw: 1.1 });
+    for (let i = 0; i < 6; i += 1) via(79 + i * 18, 92, 92 + 4 * tier);
+    slab(hbm[0], hbm[1], 92 + 4 * tier, ubump, { fill: SUBTLE });
+    g.text(124, 184.5, 'HBM Base Die', { st: 't', a: 'middle' });
 
     // SoC: hybrid bonding shows as copper pads far denser than any bump; vias carry it through the base die
-    slab(soc[0], soc[1], 76, bond);
-    g.text(340, 95, ['3D SoIC Compute Chiplet', '(3nm / 2nm)'], { st: 't', a: 'middle' });
+    slab(soc[0], soc[1], 90, bond);
+    g.text(340, 109, ['3D SoIC Compute Chiplet', '(3nm / 2nm)'], { st: 't', a: 'middle' });
     slab(soc[0], soc[1], die, ubump, { fill: SUBTLE });
-    for (let i = 0; i < 8; i += 1) via(319 + i * 16.7, die, ubump);
+    for (let i = 0; i < 6; i += 1) via(347 + i * 14, die, ubump);
     for (let x = soc[0] + 5; x < soc[1]; x += 6) g.rect(x - 1.5, bond, 3, die - bond, { rx: 0, fill: ink });
-    name(377, 159, 92, 'SoC Base Die', SUBTLE);
-    g.rect(238, 146, 68, 26, { rx: 3, stroke: TONE.blue.line, sw: 1.6 });
-    g.text(272, 163.5, 'HBM PHY', { st: 'k', tone: 'blue', a: 'middle' });
-    slab(io[0], io[1], 138, ubump);
-    g.text(535, 164.5, tr('I/O 小晶片', 'I/O Chiplet'), { st: 't', a: 'middle' });
+    g.text(238, 156, 'SoC Base Die', { st: 't' });
+    g.rect(238, 163, 68, 24, { rx: 3, stroke: TONE.blue.line, sw: 1.6 });
+    g.text(272, 179.5, 'HBM PHY', { st: 'k', tone: 'blue', a: 'middle' });
+    slab(io[0], io[1], 150, ubump);
+    g.text(535, 177.5, tr('I/O 小晶片', 'I/O Chiplet'), { st: 't', a: 'middle' });
 
     // Each link leaves a die through a micro-bump, runs sideways in the RDL and climbs into the next die
     const rdl = ipTop + 16;
-    [[263, 173, 180], [431, ubump - 6, 514]].forEach(([from, top, to]) => g.wire([[from, top], [from, rdl], [to, rdl], [to, ubump - 6]], { tone: 'blue', sw: 3, r: 4, head: 'both', size: 9 }));
+    [[263, 188, 180], [431, ubump - 6, 514]].forEach(([from, top, to]) => g.wire([[from, top], [from, rdl], [to, rdl], [to, ubump - 6]], { tone: 'blue', sw: 3, r: 4, head: 'both', size: 9 }));
     g.text(347, rdl + 4.5, tr('RDL 走線', 'RDL link'), { st: 'k', tone: 'blue', a: 'middle' });
 
-    // Notes, with every joint drawn to one scale (0.5 unit per µm) over the same length
+    // Bandwidth belongs to one link, so it stands above that link and leaves the pitches in one run
+    g.text(482, 64, 'PITCH & BANDWIDTH', { st: 'k' });
+    g.path(`M473 ${rdl}V91H478`, { stroke: TONE.blue.edge, sw: 1.2 });
+    g.dot(473, rdl, { r: 3.4, tone: 'blue' });
+    g.text(482, 95.5, 'UCIe / BoW D2D', { st: 't', c: TONE.blue.line });
+    ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)'].forEach((v, i) => g.text(482, 112 + i * 16, v));
+
+    // Pitches, with every joint drawn to one scale (0.5 unit per µm) over the same length
     const col = 660;
-    g.text(col, 66, 'PITCH & BANDWIDTH', { st: 'k' });
-    g.text(col, 84, tr('同比例間距', 'Pitch, to scale'));
+    g.text(col, 64, tr('同比例間距', 'Pitch, to scale'));
     [
-      [soc[1], (bond + die) / 2, 112, 'Hybrid Bond (SoIC)', ['< 9 µm Cu-Cu']],
-      [io[1], (ubump + ipTop) / 2, 170, 'Micro-bumps (uBump)', ['≈ 25 - 45 µm']],
-      [514 - 5, rdl, 236, 'UCIe / BoW D2D', ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)'], 'blue'],
-      [588, (ipBot + c4) / 2, 302, 'C4 Flip-Chip Bumps', ['≈ 130 - 150 µm']],
-      [604, (c4 + sub) / 2, 396, 'Thermal & Warpage', [], 'copper'],
-    ].forEach(([x, from, y, label, values, tone]) => {
-      g.path(`M${x + 5} ${from}H620L634 ${y}H648`, { stroke: tone ? TONE[tone].edge : TONE.ink.edge, sw: 1.2 });
+      [soc[1], (bond + die) / 2, 94, 'Hybrid Bond (SoIC)', ['< 9 µm Cu-Cu'], null, 'H461V76'],
+      [io[1], (ubump + ipTop) / 2, 164, 'Micro-bumps (uBump)', ['≈ 25 - 45 µm']],
+      [588, (ipBot + c4) / 2, 246, 'C4 Flip-Chip Bumps', ['≈ 130 - 150 µm']],
+      [604, (c4 + sub) / 2, 346, 'Thermal & Warpage', [], 'copper'],
+      [613, (sub + bga) / 2, 384, tr('BGA 焊球', 'BGA Solder Balls'), [tr('間距更大，接主機板', 'Coarser still, to the PCB')]],
+    ].forEach(([x, from, y, label, values, tone, detour]) => {
+      g.path(`M${x + 5} ${from}${detour || ''}H620L634 ${y}H648`, { stroke: tone ? TONE[tone].edge : TONE.ink.edge, sw: 1.2 });
       g.dot(x + 5, from, { r: 2.6, tone });
       g.text(col, y + 4.5, label, { st: 't', c: tone ? TONE[tone].line : undefined });
       values.forEach((v, i) => g.text(col, y + 21 + i * 16, v));
     });
-    for (let i = 0; i < 40; i += 1) g.rect(col + i * 4.5, 140, 2.25, 5, { rx: 0, fill: ink });
-    joints(col + 4.5, 17.5, 11, 198, 207, 9);
-    joints(col + 19, 70, 3, 331, 369, 38);
+    for (let i = 0; i < 40; i += 1) g.rect(col + i * 4.5, 122, 2.25, 5, { rx: 0, fill: ink });
+    joints(col + 4.5, 17.5, 11, 192, 201, 9);
+    joints(col + 19, 70, 3, 275, 313, 38);
     return g.done();
   }
 
