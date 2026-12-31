@@ -467,13 +467,16 @@
     const chain = { tone: 'blue', sw: 3 };
     const cells = ['FF1', 'FF2', 'FF3'].map((name, i) => {
       const x = cellX[i];
+      // A scan flip-flop is the pair: multiplexer and flip-flop
+      g.rect(x - 5, top - 10, 115, 109, { rx: 6, fill: 'none', stroke: TONE.ink.edge, dash: '3 3', sw: 1 });
       const mux = g.mux(x, top, 30, 90, { cut: 13 });
       g.text(mux.l + 6, siY + 4, '1', { st: 'sig', s: 12, tone: 'blue' });
       g.text(mux.l + 6, dY + 4, '0', { st: 'sig', s: 12, c: TEXT });
       const ff = g.dff(x + 54, qY - 26, 50, 74, null, { pins: false, ck: 'left' });
       g.wire([[mux.r, qY], [ff.l, qY]], {});
       g.text(ff.cx, qY + 1, name, { st: 'k', c: TEXT, s: 13, a: 'middle' });
-      g.text(ff.cx, top - 4, 'ScanFF', { a: 'middle' });
+      g.rect(x + 28, top - 17, 50, 14, { rx: 0 });
+      g.text(x + 53, top - 6, 'ScanFF', { a: 'middle' });
       g.wire([[mux.cx, seY], [mux.cx, mux.b - 6]], { tone: 'copper' });
       g.wire([[x + 42, ckRail], [x + 42, ff.ck[1]], [ff.l, ff.ck[1]]], { tone: 'green', head: 'none', r: 3 });
       if (i < 2) {
@@ -512,7 +515,7 @@
     g.text(c1.ff.cx, qY + 21, '1', { st: 'sig', s: 15, c: TEXT, a: 'middle' });
     g.dot(c2.ff.cx, qY + 17, { r: 10, tone: 'red' });
     g.text(c2.ff.cx, qY + 22, '0', { st: 'sig', s: 15, c: kit().ON_ACCENT, b: 700, a: 'middle' });
-    g.step(4, () => g.text(c2.ff.cx + 4, c2.ff.b + 18, tr('成功捕捉', 'Captured!'), { st: 'k', tone: 'red', a: 'middle' }));
+    g.step(4, () => g.text(c2.ff.cx + 4, c2.ff.b + 21, tr('成功捕捉', 'Captured!'), { st: 'k', tone: 'red', a: 'middle' }));
 
     // The chain: Scan_In, FF1, FF2, FF3, Scan_Out
     g.text(20, siY + 4, 'Scan_In', { st: 'sig', tone: 'blue' });

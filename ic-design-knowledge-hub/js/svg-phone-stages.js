@@ -399,6 +399,7 @@
           // A multiplexer in front of every flip-flop: 1 takes SI (the chain), 0 takes D (the logic)
           const cell = (name, draw) => {
             const y = f.y;
+            f.g.rect(106, y - 4, 124, 92, { rx: 6, fill: 'none', stroke: EDGE, dash: '3 3', sw: 1 });
             f.g.path(`M112 ${y}H224L210 ${y + 28}H126Z`, { fill: SURFACE, sw: 1.6 });
             f.text(D, y + 6, '0', { st: 'k', tone: 'grey', w: 20 });
             f.text(SI, y + 6, '1', { st: 'k', w: 20 });
@@ -407,7 +408,7 @@
             f.g.wire([[se, y + 14], [118, y + 14]], { tone: 'copper' });
             selects.push(y + 14);
             f.g.wire([[cx, y + 28], [cx, y + 41]], {});
-            f.text(232, y + 7, 'ScanFF', { st: 'm', a: 'start', w: 60 });
+            f.text(235, y + 30, 'ScanFF', { st: 'm', a: 'start', w: 60 });
             f.y += 41;
             const r = dffDown(f, 130, 76, 42, 'ink', () => {});
             f.g.line(ck, mid(r), r.x, mid(r), { tone: 'green' });
@@ -449,7 +450,7 @@
           cell('FF2', (r) => {
             f.g.dot(cx + 19, mid(r), { r: 9, tone: 'red' });
             f.text(cx + 19, mid(r) - 9, '0', { st: 'h', c: SURFACE, w: 20 });
-            f.g.step(4, () => f.text(214, mid(r) - 8, '成功捕捉', { st: 'k', tone: 'red', a: 'start', w: 80 }));
+            f.g.step(4, () => f.text(235, mid(r) - 8, '成功捕捉', { st: 'k', tone: 'red', a: 'start', w: 80 }));
           });
           f.g.step(shifting, () => f.g.wire([[cx, f.y], [cx, f.y + 12], [SI, f.y + 12], [SI, f.y + 38]], chain));
           f.y += 38;
@@ -631,8 +632,9 @@
           // Late part: solid, past the requirement. Slack: the empty stretch in front of it.
           if (late) seg(920, 920 - o.slack, TONE.red[0], TONE.red[0]);
           else seg(920 - o.slack, 920, TONE.green[0], SURFACE, '4 3');
-          limits(y, y + 58, by);
-          f.text(X(920) + (late ? 13 : -4), y + 1, o.slackText, { st: 'k', tone: o.tone, a: late ? 'middle' : 'end', w: 30 });
+          // The late part is too narrow for its number, which sits right on top of it, where the limit starts
+          limits(late ? by - 1 : y, y + 58, by);
+          f.text(late ? X(942.5) : X(920) - 5, y + (late ? 4 : 1), o.slackText, { st: 'k', tone: o.tone, a: late ? 'middle' : 'end', w: 30 });
           f.text(12, y + 60, '110 ps', { st: 'm', a: 'start', w: 44 });
           f.y = y + 60 + f.text(56, y + 60, o.cells, { st: 'm', a: 'start', w: 240 });
         };
@@ -684,28 +686,28 @@
           }
         };
         const clockTree = (g, isNew) => {
-          const c = (sw) => ({ stroke: isNew ? green.line : green.edge, sw: isNew ? sw : 1.8, cap: 'butt' });
+          const c = (sw) => ({ stroke: green.line, sw: isNew ? sw : 2.3, cap: 'butt' });
           g.path('M90 168V128', c(3.4));
           g.path('M45 128H135', c(3));
           [45, 135].forEach((x) => {
             g.path(`M${x} 96v64`, c(2.6));
             [96, 160].forEach((y) => {
               g.path(`M${x - 22} ${y}h44`, c(2.2));
-              if (isNew) [-22, 22].forEach((leaf) => g.dot(x + leaf, y, { r: 4, tone: 'green' }));
+              [-22, 22].forEach((leaf) => g.dot(x + leaf, y, { r: isNew ? 4 : 3.4, tone: 'green' }));
             });
             if (isNew) g.path(`M${x < 90 ? 74 : 106} 121v14l${x < 90 ? -12 : 12} -7Z`, { tone: 'green', fill: SURFACE, sw: 2 });
           });
           if (isNew) g.path('M83 155h14l-7 -12Z', { tone: 'green', fill: SURFACE, sw: 2 });
         };
         // The PLL is a macro: placed with the SRAMs in step 1, clock root in step 3
-        const PLL = [[blue.soft, blue.line, blue.line], [SUBTLE, ink.edge, MUTED], [green.line, green.line, global.IcSvgKit.ON_ACCENT], [green.soft, green.edge, MUTED]];
+        const PLL = [[blue.soft, blue.line, blue.line], [SUBTLE, ink.edge, MUTED], [green.line, green.line, global.IcSvgKit.ON_ACCENT], [green.soft, green.line, green.line]];
         // One metal runs across (dark), the other up and down (light); a via joins them
         const routes = (g) => {
           const nets = [
             [[38, 66], [38, 101], [74, 101], [74, 119]], [[66, 66], [66, 92], [110, 92], [110, 137]],
             [[116, 66], [116, 83], [98, 83], [98, 110], [146, 110], [146, 146]], [[142, 66], [142, 101], [128, 101], [128, 164], [104, 164]],
             [[26, 92], [26, 155], [62, 155], [62, 181]], [[50, 119], [50, 137], [86, 137], [86, 155], [116, 155], [116, 181]],
-            [[154, 128], [154, 173], [134, 173]], [[38, 128], [38, 173], [50, 173]], [[74, 128], [98, 128], [98, 146]],
+            [[154, 128], [154, 173], [134, 173]], [[38, 128], [38, 173], [50, 173]], [[56, 110], [86, 110], [86, 119]],
           ];
           [true, false].forEach((down) => nets.forEach((net) => net.slice(1).forEach(([bx, by], i) => {
             const [ax, ay] = net[i];
@@ -743,13 +745,18 @@
             f.g.text(tx, ty + 4, `SRAM${i}`, { st: 'sig', s: 11.5, a: 'middle', c: first ? TONE.blue[0] : MUTED });
           });
           if (first) {
-            f.text(x + W / 2, put(0, 88)[1], 'Core Area', { st: 'm', w: 100 });
-            f.text(x + W / 2, put(0, 122)[1], 'VDD / VSS Ring', { st: 'k', tone: 'copper', w: 110 });
-            f.g.wire([put(44, 147), put(44, 192)], { tone: 'copper', sw: 1.3 });
+            f.text(x + W / 2, put(0, 108)[1], 'Core Area', { st: 'm', w: 100 });
+            // Below the die, each name on its own ring: VDD the outer, VSS the inner one
+            const left = x + 7;
+            f.text(left, dy + 206 * SCALE + 9, 'VDD / VSS Ring', { st: 'k', tone: 'copper', a: 'start', w: 110 });
+            [[left + 12, left + 12, 200], [left + 46, left + 38, 194]].forEach(([from, lx, ring]) => {
+              f.g.line(from, dy + 206 * SCALE + 10, lx, put(0, ring)[1], { tone: 'copper', sw: 1.3 });
+              f.g.dot(lx, put(0, ring)[1], { r: 2.6, tone: 'copper' });
+            });
           }
           f.g.text(x + W / 2, put(0, 177)[1] + 4, 'PLL', { st: 'sig', s: 11.5, a: 'middle', c: PLL[n][2] });
-          f.text(x + W / 2, dy + 206 * SCALE + 6, caption, { st: 'm', w: W });
-          return f.behind(at, x, y, W, h1 + 12 + 206 * SCALE + 42, { fill: SUBTLE, rx: 8, sw: 1 });
+          f.text(x + W / 2, dy + 206 * SCALE + (n < 2 ? 27 : 6), caption, { st: 'm', w: W });
+          return f.behind(at, x, y, W, h1 + 12 + 206 * SCALE + (n < 2 ? 63 : 42), { fill: SUBTLE, rx: 8, sw: 1 });
         };
         const next = { tone: 'ink', sw: 2, size: 8 };
         const a = step(4, f.y, 0, '平面規劃 Floorplan', 'SRAM 巨集 + 電源環');
@@ -759,7 +766,29 @@
         f.g.wire([[right(a) + 1, mid(a)], [b.x - 1, mid(a)]], next);
         f.g.wire([[b.x + W / 2, bottom(b) + 1], [b.x + W / 2, bottom(b) + 13], [c.x + W / 2, bottom(b) + 13], [c.x + W / 2, c.y - 1]], next);
         f.g.wire([[right(c) + 1, mid(c)], [d.x - 1, mid(c)]], next);
-        f.y = bottom(d);
+        f.y = bottom(d) + 14;
+
+        // What a step takes from the one before it, and what breaks when the two are swapped
+        [['(2) 需要 (1)：電源列與巨集位置', '接上電源，避開巨集', '沒電源，還壓到巨集'],
+          ['(3) 需要 (2)：正反器的定位', '每條分支等長', '正反器移位，偏斜變大'],
+          ['(4) 需要 (3)：時脈先占軌道', '訊號走剩下的軌道', '時脈被擋，只能繞遠']].forEach(([need, ...effects], n) => {
+          f.panel(need, () => {
+            const y = f.y;
+            const at = f.mark();
+            let end = y;
+            effects.forEach((effect, i) => {
+              const [cx, tone] = [84 + i * 152, i ? 'red' : 'green'];
+              f.g.icon(i ? 'cross' : 'check', cx - 44, y + 6, 15, { tone, sw: 2.4 });
+              f.text(cx + 8, y + 6, i ? `(${n + 2}) → (${n + 1})` : `(${n + 1}) → (${n + 2})`, { st: 'k', tone, w: 90 });
+              global.IcPnrPair(f.g, n, i === 1, cx - 60, y + 30);
+              end = Math.max(end, y + 118 + f.text(cx, y + 118, effect, { st: 'k', tone, w: 136 }));
+            });
+            [12, 164].forEach((x) => f.behind(at, x, y, 144, end + 7 - y, { stroke: SURFACE }));
+            f.y = end + 7;
+          }, { tone: 'grey' });
+          f.y += 10;
+        });
+        f.y -= 10;
       },
 
       // Three signoff checks, at the scale of the wide drawing, then the AND of their results. Red fails, green is clean.
