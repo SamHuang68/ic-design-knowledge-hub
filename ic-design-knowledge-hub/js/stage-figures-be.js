@@ -17,8 +17,8 @@
     const g = kit.canvas({ h: 384, isEn, aria: isEn ? 'Static Timing Analysis Before and After ECO Fix' : '靜態時序分析與 ECO 修復前後對照圖' });
     const { tr } = g;
     const { ink, green, red } = kit.TONE;
-    g.title(tr('Setup 檢查：T_cq + T_comb ≤ T_clk − T_su − T_unc', 'Setup Check: T_cq + T_comb ≤ T_clk − T_su − T_unc'),
-      'T_clk = 1000 ps | T_su = 60 ps | T_unc = 20 ps → Req = 920 ps', { st: 'k', tone: 'blue' });
+    g.title(tr('Setup 檢查：T_cq + T_comb ≤ T_clk − T_su − T_unc', 'Setup Check: T_cq + T_comb ≤ T_clk − T_su − T_unc'));
+    g.text(20, 68, 'T_clk = 1000 ps | T_su = 60 ps | T_unc = 20 ps → Req = 920 ps', { st: 'k', tone: 'blue' });
 
     const X = (ps) => 148 + ps * 0.65;
     const [top, axis, barH] = [56, 340, 52];
@@ -182,20 +182,21 @@
   }
 
   /**
-   * Stage 08: three signoff checks. Red fails its rule, green meets it.
+   * Stage 08: three signoff checks, each shown failing (red), repaired and clean (green). All three have to be
+   * clean before tape-out: the AND gate below them.
    * @param {boolean} isEn True for English labels, false for Traditional Chinese.
    * @return {string} Inline SVG markup.
    */
   function buildSt08Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 344, isEn, aria: isEn ? 'Physical Verification Signoff Examples: DRC, LVS, and IR Drop' : '實體簽核驗證實例：DRC、LVS 與 IR Drop' });
+    const g = kit.canvas({ h: 508, isEn, aria: isEn ? 'Physical Verification Signoff Examples: DRC, LVS, and IR Drop' : '實體簽核驗證實例：DRC、LVS 與 IR Drop' });
     const { tr } = g;
     const { ink, blue, green, copper, red } = kit.TONE;
     const col = [20, 308, 596];
     const colW = 264;
     [tr('(1) DRC 間距違規與修正', '(1) DRC Spacing Violation'), tr('(2) LVS 電路與佈局比對', '(2) LVS Schematic == Layout'), tr('(3) 動態壓降 IR Drop 簽核', '(3) Dynamic IR Drop Signoff')]
       .forEach((label, i) => g.text(col[i], 30, label, { st: 'h' }));
-    [296, 584].forEach((x) => g.hair(x, 20, x, 324));
+    [296, 584].forEach((x) => g.hair(x, 20, x, 372));
     const fix = (x, label) => {
       g.wire([[x + 30, 176], [x + 30, 204]], { tone: 'green', sw: 2 });
       g.text(x + 44, 194, label, { st: 'k', tone: 'green' });
@@ -220,28 +221,43 @@
     g.rect(x + 72, 278, colW - 72, 22, Object.assign({ rx: 0 }, metal));
     g.tag(x + 32, 289, 'CLEAN', { tone: 'green', look: 'solid', w: 64 });
 
-    // (2) Same orientation on both sides: drain on top, gate (copper) from the left, source below
-    const [sx, lx, cy] = [col[1] + 70, col[1] + 216, 162];
-    g.text(col[1] + 54, 64, tr('電路圖', 'Schematic'), { st: 't', a: 'middle' });
-    g.text(lx - 12, 64, tr('實體佈局', 'Layout'), { st: 't', a: 'middle' });
-    g.mos('n', sx, cy, { h: 58, lead: 20 });
-    g.path(`M${sx - 20} ${cy - 13}v26M${sx - 20} ${cy}h-27.6`, { tone: 'copper', sw: 2.2, cap: 'butt' });
-    g.text(sx - 53, cy + 4.5, 'G', { st: 'sig', tone: 'copper', a: 'end' });
-    [sx + 9, lx + 34].forEach((tx) => {
-      g.text(tx, cy - 29.5, 'D', { st: 'sig' });
-      g.text(tx, cy + 38.5, 'S', { st: 'sig' });
+    // (2) Same orientation on both sides: drain on top, gate (copper) from the left, source below.
+    // The extra metal strip joins drain and source, so the layout has one net less than the schematic
+    const [sx, mx, lx] = [col[1] + 78, col[1] + 122, col[1] + 224];
+    const mid = col[1] + colW / 2;
+    g.text(sx - 16, 58, tr('電路圖', 'Schematic'), { st: 't', a: 'middle' });
+    g.text(lx - 12, 58, tr('實體佈局', 'Layout'), { st: 't', a: 'middle' });
+    const lvs = (cy, shorted) => {
+      g.mos('n', sx, cy, { h: 40, lead: 12 });
+      g.path(`M${sx - 20} ${cy - 13}v26M${sx - 20} ${cy}h-19.6`, { tone: 'copper', sw: 2.2, cap: 'butt' });
+      g.text(sx - 45, cy + 4.5, 'G', { st: 'sig', tone: 'copper', a: 'end' });
+      [sx + 8, lx + 25].forEach((tx) => {
+        g.text(tx, cy - 20, 'D', { st: 'sig' });
+        g.text(tx, cy + 29, 'S', { st: 'sig' });
+      });
+      // One gate stripe splits the diffusion into drain and source; its pad at the left carries the gate contact
+      g.rect(lx - 19, cy - 41, 38, 82, { rx: 0, fill: ink.soft, stroke: ink.line, sw: 1.5 });
+      g.path(`M${lx - 56} ${cy - 8}h16v4.5H${lx + 25}v7H${lx - 40}v4.5h-16Z`, { fill: copper.soft, stroke: copper.line });
+      g.rect(lx - 52, cy - 4, 8, 8, { rx: 0, fill: copper.line });
+      if (shorted) g.rect(lx + 3.5, cy - 32, 10, 64, { rx: 0, fill: blue.soft, stroke: red.line, sw: 1.8 });
+      [-1, 1].forEach((side) => [-1, 1].forEach((i) => g.rect(lx + i * 8.5 - 3.5, cy + side * 24 - 3.5, 7, 7, { rx: 0, fill: ink.line })));
+      const tone = shorted ? 'red' : 'green';
+      g.dot(mx, cy, { r: 14, fill: kit.TONE[tone].soft, stroke: kit.TONE[tone].line });
+      g.text(mx, cy + 4.5, shorted ? '≠' : '==', { st: 'sig', s: 13, tone, a: 'middle' });
+    };
+    lvs(108, true);
+    g.tag(col[1] + 32, 140, 'LVS ERR', { tone: 'red', look: 'solid', w: 64 });
+    g.text(lx - 27, 134, tr('D、S 短路', ['D and S', 'shorted']), { st: 'k', tone: 'red', a: 'end', lh: 14 });
+    g.line(lx - 24, 129, lx + 3, 122, { tone: 'red', sw: 1.3 });
+    g.text(mid, 167, tr('電路圖 3 個節點 G、D、S；佈局只剩 2 個', 'Schematic: 3 nets (G, D, S); layout: 2'), { st: 'k', tone: 'red', a: 'middle' });
+    fix(col[1], tr('移除多出的金屬', 'Remove the Extra Metal'));
+    lvs(256, false);
+    g.text(lx - 25, 279, 'Poly(G)', { st: 'sig', s: 12, tone: 'copper', a: 'end' });
+    [[col[1] + 60, 'MN0: W/L=240/16', '.sp Netlist'], [lx - 18, 'OD + Poly + CO', '.gds Extracted']].forEach(([tx, a, b]) => {
+      g.text(tx, 314, a, { mono: true, a: 'middle' });
+      g.text(tx, 329, b, { mono: true, a: 'middle' });
     });
-    // One gate stripe splits the diffusion into drain and source; its pad at the left carries the gate contact
-    g.rect(lx - 27, cy - 58, 54, 116, { rx: 0, fill: ink.soft, stroke: ink.line, sw: 1.5 });
-    g.path(`M${lx - 80} ${cy - 11}h22v6H${lx + 36}v10H${lx - 58}v6h-22Z`, { fill: copper.soft, stroke: copper.line });
-    g.rect(lx - 74, cy - 5, 10, 10, { rx: 0, fill: copper.line });
-    [-1, 1].forEach((side) => [-1, 1].forEach((i) => g.rect(lx + i * 12 - 5, cy + side * 34 - 5, 10, 10, { rx: 0, fill: ink.line })));
-    g.text(lx - 32, cy + 27, 'Poly(G)', { st: 'sig', s: 12, tone: 'copper', a: 'end' });
-    g.dot(col[1] + 114, cy, { r: 15, fill: green.soft, stroke: green.line });
-    g.text(col[1] + 114, cy + 4.5, '==', { st: 'sig', s: 13, tone: 'green', a: 'middle' });
-    g.stack(col[1] + 54, 252, [['MN0: W/L=240/16', 'n', { mono: true }], ['.sp Netlist', 'n', { mono: true }]]);
-    g.stack(lx - 12, 252, [['OD + Poly + CO', 'n', { mono: true }], ['.gds Extracted', 'n', { mono: true }]]);
-    g.box(col[1], 280, colW, 40, [[tr('LVS 一致：0 斷路 / 0 短路', 'LVS MATCH: 0 Open / 0 Short'), 't', { c: green.line }]], { tone: 'green' });
+    g.box(col[1], 338, colW, 32, [[tr('LVS 一致：0 斷路 / 0 短路', 'LVS MATCH: 0 Open / 0 Short'), 't', { c: green.line }]], { tone: 'green' });
 
     // (3) One supply grid twice: the repair adds the straps in between and the decoupling capacitors, from VDD
     // (copper) to the one VSS strap (dark). A dot is a via; straps that cross without one are not connected
@@ -271,6 +287,20 @@
     });
     g.text(px + 132, 260.5, '28 mV', { st: 'sig', s: 13, tone: 'green', a: 'middle' });
     g.text(px + 132, 320, tr('修復後：28 mV (≤50mV)', 'Cleaned: 28 mV (≤50mV)'), { st: 'k', tone: 'green', a: 'middle' });
+
+    // Signoff is the AND of the three clean results
+    const bus = 396;
+    g.wire([[x + colW / 2, 310], [x + colW / 2, bus], [mid - 16, bus], [mid - 16, 412]], { tone: 'green', head: 'none', sw: 2 });
+    g.wire([[mid, 370], [mid, 412]], { tone: 'green', head: 'none', sw: 2 });
+    g.wire([[px + colW / 2, 330], [px + colW / 2, bus], [mid + 16, bus], [mid + 16, 412]], { tone: 'green', head: 'none', sw: 2 });
+    g.tag(296, bus, 'DRC', { tone: 'green' });
+    g.text(mid + 8, 387, 'LVS', { st: 'k', tone: 'green' });
+    g.tag(584, bus, tr('IR 壓降', 'IR drop'), { tone: 'green' });
+    g.group(`transform="rotate(90 ${mid} 434)"`, () => g.gate('and', mid - 22, 406, 44, 56, { tone: 'green' }));
+    g.wire([[mid, 456], [mid, 472]], { tone: 'green', sw: 2 });
+    g.tag(mid, 485, tr('三項都過，可以投片', 'All three clean: ready for tape-out'), { tone: 'green', look: 'solid', h: 26 });
+    g.icon('cross', mid - 58, 426, 16, { tone: 'red', sw: 2.2 });
+    g.text(mid - 64, 438.5, tr('任一項沒過，就不能投片', 'One fails: no tape-out'), { st: 'k', tone: 'red', a: 'end' });
     return g.done();
   }
 
@@ -408,7 +438,7 @@
     g.wire([[mx - 13, rowA], [mx + 13, rowA]], { tone: 'red', head: 'both', size: 7, sw: 2 });
     mean(mx - small / 2, rowA, 'blue');
     mean(mx + small / 2, rowA, 'copper');
-    g.text(mx, rowB + 4.5, tr('左右分開：差 2d', 'Side by Side: 2d Offset'), { st: 'k', tone: 'red', a: 'middle' });
+    g.text(mx, rowB + 4.5, tr('左右分開：差 2d', ['Side by Side:', '2d Offset']), { st: 'k', tone: 'red', a: 'middle' });
     return g.done();
   }
 
@@ -420,7 +450,7 @@
    */
   function buildSt10Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 392, isEn, aria: isEn ? 'ATE Wafer Map, 2.5D CoWoS Packaging, and Shmoo Plot Example' : 'ATE 晶圓圖、2.5D CoWoS 封裝與 Shmoo 測試範例' });
+    const g = kit.canvas({ h: 408, isEn, aria: isEn ? 'ATE Wafer Map, 2.5D CoWoS Packaging, and Shmoo Plot Example' : 'ATE 晶圓圖、2.5D CoWoS 封裝與 Shmoo 測試範例' });
     const { tr } = g;
     const { ink, blue, copper, red, green } = kit.TONE;
     g.text(20, 30, tr('ATE 晶圓測試圖 (300 mm)', 'ATE Wafer Map (300 mm)'), { st: 'h' });
@@ -475,12 +505,16 @@
     const abf = base + 12;
     g.box(l, abf, r - l, 40, [[tr('ABF 基板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
     balls(273, 8, 44.86, abf + 49.5, 9);
-    g.box(l, abf + 59, r - l, 36, [[tr('系統主機板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
+    // The package ends at its balls; the board comes after final test, so it stands apart and dashed
+    const pkg = abf + 58;
+    g.path(`M${r + 5} ${top}h7V${pkg}h-7`, { tone: 'ink', sw: 1.6 });
+    g.text(r + 20, 281, tr('封裝成品', ['Packaged', 'part']), { st: 'k' });
+    g.box(l, pkg + 12, r - l, 48, [[tr('系統主機板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }], [tr('測試通過後才上板', 'Mounted only after passing test'), 'n']], { rx: 2, dash: true, gap: 5 });
 
     // Rows are V_DD, columns 1.6 to 3.1 GHz in 0.3 GHz steps; each step down in voltage costs one column
     const [gx, gy, cw, chh] = [712, 72, 25, 33];
-    g.wire([[620, joint + 14], [664, joint + 14]], { tone: 'ink', sw: 2.4 });
-    g.text(642, joint - 16, tr(['成品', '測試'], ['Final', 'Test']), { st: 'k', a: 'middle' });
+    g.wire([[r + 12, joint + 14], [668, joint + 14]], { tone: 'ink', sw: 2.4 });
+    g.text(646, joint - 16, tr(['成品', '測試'], ['Final', 'Test']), { st: 'k', a: 'middle' });
     g.text(gx - 7, gy - 7, 'V', { a: 'end', st: 'sig', s: 12 });
     let wall = `M${gx + 6 * cw} ${gy + chh}`;
     ['0.90', '0.85', '0.80', '0.75', '0.70', '0.65'].forEach((volt, j) => {
