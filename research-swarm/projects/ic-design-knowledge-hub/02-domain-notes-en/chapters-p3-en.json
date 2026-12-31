@@ -122,7 +122,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Layered Self-Checking Testbench with Formal and LEC Architecture",
-        "caption": "Stimulus drives the DUT through the driver and interface, the monitor sends bus activity to the scoreboard and coverage collector, and coverage results feed back into the constraints. Below, the same RTL also goes through formal property verification and logic equivalence checking.",
+        "caption": "Stimulus drives the DUT through the driver and interface, and the monitor sends bus activity to the scoreboard and coverage collector. A reference model computes the expected values from the inputs sampled at the pins, and the scoreboard compares them one by one. Coverage results feed back into the constraints. Below, the same RTL also goes through formal property verification and logic equivalence checking.",
         "nodes": [
           "vPlan & Test Scenarios",
           "Transaction Generator",

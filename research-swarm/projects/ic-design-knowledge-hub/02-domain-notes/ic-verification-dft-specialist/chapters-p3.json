@@ -129,7 +129,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "分層自檢測試平台與形式驗證、LEC 架構",
-        "caption": "激勵經由 Driver 與介面驅動 DUT，Monitor 將匯流排活動送往記分板與覆蓋率收集器，覆蓋率結果再回饋調整約束；下方為同一份 RTL 並行進行的形式屬性驗證與邏輯等價性檢查。",
+        "caption": "激勵經由 Driver 與介面驅動 DUT，Monitor 將匯流排活動送往記分板與覆蓋率收集器；參考模型用輸入端取樣到的資料算出預期值，由記分板逐筆比對。覆蓋率結果再回饋調整約束；下方為同一份 RTL 並行進行的形式屬性驗證與邏輯等價性檢查。",
         "nodes": [
           "vPlan & Test Scenarios",
           "Transaction Generator",

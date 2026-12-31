@@ -1736,6 +1736,7 @@
     g.line(636, base, 860, base, { sw: 1.4 });
     g.line(seen, base - 7, seen, base + 8, { tone: 'red', sw: 1.4 });
     g.dot(seen, base - 7, { r: 4.5, tone: 'red' });
+    g.text(lo, 297, 'PAT ±6σ', { a: 'middle' });
     g.text(860, 297, tr('規格上限', 'Upper spec limit'), { a: 'end' });
     g.text(860, 401, tr('規格內，但離群', 'Within spec, but an outlier'), { st: 'k', tone: 'red', a: 'end' });
     g.text(636, 420, tr('STDF 數據 → PAT 異常值剔除', 'STDF → PAT Outlier Screening'));

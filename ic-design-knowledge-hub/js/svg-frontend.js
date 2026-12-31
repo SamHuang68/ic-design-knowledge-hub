@@ -191,7 +191,7 @@
 
   /** The three knobs beside the triangle's sides: [performance, low power, small area] after the move from PPA_BASE. */
   const PPA_BASE = [0.52, 0.52, 0.52];
-  const PPA_KNOBS = { dvfs: [0.92, 0.2, 0.52], pipeline: [0.92, 0.38, 0.2], leakage: [0.52, 0.92, 0.2] };
+  const PPA_KNOBS = { dvfs: [0.92, 0.2, 0.52], pipeline: [0.92, 0.34, 0.2], leakage: [0.52, 0.92, 0.2] };
 
   /** Ch02: copper is the bandwidth limit, blue the compute limit and the chosen operating point; green gains, red pays. */
   function renderCh02PpaRoofline(isEn) {
@@ -601,7 +601,7 @@
     const bh = 22;
     g.rect(20, 412, 840, 234, { rx: 10, stroke: TONE.ink.edge });
     g.text(34, 438, tr('三條路徑比同一個期限（2 GHz，週期 500 ps）', 'Three paths, one deadline (2 GHz, 500 ps period)'), { st: 'k', s: 13 });
-    g.text((due + t(period)) / 2, 438, tr('留給 Tsu 30 + 偏斜與抖動 55', 'Kept for Tsu 30 + skew and jitter 55'), { st: 'k', tone: 'copper', a: 'middle' });
+    g.text((due + t(period)) / 2, 438, tr('留給 Tsu 30 + 不利偏斜與抖動 55', 'Kept for Tsu 30 + adverse skew and jitter 55'), { st: 'k', tone: 'copper', a: 'middle' });
     g.rect(due, 446, reserve, rowY(2) + bh + 6 - 446, { rx: 0, fill: TONE.copper.soft });
     g.text(t(0) + 6, 463, tr('發射緣 0 ps', 'Launch edge 0 ps'), { st: 'k', tone: 'green' });
     g.text(due - 7, 463, tr('最晚 415 ps 到', 'Arrive by 415 ps'), { st: 'k', c: kit().TEXT, a: 'end' });

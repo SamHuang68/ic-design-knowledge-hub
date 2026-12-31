@@ -294,7 +294,7 @@
     g.wire([[mid, 370], [mid, 412]], { tone: 'green', head: 'none', sw: 2 });
     g.wire([[px + colW / 2, 330], [px + colW / 2, bus], [mid + 16, bus], [mid + 16, 412]], { tone: 'green', head: 'none', sw: 2 });
     g.tag(296, bus, 'DRC', { tone: 'green' });
-    g.text(mid + 8, 387, 'LVS', { st: 'k', tone: 'green' });
+    g.tag(mid, bus, 'LVS', { tone: 'green' });
     g.tag(584, bus, tr('IR 壓降', 'IR drop'), { tone: 'green' });
     g.group(`transform="rotate(90 ${mid} 434)"`, () => g.gate('and', mid - 22, 406, 44, 56, { tone: 'green' }));
     g.wire([[mid, 456], [mid, 472]], { tone: 'green', sw: 2 });

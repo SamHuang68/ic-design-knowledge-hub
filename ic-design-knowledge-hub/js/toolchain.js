@@ -889,7 +889,7 @@
     g.text(toolX, 72, isEn ? 'PRIMARY TOOL' : '主要簽核工具', { st: 'k' });
     cols.forEach((label, c) => {
       const x = cellX + c * cellW;
-      g.text(x + cellW / 2 - 2, 72, label, { st: 'k', c: kit.TEXT, a: 'middle' });
+      g.text(x + cellW / 2 - 2, 72, label, { st: 'k', s: 12, c: kit.TEXT, a: 'middle' });
       // One segment per gate, filled when that node makes it mandatory
       const step = (cellW - 30) / rows.length;
       g.text(x + cellW - 6, 91.5, `${mandatory[c]}/${rows.length}`, { st: 'k', tone: mandatory[c] ? 'copper' : 'ink', a: 'end' });

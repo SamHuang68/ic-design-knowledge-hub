@@ -382,7 +382,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Heterogeneous SoC Architecture with Coherent NoC and Memory Hierarchy",
-        "caption": "Depicts data and coherency paths connecting CPU, GPU, and NPU engines through an AMBA CHI/AXI interconnect and System Level Cache to multi-channel DRAM.",
+        "caption": "Depicts data and coherency paths connecting CPU, GPU, and NPU engines through an AMBA CHI/AXI interconnect and System Level Cache to multi-channel DRAM, with example bandwidth bars showing the traffic that SLC hits keep away from DRAM.",
         "nodes": [
           "CPU Cluster (L1/L2 Cache)",
           "GPU & NPU (Local Scratchpad)",
@@ -553,7 +553,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "HW/SW Co-Design and RISC-V IP Reuse Architecture",
-        "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning. The time axis below compares starting software early with waiting for silicon (illustrative, not a real schedule).",
+        "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, and checked on FPGA prototypes before tape-out, with profiling results from both fed back into HW/SW partitioning. Silicon bring-up follows after tape-out; what it finds can only be fixed in software, while hardware waits for the next revision. The time axis below compares starting software early with waiting for silicon (illustrative, not a real schedule).",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -679,7 +679,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "Synchronous Pipeline, FSM, and Critical Path Architecture",
-        "caption": "Shows next-state logic, the state register with its feedback, the register-to-register critical path with its setup check, and the output decode logic and clock tree distribution.",
+        "caption": "Shows next-state logic, the state register with its feedback, the register-to-register critical path with its setup check, and the output decode logic and clock tree distribution. The panel below uses a 2 GHz example to compare the slack of three paths against one deadline.",
         "nodes": [
           "Launch FF (t_cq)",
           "Next-State Combinational Logic (t_comb)",
@@ -939,7 +939,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "CDC 2-FF Synchronizer and Gray-Code Asynchronous FIFO",
-        "caption": "Top: a 2-FF synchronizer for a single-bit control signal. Bottom: write and read domains safely exchange pointers through Gray coding and 2-FF synchronizers to derive full/empty status without multi-bit coherency errors.",
+        "caption": "Top: a 2-FF synchronizer for a single-bit control signal. Middle: write and read domains safely exchange pointers through Gray coding and 2-FF synchronizers to derive full/empty status without multi-bit coherency errors. Bottom: what binary and Gray code each read when the sampling edge lands in mid-change.",
         "nodes": [
           "Write Domain (Bin-to-Gray wptr)",
           "2-FF Sync Cell (wptr to rd_clk)",

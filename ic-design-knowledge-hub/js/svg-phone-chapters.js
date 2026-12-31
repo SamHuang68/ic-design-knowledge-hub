@@ -251,7 +251,7 @@
       services.forEach(([l, i, w, o]) => f.box(col(i) - (i === 1 ? 33 : 37), svc, w, [[l, 'k']], { ...o, h: svcH }));
       // Half of the trunk is answered by the shared cache and turns back; the direct way to the memory controller stays idle
       const [top, back] = [end + 70, col(0) + 14.5];
-      f.g.wire([[col(0), svc + svcH], [col(0), top]], { tone: 'blue', sw: thick(traffic.total), size: 17 });
+      f.g.wire([[col(0), svc + svcH + thick(traffic.total) / 2], [col(0), top]], { tone: 'blue', sw: thick(traffic.total), size: 17 });
       f.g.wire([[back, top - 3], [back, svc + svcH + 1]], { tone: 'green', sw: thick(traffic.hit), size: 12 });
       [1, 2, 3].forEach((i) => f.g.wire([[col(i), svc + svcH], [col(i), top - (i === 2 ? 5 : 0)]], { sw: 1.5, size: 7 }));
       f.text(col(0) - 9, end + 26, 'CHI', { st: 'k', a: 'end', w: 40 });
@@ -521,7 +521,7 @@
         at(f, early ? (arrive + due) / 2 : (due + t(period)) / 2, my, slacks[i], { tone: early ? 'green' : 'copper' });
       });
       f.g.line(due, first - 20, due, low, { stroke: TEXT, sw: 2.4, cap: 'butt' });
-      f.text(t(period), low + 4, '留給 Tsu 30 + 偏斜與抖動 55', { st: 'k', tone: 'copper', a: 'end' });
+      f.text(t(period), low + 4, '留給 Tsu 30 + 不利偏斜與抖動 55', { st: 'k', tone: 'copper', a: 'end' });
       f.y = low + 30;
       [['cross', 'red', '狀態回授再快 100 ps：週期還是 500 ps，2 GHz'], ['check', 'green', '關鍵路徑縮短 100 ps：週期可降到 400 ps，2.5 GHz']].forEach(([icon, tone, label]) => {
         f.g.icon(icon, 10, f.y, 14, { tone, sw: 2.2 });
@@ -2795,6 +2795,7 @@
         g.line(14, base, 306, base, { sw: 1.4 });
         g.line(seen, base - 6, seen, base + 7, { tone: 'red', sw: 1.3 });
         g.dot(seen, base - 6, { r: 4, tone: 'red' });
+        f.text(lo, base - 74, 'PAT ±6σ', { st: 'm' });
         f.text(306, base - 74, '規格上限', { st: 'm', a: 'end' });
         f.text(306, base + 8, '規格內，但離群', { st: 'k', tone: 'red', a: 'end' });
         f.y = base + 27;

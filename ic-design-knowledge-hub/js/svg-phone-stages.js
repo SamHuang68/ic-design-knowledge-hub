@@ -736,7 +736,7 @@
               g.rect(rx, 21, 62, 45, { rx: 1, fill: first ? blue.soft : SUBTLE, stroke: first ? blue.line : ink.edge, sw: 1.8 });
             });
             if (first) g.rect(60, 163, 60, 27.5, { rx: 0, stroke: copper.line, sw: 1.4, dash: '4 3' });
-            g.rect(65, 167, 50, 20, { rx: 2, fill: PLL[n][0], stroke: PLL[n][1], sw: 1.8 });
+            g.rect(65, 168, 50, 19, { rx: 2, fill: PLL[n][0], stroke: PLL[n][1], sw: 1.8 });
           });
           RAMS.forEach((rx, i) => {
             const [tx, ty] = put(rx + 31, 43.5);
