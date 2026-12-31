@@ -573,13 +573,43 @@
   }
 
   /**
+   * One amplifier, two inputs (Ch17): both input waves, the currents of M1 and M2, and Vout, around the line y,
+   * 48 high. at gives the x positions { wave, w, pair: [M1, M2], out, outW, links: [[from, to], ...] }.
+   * Inputs are drawn at 8 units per mV, Vout at 0.2: signal +-1 mV in, 2 uA x 50 kohm = 100 mV out; noise 2 mV on both, nothing out.
+   */
+  function pairResponse(g, noise, at, y) {
+    const { MUTED } = kit();
+    const tone = noise ? 'ink' : 'blue';
+    const p = { tone, sw: 2, cap: 'butt' };
+    const [x, w] = [at.wave, at.w];
+    const step = 0.4;
+    // Two full periods; both inputs swing together
+    const swing = (t) => 8 * Math.sin(t * 4 * Math.PI);
+    [[-16, -8], [16, 8]].forEach(([dy, up]) => {
+      g.hair(x, y + dy, x + w, y + dy);
+      if (noise) g.path(Array.from({ length: 49 }, (_, i) => `${i ? 'L' : 'M'}${(x + w * i / 48).toFixed(1)} ${(y + dy - swing(i / 48)).toFixed(1)}`).join(''), p);
+      else g.path(`M${x} ${y + dy}H${x + w * step}V${y + dy + up}H${x + w}`, p);
+    });
+    if (noise) [1, 5].forEach((q) => g.line(x + w * q / 8, y - 22, x + w * q / 8, y + 6, { stroke: MUTED, sw: 1.2, dash: '2 3', cap: 'butt' }));
+    at.links.forEach(([a, b]) => g.wire([[a, y], [b, y]], { sw: 1.4 }));
+    at.pair.forEach((px, i) => {
+      const sw = noise ? 4 : [5.4, 2.6][i];
+      g.wire([[px, y - 22], [px, y + 22]], { tone, sw, size: 7 + sw * 1.6, r: 0 });
+    });
+    const base = y + 10;
+    g.hair(at.out, base, at.out + at.outW, base);
+    g.path(`M${at.out} ${base}${noise ? '' : `H${at.out + at.outW * step}V${base - 20}`}H${at.out + at.outW}`, p);
+  }
+
+  /**
    * Ch17: the amplifier leads. Blue arrows are the branch currents when Vin+ rises, as wide as they are
    * large: 5.4 into the output node, 2.6 out of it, 2.8 left for Vout. Copper is the supply, green the clocks.
+   * The strip below runs the same amplifier twice: inputs that move apart (blue) and noise on both (grey).
    */
   function renderCh17AnalogCore(isEn) {
-    const g = kit().canvas({ h: 504, isEn, aria: isEn ? 'Analog Differential Pair and PLL Feedback Loop Schematic' : '類比差動對與鎖相迴路架構圖' });
+    const g = kit().canvas({ h: 668, isEn, aria: isEn ? 'Analog Differential Pair and PLL Feedback Loop Schematic' : '類比差動對與鎖相迴路架構圖' });
     const { tr } = g;
-    const { SUBTLE, TEXT } = kit();
+    const { SUBTLE, TEXT, SURFACE, TONE } = kit();
     const [endL, startR] = [536, 572];
     g.text(20, 30, tr('類比核心：差動對與運算放大器', 'ANALOG CORE: DIFF-PAIR OP-AMP'), { st: 'title' });
     g.text(endL, 30, 'CMRR · Offset', { st: 'sig', a: 'end' });
@@ -700,6 +730,26 @@
       g.rect(startR, 442, 860 - startR, 46, { fill: SUBTLE });
       g.stack((startR + 860) / 2, 465, [['Lock: F_out = N × F_ref', 't', { s: 12.5 }], ['Loop BW < F_ref / 10 | Phase Margin > 60 deg', 'n', { c: TEXT }]], { gap: 5 });
     });
+
+    // What the pair amplifies and what it cancels: gm x 2 mV / 2 = 1 uA per side, 2 uA x 50 kohm = 100 mV
+    g.step('1 4 5', () => {
+      g.text(20, 520, tr('同一個放大器，兩種輸入（示意：gm = 1 mS，ro2 || ro4 = 50 kΩ）', 'One amplifier, two inputs (example: gm = 1 mS, ro2 || ro4 = 50 kΩ)'), { st: 'h' });
+    });
+    const versus = (at, noise, x, rows) => g.step(at, () => {
+      const tone = noise ? 'ink' : 'blue';
+      const [w, t] = [412, 534];
+      const c = t + 67;
+      g.rect(x, t, w, 118, { fill: SURFACE, stroke: noise ? TONE.ink.edge : TONE.blue.line });
+      g.text(x + 14, t + 22, rows[0], { st: 'k', s: 12.5, tone });
+      g.tag(x + w - 12 - (g.measure(rows[4], 12) + 16) / 2, t + 18, rows[4], { tone, look: 'solid' });
+      [['Vin+', -16], ['Vin−', 16]].forEach(([l, dy]) => g.text(x + 50, c + dy + 4.3, l, { st: 'sig', tone, a: 'end' }));
+      pairResponse(g, noise, { wave: x + 58, w: 104, pair: [x + 214, x + 238], out: x + 296, outW: 100, links: [[x + 168, x + 184], [x + 268, x + 288]] }, c);
+      g.text(x + 205, c + 4.3, 'M1', { st: 'sig', tone, a: 'end' });
+      g.text(x + 247, c + 4.3, 'M2', { st: 'sig', tone });
+      [x + 110, x + 226, x + 346].forEach((tx, i) => g.text(tx, t + 108, rows[i + 1], { st: 'k', c: TEXT, a: 'middle' }));
+    });
+    versus('4 5', false, 20, [tr('訊號：兩邊反向變動', 'Signal: the inputs move apart'), tr('各 1 mV', '1 mV each'), '2Δi = 2 µA', 'Vout +100 mV', tr('放大 50 倍', 'Amplified 50 times')]);
+    versus(1, true, 448, [tr('雜訊：兩邊一起變動', 'Noise: both move together'), tr('各 2 mV', '2 mV each'), tr('Δi ≈ 0，兩邊各 I_SS/2', 'Δi ≈ 0, I_SS/2 each'), tr('Vout ≈ 不動', 'Vout ≈ flat'), tr('大致抵銷（CMRR）', 'Mostly cancels (CMRR)')]);
     return g.done();
   }
 
@@ -969,12 +1019,37 @@
   }
 
   /**
+   * One trial of the SAR search (Ch19) in a plot that shows only lo to hi of full scale: the range that is left, from
+   * x to x + w. A side that runs on beyond the plot is torn off. y maps a value to its height.
+   */
+  function searchBand(g, x, w, y, view, range, p) {
+    const n = 8;
+    const edge = (value, to, dir) => {
+      const clipped = value < view[0] || value > view[1];
+      const at = y(Math.min(view[1], Math.max(view[0], value)));
+      const pts = clipped ? Array.from({ length: n + 1 }, (_, i) => [x + w * i / n, at + (i % 2 ? 0 : to)]) : [[x, at], [x + w, at]];
+      return { clipped, d: (dir > 0 ? pts : pts.reverse()).map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L') };
+    };
+    const [top, low] = [edge(range[1], 5, 1), edge(range[0], -5, -1)];
+    g.path(`M${top.d}L${low.d}Z`, { stroke: null, fill: p.fill, opacity: p.opacity });
+    if (p.torn !== false) [top, low].forEach((e) => { if (e.clipped) g.path(`M${e.d}`, { tone: 'copper', sw: 1.2 }); });
+  }
+
+  /** The same range on a bar that is 0 to full scale, so each bar is half of the one before. left: what the comparison leaves. */
+  function searchBar(g, x, w, y, range, left) {
+    const { TONE, SURFACE } = kit();
+    const part = ([lo, hi], fill) => g.rect(x + w * lo, y, w * (hi - lo), 10, { rx: 0, fill });
+    if (!left) g.rect(x, y, w, 10, { rx: 0, fill: SURFACE, stroke: TONE.ink.edge, sw: 1 });
+    part(left || range, left ? TONE.copper.line : TONE.copper.edge);
+  }
+
+  /**
    * Ch19: framed blocks are circuits, unframed curves are the signal between them. The search of the SAR and
    * the eye behind the equalizer are drawn large. Blue is the signal, copper the DAC feedback and the loss,
    * green the recovered clock.
    */
   function renderCh19MixedSignal(isEn) {
-    const g = kit().canvas({ h: 512, isEn, aria: isEn ? 'Mixed-Signal ADC and High-Speed SerDes Channel Schematic' : '混合訊號 ADC 與高速 SerDes 通道架構圖' });
+    const g = kit().canvas({ h: 546, isEn, aria: isEn ? 'Mixed-Signal ADC and High-Speed SerDes Channel Schematic' : '混合訊號 ADC 與高速 SerDes 通道架構圖' });
     const { tr } = g;
     const { SURFACE, TONE } = kit();
     const f1 = (n) => Math.round(n * 10) / 10;
@@ -990,7 +1065,7 @@
       g.text(760, 30, 'ENOB · SNDR', { a: 'end' });
       g.text(860, 30, 'SFDR · INL/DNL', { a: 'end' });
     });
-    const [ya, la] = [146, 210];
+    const [ya, la] = [130, 194];
     // Phase chosen so that the last held sample lies between 22/32 and 23/32 of full scale: code 10110
     const value = (t) => 0.5 + 0.46 * Math.sin((t * 360 - 170) * Math.PI / 180);
     const vin = value(0.9);
@@ -1042,8 +1117,10 @@
     labels(qz.cx, la, [['Quantizer / SAR', 't'], [tr('比較器 + 電容陣列 DAC', 'Comparator + Cap-DAC'), 'n']]);
     arrow(516, 534, amp.cy);
 
-    // The search: every trial halves the interval that still holds V_in (tinted); the comparison is the bit
-    const [px, pw, pt, pb] = [540, 64, 76, 206];
+    // The search: every trial halves the interval that still holds V_in (tinted); the comparison is the bit. The plot
+    // shows 0.42 to 0.83 of full scale only, so the bars below repeat each interval on the full scale
+    const [px, pw, pt, pb] = [540, 59, 76, 206];
+    const [view, barY, waveB] = [[0.42, 0.83], 217, 276];
     const vy = (v) => pb - (v - 0.42) / 0.41 * (pb - pt);
     const steps = [];
     for (let [lo, hi, i] = [0, 1, 0]; i < 5; i += 1) {
@@ -1053,45 +1130,50 @@
       if (bit) lo = dac;
       else hi = dac;
     }
+    steps.forEach((s) => searchBand(g, s.x, pw, vy, view, [s.lo, s.hi], { fill: TONE.copper.soft }));
+    [0, 1, 2, 3, 4, 5].forEach((i) => g.hair(px + i * pw, pt, px + i * pw, waveB + 4));
+    const axis = px + 5 * pw;
+    g.path([0.5, 0.6, 0.7, 0.8].map((v) => `M${axis} ${f1(vy(v))}h5`).join(''), { sw: 1.3, cap: 'butt' });
+    [0.5, 0.6, 0.7, 0.8].forEach((v) => g.text(axis + 24, vy(v) + 4.3, String(v), { a: 'end' }));
     steps.forEach((s) => {
-      const top = Math.max(pt, vy(s.hi));
-      g.rect(s.x, top, pw, Math.min(pb, vy(s.lo)) - top, { rx: 0, fill: TONE.copper.soft });
+      searchBar(g, s.x + 4, pw - 8, barY, [s.lo, s.hi]);
+      g.text(s.x + pw / 2, barY + 24, `${100 * (s.hi - s.lo)}%`, { st: 'k', tone: 'copper', a: 'middle' });
     });
-    [0, 1, 2, 3, 4, 5].forEach((i) => g.hair(px + i * pw, pt, px + i * pw, 246));
+    g.text(px - 8, barY + 24, tr('搜尋範圍（滿刻度 = 100%）', 'Search range (full scale = 100%)'), { st: 'k', tone: 'copper', a: 'end' });
     // What is left after each comparison
     steps.forEach((s, i) => g.only(i + 2, () => {
       const [lo, hi] = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
-      const y = Math.max(pt, vy(hi));
-      g.rect(s.x, y, pw, vy(lo) - y, { rx: 0, fill: TONE.copper.edge, opacity: 0.6 });
+      searchBand(g, s.x, pw, vy, view, [lo, hi], { fill: TONE.copper.edge, opacity: 0.6 });
+      searchBar(g, s.x + 4, pw - 8, barY, null, [lo, hi]);
     }));
-    g.line(px, vy(vin), px + 5 * pw, vy(vin), { tone: 'blue', sw: 2.2, cap: 'butt' });
+    g.line(px, vy(vin), axis, vy(vin), { tone: 'blue', sw: 2.2, cap: 'butt' });
     g.path(steps.map((s, i) => `${i ? 'V' : `M${px} `}${f1(vy(s.dac))}H${s.x + pw}`).join(''), { tone: 'copper', sw: 3, cap: 'butt' });
     steps.forEach((s) => g.text(s.x + pw / 2, vy(s.dac) + (s.bit ? 15 : -6), String(s.dac), { st: 'sig', s: 12, tone: 'copper', a: 'middle' }));
     g.text(px + 5, vy(vin) - 7, 'V_in', { st: 'sig', tone: 'blue' });
     g.text(px + 5, vy(0.5) - 7, 'V_DAC', { st: 'sig', tone: 'copper' });
     g.text(px, 66, 'Binary Search', { st: 't' });
-    g.wave(px, 218, 242, pw, steps.map((s) => (s.bit ? '1' : '0')).join(''), { tone: 'blue', sw: 2.4 });
-    steps.forEach((s) => g.text(s.x + pw / 2, 234.5, s.bit ? '1' : '0', { st: 'sig', s: 13, tone: 'blue', a: 'middle' }));
-    g.text(px, 264, 'Digital Out', { st: 't' });
+    g.wave(px, waveB - 24, waveB, pw, steps.map((s) => (s.bit ? '1' : '0')).join(''), { tone: 'blue', sw: 2.4 });
+    steps.forEach((s) => g.text(s.x + pw / 2, waveB - 7.5, s.bit ? '1' : '0', { st: 'sig', s: 13, tone: 'blue', a: 'middle' }));
+    g.text(px, waveB + 22, 'Digital Out', { st: 't' });
     g.raw('</g>');
-    g.step(6, () => g.text(px + 5 * pw, 264, 'D[N-1:0] (10110)', { st: 'sig', a: 'end' }));
-    g.only(`1 ${sar}`, () => g.text(hx + sw / 2, 98, `V_in = ${vin.toFixed(3)}`, { st: 'k', tone: 'blue', a: 'middle' }));
+    g.step(6, () => g.text(axis, waveB + 22, 'D[N-1:0] (10110)', { st: 'sig', a: 'end' }));
+    g.only(`1 ${sar}`, () => g.text(hx + sw / 2, ya - 48, `V_in = ${vin.toFixed(3)}`, { st: 'k', tone: 'blue', a: 'middle' }));
     // One comparison per step; the trials still to come are covered
     steps.forEach((s, i) => g.only(i + 2, () => {
       const rest = px + (i + 1) * pw;
-      if (i < 4) g.rect(rest + 1.5, pt - 2, 4 * pw - i * pw, 172, { rx: 0, fill: SURFACE, opacity: 0.86 });
-      g.rect(s.x, pt - 3, pw, 173, { rx: 3, fill: 'none', stroke: TONE.blue.line, sw: 2 });
-      g.text(qz.cx, 98, `V_DAC = ${s.dac}`, { st: 'k', tone: 'copper', a: 'middle' });
+      if (i < 4) g.rect(rest + 1.5, pt - 2, (4 - i) * pw - 1.5, waveB + 6 - pt, { rx: 0, fill: SURFACE, opacity: 0.86 });
+      g.rect(s.x, pt - 3, pw, waveB + 7 - pt, { rx: 3, fill: 'none', stroke: TONE.blue.line, sw: 2 });
+      g.text(qz.cx, ya - 48, `V_DAC = ${s.dac}`, { st: 'k', tone: 'copper', a: 'middle' });
       g.tag(525, amp.cy - 16, s.bit ? '1' : '0', { tone: 'blue', look: 'solid', w: 22 });
       const range = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
-      g.text(px + 5 * pw, 55, `${vin.toFixed(3)} ${s.bit ? '≥' : '<'} ${s.dac}${s.bit ? tr('，這一位留 1', ': keep the 1') : tr('，這一位清回 0', ': clear to 0')}`, { st: 'k', tone: 'blue', a: 'end' });
-      g.text(px + 5 * pw, 70, tr(`剩下 ${range.join(' 到 ')}`, `Left: ${range.join(' to ')}`), { st: 'k', tone: 'copper', a: 'end' });
+      g.text(860, 55, `${vin.toFixed(3)} ${s.bit ? '≥' : '<'} ${s.dac}${s.bit ? tr('，這一位留 1', ': keep the 1') : tr('，這一位清回 0', ': clear to 0')}`, { st: 'k', tone: 'blue', a: 'end' });
+      g.text(860, 70, tr(`剩下 ${range.join(' 到 ')}`, `Left: ${range.join(' to ')}`), { st: 'k', tone: 'copper', a: 'end' });
     }));
 
     /* ---- SerDes: the eye is open at the transmitter, shut after the channel, open again after EQ ---- */
-    g.text(20, 298, tr('高速 SerDes 通道均衡架構（PAM4 / NRZ）', 'HIGH-SPEED SERDES CHANNEL (PAM4 / NRZ)'), { st: 'title' });
-    g.hair(20, 312, 860, 312);
-    const [ys, ls] = [376, 440];
+    g.text(20, 332, tr('高速 SerDes 通道均衡架構（PAM4 / NRZ）', 'HIGH-SPEED SERDES CHANNEL (PAM4 / NRZ)'), { st: 'title' });
+    g.hair(20, 346, 860, 346);
+    const [ys, ls] = [410, 474];
 
     // Transmitter: three FFE taps, then the line driver. The same taps shape the eyes that follow
     const taps = [-5, 25, -8].map((c) => c / 38);
@@ -1148,21 +1230,21 @@
     arrow(664, 681, ys - 14);
 
     // The recovered clock rises in the middle of the opened eye: that is where the bit is read
-    const [ex, ew, ey] = [774, 172, 370];
+    const [ex, ew, ey] = [774, 172, 404];
     drawEye(g, ex, ey, ew, 60, { tau: 0.14, span: 2, tone: 'blue', sw: 1.4 });
-    g.text(ex, 331, 'NRZ Eye · BER<1e-12', { st: 'k', tone: 'blue', a: 'middle' });
-    const cdr = g.rect(ex - ew / 2, 420, ew, 38, { fill: TONE.green.soft, stroke: TONE.green.line });
-    g.wave(cdr.l, 429, 449, ew / 4, '1010', { tone: 'green' });
+    g.text(ex, 365, 'NRZ Eye · BER<1e-12', { st: 'k', tone: 'blue', a: 'middle' });
+    const cdr = g.rect(ex - ew / 2, 454, ew, 38, { fill: TONE.green.soft, stroke: TONE.green.line });
+    g.wave(cdr.l, 463, 483, ew / 4, '1010', { tone: 'green' });
     g.wire([[ex - 64, ey + 33], [ex - 64, cdr.t - 2]], { tone: 'blue', sw: 1.8 });
-    g.wire([[ex, 428], [ex, ey + 6]], { tone: 'green', dash: '4 3', sw: 1.6 });
+    g.wire([[ex, 462], [ex, ey + 6]], { tone: 'green', dash: '4 3', sw: 1.6 });
     g.dot(ex, ey, { tone: 'green', r: 4 });
-    labels(ex, 477, [['CDR', 't'], [tr('時脈資料回復', 'Clock Recovery'), 'n']]);
+    labels(ex, 511, [['CDR', 't'], [tr('時脈資料回復', 'Clock Recovery'), 'n']]);
     g.raw('</g>');
-    g.only(7, () => [[180, tr('眼圖張開', 'Eye open'), 'blue'], [402, tr('眼圖閉合', 'Eye shut'), 'copper']].forEach(([x, label, tone]) => g.tag(x, 326, label, { tone, look: 'solid' })));
+    g.only(7, () => [[180, tr('眼圖張開', 'Eye open'), 'blue'], [402, tr('眼圖閉合', 'Eye shut'), 'copper']].forEach(([x, label, tone]) => g.tag(x, 360, label, { tone, look: 'solid' })));
     g.only(8, () => {
-      g.tag(512, 326, tr('補回高頻', 'Boost highs'), { tone: 'blue', look: 'solid' });
-      g.tag(610, 326, tr('扣掉拖尾', 'Cancel tail'), { tone: 'blue', look: 'solid' });
-      g.text(ex + 9, 413, tr('在這裡取樣', 'Sample here'), { st: 'k', tone: 'green' });
+      g.tag(512, 360, tr('補回高頻', 'Boost highs'), { tone: 'blue', look: 'solid' });
+      g.tag(610, 360, tr('扣掉拖尾', 'Cancel tail'), { tone: 'blue', look: 'solid' });
+      g.text(ex + 9, 447, tr('在這裡取樣', 'Sample here'), { st: 'k', tone: 'green' });
     });
     return g.done();
   }
@@ -1858,6 +1940,6 @@
   }
 
   /** Wordless parts that the phone figures draw with as well. */
-  global.IcBackEndArt = { synthesisStep, loop: LOOP_ART, role: ROLE_ART };
+  global.IcBackEndArt = { synthesisStep, pairResponse, searchBand, searchBar, loop: LOOP_ART, role: ROLE_ART };
   global.IcSvgBackEnd = { getDiagram: getDiagram };
 }(typeof window !== 'undefined' ? window : globalThis));

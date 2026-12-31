@@ -94,8 +94,8 @@
         'Both slacks are measured from the arrival point: left to the end of the hold window, right to the start of the setup window. In the formulas T_cq + T_comb is the arrival, the other bracket is the limit, and their difference is the slack.'],
     ],
     ch17: [
-      ['沒有輸入差時，Vin+ = Vin−，M1 與 M2 平分尾電流，各拿 I_SS/2。M4 送進輸出節點的也是 I_SS/2，剛好被 M2 抽走，Vout 不動。',
-        'With no input difference, Vin+ = Vin−, and M1 and M2 share the tail current, I_SS/2 each. M4 also feeds I_SS/2 into the output node, M2 draws exactly that much, and Vout stays put.'],
+      ['沒有輸入差時，Vin+ = Vin−，M1 與 M2 平分尾電流，各拿 I_SS/2。M4 送進輸出節點的也是 I_SS/2，剛好被 M2 抽走，Vout 不動。兩邊一起上下動時也是這樣：I_SS 固定，電流還是各半，Vout 幾乎不動。',
+        'With no input difference, Vin+ = Vin−, and M1 and M2 share the tail current, I_SS/2 each. M4 also feeds I_SS/2 into the output node, M2 draws exactly that much, and Vout stays put. The same holds when both inputs move together: I_SS is fixed, the split stays equal, and Vout hardly moves.'],
       ['Vin+ 升高、Vin− 降低：M1 多拿 Δi。尾電流 I_SS 的總量固定，所以 M2 剛好少拿 Δi。',
         'Vin+ rises and Vin− falls: M1 takes Δi more. The tail current I_SS is fixed, so M2 takes exactly Δi less.'],
       ['M1 的電流都從 M3 來。M3 的閘極接自己的汲極，閘壓會跟著電流調整；M4 的 V_SG 和它相同，所以也送出 I_SS/2 + Δi。',

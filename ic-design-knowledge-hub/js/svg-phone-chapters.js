@@ -1716,7 +1716,7 @@
         const g = f.g;
         const y = f.y;
         // M3 is diode-connected, M4 copies its current into the output node
-        const [xl, xr, m] = [102, 222, 162];
+        const [xl, xr, m] = [100, 216, 158];
         const wire = (d, tone) => g.path(d, { tone, sw: 1.7, cap: 'butt' });
         const rail = y + 17;
         const amp = '1 2 3 4 5';
@@ -1749,15 +1749,15 @@
         const flow = (x, y1, y2, sw) => g.wire([[x, y1], [x, y2]], { tone: 'blue', sw, size: 6 + sw * 1.6, r: 0 });
         g.step('2 3', () => {
           flow(xl - 13, diode + 12, diode + 74, 4.6);
-          at(f, xl - 23, diode + 42, 'I_SS/2 + Δi', { a: 'end', tone: 'blue' });
+          at(f, xl - 20, diode + 42, 'I_SS/2 + Δi', { a: 'end', tone: 'blue' });
         });
         g.step('3 4', () => {
           flow(xr + 13, out - 58, out - 11, 4.6);
-          at(f, xr + 23, out - 38, 'I_SS/2 + Δi', blue);
+          at(f, xr + 20, out - 38, 'I_SS/2 + Δi', blue);
         });
         g.step('2 4', () => {
           flow(xr + 13, out + 11, out + 46, 2.2);
-          at(f, xr + 23, out + 27, 'I_SS/2 − Δi', blue);
+          at(f, xr + 20, out + 27, 'I_SS/2 − Δi', blue);
         });
         g.step('4 5', () => g.wire([[xr, out], [273, out]], { tone: 'blue', sw: 2.4 }));
         g.step(amp, () => f.dot(xr, out, { r: 3.8 }));
@@ -1771,7 +1771,7 @@
         // Step 1: balance, the same current in both branches. Step 3: the gate voltage that M3 sets and M4 follows
         g.only(1, () => [[xl, 1, 'start'], [xr, -1, 'end']].forEach(([x, dir, a]) => {
           flow(x + dir * 12, out - 4, out + 48, 3.4);
-          at(f, x + dir * 21, out + 20, 'I_SS/2', { a, tone: 'blue' });
+          at(f, x + dir * 19, out + 20, 'I_SS/2', { a, tone: 'blue' });
         }));
         g.only(3, () => {
           g.path(`M${xl + 27.6} ${m3.cy}H${xr - 27.6}M${m} ${m3.cy}V${diode}H${xl}`, { tone: 'blue', sw: 3, cap: 'butt' });
@@ -1791,8 +1791,24 @@
         const strip = f.rect(10, f.y, 300, f.boxH(300, lines), { fill: TONE.grey[1], stroke: 'none' });
         let ty = f.y + 7;
         lines.forEach(([label, st], i) => g.step(i ? 5 : '2 5', () => { ty += f.text(160, ty, label, { st, tone: 'grey', w: 290 }); }));
-        f.y += strip.h;
-        f.y += 6;
+        f.y += strip.h + 12;
+        // The same amplifier twice: inputs that move apart (blue), and noise on both (grey)
+        g.step('1 4 5', () => { f.y += f.text(160, f.y, '同一個放大器，兩種輸入（示意：gm = 1 mS，ro2 || ro4 = 50 kΩ）', { st: 'n', w: 290 }) + 8; });
+        const versus = (at0, noise, [name, ...rows]) => g.step(at0, () => {
+          const tone = noise ? 'grey' : 'blue';
+          const [top, c, h] = [f.y, f.y + 54, noise ? 138 : 123];
+          f.rect(10, top, 300, h, { stroke: noise ? EDGE : TONE.blue[0] });
+          f.text(160, top + 7, name, { st: 'k', tone, w: 290 });
+          [['Vin+', -16], ['Vin−', 16]].forEach(([l, dy]) => at(f, 50, c + dy, l, { tone, a: 'end' }));
+          global.IcBackEndArt.pairResponse(g, noise, { wave: 55, w: 62, pair: [161, 181], out: 230, outW: 70, links: [[121, 133], [209, 223]] }, c);
+          at(f, 154, c, 'M1', { tone, a: 'end' });
+          at(f, 188, c, 'M2', { tone, a: 'start' });
+          [[86, 70], [171, 84], [262, 90]].forEach(([x, w], i) => f.text(x, c + 28, rows[i], { st: 'n', w }));
+          f.text(160, top + h - 22, rows[3], { st: 'k', tone, w: 290 });
+          f.y = top + h + 8;
+        });
+        versus('4 5', false, ['訊號：兩邊反向變動', '各 1 mV', '2Δi = 2 µA', 'Vout +100 mV', '放大 50 倍']);
+        versus(1, true, ['雜訊：兩邊一起變動', '各 2 mV', 'Δi ≈ 0，兩邊各 I_SS/2', 'Vout ≈ 不動', '大致抵銷（CMRR）']);
         f.note('CMRR · Offset');
       }, { fill: SURFACE });
       f.y += 10;
@@ -2047,10 +2063,13 @@
           g.dot(cx + 44, amp.cy, { r: 2.8, tone: 'copper' });
         }, [['Quantizer / SAR', 'n'], ['比較器 + 電容陣列 DAC', 'm']], {});
         next();
-        // The search: every trial halves the interval that still holds V_in (tinted); the comparison is the bit
+        // The search: every trial halves the interval that still holds V_in (tinted); the comparison is the bit. The plot
+        // shows 0.42 to 0.83 of full scale only, so the bars below repeat each interval on the full scale
+        const { searchBand, searchBar } = global.IcBackEndArt;
         f.y += 4;
         f.y += f.text(15, f.y, 'Binary Search', { a: 'start' }) + 4;
-        const [px, pw, pt, pb] = [15, 58, f.y, f.y + 124];
+        const [px, pw, pt, pb] = [15, 54, f.y, f.y + 124];
+        const [view, barY, waveB, axis] = [[0.42, 0.83], pb + 25, pb + 85, px + 5 * pw];
         const vin = 0.5 + value(0.9);
         const vy = (v) => pb - (v - 0.42) / 0.41 * (pb - pt);
         const steps = [];
@@ -2061,40 +2080,50 @@
           if (bit) lo = dac;
           else hi = dac;
         }
-        steps.forEach((s) => {
-          const top = Math.max(pt, vy(s.hi));
-          g.rect(s.x, top, pw, Math.min(pb, vy(s.lo)) - top, { rx: 0, fill: TONE.copper[1] });
+        steps.forEach((s) => searchBand(g, s.x, pw, vy, view, [s.lo, s.hi], { fill: TONE.copper[1] }));
+        [0, 1, 2, 3, 4, 5].forEach((i) => {
+          g.hair(px + i * pw, pt, px + i * pw, pb);
+          g.hair(px + i * pw, barY - 4, px + i * pw, waveB + 4);
         });
-        [0, 1, 2, 3, 4, 5].forEach((i) => g.hair(px + i * pw, pt, px + i * pw, pb + 38));
+        g.path([0.5, 0.6, 0.7, 0.8].map((v) => `M${axis} ${n1(vy(v))}h4`).join(''), { sw: 1.2, cap: 'butt' });
+        [0.5, 0.6, 0.7, 0.8].forEach((v) => at(f, axis + 6, vy(v), String(v), { st: 'm', a: 'start' }));
+        f.text(px, pb + 5, '搜尋範圍（滿刻度 = 100%）', { st: 'k', tone: 'copper', a: 'start' });
+        steps.forEach((s) => {
+          searchBar(g, s.x + 4, pw - 8, barY, [s.lo, s.hi]);
+          at(f, s.x + pw / 2, barY + 20, `${100 * (s.hi - s.lo)}%`, { tone: 'copper' });
+        });
         // What is left after each comparison
         steps.forEach((s, i) => g.only(i + 2, () => {
           const [lo, hi] = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
-          const y = Math.max(pt, vy(hi));
-          g.rect(s.x, y, pw, vy(lo) - y, { rx: 0, fill: KIT.TONE.copper.edge, opacity: 0.6 });
+          searchBand(g, s.x, pw, vy, view, [lo, hi], { fill: KIT.TONE.copper.edge, opacity: 0.6 });
+          searchBar(g, s.x + 4, pw - 8, barY, null, [lo, hi]);
         }));
-        g.line(px, vy(vin), px + 5 * pw, vy(vin), { tone: 'blue', sw: 2, cap: 'butt' });
+        g.line(px, vy(vin), axis, vy(vin), { tone: 'blue', sw: 2, cap: 'butt' });
         g.path(steps.map((s, i) => `${i ? 'V' : `M${px} `}${n1(vy(s.dac))}H${s.x + pw}`).join(''), { tone: 'copper', sw: 2.8, cap: 'butt' });
         steps.forEach((s) => at(f, s.x + pw / 2, vy(s.dac) + (s.bit ? 10.5 : -10), String(s.dac), { tone: 'copper' }));
         at(f, px + 4, vy(vin) - 10, 'V_in', { a: 'start', tone: 'blue' });
         at(f, px + 4, vy(0.5) - 10, 'V_DAC', { a: 'start', tone: 'copper' });
-        g.wave(px, pb + 10, pb + 34, pw, steps.map((s) => (s.bit ? '1' : '0')).join(''), { tone: 'blue', sw: 2.2 });
-        steps.forEach((s) => at(f, s.x + pw / 2, pb + 22, s.bit ? '1' : '0', { tone: 'blue' }));
-        f.text(px, pb + 43, 'Digital Out', { a: 'start' });
+        g.wave(px, waveB - 24, waveB, pw, steps.map((s) => (s.bit ? '1' : '0')).join(''), { tone: 'blue', sw: 2.2 });
+        steps.forEach((s) => at(f, s.x + pw / 2, waveB - 12, s.bit ? '1' : '0', { tone: 'blue' }));
+        f.text(px, waveB + 9, 'Digital Out', { a: 'start' });
         g.raw('</g>');
-        g.step(6, () => f.text(px + 5 * pw, pb + 43, 'D[N-1:0] (10110)', { st: 'm', a: 'end' }));
+        g.step(6, () => f.text(axis, waveB + 9, 'D[N-1:0] (10110)', { st: 'm', a: 'end' }));
         g.only(`1 ${sar}`, () => at(f, 132, held, `V_in = ${vin.toFixed(3)}`, { tone: 'blue', a: 'start' }));
         // One comparison per step; the trials still to come are covered
         steps.forEach((s, i) => g.only(i + 2, () => {
           const rest = px + (i + 1) * pw;
-          if (i < 4) g.rect(rest + 1.5, pt - 1, 4 * pw - i * pw, pb + 40 - pt, { rx: 0, fill: SURFACE, opacity: 0.86 });
-          g.rect(s.x, pt - 2, pw, pb + 41 - pt, { rx: 3, fill: 'none', stroke: TONE.blue[0], sw: 2 });
+          // Two parts, so that the caption between plot and bars stays readable
+          [[pt - 2, pb + 2], [barY - 5, waveB + 5]].forEach(([y1, y2]) => {
+            if (i < 4) g.rect(rest + 1.5, y1, (4 - i) * pw - 1.5, y2 - y1, { rx: 0, fill: SURFACE, opacity: 0.86 });
+            g.rect(s.x, y1, pw, y2 - y1, { rx: 3, fill: 'none', stroke: TONE.blue[0], sw: 2 });
+          });
           at(f, 132, quant + 28, `V_DAC = ${s.dac}`, { tone: 'copper', a: 'start' });
-          f.pill(84, quant + 49, s.bit ? '1' : '0');
+          f.pill(104, quant + 49, s.bit ? '1' : '0');
           const range = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
-          at(f, px + 5 * pw, pt - 24, `${vin.toFixed(3)} ${s.bit ? '≥' : '<'} ${s.dac}${s.bit ? '，這一位留 1' : '，這一位清回 0'}`, { tone: 'blue', a: 'end' });
-          at(f, px + 5 * pw, pt - 10, `剩下 ${range.join(' 到 ')}`, { tone: 'copper', a: 'end' });
+          at(f, 305, pt - 24, `${vin.toFixed(3)} ${s.bit ? '≥' : '<'} ${s.dac}${s.bit ? '，這一位留 1' : '，這一位清回 0'}`, { tone: 'blue', a: 'end' });
+          at(f, 305, pt - 10, `剩下 ${range.join(' 到 ')}`, { tone: 'copper', a: 'end' });
         }));
-        f.y = pb + 68;
+        f.y = waveB + 34;
         g.step(0, () => f.stack([['ADC METRICS', 'k'], ['ENOB · SNDR', 'm'], ['SFDR · INL/DNL', 'm']], { x: 12, w: 296, tone: 'grey', stroke: 'none' }));
       }, { fill: SURFACE });
       f.y += 10;
