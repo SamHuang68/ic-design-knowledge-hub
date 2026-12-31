@@ -973,6 +973,10 @@
     };
     const pulseEdges = lock.pulses.flat();
     const refEdges = Array.from({ length: 16 }, (_, i) => lock.first + i / 2).filter((t) => t < span);
+    // Step 7 frames one F_ref period; the frame lies under the signals, so the aligned edges stay visible
+    const last = lock.first + 6;
+    const cursor = (t1, t2, y1, y2) => g.rect(px(t1), y1, px(t2) - px(t1), y2 - y1, { rx: 3, fill: 'none', stroke: TONE.blue.line, sw: 2 });
+    g.only(7, () => cursor(last, last + 1, 299, 379));
     // Signals of the steps: F_ref, F_fb and UP; then I_cp and V_ctrl; then F_out
     const seen = { ref: '4 6 7', fb: '4 6 7', up: '4 5 6 7', cp: '5', volt: '5 6 7', vco: '6 7' };
     g.step(seen.ref, () => digital(rows.ref, 9, refEdges, false, { tone: 'green' }));
@@ -990,14 +994,14 @@
     [['F_ref', rows.ref, 'green', 'ref'], ['F_fb', rows.fb, 'green', 'fb'], ['UP', rows.up, 'blue', 'up'], ['I_cp', rows.cp, 'blue', 'cp'], ['V_ctrl', 478, 'blue', 'volt'], ['F_out', rows.vco, 'green', 'vco']].forEach(([label, y, tone, key]) => g.step(seen[key], () => g.text(312, y + 4.3, label, { st: 'sig', tone, a: 'end' })));
 
     // The rule of the loop where it starts, and what it ends in
-    const [late, done] = [lock.pulses[0], lock.pulses.slice(-2).map(([a]) => a)];
-    const span2 = (a, b, tone) => g.path(`M${px(a)} 302V298.5H${px(b)}V302`, { tone, sw: 1.6, cap: 'butt' });
+    const late = lock.pulses[0];
     g.step('4 5', () => {
-      span2(late[0], late[1], 'blue');
+      g.path(`M${px(late[0])} 302V298.5H${px(late[1])}V302`, { tone: 'blue', sw: 1.6, cap: 'butt' });
       g.text(px(late[0]), 294, tr('落後多久，UP 就多寬', 'UP lasts as long as the lag'), { st: 'k', tone: 'blue' });
     });
     g.step(7, () => {
-      span2(done[0], done[1], 'green');
+      // Around the last rising edges of F_ref and F_fb, one above the other
+      g.rect(px(last + 1) - 8, 298, 16, 54, { rx: 4, fill: 'none', stroke: TONE.green.line, sw: 2 });
       g.text(end - 8, 294, tr('兩個時脈緣對齊：鎖定', 'Edges line up: locked'), { st: 'k', tone: 'green', a: 'end' });
     });
 
@@ -1047,7 +1051,6 @@
 
     // Steps 4 and 5: the first pulse. Steps 6 and 7: how far F_fb lags at every edge, and four F_out per F_ref
     const [p0, p1] = lock.pulses[0];
-    const cursor = (t1, t2, y1, y2) => g.rect(px(t1), y1, px(t2) - px(t1), y2 - y1, { rx: 3, fill: 'none', stroke: TONE.blue.line, sw: 2 });
     const lag = (at, list) => g.only(at, () => {
       g.text(312, 391, tr('落後量', 'Lag'), { st: 'k', tone: 'blue', a: 'end' });
       list.forEach(([a, b]) => {
@@ -1065,13 +1068,11 @@
     });
     // Above the dashed line F_fb runs faster than F_ref
     g.only(6, () => g.path(curve(lock.volts.filter(([t, v]) => t > 1.4 && t < 2.35 && v > 0)) + curve(lock.volts.filter(([t, v]) => t > 2.35 && t < 5 && v > 0)), { tone: 'blue', sw: 5 }));
-    const last = lock.first + 6;
     g.only('6 7', () => {
       g.rect(px(last) - 146, 489, 140, 15, { rx: 0, fill: SUBTLE });
       g.text(px(last) - 10, 500.5, tr('虛線：鎖定時的 V_ctrl', 'Dashed: V_ctrl at lock'), { a: 'end' });
     });
     g.only(7, () => {
-      cursor(last, last + 1, 299, 379);
       cursor(last, last + 1, 525, 553);
       g.text(px(last) + 5, 518, 'N = 4', { st: 'k', tone: 'green' });
     });

@@ -974,10 +974,13 @@
       node(177, vdd);
       g.step('2 5', () => g.wire([[177, latch.b], [177, ff.t]], { head: 'both', size: 6 }));
       g.step(powered, () => {
-        g.line(155, vvdd, 155, ff.t, cut);
+        // The branch leaves a gap for the leader of the latch label
+        g.line(155, vvdd, 155, top + 161, cut);
+        g.line(155, top + 169, 155, ff.t, cut);
         node(155, vvdd);
       });
-      f.text(146, vvdd + 9, '保留鎖存器接未切斷的 VDD 0.75V', { st: 'm', c: TONE.copper[0], a: 'end', w: 100 });
+      f.text(146, top + 125, '保留鎖存器接未切斷的 VDD 0.75V', { st: 'm', c: TONE.copper[0], a: 'end', w: 100 });
+      g.line(148, top + 165, latch.x + 1, top + 165, { tone: 'copper', sw: 1.4 });
       f.text(158, ff.b + 5, '資料保留正反器 (RFF)', { a: 'end', w: 150 });
       // Switched logic hangs on VVDD only
       g.step(powered, () => {
@@ -2212,7 +2215,7 @@
           if (sub) f.text(l + 44, b.y + 7, sub, { st: 'm', a: 'start' });
         }));
         // Signals, all on the time axis of the first one
-        const [wx, span] = [94, 6.4];
+        const [wx, span] = [94, 6.5];
         const lock = lockTransient(span);
         const px = (t) => Math.round((wx + t * (r - 8 - wx) / span) * 10) / 10;
         const pulse = [pfd.y + 43, pfd.y + 115]; // Height of the three waveforms of the PFD
@@ -2223,6 +2226,10 @@
             g.line(px(a), y1, px(a), y2, { stroke: KIT.TONE.blue.edge, sw: 1, dash: '2 3' });
           }));
         });
+        // Step 7 frames one F_ref period; the frame lies under the signals, so the aligned edges stay visible
+        const last = lock.first + 5;
+        const cursor = (t1, t2, y1, y2) => g.rect(px(t1), y1, px(t2) - px(t1), y2 - y1, { rx: 2, fill: 'none', stroke: TONE.blue[0], sw: 1.8 });
+        g.only(7, () => cursor(last, last + 1, ...pulse));
         const digital = (steps, cy, amp, edges, level, tone, label) => g.step(steps, () => {
           let [d, lv] = [`M${px(0)} ${cy + (level ? -amp : amp)}`, level];
           edges.forEach((t) => {
@@ -2248,14 +2255,17 @@
         digital('6 7', vco.y + 36, 9, lock.halves.map(([t]) => t), lock.halves[0][1] % 2 !== 0, 'green', 'F_out');
 
         // The rule of the loop where it starts, and what it ends in
-        const [late, done] = [lock.pulses[0], lock.pulses.slice(-2).map(([a]) => a)];
+        const late = lock.pulses[0];
         g.step('4 5', () => {
           g.path(`M${px(late[0])} ${pulse[0]}v-3H${px(late[1])}v3`, { tone: 'blue', cap: 'butt' });
           f.text(px(late[0]), pfd.y + 24, '落後多久，UP 就多寬', { st: 'k', a: 'start', w: 180 });
         });
         g.step(7, () => {
-          g.path(`M${px(done[0])} ${pulse[1]}v3H${px(done[1])}v-3`, { tone: 'green', cap: 'butt' });
-          f.text(r - 8, pfd.y + 121, '兩個時脈緣對齊：鎖定', { st: 'k', tone: 'green', a: 'end', w: 180 });
+          // Around the last rising edges of F_ref and F_fb; the leader passes UP on the right
+          const x = px(last + 1);
+          g.rect(x - 6, pfd.y + 41, 12, 50, { rx: 3, fill: 'none', stroke: TONE.green[0], sw: 1.8 });
+          g.line(x + 6, pfd.y + 88, x + 6, pfd.y + 121, { tone: 'green', sw: 1.8 });
+          f.text(r - 3, pfd.y + 122, '兩個時脈緣對齊：鎖定', { st: 'k', tone: 'green', a: 'end', w: 180 });
         });
 
         const x = 66;
@@ -2288,7 +2298,6 @@
 
         // Steps 4 and 5: the first pulse. Steps 6 and 7: how far F_fb lags at every edge, and four F_out per F_ref
         const [p0, p1] = lock.pulses[0];
-        const cursor = (t1, t2, y1, y2) => g.rect(px(t1), y1, px(t2) - px(t1), y2 - y1, { rx: 2, fill: 'none', stroke: TONE.blue[0], sw: 1.8 });
         const lag = (n, list) => g.only(n, () => {
           at(f, px(1.4), bottom(pfd) + 11, '落後量', { tone: 'blue', a: 'start' });
           list.forEach(([a, b]) => at(f, px((a + b) / 2), cp.y + 13, (b - a).toFixed(2), { tone: 'blue' }));
@@ -2304,9 +2313,7 @@
         g.only('6 7', () => at(f, r - 6, lpf.y + 15, '虛線：鎖定時的 V_ctrl', { st: 'm', a: 'end', w: 140 }));
         // Above the dashed line F_fb runs faster than F_ref
         g.only(6, () => g.path(curve(lock.volts.filter(([t, v]) => t > 1.4 && t < 2.35 && v > 0)) + curve(lock.volts.filter(([t, v]) => t > 2.35 && t < 5 && v > 0)), { tone: 'blue', sw: 4.4 }));
-        const last = lock.first + 5;
         g.only(7, () => {
-          cursor(last, last + 1, ...pulse);
           cursor(last, last + 1, vco.y + 23, bottom(vco) - 5);
           at(f, px(last) - 5, vco.y + 15, 'N = 4', { tone: 'green', a: 'end' });
         });
