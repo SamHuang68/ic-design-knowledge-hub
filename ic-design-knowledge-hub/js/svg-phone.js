@@ -230,6 +230,7 @@
 
     /** mark() remembers the drawing position; behind() slips a rectangle under everything added since. */
     f.mark = () => out.length;
+    f.under = (at) => out.unshift(...out.splice(at));
     f.behind = (at, x, y, w, h, o) => {
       const r = f.rect(x, y, w, h, o);
       out.splice(at, 0, out.pop());

@@ -254,7 +254,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "UVM Verification Environment and Coverage-Driven Closed-Loop Architecture",
-        "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model, scoreboard, and coverage collector, and coverage results feed back into constraint tuning and directed tests for closure.",
+        "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model, scoreboard, and coverage collector, and coverage results feed back into constraint tuning and directed tests for closure. The coverage curve is illustrative: random tests alone level off below the target, and tuned constraints and directed tests close the gap.",
         "nodes": [
           "uvm_test & Virtual Sequence",
           "UVM RAL & Config DB",

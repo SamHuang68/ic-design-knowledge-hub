@@ -305,7 +305,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "UVM 驗證環境與覆蓋率導向閉環收斂架構",
-        "caption": "頂層 Test 透過虛擬序列器驅動 UVM Agent，Monitor 以分析埠將交易廣播給參考模型、Scoreboard 與覆蓋率收集器，再由覆蓋率結果回饋調整約束與定向補測以達成收斂。",
+        "caption": "頂層 Test 透過虛擬序列器驅動 UVM Agent，Monitor 以分析埠將交易廣播給參考模型、Scoreboard 與覆蓋率收集器，再由覆蓋率結果回饋調整約束與定向補測以達成收斂。覆蓋率曲線為示意：只跑隨機測試會停在門檻之下，調整約束與定向補測才補得上缺口。",
         "nodes": [
           "uvm_test & Virtual Sequence",
           "UVM RAL & Config DB",

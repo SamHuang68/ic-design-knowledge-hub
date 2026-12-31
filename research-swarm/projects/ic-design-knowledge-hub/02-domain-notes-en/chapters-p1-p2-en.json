@@ -553,7 +553,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "HW/SW Co-Design and RISC-V IP Reuse Architecture",
-        "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning.",
+        "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning. The time axis below compares starting software early with waiting for silicon (illustrative, not a real schedule).",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",

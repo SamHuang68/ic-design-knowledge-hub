@@ -711,7 +711,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "軟硬體協同設計與 RISC-V IP 重用架構",
-        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，投片後再以實體晶片點亮與開機驗證，並將效能剖析結果回饋至軟硬體切分。",
+        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，投片後再以實體晶片點亮與開機驗證，並將效能剖析結果回饋至軟硬體切分。下方時間軸對照軟體提早開工與等晶片回來才開工的差別（示意，非實際時程）。",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",

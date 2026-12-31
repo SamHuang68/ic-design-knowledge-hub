@@ -361,8 +361,8 @@
    * Wraps a finished banner and its one-column version for phones; CSS shows one of the two.
    * Banners are drawn with bg: false because the wrapper paints a shadow there while more can be scrolled to.
    */
-  function bannerHtml(wideSvg, phoneSvg) {
-    return `<div class="tc-visual-banner fig-wide">${wideSvg}</div>
+  function bannerHtml(tab, isEn, wideSvg, phoneSvg) {
+    return `${global.IcFigurePoints.render(`tc-${tab}`, isEn ? 'en' : 'zh')}<div class="tc-visual-banner fig-wide">${wideSvg}</div>
       <div class="tc-visual-banner fig-phone"><div style="max-width:440px;margin:0 auto;">${phoneSvg}</div></div>`;
   }
 
@@ -562,7 +562,7 @@
     p.text(241, y.rtl + h + 24, fixRtl, { st: 'k', a: 'end' });
     p.wire([[cardX + cardW + 1, y.syn + h / 2], [right, y.syn + h / 2], [right, cellY[1] + cellH / 2], [284, cellY[1] + cellH / 2]], { dash: true, tone: 'green' });
     p.tag(right - 3, areaEnd + 16, 'LEC', { tone: 'green', w: 34 });
-    return bannerHtml(g.done(), p.finish(y.syn + h + 40));
+    return bannerHtml('frontend', isEn, g.done(), p.finish(y.syn + h + 40));
   }
 
   /**
@@ -740,7 +740,7 @@
     p.text(area.cx + 13, gy + 62, 'GDS/OAS', { st: 'k', tone: 'green' });
     p.text(area.cx - 13, gy + 62, 'CTM/CPM', { a: 'end' });
     pkgNode(p, left, last, 290, 166, true);
-    return bannerHtml(g.done(), p.finish(last + 176));
+    return bannerHtml('backend', isEn, g.done(), p.finish(last + 176));
   }
 
   /**
@@ -937,7 +937,7 @@
         });
       }, 'tc-svg-row');
     });
-    return bannerHtml(g.done(), p.finish(y0 + 138 + rows.length * blockH + 2));
+    return bannerHtml('advanced', isEn, g.done(), p.finish(y0 + 138 + rows.length * blockH + 2));
   }
 
   /** @const {!RegExp} Sites run by the EDA vendors themselves. */

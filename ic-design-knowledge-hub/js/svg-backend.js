@@ -1167,9 +1167,52 @@
     return g.done();
   }
 
+  /**
+   * Ch20: the two transistors that fight over Q, and what Q does. Read: BL (high) pulls up through PG
+   * against PD. Write: BL (low) pulls down through PG against PU. Copper arrows are currents, wider for
+   * the stronger one. Circuit from (x, y), 118 high; waveform w wide from wx. Returns positions for the labels.
+   */
+  function sramFight(g, isRead, x, y, wx, w) {
+    const { TONE } = kit();
+    const [q, mid, end] = [x + 96, isRead ? y + 34 : y + 84, y + 118];
+    g.line(x, y, x, end, { sw: 2.8 });
+    g.raw(`<g transform="rotate(90 ${x + 44} ${mid})">`);
+    g.mos('n', x + 44, mid, { gate: 'left', h: 20, lead: 1 });
+    g.raw('</g>');
+    g.path(`M${x} ${mid}H${x + 24}M${x + 64} ${mid}H${q}`, { sw: 1.7 });
+    const cy = isRead ? mid + 42 : mid - 42;
+    g.mos(isRead ? 'n' : 'p', q, cy, { gate: 'right', lead: 2 });
+    g.line(q, isRead ? mid : y, q, isRead ? cy - 26 : cy - 26);
+    g.line(q, cy + 26, q, isRead ? end : mid);
+    g.line(q - 16, isRead ? end : y, q + 16, isRead ? end : y, { sw: 2.2 });
+    g.dot(x, mid);
+    g.dot(q, mid, { tone: 'blue', r: 4.5 });
+    const flow = (pts, sw) => g.wire(pts, { tone: 'copper', sw, size: 6 + sw * 1.6 });
+    if (isRead) {
+      flow([[x + 8, mid + 14], [q - 14, mid + 14], [q - 14, end - 4]], 2.4);
+    } else {
+      flow([[q - 14, y + 6], [q - 14, mid - 8]], 1.6);
+      flow([[q - 8, mid + 14], [x + 7, mid + 14]], 4.2);
+    }
+
+    const [hi, lo] = [y + 6, y + 96];
+    const trip = (hi + lo) / 2;
+    const t = (v) => wx + v * w;
+    g.rect(t(0.22), y - 4, w * 0.5, 104, { rx: 0, fill: TONE.ink.soft });
+    g.line(wx, trip, wx + w, trip, { dash: true, tone: 'red' });
+    if (isRead) {
+      g.path(`M${wx} ${lo}H${t(0.22)}C${t(0.27)} ${lo} ${t(0.27)} ${lo - 24} ${t(0.34)} ${lo - 24}H${t(0.72)}C${t(0.77)} ${lo - 24} ${t(0.77)} ${lo} ${t(0.86)} ${lo}H${wx + w}`, { tone: 'blue', sw: 2.8 });
+    } else {
+      g.path(`M${wx} ${lo}H${t(0.34)}C${t(0.44)} ${lo} ${t(0.46)} ${hi} ${t(0.58)} ${hi}H${wx + w}`, { tone: 'green', sw: 1.8 });
+      g.path(`M${wx} ${hi}H${t(0.22)}C${t(0.36)} ${hi} ${t(0.4)} ${lo} ${t(0.52)} ${lo}H${wx + w}`, { tone: 'blue', sw: 2.8 });
+    }
+    return { q, mid, cy, end, pg: x + 44, trip, hi, lo, on: t(0.47) };
+  }
+  global.IcSramFight = sramFight;
+
   /** Ch20: the two storage nodes are equals, so Q is blue and QB green; copper marks the point of symmetry. */
   function renderCh20SramLayout(isEn) {
-    const g = kit().canvas({ h: 424, isEn, aria: isEn ? '6T SRAM Bitcell and Common-Centroid Layout Matching' : '6T SRAM 位元胞與共質心對稱佈局圖' });
+    const g = kit().canvas({ h: 648, isEn, aria: isEn ? '6T SRAM Bitcell and Common-Centroid Layout Matching' : '6T SRAM 位元胞與共質心對稱佈局圖' });
     const { tr } = g;
     const { SURFACE, SUBTLE, MUTED, ON_ACCENT, TONE } = kit();
     const heading = (x1, x2, label) => { g.text(x1, 30, label, { st: 'title', s: 15 }); g.hair(x1, 44, x2, 44); };
@@ -1261,6 +1304,27 @@
     g.text(800, tr(300, 284), tr('製程梯度', ['Process', 'Gradient']), { st: 'k', tone: 'copper' });
     g.text(cx, 368, 'A: 0+2 = B: 1+1', { st: 'sig', s: 17, a: 'middle', c: TONE.ink.line });
     g.text(cx, 402, 'A, B: Matched Pair | D: Dummy Ring (LOD / WPE Guard)', { a: 'middle' });
+
+    /* ---- What the two ratios are for ---- */
+    [
+      [20, true, tr('讀取：Q 存 0，不能被翻掉', 'Read: Q Holds 0 and Must Not Flip'), 'PD > PG', 'PD1', 'VSS', 'BL = 1'],
+      [450, false, tr('寫入：Q 由 1 改成 0，要拉得動', 'Write: Q Goes 1 → 0 and Must Move'), 'PG > PU', 'PU1', 'VDD', 'BL = 0'],
+    ].forEach(([x, isRead, name, ratio, rival, rail, bit]) => {
+      g.rect(x, 424, 410, 208, { rx: 8, stroke: TONE.ink.edge });
+      g.text(x + 16, 450, name, { st: 't', s: 14 });
+      g.text(x + 394, 450, ratio, { st: 'sig', s: 15, a: 'end', tone: 'copper' });
+      g.hair(x + 16, 462, x + 394, 462);
+      const p = sramFight(g, isRead, x + 34, isRead ? 488 : 484, x + 206, 144);
+      g.text(x + 34, 622, bit, { st: 'sig', a: 'middle' });
+      g.text(p.pg, p.mid - 32, 'PG1', { st: 'k', a: 'middle' });
+      g.text(p.q + 37, p.cy + 4, rival, { st: 'k' });
+      g.text(p.q + 22, (isRead ? p.end : 484) + 4, rail, { st: 'sig' });
+      g.text(p.q + 10, p.mid + (isRead ? -6 : 16), 'Q', { st: 'sig', s: 14, tone: 'blue' });
+      g.text(x + 354, p.trip + 4, tr('翻轉點', 'Trip'), { st: 'k', tone: 'red' });
+      g.text(x + 354, p.lo + 4, 'Q', { st: 'sig', s: 14, tone: 'blue' });
+      if (!isRead) g.text(x + 354, p.hi + 4, 'QB', { st: 'sig', s: 14, tone: 'green' });
+      g.text(p.on, 604, 'WL = 1', { st: 'sig', a: 'middle' });
+    });
     return g.done();
   }
 

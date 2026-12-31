@@ -70,7 +70,7 @@ function loadSiteScripts(hubRoot) {
     document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] },
   };
   sandbox.window = sandbox;
-  for (const name of ['svg-kit', 'figure-steps', 'svg-frontend', 'svg-backend', 'svg-phone', 'svg-phone-chapters', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'learning-paths']) {
+  for (const name of ['svg-kit', 'figure-points', 'figure-steps', 'svg-frontend', 'svg-backend', 'svg-phone', 'svg-phone-chapters', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'learning-paths']) {
     vm.runInNewContext(fs.readFileSync(path.join(hubRoot, `js/${name}.js`), 'utf8'), sandbox, { filename: `${name}.js` });
   }
   return sandbox;

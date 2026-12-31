@@ -372,6 +372,7 @@
           </div>
         </div>
 
+        ${global.IcFigurePoints.render(stage.id, options.lang)}
         ${global.IcFigureSteps.wrap(stage.id, `<div class="stage-fig-canvas fig-wide">
           ${scopeSvgIds(stage.svgMarkup, options.idPrefix)}
         </div>

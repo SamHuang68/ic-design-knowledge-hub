@@ -340,7 +340,7 @@
    * tape-out; the hardware (ink) is designed alongside. Copper is what profiling feeds back and tunes.
    */
   function renderCh04HwSwRiscv(isEn) {
-    const g = kit().canvas({ h: 550, isEn, aria: isEn ? 'HW/SW Co-Design and Open-Source RISC-V IP Reuse Architecture Schematic' : '軟硬體協同設計與開源 RISC-V IP 重用架構圖' });
+    const g = kit().canvas({ h: 706, isEn, aria: isEn ? 'HW/SW Co-Design and Open-Source RISC-V IP Reuse Architecture Schematic' : '軟硬體協同設計與開源 RISC-V IP 重用架構圖' });
     const { tr } = g;
     const blue = kit().TONE.blue;
     g.title(tr('軟硬體協同設計與開源 RISC-V / IP 重用架構', 'HW/SW CO-DESIGN & OPEN-SOURCE RISC-V / IP REUSE'), tr('左移虛擬原型驗證 → 實體晶片', 'Shift-Left Virtual Prototyping → Silicon'));
@@ -417,6 +417,22 @@
     g.wire([[rail, rtl], [s.l - 1, rtl]], fb);
     [[vp.cx, near], [rail, near], [rail, rtl]].forEach(([x, y]) => g.dot(x, y, { tone: 'copper', r: 3.6 }));
     g.tag((L + tape) / 2 + 20, far, tr('左移協同回饋：效能剖析、指令集調校與軟硬體切分', 'Shift-Left Co-Design: Perf Profiling, ISA Tuning & HW/SW Partitioning'), { tone: 'copper' });
+
+    // The gain on a time axis; tape-out sits under the boundary above
+    g.hair(20, 558, 860, 558);
+    g.text(20, 584, tr('軟體何時能開工（示意）', 'When Software Can Start (Not to Scale)'), { st: 'h' });
+    const [start, early, back, ready, rowH] = [200, 290, 742, 800, 24];
+    const row = (i) => 600 + i * 34;
+    g.line(tape, row(0) - 8, tape, row(2) + rowH + 6, { dash: true });
+    [tr('硬體', 'Hardware'), tr('左移：提早開工', 'Shift-Left'), tr('等晶片回來才開工', 'Wait for Silicon')].forEach((name, i) => g.text(20, row(i) + 16.5, name, { st: 't' }));
+    g.box(start, row(0), tape - start, rowH, [[tr('硬體設計', 'Hardware Design'), 'k']], { rx: 3, look: 'solid' });
+    g.box(tape, row(0), back - tape, rowH, [[tr('晶片製造', 'Chip Fab'), 'k']], { rx: 3, look: 'soft' });
+    g.box(early, row(1), ready - early, rowH, [[tr('軟體開發與驗證', 'Software Development'), 'k']], { rx: 3, look: 'solid', tone: 'blue' });
+    g.path(`M${back} ${row(2)}H848l12 ${rowH / 2}l-12 ${rowH / 2}H${back}Z`, { tone: 'blue', fill: blue.soft });
+    g.text(798, row(2) + 16.5, tr('軟體', 'Software'), { st: 'k', tone: 'blue', a: 'middle' });
+    g.line(early, row(1) + rowH + 2, early, row(2) + rowH, { tone: 'blue', sw: 1.4 });
+    g.wire([[back - 3, row(2) + rowH / 2], [early + 2, row(2) + rowH / 2]], { tone: 'blue', sw: 2.4 });
+    g.tag(470, row(2) + rowH / 2, tr('提早的時間', 'Time Gained'), { tone: 'blue' });
     return g.done();
   }
 
@@ -1168,9 +1184,35 @@
     });
   }
 
+  /**
+   * Ch10: coverage over the number of tests. Random stimulus alone levels off below the target; tuned
+   * constraints and then directed tests close the gap. Drawn into (x, y) to (x + w, y + h), without words.
+   */
+  function coverageCurve(g, x, y, w, h) {
+    const { TONE } = kit();
+    const [t1, t2, flat, goal] = [0.4, 0.71, 0.7, 0.95];
+    const at = (t, c) => [Math.round((x + t * w) * 10) / 10, Math.round((y + h - c * h) * 10) / 10];
+    const random = (t) => flat * (1 - Math.exp(-t / 0.09));
+    const ease = (t, a, b, from, to) => from + (to - from) * (1 - Math.exp(-(t - a) / (b - a) * 3)) / (1 - Math.exp(-3));
+    const plot = (from, to, fn) => `M${Array.from({ length: 25 }, (_, i) => from + (to - from) * i / 24).map((t) => at(t, fn(t)).join(' ')).join('L')}`;
+    [t1, t2].forEach((t) => g.hair(at(t, 0)[0], y, at(t, 0)[0], y + h, { dash: '3 3', stroke: TONE.ink.edge }));
+    g.path(`M${at(t1, flat).join(' ')}L${at(t2, 0.86).join(' ')}L${at(1, goal).join(' ')}L${at(1, flat).join(' ')}Z`, { stroke: null, fill: TONE.copper.soft });
+    g.line(...at(0, goal), ...at(1.03, goal), { tone: 'green', sw: 2, cap: 'butt' });
+    g.path(plot(t1, 1, random), { sw: 1.6, dash: true });
+    g.path(plot(0, t1, random), { tone: 'blue', sw: 3 });
+    g.path(plot(t1, t2, (t) => ease(t, t1, t2, random(t1), 0.86)), { tone: 'copper', sw: 3 });
+    g.path(plot(t2, 1, (t) => ease(t, t2, 1, 0.86, goal)), { tone: 'copper', sw: 3 });
+    [t1, t2].forEach((t, i) => g.dot(...at(t, i ? 0.86 : random(t1)), { tone: 'copper', r: 4 }));
+    g.wire([[at(1.03, 0)[0], at(0, flat)[1]], [at(1.03, 0)[0], at(0, goal)[1] + 2]], { tone: 'copper', head: 'both', size: 7 });
+    g.wire([[x, y + h], [x, y - 12]], { size: 8 });
+    g.wire([[x, y + h], [x + w * 1.08, y + h]], { size: 8 });
+    return { goal: at(0, goal)[1], flat: at(0, flat)[1], phases: [t1 / 2, (t1 + t2) / 2, (t2 + 1) / 2].map((t) => at(t, 0)[0]) };
+  }
+  global.IcCoverageCurve = coverageCurve;
+
   /** Ch10: blue stimulus runs right to the DUT, green observation comes back and down, copper closes the loop. */
   function renderCh10UvmCoverage(isEn) {
-    const g = kit().canvas({ h: 466, isEn, aria: isEn ? 'UVM Verification Environment and Coverage Closure Loop Schematic' : 'UVM 驗證環境與覆蓋率收斂閉環架構圖' });
+    const g = kit().canvas({ h: 634, isEn, aria: isEn ? 'UVM Verification Environment and Coverage Closure Loop Schematic' : 'UVM 驗證環境與覆蓋率收斂閉環架構圖' });
     const { tr } = g;
     g.title(tr('UVM 驗證環境架構與覆蓋率收斂閉環', 'UVM VERIFICATION ENVIRONMENT & COVERAGE CLOSURE LOOP'), 'IEEE 1800.2 · TLM · CDV');
     const y = 142; // Stimulus line
@@ -1193,21 +1235,32 @@
     [[dut, vif], [vif, mon]].forEach(([p, q]) => g.wire([[p.l, mon.cy], [q.r, mon.cy]], green));
 
     // One analysis port, broadcast to the model, the checker and the functional coverage
-    const [ly, lh, bus] = [326, 80, 302];
-    const ref = g.box(202, ly, 190, lh, [[tr('黃金參考模型 (C / SV)', 'Reference Model (Golden)'), 't'], [tr('運算預期交易輸出', 'Predict Expected Outputs'), 'n']], { tone: 'green', look: 'line' });
-    const sb = g.box(428, ly, 188, lh, [[tr('UVM 記分板比對器', 'UVM Scoreboard'), 't'], [tr('實際 vs. 預期自動檢查', 'Actual vs. Expected Check'), 'n']], { tone: 'green', look: 'line' });
-    const cov = g.box(652, ly, 208, lh, [[tr('功能覆蓋率與程式碼覆蓋率收斂', ['Functional & Code', 'Coverage Closure']), 't'], [tr(['Covergroup / Cross / Branch /', 'Toggle 達各項簽核門檻'], ['Covergroup / Cross / Branch /', 'Toggle Meet Signoff Targets']), 'n']], { tone: 'copper', look: 'soft' });
-    g.wire([[mon.cx, bus], [ref.cx, bus], [ref.cx, ly]], green);
-    g.wire([[mon.cx, mon.b], [mon.cx, bus], [720, bus], [720, ly]], green);
-    g.wire([[sb.cx, bus], [sb.cx, ly]], green);
-    [mon.cx, sb.cx].forEach((x) => g.dot(x, bus, { tone: 'green', r: 4 }));
-    g.text(sb.cx + 12, bus - 8, 'TLM uvm_analysis_port', { st: 'sig', tone: 'green' });
-    g.wire([[ref.r, ly + lh / 2], [sb.l, ly + lh / 2]], green);
+    const [ly, bus, foot] = [326, 302, 606];
+    const ref = g.box(202, ly, 208, 72, [[tr('黃金參考模型 (C / SV)', 'Reference Model (Golden)'), 't'], [tr('運算預期交易輸出', 'Predict Expected Outputs'), 'n']], { tone: 'green', look: 'line' });
+    const sb = g.box(202, 440, 208, 72, [[tr('UVM 記分板比對器', 'UVM Scoreboard'), 't'], [tr('實際 vs. 預期自動檢查', 'Actual vs. Expected Check'), 'n']], { tone: 'green', look: 'line' });
+    const cov = g.box(470, ly, 390, 252, null, { tone: 'copper', look: 'line', sw: 1.8 });
+    g.text(cov.l + 16, ly + 25, tr('功能覆蓋率與程式碼覆蓋率收斂', 'Functional & Code Coverage Closure'), { st: 'h' });
+    g.text(cov.l + 16, ly + 44, tr('Covergroup / Cross / Branch / Toggle 達各項簽核門檻', 'Covergroup / Cross / Branch / Toggle Meet Signoff Targets'));
+    g.wire([[mon.cx, mon.b], [mon.cx, bus], [ref.cx, bus], [ref.cx, ly]], Object.assign({ r: 0 }, green));
+    g.wire([[mon.cx, bus], [600, bus], [600, ly]], green);
+    g.wire([[440, bus], [440, sb.cy], [sb.r, sb.cy]], green);
+    [mon.cx, 440].forEach((x) => g.dot(x, bus, { tone: 'green', r: 4 }));
+    g.text(452, bus - 8, 'TLM uvm_analysis_port', { st: 'sig', tone: 'green' });
+    g.wire([[ref.cx, ref.b], [ref.cx, sb.t]], green);
     // Code coverage is read out of the simulated RTL, not out of the transactions
     g.wire([[dut.cx, dut.b + 6], [dut.cx, ly]], { sw: 1.4, size: 8 });
 
-    g.wire([[cov.cx, cov.b], [cov.cx, 438], [vseq.cx, 438], [vseq.cx, vseq.b]], { tone: 'copper', dash: true, r: 10, sw: 1.8 });
-    g.tag((cov.cx + vseq.cx) / 2, 438, tr('CDV 收斂閉環：調整約束權重與定向補測', 'CDV Closure: Tune Constraints & Directed Tests'), { tone: 'copper', h: 24 });
+    // Why the loop exists: random stimulus alone stops short of the target
+    const c = coverageCurve(g, 498, 406, 306, 116);
+    g.text(508, 401, tr('覆蓋率', 'Coverage'), { st: 'k' });
+    g.text(c.phases[1], c.goal - 7, tr('簽核門檻', 'Signoff Target'), { st: 'k', tone: 'green', a: 'middle' });
+    g.text(822, (c.goal + c.flat) / 2 + 4, tr('缺口', 'Gap'), { st: 'k', tone: 'copper' });
+    g.text(804, c.flat + 18, tr('只跑隨機', 'Random Only'), { a: 'end' });
+    [[tr('約束隨機', 'Random'), 'blue'], [tr('調整約束', 'Tuned'), 'copper'], [tr('定向補測', 'Directed'), 'copper']].forEach(([name, tone], i) => g.text(c.phases[i], 541, name, { st: 'k', tone, a: 'middle' }));
+    g.text(828, 562, tr('測試次數（示意）', 'Number of Tests (Not to Scale)'), { a: 'end' });
+
+    g.wire([[cov.cx, cov.b], [cov.cx, foot], [vseq.cx, foot], [vseq.cx, vseq.b]], { tone: 'copper', dash: true, r: 10, sw: 2.4 });
+    g.tag((cov.cx + vseq.cx) / 2, foot, tr('CDV 收斂閉環：調整約束權重與定向補測', 'CDV Closure: Tune Constraints & Directed Tests'), { tone: 'copper', h: 24 });
     return g.done();
   }
 
