@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.77.2",
+  "version": "2.78.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-30T18:54:44.463Z",
+  "generatedUtc": "2026-12-30T21:13:50.999Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 96,
@@ -2058,7 +2058,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "軟硬體協同設計與 RISC-V IP 重用架構",
-        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，投片後再以實體晶片點亮與開機驗證，並將效能剖析結果回饋至軟硬體切分。",
+        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，投片後再以實體晶片點亮與開機驗證，並將效能剖析結果回饋至軟硬體切分。下方時間軸對照軟體提早開工與等晶片回來才開工的差別（示意，非實際時程）。",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -2282,7 +2282,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "HW/SW Co-Design and RISC-V IP Reuse Architecture",
-          "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning.",
+          "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning. The time axis below compares starting software early with waiting for silicon (illustrative, not a real schedule).",
           "nodes": [
             "Workload Profiling & Partitioning",
             "SystemRDL / IP-XACT Single Source",
@@ -3908,7 +3908,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "UVM 驗證環境與覆蓋率導向閉環收斂架構",
-        "caption": "頂層 Test 透過虛擬序列器驅動 UVM Agent，Monitor 以分析埠將交易廣播給參考模型、Scoreboard 與覆蓋率收集器，再由覆蓋率結果回饋調整約束與定向補測以達成收斂。",
+        "caption": "頂層 Test 透過虛擬序列器驅動 UVM Agent，Monitor 以分析埠將交易廣播給參考模型、Scoreboard 與覆蓋率收集器，再由覆蓋率結果回饋調整約束與定向補測以達成收斂。覆蓋率曲線為示意：只跑隨機測試會停在門檻之下，調整約束與定向補測才補得上缺口。",
         "nodes": [
           "uvm_test & Virtual Sequence",
           "UVM RAL & Config DB",
@@ -4079,7 +4079,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "UVM Verification Environment and Coverage-Driven Closed-Loop Architecture",
-          "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model, scoreboard, and coverage collector, and coverage results feed back into constraint tuning and directed tests for closure.",
+          "caption": "The top-level test drives the UVM agent through a virtual sequencer; the monitor broadcasts transactions over an analysis port to the reference model, scoreboard, and coverage collector, and coverage results feed back into constraint tuning and directed tests for closure. The coverage curve is illustrative: random tests alone level off below the target, and tuned constraints and directed tests close the gap.",
           "nodes": [
             "uvm_test & Virtual Sequence",
             "UVM RAL & Config DB",
@@ -7225,7 +7225,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "6T SRAM 位元胞與共質心匹配佈局",
-        "caption": "第一張圖為 6T 位元胞的交叉耦合反相器、存取電晶體、字元線與位元線；第二張圖為 A、B 匹配元件的共質心排列（用以抵銷線性製程梯度），以及外圍用以降低邊緣效應的虛設元件環。",
+        "caption": "第一張圖為 6T 位元胞的交叉耦合反相器、存取電晶體、字元線與位元線；第二張圖為 A、B 匹配元件的共質心排列（用以抵銷線性製程梯度），以及外圍用以降低邊緣效應的虛設元件環。最後兩張小圖為讀取與寫入：箭頭是電流，讀取時 Q 只能小幅抬升，寫入時 Q 必須被拉過翻轉點。",
         "nodes": [
           "Row Decoder & Wordline Driver",
           "6T SRAM Bitcell Array",
@@ -7413,7 +7413,7 @@
         "diagramSpec": {
           "type": "circuit",
           "title": "6T SRAM Bitcell and Common-Centroid Matched Layout",
-          "caption": "First drawing: the 6T bitcell with cross-coupled inverters, access transistors, wordline, and bitlines. Second drawing: matched devices A and B in a common-centroid arrangement that cancels linear process gradients, surrounded by a dummy ring that reduces edge effects.",
+          "caption": "First drawing: the 6T bitcell with cross-coupled inverters, access transistors, wordline, and bitlines. Second drawing: matched devices A and B in a common-centroid arrangement that cancels linear process gradients, surrounded by a dummy ring that reduces edge effects. The last two drawings show a read and a write: arrows are currents, Q may rise only slightly during a read, and a write must pull Q past the trip point.",
           "nodes": [
             "Row Decoder & Wordline Driver",
             "6T SRAM Bitcell Array",

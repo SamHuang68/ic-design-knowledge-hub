@@ -169,10 +169,10 @@
 
   /** Signoff is the one place the line can be stopped, so it is a gate, not a station. */
   function drawSignoffGate(g, gate) {
-    const { TONE, SURFACE, TEXT } = global.IcSvgKit;
+    const { TONE, ON_ACCENT } = global.IcSvgKit;
     g.group(pillarAttrs('P4'), () => {
-      g.raw(`<polygon points="${gate.cx},${gate.t} ${gate.r},${gate.cy} ${gate.cx},${gate.b} ${gate.l},${gate.cy}" fill="${SURFACE}" stroke="${TONE.green.line}" stroke-width="2.6" stroke-linejoin="round"/>`);
-      g.stack(gate.cx, gate.cy, [['SIGNOFF', 'k', { tone: 'green', s: 13, b: 700 }], ['Calibre/IR', 'n', TEXT]], { gap: 4 });
+      g.raw(`<polygon points="${gate.cx},${gate.t} ${gate.r},${gate.cy} ${gate.cx},${gate.b} ${gate.l},${gate.cy}" fill="${TONE.green.line}" stroke="${TONE.green.line}" stroke-width="2.6" stroke-linejoin="round"/>`);
+      g.stack(gate.cx, gate.cy, [['SIGNOFF', 'k', { c: ON_ACCENT, s: 13, b: 700 }], ['Calibre/IR', 'n', ON_ACCENT]], { gap: 4 });
     });
   }
 
@@ -294,8 +294,8 @@
 
     // Silicon results leave the last station and restart the flow at the first one
     const home = 474;
-    g.wire([[x[5] + w - 10, bottom + 1], [x[5] + w - 10, home], [x[0] + 24, home], [x[0] + 24, bottom + 3]], { dash: true, r: 10 });
-    g.tag(412, home, tr('← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←', '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin & AI-EDA Calibration) ←'), { h: 26 });
+    g.wire([[x[5] + w - 10, bottom + 1], [x[5] + w - 10, home], [x[0] + 24, home], [x[0] + 24, bottom + 3]], { dash: '8 5', r: 10, sw: 3, size: 12 });
+    g.tag(412, home, tr('← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←', '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin & AI-EDA Calibration) ←'), { h: 26, look: 'solid' });
     g.tag(856, home, 'ECO / Bring-Up Loop', { bare: true });
     return g.done();
   }
@@ -417,7 +417,7 @@
     g.text(ecoLane - 9, feEnd + 55, 'RTL / SDC ECO', { st: 'k', a: 'end' });
     g.wire([[96, gate.t + 19], [96, pnr.b + 2]], { dash: true });
     g.text(105, pnr.b + 20, 'Metal / Cell ECO', { st: 'k' });
-    g.wire([[rail, pkg.b + 1], [rail, beEnd + 14], [homeLane, beEnd + 14], [homeLane, p1.cy], [card.x - 2, p1.cy]], { dash: true, r: 6 });
+    g.wire([[rail, pkg.b + 1], [rail, beEnd + 14], [homeLane, beEnd + 14], [homeLane, p1.cy], [card.x - 2, p1.cy]], { dash: '8 5', r: 6, sw: 2.6, size: 9 });
     g.text(rail + 10, beEnd + 18, 'ECO / Bring-Up Loop', { st: 'k' });
     g.text(160, beEnd + 40, tr(['← 矽後驗證 / Shmoo / 良率回饋閉環', '（B0 改版與 AI-EDA 模型校準） ←'], ['← Silicon Bring-Up / Shmoo / Yield Feedback Loop', '(B0 Respin & AI-EDA Calibration) ←']), { st: 'k', a: 'middle', lh: 17 });
     const h = beEnd + 68;
@@ -446,6 +446,7 @@
     const roots = [container];
     if (typeof container.insertAdjacentHTML === 'function') {
       container.classList.add('fig-wide');
+      container.insertAdjacentHTML('beforebegin', global.IcFigurePoints.render('home', lang));
       container.insertAdjacentHTML('afterend', `<div class="diagram-svg-wrap fig-phone" style="max-width:440px;margin:0 auto;">${drawFlowMapPhone(isEn)}</div>`);
       roots.push(container.nextElementSibling);
     }
@@ -634,20 +635,21 @@
     const phoneSvg = (figureId, zhSvg, svg) => (global.IcSvgPhone ? global.IcSvgPhone.getDiagram(figureId, zhSvg, svg) : '');
     const note = lang === 'en' ? '(Engineering Schematic · Not to scale)' : '（工程架構示意圖 · 非實測比例）';
 
-    const renderBox = (info, svg, phone, idAttr) => `
+    const renderBox = (figureId, info, svg, phone, idAttr) => `
       <div class="diagram-box"${idAttr}>
         <div class="diagram-head-bar">
           <span class="badge badge-core">${esc(String((info && info.type) || 'schematic').toUpperCase())}</span>
           <span class="diagram-title">${esc((info && info.title) || 'Engineering Schematic')}</span>
         </div>
+        ${global.IcFigurePoints.render(figureId, lang)}
         <div class="diagram-svg-wrap${phone ? ' fig-wide' : ''}">${svg}</div>
         ${phone ? `<div class="diagram-svg-wrap fig-phone">${phone}</div>` : ''}
         <p class="diagram-caption">${esc((info && info.caption) || '')} ${note}</p>
       </div>
     `;
     const steps = global.IcFigureSteps.wrap;
-    return steps(chapterId, renderBox(spec, bespokeSvg, phoneSvg(chapterId, mainSvg('zh'), bespokeSvg), ' id="chapter-diagram-box"'), lang)
-      + (extra ? steps(`${chapterId}b`, renderBox(extra, extra.svg, phoneSvg(`${chapterId}b`, extraFigure('zh').svg, extra.svg), ''), lang) : '');
+    return steps(chapterId, renderBox(chapterId, spec, bespokeSvg, phoneSvg(chapterId, mainSvg('zh'), bespokeSvg), ' id="chapter-diagram-box"'), lang)
+      + (extra ? steps(`${chapterId}b`, renderBox(`${chapterId}b`, extra, extra.svg, phoneSvg(`${chapterId}b`, extraFigure('zh').svg, extra.svg), ''), lang) : '');
   }
 
   global.IcDiagrams = {

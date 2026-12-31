@@ -539,6 +539,26 @@
           f.y -= 8;
         }, { tone: 'grey' });
         f.down('合成');
+        // The inverter and the OR (copper) are what one NAND below stands for
+        f.panel('照 RTL 直譯：3 個通用閘', () => {
+          const y = f.y;
+          const net = (pts) => f.g.wire(pts, { head: 'none', r: 0 });
+          const pin = (x, py, name) => f.text(x, py - 8, name, { st: 'k', tone: 'grey', w: 20 });
+          const name = (x, py, label, tone, a) => f.text(x, py, label, { st: 'k', tone, a, w: 60 });
+          [['a', y + 16], ['b', y + 34], ['c', y + 78]].forEach(([label, py]) => { pin(16, py, label); net([[23, py], [58, py]]); });
+          const and = f.g.gate('and', 56, y + 7, 50, 36, { tone: 'blue' });
+          const inv = f.g.gate('inv', 58, y + 64, 38, 28, { tone: 'copper' });
+          const or = f.g.gate('or', 186, y + 28, 56, 44, { tone: 'copper' });
+          net([and.out, [146, y + 25], [146, y + 41], [194, y + 41]]);
+          net([inv.out, [146, y + 78], [146, y + 59], [194, y + 59]]);
+          f.g.wire([or.out, [284, y + 50]], { size: 6 });
+          pin(292, y + 50, 'y');
+          name(112, y + 6, 'AND2', 'blue', 'start');
+          name(102, y + 82, 'INV', 'copper', 'start');
+          name(or.cx, y + 8, 'OR2', 'copper');
+          f.y = y + 100;
+        }, { tone: 'grey' });
+        f.down('反相器和 OR 併成一顆 NAND2', { tone: 'copper' });
         f.panel('映射後標準元件閘級網表 (.v)', () => {
           const y = f.y;
           const [row1, half, row2] = [y + 44, y + 88, y + 132];
@@ -552,7 +572,7 @@
           [['a', row1 - 10], ['b', row1 + 10]].forEach(([name, py]) => { pin(16, py, name); net([[23, py], [40, py]]); });
           pin(16, row2, 'c');
           const nand1 = f.g.gate('nand', 40, row1 - 19, 50, 38, { tone: 'blue' });
-          const nand2 = f.g.gate('nand', 136, half - 19, 50, 38, { tone: 'blue' });
+          const nand2 = f.g.gate('nand', 136, half - 19, 50, 38, { tone: 'copper' });
           net([nand1.out, [112, row1], [112, half - 10], [136, half - 10]]);
           net([[23, row2], [112, row2], [112, half + 10], [136, half + 10]]);
           label(nand1, 'NAND2_X2', '~(a & b)');

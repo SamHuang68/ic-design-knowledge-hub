@@ -7,9 +7,9 @@
 
   const VERSION = document.documentElement.getAttribute('data-version');
   const CHAPTERS = Array.from({ length: 24 }, (_, idx) => `ch${String(idx + 1).padStart(2, '0')}`);
-  const STAGE_FIGURES = ['svg-kit', 'figure-steps', 'stage-figures-fe', 'stage-figures-be', 'svg-phone', 'svg-phone-stages', 'stage-figures-view'];
+  const STAGE_FIGURES = ['svg-kit', 'figure-points', 'figure-steps', 'stage-figures-fe', 'stage-figures-be', 'svg-phone', 'svg-phone-stages', 'stage-figures-view'];
   const CHAPTER_VIEW = [
-    'svg-kit', 'figure-steps', 'svg-phone', 'svg-phone-chapters', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'glossary-links',
+    'svg-kit', 'figure-points', 'figure-steps', 'svg-phone', 'svg-phone-chapters', 'diagrams', 'eda-snippets', 'chapter-scenarios', 'glossary-links',
     'signoff-checklist', 'chapter-examples', 'learning-paths', 'svg-inspector',
   ];
   const CHAPTER_FIGURES = ['svg-frontend', 'svg-backend']; // Both draw with svg-kit
@@ -19,7 +19,7 @@
   const PARTS = {
     home: ['diagrams', 'signoff-checklist', 'phase-overview', 'learning-paths', 'home-view', 'svg-inspector'].concat(STAGE_FIGURES),
     figures: STAGE_FIGURES.concat('svg-inspector'),
-    toolchain: ['svg-kit', 'toolchain', 'svg-inspector'],
+    toolchain: ['svg-kit', 'figure-points', 'toolchain', 'svg-inspector'],
     calculators: ['chapter-examples', 'calculators', 'svg-inspector'],
     glossary: ['svg-inspector'],
     search: ['svg-kit', 'search-palette', 'eda-snippets', 'chapter-scenarios', 'signoff-checklist', 'stage-figures-fe', 'stage-figures-be']

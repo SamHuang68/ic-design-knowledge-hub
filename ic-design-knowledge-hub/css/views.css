@@ -3195,6 +3195,57 @@ summary:focus-visible {
   }
 }
 
+/* v2.78.0 The point of each figure, above the drawing (js/figure-points.js) */
+.fig-point {
+  max-width: 50em;
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+.fig-point-label {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  vertical-align: 1.5px;
+}
+.fig-point b {
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.fig-point-blue {
+  color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+}
+.fig-point-green {
+  color: var(--accent-pass);
+  background: var(--accent-pass-soft);
+}
+.fig-point-copper {
+  color: var(--accent-secondary);
+  background: var(--accent-secondary-soft);
+}
+.fig-point-red {
+  color: var(--accent-hold);
+  background: var(--accent-hold-soft);
+}
+@media screen and (max-width: 640px) {
+  .fig-point {
+    font-size: 16px;
+  }
+  #ch-sec-diagram .fig-point {
+    padding-inline: 8px;
+  }
+}
+
 /* v2.77.0 Figures read step by step (js/figure-steps.js) */
 .fig-steps {
   display: flex;

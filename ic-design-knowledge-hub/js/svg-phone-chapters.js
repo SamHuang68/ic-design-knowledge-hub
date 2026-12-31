@@ -322,6 +322,31 @@
       [vp, soc, fpga].forEach((r) => f.dot(rail, mid(r), { tone: 'copper', r: 3.4 }));
       f.y = back + 7;
       f.note('左移協同回饋：效能剖析、指令集調校與軟硬體切分', { st: 'k', tone: 'copper', w: 304 });
+      // The gain on a time axis
+      f.y += 16;
+      f.head('軟體何時能開工（示意）', '', { tone: 'grey' });
+      const [early, taped, chipBack] = [56, 184, 252];
+      const from = f.y;
+      const bar = (label, draw) => {
+        f.y += f.text(10, f.y, label, { st: 'k', tone: 'grey', a: 'start' }) + 3;
+        draw(f.y);
+        f.y += 36;
+      };
+      bar('硬體', (y) => {
+        f.box(10, y, taped - 10, [['硬體設計', 'k']], { h: 26, solid: true, tone: 'grey', rx: 3 });
+        f.box(taped, y, chipBack - taped, [['晶片製造', 'k']], { h: 26, tone: 'grey', rx: 3 });
+      });
+      bar('左移：提早開工', (y) => f.box(early, y, 234, [['軟體開發與驗證', 'k']], { h: 28, solid: true, rx: 3 }));
+      bar('等晶片回來才開工', (y) => {
+        f.g.path(`M${chipBack} ${y}H302l10 13l-10 13H${chipBack}Z`, { tone: 'blue', fill: TONE.blue[1] });
+        at(f, 279, y + 13, '軟體', { tone: 'blue', w: 60 });
+        f.g.line(early, y, early, y + 26, { tone: 'blue', sw: 1.4 });
+        f.line([[chipBack - 2, y + 13], [early + 2, y + 13]], { sw: 2.2 });
+        f.pill(154, y + 13, '提早的時間', { fill: SURFACE });
+      });
+      const strip = f.mark();
+      f.g.line(taped, from + 12, taped, f.y - 6, { dash: true });
+      f.under(strip);
     },
 
     ch05: (f) => {
@@ -1041,6 +1066,16 @@
       const sb = f.stack([['UVM 記分板比對器', 'h'], ['實際 vs. 預期自動檢查', 'm']], green);
       f.y += 26;
       const cov = f.stack([['功能覆蓋率與程式碼覆蓋率收斂', 'h'], ['Covergroup / Cross / Branch / Toggle 達各項簽核門檻', 'm']], { ...col, tone: 'copper' });
+      // Why the loop exists: random stimulus alone stops short of the target
+      const plotTop = f.y + 8;
+      const c = global.IcCoverageCurve(f.g, 26, plotTop + 38, 242, 112);
+      f.text(34, plotTop + 20, '覆蓋率', { st: 'k', tone: 'grey', a: 'start' });
+      f.text(c.phases[1], c.goal - 19, '簽核門檻', { st: 'k', tone: 'green' });
+      at(f, 282, (c.goal + c.flat) / 2, '缺口', { tone: 'copper', a: 'start' });
+      f.text(278, c.flat + 6, '只跑隨機', { st: 'm', a: 'end' });
+      ['約束隨機', '調整約束', '定向補測'].forEach((name, i) => f.text(c.phases[i], plotTop + 154, name, { st: 'k', tone: i ? 'copper' : 'blue', w: 90 }));
+      f.text(290, plotTop + 172, '測試次數（示意）', { st: 'm', a: 'end' });
+      f.y = plotTop + 190;
       // One analysis port, broadcast to the model, the checker and the functional coverage
       f.line([[mon.x, mid(mon)], [18, mid(mon)], [18, mid(cov)], [cov.x, mid(cov)]], { tone: 'green', sw: 2 });
       [ref, sb].forEach((r) => { f.line([[18, mid(r)], [r.x, mid(r)]], { tone: 'green', sw: 2 }); f.dot(18, mid(r), { tone: 'green' }); });
@@ -2225,6 +2260,26 @@
         f.y = end + 54;
         f.note('A, B: Matched Pair | D: Dummy Ring (LOD / WPE Guard)');
       }, { fill: SURFACE });
+      // What the two ratios are for
+      [[true, '讀取：Q 存 0，不能被翻掉', 'PD > PG', 'PD1', 'VSS', 'BL = 1'], [false, '寫入：Q 由 1 改成 0，要拉得動', 'PG > PU', 'PU1', 'VDD', 'BL = 0']].forEach(([isRead, name, ratio, rival, rail, bit]) => {
+        f.y += 10;
+        f.panel(name, () => {
+          f.y += f.text(160, f.y, ratio, { st: 'h', tone: 'copper' }) + 14;
+          const y = f.y;
+          const p = global.IcSramFight(f.g, isRead, 22, y, 180, 94);
+          const k = (x, cy, label, tone, a) => at(f, x, cy, label, { tone, a: a || 'start', w: 60 });
+          k(26, y + 130, bit, 'grey', 'middle');
+          k(p.pg, p.mid - 36, 'PG1', 'grey', 'middle');
+          k(p.q + 35, p.cy, rival, 'grey');
+          k(p.q + 20, isRead ? p.end : y, rail, 'grey');
+          k(p.q + 9, p.mid + (isRead ? -9 : 11), 'Q', 'blue');
+          k(279, p.trip, '翻轉點', 'red');
+          k(279, p.lo, 'Q', 'blue');
+          if (!isRead) k(279, p.hi, 'QB', 'green');
+          k(p.on, y + 112, 'WL = 1', 'grey', 'middle');
+          f.y = y + 140;
+        }, { fill: SURFACE });
+      });
     },
 
     // Every joint is one step coarser than the one above it. Blue is the die-to-die routes through the interposer

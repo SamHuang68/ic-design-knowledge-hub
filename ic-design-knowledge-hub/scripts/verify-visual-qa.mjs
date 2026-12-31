@@ -29,7 +29,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-kit.js', 'js/figure-steps.js', 'js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-kit.js', 'js/figure-points.js', 'js/figure-steps.js', 'js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -151,6 +151,25 @@ function main() {
       compareSteps(stage.id, lang, [stage.svg, phone]);
     });
   }
+  // Every figure states its point in both languages, in colours the wide drawing uses
+  const TONE_TOKEN = { blue: '--accent-primary', green: '--accent-pass', copper: '--accent-secondary', red: '--accent-hold' };
+  const figurePoints = sandbox.IcFigurePoints.POINTS;
+  const drawings = { ch06b: sandbox.IcSvgFrontEnd.getExtraDiagram('ch06', 'zh').svg };
+  for (let i = 1; i <= 24; i += 1) {
+    const id = `ch${String(i).padStart(2, '0')}`;
+    drawings[id] = (i <= 12 ? sandbox.IcSvgFrontEnd : sandbox.IcSvgBackEnd).getDiagram(id, 'zh');
+  }
+  zhStages.forEach((stage) => { drawings[stage.id] = stage.svg; });
+  const pointIds = Object.keys(drawings).concat('home', 'tc-frontend', 'tc-backend', 'tc-advanced');
+  if (pointIds.slice().sort().join() !== Object.keys(figurePoints).sort().join()) phoneFigureIssues.push('figure-points.js: ids differ from the figures');
+  pointIds.forEach((id) => {
+    const [zh, en] = figurePoints[id] || ['', ''];
+    const tones = [zh, en].map((text) => Array.from(text.matchAll(/\[(\w+)\|/g), (m) => m[1]));
+    if (!zh || !en || /\p{Script=Han}/u.test(en) || tones[0].slice().sort().join() !== tones[1].slice().sort().join()) phoneFigureIssues.push(`${id}: point texts differ`);
+    tones[0].forEach((tone) => {
+      if (!TONE_TOKEN[tone] || (drawings[id] && !drawings[id].includes(TONE_TOKEN[tone]))) phoneFigureIssues.push(`${id}: point in ${tone}, drawing not`);
+    });
+  });
   for (const [figureId, steps] of Object.entries(figureSteps)) {
     if (!steppedFigures.has(figureId) || !steps.every((s) => s.length === 2 && s.every(Boolean))) phoneFigureIssues.push(`${figureId}: steps without a figure or a text`);
   }

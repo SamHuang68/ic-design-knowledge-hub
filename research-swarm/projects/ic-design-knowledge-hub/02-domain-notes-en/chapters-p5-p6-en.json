@@ -498,7 +498,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "6T SRAM Bitcell and Common-Centroid Matched Layout",
-        "caption": "First drawing: the 6T bitcell with cross-coupled inverters, access transistors, wordline, and bitlines. Second drawing: matched devices A and B in a common-centroid arrangement that cancels linear process gradients, surrounded by a dummy ring that reduces edge effects.",
+        "caption": "First drawing: the 6T bitcell with cross-coupled inverters, access transistors, wordline, and bitlines. Second drawing: matched devices A and B in a common-centroid arrangement that cancels linear process gradients, surrounded by a dummy ring that reduces edge effects. The last two drawings show a read and a write: arrows are currents, Q may rise only slightly during a read, and a write must pull Q past the trip point.",
         "nodes": [
           "Row Decoder & Wordline Driver",
           "6T SRAM Bitcell Array",
