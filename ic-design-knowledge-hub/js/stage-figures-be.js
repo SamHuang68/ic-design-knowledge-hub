@@ -189,7 +189,7 @@
    */
   function buildSt08Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 508, isEn, aria: isEn ? 'Physical Verification Signoff Examples: DRC, LVS, and IR Drop' : '實體簽核驗證實例：DRC、LVS 與 IR Drop' });
+    const g = kit.canvas({ h: 518, isEn, aria: isEn ? 'Physical Verification Signoff Examples: DRC, LVS, and IR Drop' : '實體簽核驗證實例：DRC、LVS 與 IR Drop' });
     const { tr } = g;
     const { ink, blue, green, copper, red } = kit.TONE;
     const col = [20, 308, 596];
@@ -289,18 +289,18 @@
     g.text(px + 132, 320, tr('修復後：28 mV (≤50mV)', 'Cleaned: 28 mV (≤50mV)'), { st: 'k', tone: 'green', a: 'middle' });
 
     // Signoff is the AND of the three clean results
-    const bus = 396;
-    g.wire([[x + colW / 2, 310], [x + colW / 2, bus], [mid - 16, bus], [mid - 16, 412]], { tone: 'green', head: 'none', sw: 2 });
-    g.wire([[mid, 370], [mid, 412]], { tone: 'green', head: 'none', sw: 2 });
-    g.wire([[px + colW / 2, 330], [px + colW / 2, bus], [mid + 16, bus], [mid + 16, 412]], { tone: 'green', head: 'none', sw: 2 });
+    const bus = 406;
+    g.wire([[x + colW / 2, 310], [x + colW / 2, bus], [mid - 16, bus], [mid - 16, 422]], { tone: 'green', head: 'none', sw: 2 });
+    g.wire([[mid, 370], [mid, 422]], { tone: 'green', head: 'none', sw: 2 });
+    g.wire([[px + colW / 2, 330], [px + colW / 2, bus], [mid + 16, bus], [mid + 16, 422]], { tone: 'green', head: 'none', sw: 2 });
     g.tag(296, bus, 'DRC', { tone: 'green' });
-    g.tag(mid, bus, 'LVS', { tone: 'green' });
+    g.tag(mid, 387, 'LVS', { tone: 'green' });
     g.tag(584, bus, tr('IR 壓降', 'IR drop'), { tone: 'green' });
-    g.group(`transform="rotate(90 ${mid} 434)"`, () => g.gate('and', mid - 22, 406, 44, 56, { tone: 'green' }));
-    g.wire([[mid, 456], [mid, 472]], { tone: 'green', sw: 2 });
-    g.tag(mid, 485, tr('三項都過，可以投片', 'All three clean: ready for tape-out'), { tone: 'green', look: 'solid', h: 26 });
-    g.icon('cross', mid - 58, 426, 16, { tone: 'red', sw: 2.2 });
-    g.text(mid - 64, 438.5, tr('任一項沒過，就不能投片', 'One fails: no tape-out'), { st: 'k', tone: 'red', a: 'end' });
+    g.group(`transform="rotate(90 ${mid} 444)"`, () => g.gate('and', mid - 22, 416, 44, 56, { tone: 'green' }));
+    g.wire([[mid, 466], [mid, 482]], { tone: 'green', sw: 2 });
+    g.tag(mid, 495, tr('三項都過，可以投片', 'All three clean: ready for tape-out'), { tone: 'green', look: 'solid', h: 26 });
+    g.icon('cross', mid - 58, 436, 16, { tone: 'red', sw: 2.2 });
+    g.text(mid - 64, 448.5, tr('任一項沒過，就不能投片', 'One fails: no tape-out'), { st: 'k', tone: 'red', a: 'end' });
     return g.done();
   }
 
