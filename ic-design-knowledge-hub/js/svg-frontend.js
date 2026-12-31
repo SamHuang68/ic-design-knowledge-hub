@@ -1161,7 +1161,7 @@
       });
       [0, 1, 2].forEach((i) => g.icon('check', 769.5 + i * 26, (exp + got) / 2 - 7, 14, { tone: 'green', sw: 2.2 }));
       g.wire([[sb.l, got], [706, got], [706, 217]], { tone: 'red', dash: '3 3', sw: 1.6 });
-      g.text(716, 229, tr('有 1 個不符，當場報錯', 'Any mismatch = error'), { st: 'k', tone: 'red', a: 'end' });
+      g.text(716, 229, tr('任一不符就報錯', 'Any mismatch = error'), { st: 'k', tone: 'red', a: 'end' });
     });
     badge(5, 653, 199, tr('3 個都相符', 'All 3 match'), 'green');
 

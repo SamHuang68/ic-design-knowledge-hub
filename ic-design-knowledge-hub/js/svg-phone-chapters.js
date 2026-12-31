@@ -1029,7 +1029,7 @@
           f.box(31, exp - f.boxH(97, model) / 2, 97, model, line('grey'));
           f.line([[128, exp], [150, exp]], { sw: 2 });
           f.line([[150, exp + 37], [138, exp + 37]], { tone: 'red' });
-          words(f, 80, exp + 41, 104, [['有 1 個不符，當場報錯', 'k']], { tone: 'red' });
+          words(f, 80, exp + 41, 104, [['任一不符就報錯', 'k']], { tone: 'red' });
         });
         // Taken from the input pins, outside the DUT, not from the Driver
         during('3 5', () => {
