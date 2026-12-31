@@ -1556,31 +1556,33 @@
     [[263, 188, 180], [431, ubump - 6, 514]].forEach(([from, top, to]) => g.wire([[from, top], [from, rdl], [to, rdl], [to, ubump - 6]], { tone: 'blue', sw: 3, r: 4, head: 'both', size: 9 }));
     g.text(347, rdl + 4.5, tr('RDL 走線', 'RDL link'), { st: 'k', tone: 'blue', a: 'middle' });
 
-    // Bandwidth belongs to one link, so it stands above that link and leaves the pitches in one run
-    g.text(482, 64, 'PITCH & BANDWIDTH', { st: 'k' });
-    g.path(`M473 ${rdl}V91H478`, { stroke: TONE.blue.edge, sw: 1.2 });
-    g.dot(473, rdl, { r: 3.4, tone: 'blue' });
-    g.text(482, 95.5, 'UCIe / BoW D2D', { st: 't', c: TONE.blue.line });
-    ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)'].forEach((v, i) => g.text(482, 112 + i * 16, v));
-
     // Pitches, with every joint drawn to one scale (0.5 unit per µm) over the same length
     const col = 660;
-    g.text(col, 64, tr('同比例間距', 'Pitch, to scale'));
+    g.text(col, 62, 'PITCH & BANDWIDTH', { st: 'k' });
+    g.text(col, 79, tr('同比例間距', 'Pitch, to scale'));
     [
-      [soc[1], (bond + die) / 2, 94, 'Hybrid Bond (SoIC)', ['< 9 µm Cu-Cu'], null, 'H461V76'],
-      [io[1], (ubump + ipTop) / 2, 164, 'Micro-bumps (uBump)', ['≈ 25 - 45 µm']],
-      [588, (ipBot + c4) / 2, 246, 'C4 Flip-Chip Bumps', ['≈ 130 - 150 µm']],
+      [soc[1], (bond + die) / 2, 106, 'Hybrid Bond (SoIC)', ['< 9 µm Cu-Cu']],
+      [io[1], (ubump + ipTop) / 2, 170, 'Micro-bumps (uBump)', ['≈ 25 - 45 µm']],
+      [588, (ipBot + c4) / 2, 248, 'C4 Flip-Chip Bumps', ['≈ 130 - 150 µm']],
       [604, (c4 + sub) / 2, 346, 'Thermal & Warpage', [], 'copper'],
       [613, (sub + bga) / 2, 384, tr('BGA 焊球', 'BGA Solder Balls'), [tr('間距更大，接主機板', 'Coarser still, to the PCB')]],
-    ].forEach(([x, from, y, label, values, tone, detour]) => {
-      g.path(`M${x + 5} ${from}${detour || ''}H620L634 ${y}H648`, { stroke: tone ? TONE[tone].edge : TONE.ink.edge, sw: 1.2 });
+    ].forEach(([x, from, y, label, values, tone]) => {
+      g.path(`M${x + 5} ${from}H620L634 ${y}H648`, { stroke: tone ? TONE[tone].edge : TONE.ink.edge, sw: 1.2 });
       g.dot(x + 5, from, { r: 2.6, tone });
       g.text(col, y + 4.5, label, { st: 't', c: tone ? TONE[tone].line : undefined });
       values.forEach((v, i) => g.text(col, y + 21 + i * 16, v));
     });
-    for (let i = 0; i < 40; i += 1) g.rect(col + i * 4.5, 122, 2.25, 5, { rx: 0, fill: ink });
-    joints(col + 4.5, 17.5, 11, 192, 201, 9);
-    joints(col + 19, 70, 3, 275, 313, 38);
+    for (let i = 0; i < 40; i += 1) g.rect(col + i * 4.5, 134, 2.25, 5, { rx: 0, fill: ink });
+    joints(col + 4.5, 17.5, 11, 198, 207, 9);
+    joints(col + 19, 70, 3, 277, 315, 38);
+
+    // Bandwidth belongs to one link, so it stands above that link. Its leader has a clear edge where it passes over
+    // the hybrid-bond leader
+    g.line(473, 146, 473, 130, { stroke: SURFACE, sw: 8, cap: 'butt' });
+    g.path(`M473 ${rdl}V71H478`, { stroke: TONE.blue.edge, sw: 1.2 });
+    g.dot(473, rdl, { r: 3.4, tone: 'blue' });
+    g.text(482, 75.5, 'UCIe / BoW D2D', { st: 't', c: TONE.blue.line });
+    ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)'].forEach((v, i) => g.text(482, 92 + i * 16, v));
     return g.done();
   }
 
