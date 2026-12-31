@@ -543,9 +543,10 @@
    * below. The chart under it shows both at work, cycle by cycle, in the same colours.
    */
   function renderCh06RtlPipelineHazard(isEn) {
-    const g = kit().canvas({ h: 548, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖' });
+    const g = kit().canvas({ h: 570, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖' });
     const { tr } = g;
-    g.title(tr('五級可合成 RTL 管線：資料前遞與危害停頓控制', '5-STAGE RTL PIPELINE: DATA FORWARDING & HAZARD STALL'), tr('RAW 旁路前遞 + Load-Use 氣泡停頓', 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall'));
+    g.title(tr('五級可合成 RTL 管線：資料前遞與危害停頓控制', '5-STAGE RTL PIPELINE: DATA FORWARDING & HAZARD STALL'));
+    g.text(20, 66, tr('RAW 旁路前遞 + Load-Use 氣泡停頓', 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall'));
 
     const y = 178;
     const [sw, rw, mw, gap] = [89, 26, 40, 23];
@@ -589,13 +590,13 @@
     })));
 
     // Control units below
-    const [top, uh] = [284, 70];
-    const sel = r2.r + 22;
+    const [top, uh] = [284, 92];
+    const sel = r2.r + 31;
     g.step(1, () => g.box(20, top, sel - 32, uh, [
       [tr('資料危害偵測與停頓控制單元', 'Hazard Detection & Stall Unit'), 'h'],
       [tr('Load-Use 危害：凍結 PC / IF/ID，插入 ID/EX 氣泡', 'Load-Use RAW: PC_Hold + IF/ID.Hold + Bubble'), 'n', kit().TEXT],
       [tr('分支預測失誤 → 沖刷管線 (Flush)', 'Branch Mispredict → Flush IF/ID & ID/EX'), 'n'],
-    ], { tone: 'copper', gap: 5 }));
+    ], { tone: 'copper', gap: 5, dy: 11 }));
     g.step('3 4', () => g.box(sel - 4, top, 864 - sel, uh, [
       [tr('資料前遞控制單元（旁路多工器選擇）', 'Forwarding Unit (Bypass Mux Control)'), 'h'],
       [tr('比對 ID/EX.(rs1,rs2) 與 EX/MEM.rd、MEM/WB.rd 暫存器', 'Compare ID/EX.(rs1,rs2) vs. EX/MEM.rd & MEM/WB.rd'), 'n', kit().TEXT],
@@ -604,24 +605,30 @@
       g.wire([[x, from], [x, to]], { tone, dash: true, sw: 1.8 });
       g.text(x + (o.a === 'end' ? -8 : 8), o.y || 262, label, { st: 'sig', s: 12, tone, a: o.a, lh: 15 });
     });
-    control(1, IF.cx, top, IF.b + 2, 'PC_Hold', 'copper');
-    control(1, r1.cx, top, r1.b + 2, 'Stall', 'copper');
+    control(1, IF.r - 25, top, IF.b + 2, 'PC_Hold', 'copper', { a: 'end' });
+    control(1, r1.cx, top, r1.b + 2, 'Stall', 'copper', { a: 'end' });
     control(1, r2.cx, top, r2.b + 2, 'NOP', 'copper', { a: 'end' });
+    // What the hazard unit compares: a load in EX against the source registers in ID. Pin names sit inside the unit
+    [[r1.r + 10, r1.r + 20, 'IF/ID.rs1,rs2'], [r2.r + 8, sel - 21, 'ID/EX.rd, MemRead']].forEach(([x, right, label]) => g.step(1, () => {
+      g.wire([[x, y], [x, top]], { tone: 'copper', dash: true, sw: 1.8 });
+      g.dot(x, y, { tone: 'copper', r: 4 });
+      g.text(right, top + 18, label, { st: 'sig', s: 12, tone: 'copper', a: 'end' });
+    }));
     control('3 4', sel, y, top - 2, ['ID/EX', 'rs1,rs2'], 'blue', { y: 254 });
     g.step('3 4', () => g.dot(sel, y, { tone: 'blue', r: 4 }));
-    control('3 4', mux.cx, top, r2.b - 8, 'FwdA/B', 'blue');
+    control('3 4', mux.cx + 6, top, r2.b - 11, 'FwdA/B', 'blue');
     control(4, r3.cx, r3.b, top - 2, 'EX/MEM.rd', 'blue');
     control(3, r4.cx, r4.b, top - 2, 'MEM/WB.rd', 'blue');
 
     // One load-use stall, cycle by cycle
-    const [x0, pitch, y0, row, ch] = [142, 62, 402, 33, 24];
+    const [x0, pitch, y0, row, ch] = [142, 62, 424, 33, 24];
     const edge = (cycle) => x0 + (cycle - 1) * pitch;
-    g.rect(edge(4), 376, pitch, 152, { rx: 8, fill: kit().TONE.copper.soft });
-    cycles.forEach((cycle, n) => g.only(n + 1, () => g.rect(edge(cycle), 376, pitch, 152, { rx: 8, fill: 'none', stroke: kit().TONE.blue.line, sw: 2 })));
+    g.rect(edge(4), y0 - 26, pitch, 152, { rx: 8, fill: kit().TONE.copper.soft });
+    cycles.forEach((cycle, n) => g.only(n + 1, () => g.rect(edge(cycle), y0 - 26, pitch, 152, { rx: 8, fill: 'none', stroke: kit().TONE.blue.line, sw: 2 })));
     /** Steps that have reached a cycle. */
     const reached = (cycle) => cycles.map((c, n) => (c >= cycle ? n + 1 : '')).join(' ').trim();
-    g.text(20, 392, tr('週期', 'Cycle'), { st: 'k' });
-    for (let c = 1; c <= 8; c += 1) g.text(edge(c) + pitch / 2, 392, String(c), { st: 'sig', a: 'middle', tone: c === 4 ? 'copper' : 'ink' });
+    g.text(20, y0 - 10, tr('週期', 'Cycle'), { st: 'k' });
+    for (let c = 1; c <= 8; c += 1) g.text(edge(c) + pitch / 2, y0 - 10, String(c), { st: 'sig', a: 'middle', tone: c === 4 ? 'copper' : 'ink' });
     g.hair(20, y0, edge(9), y0);
     const cy = LOAD_USE_ROWS.map((_, i) => y0 + 18 + i * row);
     LOAD_USE_ROWS.forEach(([label, first, stages], i) => {
@@ -664,12 +671,16 @@
     const down = g.box(748, 70, 112, 102, [[tr('下游', 'Downstream'), 'h']], {});
     const mux = g.mux(452, 74, 40, 94, { tone: 'blue' });
     g.text(mux.cx - 1, yOut + 4, 'MUX', { st: 'k', tone: 'blue', a: 'middle' });
-    g.wire([[up.r, yIn], [236, yIn]], { tone: 'blue', sw: 2.2, head: 'none' });
-    g.step('1 5 6', () => g.wire([[236, yIn], [mux.l, yIn]], { tone: 'blue', sw: 2.2 }));
-    g.text(166, yIn - 9, 'in_valid / in_data', { st: 'sig', tone: 'blue' });
-    const skid = g.dff(290, ySkid - 18, 60, 48, 'Skid FF', { tone: 'copper', fill: TONE.copper.soft, pins: false, pin: 18, nameY: 124 });
-    g.step(2, () => g.wire([[236, yIn], [236, skid.qy], [skid.l, skid.qy]], { tone: 'copper', sw: 2.2 }));
-    g.dot(236, yIn, { tone: 'blue', r: 4 });
+    g.wire([[up.r, yIn], [156, yIn]], { tone: 'blue', sw: 2.2, head: 'none' });
+    g.step('1 5 6', () => g.wire([[156, yIn], [mux.l, yIn]], { tone: 'blue', sw: 2.2 }));
+    g.text(172, yIn - 9, 'in_valid / in_data', { st: 'sig', tone: 'blue' });
+    const next = g.box(196, ySkid - 18, 104, 36, [[tr('次態邏輯', 'Next-state logic'), 'k']], { tone: 'copper', look: 'line' });
+    const skid = g.dff(352, ySkid - 18, 60, 48, 'Skid FF', { tone: 'copper', fill: TONE.copper.soft, pins: false, pin: 18, nameY: 124 });
+    g.step(2, () => {
+      g.wire([[156, yIn], [156, ySkid], [next.l, ySkid]], { tone: 'copper', sw: 2.2 });
+      g.wire([[next.r, ySkid], [skid.l, ySkid]], { tone: 'copper', sw: 2.2 });
+    });
+    g.dot(156, yIn, { tone: 'blue', r: 4 });
     g.step(4, () => g.wire([[skid.r, skid.qy], [mux.l, ySkid]], { tone: 'copper', sw: 2.2 }));
     const main = g.dff(534, 103, 60, 66, 'Main FF', { tone: 'blue', fill: TONE.blue.soft, pins: false, pin: yOut - 103, nameY: 94 });
     g.step('1 4 5 6', () => {
@@ -677,11 +688,13 @@
       g.wire([[main.r, yOut], [down.l, yOut]], { tone: 'blue', sw: 2.2 });
       g.text((main.r + down.l) / 2, yOut - 9, 'out_valid / out_data', { st: 'sig', tone: 'blue', a: 'middle' });
     });
-    const ready = g.dff(290, yReady - 18, 60, 48, 'Ready FF', { tone: 'green', fill: TONE.green.soft, pins: false, pin: 18, nameY: 208 });
-    // Next ready = out_ready OR skid empty: the slot's own next state, not in_valid, which may be low while the slot stays full
+    const ready = g.dff(244, yReady - 18, 60, 48, 'Ready FF', { tone: 'green', fill: TONE.green.soft, pins: false, pin: 18, nameY: 208 });
+    // Next ready = out_ready OR skid empty: the slot's own next state, not in_valid, which may be low while the slot stays full.
+    // It is taken before the flip-flop: the registered value would come one cycle late and lose a word
     const [orIn, orY] = [446, yReady - 9];
-    g.wire([[338, skid.b], [338, 196], [orIn + 22, 196], [orIn + 22, orY], [orIn + 8, orY]], { tone: 'copper', sw: 1.5, size: 7 });
-    g.text(350, 190, 'skid_valid_next', { st: 'sig', s: 12, tone: 'copper' });
+    g.wire([[324, ySkid], [324, 200], [orIn + 22, 200], [orIn + 22, orY], [orIn + 8, orY]], { tone: 'copper', sw: 1.5, size: 7 });
+    g.dot(324, ySkid, { tone: 'copper', r: 4 });
+    g.text(334, 194, 'skid_valid_next', { st: 'sig', s: 12, tone: 'copper' });
     g.wire([[down.cx, down.b], [down.cx, yReady + 9], [orIn - 2, yReady + 9]], { tone: 'green', dash: true, sw: 2, r: 10 });
     g.raw(`<g transform="translate(${orIn * 2 - 44} 0) scale(-1 1)">`);
     g.gate('or', orIn - 44, yReady - 18, 44, 36, { tone: 'green' });
@@ -754,7 +767,7 @@
 
   /** Ch07: blue is clocked by CLK_A, green by CLK_B; copper marks what is unsafe between them. */
   function renderCh07CdcAsyncFifo(isEn) {
-    const g = kit().canvas({ h: 560, isEn, aria: isEn ? 'CDC 2-FF Synchronizer and Gray-Code Async FIFO Schematic' : 'CDC 雙級同步器與格雷碼非同步 FIFO 架構圖' });
+    const g = kit().canvas({ h: 760, isEn, aria: isEn ? 'CDC 2-FF Synchronizer and Gray-Code Async FIFO Schematic' : 'CDC 雙級同步器與格雷碼非同步 FIFO 架構圖' });
     const { tr } = g;
     const [top, low, mid] = [48, 544, 440];
     g.panel(20, top, 404, low - top, null, { tone: 'blue' });
@@ -836,20 +849,22 @@
       g.wire([[314, rp], [294, rp]], { tone: 'blue', sw: 1.8, size: 7 });
       g.wire([[264, rp], [wr.r, rp]], { tone: 'blue', sw: 2 });
       slash(620, rp, 'green');
-      g.text(304, rp - 27, 'Gray RdPtr → 2-FF (CLK_A)', { st: 'sig', tone: 'blue', a: 'middle' });
+      g.text(304, rp - 27, '2-FF (CLK_A) ← Gray RdPtr', { st: 'sig', tone: 'blue', a: 'middle' });
     });
 
+    /** Bits side by side in cells of 14 x 17; solid(i) fills a cell. */
+    const bitCells = (x0, cy, bits, tone, solid) => {
+      g.rect(x0, cy - 8.5, 42, 17, { rx: 0, stroke: kit().TONE[tone].line, sw: 1.2 });
+      [0, 1, 2].forEach((i) => g.path(`M${x0 + i * 14} ${cy - 8.5}h14v17h-14z`, { tone, fill: solid(i) ? kit().TONE[tone].line : kit().SURFACE, sw: 1.2 }));
+      g.raw(`<text y="${cy + 4.5}" text-anchor="middle" font-size="12" font-weight="600">${Array.from(bits, (bit, i) => `<tspan x="${x0 + 7 + i * 14}" fill="${solid(i) ? kit().ON_ACCENT : kit().TONE[tone].line}">${bit}</tspan>`).join('')}</text>`);
+    };
     // Why Gray code: the step from 3 to 4, before and after. A filled cell is a bit that flips.
     during('4 5', () => {
       g.rect(462, 326, 228, 66, { stroke: kit().TONE.ink.edge, sw: 1 });
       [['011', '100', 338, 'red', tr('二進位：3 位元翻轉', 'Binary: 3 bits flip')], ['010', '110', 361, 'green', tr('格雷碼：1 位元翻轉', 'Gray: 1 bit flips')]].forEach(([from, to, cy, tone, label]) => {
         g.text(470, cy + 9, label, { st: 'k', tone });
-        [[from, 582], [to, 642]].forEach(([bits, x0], side) => {
-          const flips = (i) => side === 1 && from[i] !== to[i];
-          g.rect(x0, cy - 4, 42, 17, { rx: 0, stroke: kit().TONE[tone].line, sw: 1.2 });
-          [0, 1, 2].forEach((i) => g.path(`M${x0 + i * 14} ${cy - 4}h14v17h-14z`, { tone, fill: flips(i) ? kit().TONE[tone].line : kit().SURFACE, sw: 1.2 }));
-          g.raw(`<text y="${cy + 9}" text-anchor="middle" font-size="12" font-weight="600">${Array.from(bits, (bit, i) => `<tspan x="${x0 + 7 + i * 14}" fill="${flips(i) ? kit().ON_ACCENT : kit().TONE[tone].line}">${bit}</tspan>`).join('')}</text>`);
-        });
+        bitCells(582, cy + 4.5, from, tone, () => false);
+        bitCells(642, cy + 4.5, to, tone, (i) => from[i] !== to[i]);
         g.wire([[626, cy + 4.5], [640, cy + 4.5]], { tone, size: 6 });
       });
       g.text(470, 385, tr('單一位元翻轉安全', '1-Bit Toggle Safe'));
@@ -876,8 +891,45 @@
     during(6, () => {
       g.wire([[ram.r, data], [out.l, data]], { tone: 'ink', sw: 3.6, size: 12 });
       slash(198, data, 'ink');
-      g.text(304, data - 13, tr('RData[N:0]：EMPTY 解除前已穩定', 'RData[N:0]: stable before EMPTY clears'), { st: 'k', c: kit().TEXT, a: 'middle' });
+      g.text(304, data - tr(13, 29), tr('RData[N:0]：EMPTY 解除前已穩定', ['RData[N:0]: stable', 'before EMPTY clears']), { st: 'k', c: kit().TEXT, a: 'middle' });
       g.text(576, data - 13, tr('因此不需 2-FF', 'so it needs no 2-FF'), { st: 'k', c: kit().TEXT, a: 'middle' });
+    });
+
+    /* 3) The same step caught by a CLK_B edge halfway through. How far the bits lie apart is only an example */
+    during(5, () => {
+      g.panel(20, 560, 840, 184, null, { tone: 'ink' });
+      g.text(36, 584, tr('3) 取樣剛好落在翻轉途中，會讀到什麼', '3) What the sampling edge reads in mid-change'), { st: 't' });
+      g.hair(440, 600, 440, 730, { stroke: kit().TONE.ink.edge });
+      const rows = [636, 662, 688];
+      /** Three bits against one CLK_B edge. bits: path per row, drawn from the row centre; first row on top. */
+      const sampled = (x, tone, title, foot, bits) => {
+        g.text(x, 607, title, { st: 'k', s: 12.5, tone });
+        const clk = x + 106;
+        g.line(clk, 620, clk, 702, { tone: 'green', sw: 2, dash: '5 3', cap: 'butt' });
+        bits.forEach(([d, at, p], i) => {
+          g.text(x, rows[i] + 4.3, `b${2 - i}`, { st: 'sig' });
+          g.path(`M${x + 28} ${rows[i]}${d}`, Object.assign({ tone, sw: 2.2, cap: 'butt' }, p));
+          g.dot(clk, rows[i] + at, { tone: 'green', r: 4.8, stroke: kit().SURFACE });
+        });
+        g.text(clk, 715, tr('CLK_B 取樣', 'CLK_B samples'), { st: 'k', tone: 'green', a: 'middle' });
+        g.text(x, 735, foot, { st: 'k', tone });
+      };
+      sampled(36, 'red', tr('二進位 3→4：三個位元不會同時到', 'Binary 3→4: the three bits do not arrive together'),
+        tr('可讀筆數算成 7 − 3 = 4，實際只有 1 筆', 'Fill count says 7 − 3 = 4, but only 1 word is there'),
+        [['m0 7h52v-14h96', -7], ['m0 -7h104v14h44', -7], ['m0 -7h126v14h22', -7]]);
+      g.icon('cross', 222, 638, 26, { tone: 'red', sw: 3.4 });
+      bitCells(258, 651, '111', 'red', () => true);
+      g.text(310, 655.5, tr('讀到 111 = 7', 'Reads 111 = 7'), { st: 't', c: kit().TONE.red.line });
+      g.text(258, 681, tr('既不是 3，也不是 4', 'Neither 3 nor 4'), { st: 'n', c: kit().TEXT });
+      const still = { tone: 'ink', sw: 1.2 };
+      sampled(458, 'green', tr('格雷碼 3→4：只有 b2 在變', 'Gray 3→4: only b2 is changing'),
+        tr('兩種都對，最多晚一拍', 'Either is correct, at most one cycle late'),
+        [['m0 7h68l20 -14h60', 0], ['m0 -7h148', -7, still], ['m0 7h148', 7, still]]);
+      [['010', 648, tr('010 = 3（舊值）', '010 = 3 (old value)')], ['110', 678, tr('110 = 4（新值）', '110 = 4 (new value)')]].forEach(([word, cy, label]) => {
+        g.icon('check', 645, cy - 12, 24, { tone: 'green', sw: 3.4 });
+        bitCells(677, cy, word, 'green', (i) => i === 0);
+        g.text(727, cy + 4.5, label, { st: 'k', tone: 'green' });
+      });
     });
 
     // One word through the FIFO: D3 goes into slot 3, the write pointer steps from 3 to 4 (Gray 010 to 110), the read pointer follows

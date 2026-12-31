@@ -457,7 +457,7 @@
       const ifs = stage('IF', '指令擷取', 'PC / I-Cache'); gap();
       const ifid = reg('IF/ID'); gap();
       stage('ID', '解碼 / 暫存器', 'rs1, rs2, rd'); gap();
-      const idex = reg('ID/EX'); gap(48);
+      const idex = reg('ID/EX'); gap(52);
       const mux = muxDown(f, col.x, f.y, col.w, 36);
       f.text(cx, f.y + 3, 'FWD', { st: 'k' });
       f.text(cx, f.y + 18, 'MUX', { st: 'k' });
@@ -475,8 +475,15 @@
         f.line([[18, i ? mid([ifs, ifid][i - 1]) : bottom(hz)], [18, mid(r)], [col.x, mid(r)]], { tone: 'copper', dash: true });
         side(mid(r), 24, label, 'copper');
       }));
+      // What the hazard unit compares comes back up on the right: a load in EX against the source registers in ID
+      [[ifid, 236, 'IF/ID.rs1,rs2', 5], [idex, 303, 'ID/EX.rd, MemRead', -32]].forEach(([r, lane, label, dy]) => f.g.step(1, () => {
+        const tap = bottom(r) + 7;
+        f.line([[cx, tap], [lane, tap], [lane, bottom(hz)]], { tone: 'copper', dash: true });
+        f.dot(cx, tap, { tone: 'copper', r: 3.4 });
+        f.text(223, tap + dy, label, { st: 'k', tone: 'copper', a: 'start', w: 78 });
+      }));
       // Register numbers go to the forwarding unit, its choice comes back; no line crosses another
-      const sel = bottom(idex) + 15;
+      const sel = bottom(idex) + 19;
       f.g.step('3 4', () => {
         f.line([[cx, sel], [8, sel], [8, fwd.y]], { dash: true });
         f.dot(cx, sel, { r: 3.4 });
@@ -543,12 +550,14 @@
       f.head('雙槽 Skid Buffer：valid、data 與 ready 全部經過正反器', '深度 = Ready 1 拍 + 1 = 2');
       const up = f.stack([['上游', 'h']], { x: 10, w: 190, ...INK });
       const y = f.y;
-      const skid = flop(f, 90, y + 40, 106, 'Skid FF', 'copper', { fill: TONE.copper[1] });
+      const next = f.box(90, y + 38, 106, [['次態邏輯', 'k']], line('copper'));
+      const skid = flop(f, 90, bottom(next) + 22, 106, 'Skid FF', 'copper', { fill: TONE.copper[1] });
       const muxY = bottom(skid) + 22;
       const [step, only] = [f.g.step, f.g.only];
       f.line([[50, y], [50, y + 25]], { sw: 2, head: false });
       step('1 5 6', () => f.line([[50, y + 25], [50, muxY]], { sw: 2 }));
-      step(2, () => f.line([[50, y + 25], [143, y + 25], [143, skid.y]], { tone: 'copper', sw: 2 }));
+      step(2, () => f.line([[50, y + 25], [143, y + 25], [143, next.y]], { tone: 'copper', sw: 2 }));
+      step(2, () => f.line([[143, bottom(next)], [143, skid.y]], { tone: 'copper', sw: 2 }));
       f.dot(50, y + 25);
       step(4, () => f.line([[143, bottom(skid)], [143, muxY]], { tone: 'copper', sw: 2 }));
       f.text(58, y + 6, 'in_valid / in_data', { st: 'k', a: 'start', w: 140 });
@@ -561,9 +570,11 @@
       step('1 4 5 6', () => f.down('out_valid / out_data', { x: 50, sw: 2, w: 146, h: 26 }));
       const dn = f.stack([['下游', 'h']], { x: 10, w: 190, ...INK });
       const rf = flop(f, 222, y + 28, 92, 'Ready FF', 'green', { fill: TONE.green[1] });
-      // Next ready = out_ready OR skid empty: the slot's own next state, not in_valid, which may be low while the slot stays full
-      const or = bottom(rf) + 14;
-      f.g.wire([[right(skid), mid(skid)], [212, mid(skid)], [212, or + 44], [277, or + 44], [277, or + 36]], { tone: 'copper', sw: 1.4, size: 6 });
+      // Next ready = out_ready OR skid empty: the slot's own next state, not in_valid, which may be low while the slot stays full.
+      // It is taken before the flip-flop: the registered value would come one cycle late and lose a word
+      const [or, branch] = [bottom(rf) + 14, bottom(next) + 7];
+      f.g.wire([[143, branch], [212, branch], [212, or + 44], [277, or + 44], [277, or + 36]], { tone: 'copper', sw: 1.4, size: 6 });
+      f.dot(143, branch, { tone: 'copper' });
       f.text(286, or + 46, 'skid_valid_next', { st: 'k', tone: 'copper', a: 'end', w: 96 });
       f.g.raw(`<g transform="rotate(-90 284 ${or + 14})">`);
       f.g.gate('or', 270, or, 28, 28, { tone: 'green' });
@@ -628,6 +639,12 @@
       const during = (at, fn) => { let made; f.g.step(at, () => { made = fn(); }); return made; };
       // Value held by a flip-flop, or travelling on a wire, in one step
       const val = (at, x, cy, label, tone, o) => f.g.only(at, () => f.g.tag(x, cy, label, Object.assign({ tone, look: 'solid', mono: true, rx: 4, h: 18 }, o)));
+      /** Bits side by side in cells of 17 x 18; solid(i) fills a cell. */
+      const bitCells = (x0, cy, bits, tone, solid) => {
+        f.g.rect(x0, cy - 9, 51, 18, { rx: 0, stroke: TONE[tone][0], sw: 1.2 });
+        [0, 1, 2].forEach((i) => f.g.path(`M${x0 + i * 17} ${cy - 9}h17v18h-17z`, { tone, fill: solid(i) ? TONE[tone][0] : SURFACE, sw: 1.2 }));
+        f.raw(`<text y="${(cy + 4.4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700">${Array.from(bits, (bit, i) => `<tspan x="${x0 + 8.5 + i * 17}" fill="${solid(i) ? KIT.ON_ACCENT : TONE[tone][0]}">${bit}</tspan>`).join('')}</text>`);
+      };
       during('1 2 3', () => f.head('1) 單一位元控制：雙級正反器同步器 (2-FF)'));
       const clocked = (step, name, clk, tone, held) => {
         const r = during('1 2 3', () => flop(f, 96, f.y, 128, name, tone));
@@ -689,7 +706,7 @@
           [0, 34].forEach((d) => reg(286, p.sync + d, 'blue'));
           f.line([[286, p.sync], [286, bottom(p.wr)]], {});
           f.line([[286, p.sync + 34], [286, p.sync + 24]], { head: false });
-          h = f.text(262, p.sync + 28, 'Gray RdPtr → 2-FF (CLK_A)', { st: 'k', a: 'end', w: 62 });
+          h = f.text(262, p.sync + 28, '2-FF (CLK_A) ← Gray RdPtr', { st: 'k', a: 'end', w: 62 });
         });
         during(6, () => f.text(48, p.sync - 6, 'RData[N:0]：EMPTY 解除前已穩定', { st: 'k', c: TEXT, a: 'start', w: 112 }));
         f.y = p.sync + 30 + h;
@@ -729,9 +746,7 @@
             at(f, 22, cy, label, { tone, a: 'start', w: 150 });
             [[from, 172], [to, 242]].forEach(([bits, x0], side) => {
               const flips = (i) => side === 1 && from[i] !== to[i];
-              f.g.rect(x0, cy - 9, 51, 18, { rx: 0, stroke: TONE[tone][0], sw: 1.2 });
-              [0, 1, 2].forEach((i) => f.g.path(`M${x0 + i * 17} ${cy - 9}h17v18h-17z`, { tone, fill: flips(i) ? TONE[tone][0] : SURFACE, sw: 1.2 }));
-              f.raw(`<text y="${(cy + 4.4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700">${Array.from(bits, (bit, i) => `<tspan x="${x0 + 8.5 + i * 17}" fill="${flips(i) ? KIT.ON_ACCENT : TONE[tone][0]}">${bit}</tspan>`).join('')}</text>`);
+              bitCells(x0, cy, bits, tone, flips);
             });
             f.g.wire([[225, cy], [240, cy]], { tone, size: 6 });
           });
@@ -771,6 +786,48 @@
       val(7, 286, p.border, '110', 'green', { w: 32 });
       [46, 12].forEach((d) => val(7, 290, p.sync + d, '110', 'blue', bits));
       val(7, 237, inWr, 'RdPtr = 4', 'blue', { h: 16 });
+
+      // The same step caught by a CLK_B edge halfway through. How far the bits lie apart is only an example
+      f.y += 16;
+      during(5, () => {
+        f.head('3) 取樣剛好落在翻轉途中，會讀到什麼');
+        /** Three bits against one CLK_B edge. waves: path per row, drawn from the row centre; first row on top. */
+        const sampled = (tone, title, foot, waves, results) => {
+          const mark = f.mark();
+          const top = f.y;
+          f.y += 9;
+          f.y += f.text(22, f.y, title, { st: 'k', tone, a: 'start', w: 276 }) + 4;
+          const rows = [14, 38, 62].map((dy) => f.y + dy);
+          f.g.line(97, f.y, 97, f.y + 76, { tone: 'green', sw: 2, dash: '5 3', cap: 'butt' });
+          waves.forEach(([d, dy, p], i) => {
+            at(f, 22, rows[i], `b${2 - i}`, { a: 'start' });
+            f.g.path(`M42 ${rows[i]}${d}`, Object.assign({ tone, sw: 2.2, cap: 'butt' }, p));
+            f.g.dot(97, rows[i] + dy, { tone: 'green', r: 4.6, stroke: SURFACE });
+          });
+          results(rows);
+          f.text(97, f.y + 78, 'CLK_B 取樣', { st: 'k', tone: 'green', w: 120 });
+          f.y += 99;
+          f.y += f.text(22, f.y, foot, { st: 'k', tone, a: 'start', w: 276 }) + 9;
+          f.behind(mark, 12, top, 296, f.y - top, { fill: SUBTLE, stroke: BORDER });
+        };
+        sampled('red', '二進位 3→4：三個位元不會同時到', '可讀筆數算成 7 − 3 = 4，實際只有 1 筆',
+          [['m0 7h34v-14h74', -7], ['m0 -7h72v14h36', -7], ['m0 -7h90v14h18', -7]], ([y0, y1, y2]) => {
+            f.g.icon('cross', 164, y0 - 10, 24, { tone: 'red', sw: 3.2 });
+            bitCells(196, y0 + 2, '111', 'red', () => true);
+            f.text(168, y1 - 5, '讀到 111 = 7', { st: 'h', tone: 'red', a: 'start', w: 134 });
+            f.text(168, y2 - 8, '既不是 3，也不是 4', { st: 'n', a: 'start', w: 134 });
+          });
+        f.y += 10;
+        const still = { tone: 'ink', sw: 1.2 };
+        sampled('green', '格雷碼 3→4：只有 b2 在變', '兩種都對，最多晚一拍',
+          [['m0 7h47l16 -14h45', 0], ['m0 -7h108', -7, still], ['m0 7h108', 7, still]], ([y0]) => {
+            [['010', '010 = 3（舊值）', 0], ['110', '110 = 4（新值）', 42]].forEach(([word, label, dy]) => {
+              f.g.icon('check', 165, y0 - 17 + dy, 22, { tone: 'green', sw: 3.2 });
+              bitCells(196, y0 - 5 + dy, word, 'green', (i) => i === 0);
+              f.text(168, y0 + 6 + dy, label, { st: 'k', tone: 'green', a: 'start', w: 140 });
+            });
+          });
+      });
     },
 
     // Copper is power (solid rail = never cut, broken rail = switched), blue dashes are PMU control, grey is data
