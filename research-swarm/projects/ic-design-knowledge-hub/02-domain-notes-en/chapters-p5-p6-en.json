@@ -368,7 +368,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot shows only 0.42 to 0.83 of full scale; a jagged edge means the range runs beyond the plot, and the bars below show it at full scale. The clock recovered by the CDR samples at the center of the eye.",
+        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot runs from 0 to full scale, and the height of each tinted block is the range left at that trial. The clock recovered by the CDR samples at the center of the eye.",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -1121,7 +1121,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA Optimization Loop and IC Engineer Role Map",
-        "caption": "First drawing: the reinforcement-learning loop, where actions drive the EDA engines and the PPA reward and graph-feature state return to the agent. Second drawing: how front-end, back-end, and analog work is handed over to SoC tape-out, then measured by the silicon team and fed back, with the handoff interfaces.",
+        "caption": "The first diagram is the optimization loop of the reinforcement-learning agent: actions go to the EDA engines, and the PPA reward and the graph-feature state return to the agent. The second shows how front-end, back-end and analog teams hand their work over to SoC tape-out, and how silicon validation measures the chip and feeds the results back. The third runs the same loop for four turns with example values, listing the action, WNS, power, area, cost and reward of each turn; turn 3 gets worse, so turn 4 goes on from turn 2. The cost weights and the final 0.748 come from the worked example in this chapter.",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",

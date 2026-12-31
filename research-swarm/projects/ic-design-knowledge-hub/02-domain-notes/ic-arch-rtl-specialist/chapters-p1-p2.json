@@ -1398,7 +1398,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "IEEE 1801 UPF 多電源域低功耗架構",
-        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序。",
+        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序，編號 1 到 6 對應控制線上的編號，先做的最後才解除。",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",

@@ -1070,7 +1070,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Multi-Domain Low-Power Architecture Guided by IEEE 1801 UPF",
-        "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order.",
+        "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order. Numbers 1 to 6 match those on the control wires: what is done first is undone last.",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",

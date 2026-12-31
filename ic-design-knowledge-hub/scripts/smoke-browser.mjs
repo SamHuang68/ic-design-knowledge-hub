@@ -508,10 +508,10 @@ async function runSmokeTest() {
     })()`);
     assert(gateCheck.length >= 2 && gateCheck.every((ratio) => ratio >= 4.5), `Selected SIGNOFF gate is unreadable: ${JSON.stringify(gateCheck)}`);
 
-    // v2.79.0 Labels of the chapter and stage figures stay apart even with a wide fallback font (DejaVu Sans on Linux, Verdana here)
+    // v2.79.0 Labels of the figures (v2.80.0: also the home map and the toolchain drawings) stay apart even with a wide fallback font (DejaVu Sans on Linux, Verdana here)
     // The drawings arrive in the background (js/load-parts.js), so wait for all of them first
-    await cdp.evaluate(`['ch01', 'ch13', 'figures'].forEach((part) => window.IcParts.load(part)); true;`);
-    await waitForCondition(cdp, "['ch01', 'ch13', 'figures'].every((part) => window.IcParts.isReady(part))", 'all figure scripts', 20000);
+    await cdp.evaluate(`['ch01', 'ch13', 'figures', 'home', 'toolchain'].forEach((part) => window.IcParts.load(part)); true;`);
+    await waitForCondition(cdp, "['ch01', 'ch13', 'figures', 'home', 'toolchain'].every((part) => window.IcParts.isReady(part))", 'all figure scripts', 20000);
     const labelClash = await cdp.evaluate(`(() => {
       const wide = (lang) => {
         const map = {};
@@ -530,23 +530,47 @@ async function runSmokeTest() {
       host.innerHTML = '<style>.label-probe text, .label-probe tspan { font-family: Verdana, "DejaVu Sans" !important; }</style>';
       const hits = [];
       let count = 0;
-      [['zh', zh], ['en', en]].forEach(([lang, set]) => Object.keys(set).forEach((id) => [[880, set[id]], [320, window.IcSvgPhone.getDiagram(id, zh[id], set[id])]].forEach(([w, svg]) => {
+      // A label set in lines counts line by line
+      const lines = (t) => { const spans = [...t.querySelectorAll('tspan')]; return (spans.length > 1 ? spans : [t]).map((e) => [e.textContent, e.getBoundingClientRect()]); };
+      const check = (id, lang, w, svg) => {
         const box = host.appendChild(document.createElement('div'));
         box.className = 'label-probe';
         box.style.cssText = 'position:absolute;left:0;top:0;width:' + w + 'px';
         box.innerHTML = svg;
         box.querySelector('svg').style.minWidth = '0';
-        const texts = [...box.querySelectorAll('text')].map((t) => [t.textContent, t.getBoundingClientRect()]).filter(([s, b]) => s.trim() && b.width > 0);
-        texts.forEach(([s, a], i) => texts.slice(i + 1).forEach(([t, b]) => {
+        const texts = [...box.querySelectorAll('text')].flatMap((t, n) => lines(t).map(([s, b]) => [s, b, n])).filter(([s, b]) => s.trim() && b.width > 0);
+        texts.forEach(([s, a, n], i) => texts.slice(i + 1).forEach(([t, b, m]) => {
+          if (n === m) return;
           if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5) hits.push(id + ' ' + lang + ' ' + w + ': ' + s + ' / ' + t);
         }));
         count += 1;
         box.remove();
-      })));
+      };
+      [['zh', zh], ['en', en]].forEach(([lang, set]) => {
+        Object.keys(set).forEach((id) => {
+          check(id, lang, 880, set[id]);
+          check(id, lang, 320, window.IcSvgPhone.getDiagram(id, zh[id], set[id]));
+        });
+        const page = document.createElement('div');
+        page.innerHTML = '<div></div>';
+        window.IcDiagrams.renderMasterFlowMap(page.firstChild, lang, () => {}, () => {});
+        const drawn = [['home', page.querySelector('.fig-wide'), page.querySelector('.fig-phone')]];
+        ['frontend', 'backend', 'advanced'].forEach((tab) => {
+          const panel = document.createElement('div');
+          window.IcToolchain.selectTab(tab, true);
+          window.IcToolchain.mountToolchain(document.createElement('div'), panel, window.IC_DESIGN_HUB_DATA.toolchain, lang, () => {}, () => {});
+          drawn.push([tab, ...panel.querySelectorAll('.tc-visual-banner')]);
+        });
+        window.IcToolchain.selectTab('frontend', true);
+        drawn.forEach(([id, large, small]) => {
+          check(id, lang, 880, large.querySelector('svg').outerHTML);
+          check(id, lang, 320, small.querySelector('svg').outerHTML);
+        });
+      });
       host.remove();
       return { count, hits };
     })()`);
-    assert(labelClash.count === 140 && labelClash.hits.length === 0, `Figure labels overlap: ${JSON.stringify(labelClash)}`);
+    assert(labelClash.count === 156 && labelClash.hits.length === 0, `Figure labels overlap: ${JSON.stringify(labelClash)}`);
 
     // v2.77.0 Step-by-step reading: forward by button and arrow key, then back to the untouched figure
     await cdp.evaluate(`window.location.hash = '#ch06'; true;`);
