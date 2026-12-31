@@ -1581,7 +1581,7 @@
         if (i) g.dot(ckX, y + 64, { tone: 'green', r: 2.8 });
         g.wire([[occ.x, pinY], [seX, pinY], [seX, y + 64], [106, y + 64], [106, mux.b - 4]], { sw: 1.5, dash: '2 3', size: 7 });
         if (i) g.dot(seX, y + 64, { r: 2.4 });
-        at(f, 64, y + 48, 'SE', { w: 30 });
+        at(f, 64, y + 54, 'SE', { w: 30 });
       });
     },
 
