@@ -1671,7 +1671,7 @@
     ch14: (f) => {
       const g = f.g;
       const T = KIT.TONE;
-      const [tClk, tSkew, tCq, tComb, tSu, tHd] = [230, 28, 54, 89, 48, 48];
+      const [tClk, tSkew, tCq, tComb, tSu, tHd] = [214, 28, 56, 80, 40, 40];
       const [x0, xEnd, launch] = [4, 316, 12];
       const [next, leave] = [launch + tClk, launch + tCq];
       const arrive = leave + tComb;
@@ -1700,8 +1700,8 @@
       g.step('5 6', () => {
         g.wire([[launch + 1, y + 42], [next - 1, y + 42]], grey);
         g.wire([[next + 1, y + 42], [capEdge - 1, y + 42]], grey);
-        g.rect(104, y + 33, 40, 18, { rx: 0 });
-        at(f, 124, y + 42, 'T_clk', { w: 60 });
+        g.rect(98, y + 33, 40, 18, { rx: 0 });
+        at(f, 118, y + 42, 'T_clk', { w: 60 });
         f.text(312, y + 18, '時脈偏斜 (+T_skew)', { st: 'm', a: 'end', w: 170 });
       });
       clock(row.launch, launch, 'blue');
@@ -1717,7 +1717,7 @@
       };
       g.step('1 2 3', () => {
         [eye(leave, row.q, false, 1.3), eye(leave, row.q, true, 1.5)].forEach((outline) => outline());
-        at(f, 34, y + 140, 'Data(n−1)', { st: 'm', w: 70 });
+        at(f, 33, y + 140, 'Data(n−1)', { st: 'm', w: 70 });
         at(f, 190, y + 140, 'Data(n)', { st: 'm', c: TONE.blue[0], w: 80 });
       });
       name(y + 118, 'Q', 'blue');
@@ -1757,13 +1757,13 @@
       [[holdEdge, holdEnd, 4, 'T_hd', '保持時間'], [suStart, capEdge, 5, 'T_su', '建立時間']].forEach(([a, b, n, sym, full]) => g.step(`${n} 6`, () => {
         dim(a, b, yr, 'copper');
         under((a + b) / 2, 8, sym, 'copper', 50);
-        under((a + b) / 2, 23, full, 'copper', 60);
+        under((a + b) / 2, 23, full, 'copper', 36);
       }));
       g.step(6, () => {
         dim(holdEnd, arrive, yr, 'green', 2.6);
         dim(arrive, suStart, yr, 'green', 2.6);
-        under((holdEnd + arrive) / 2 - 0.5, 8, '保持裕度> 0', 'green', 72);
-        under((arrive + suStart) / 2 + 0.5, 8, '建立裕度> 0', 'green', 72);
+        under((holdEnd + arrive) / 2 - 0.5, 8, '保持裕度> 0', 'green', 62);
+        under((arrive + suStart) / 2 + 0.5, 8, '建立裕度> 0', 'green', 62);
       });
       g.step('4 5', () => clock(row.cap, holdEdge, 'green'));
       [holdEdge, capEdge].forEach((x, i) => g.step(4 + i, () => edgeArrow(x, row.cap, 'green')));
@@ -1772,7 +1772,7 @@
         g.wire([[launch + 1, y + 356], [holdEdge - 1, y + 356]], grey);
         words(f, holdEdge + 8, y + 367, 112, [['時脈偏斜 (+T_skew)', 'm']], { a: 'start' });
       });
-      at(f, arrive, y + 336, 'CLK_CAPTURE', { tone: 'green', w: 110 });
+      at(f, arrive, y + 338, 'CLK_CAPTURE', { tone: 'green', w: 110 });
 
       // Each check edge leads to its own formula
       g.step(4, () => f.pill(holdEdge, pillHold, '保持檢查緣 (t=T_skew)', { tone: 'green', fill: SURFACE }));
@@ -2014,7 +2014,9 @@
       }, [['StarRC / Quantus PEX', 'n'], ['3D 寄生 RC 萃取', 'm']], { fill: TONE.blue[1], stroke: TONE.blue[0], sw: 1.8 });
 
       // STA: the data has to settle before the setup line in front of the clock edge
+      f.text(30, bottom(db) + 4, '1 先萃取', { st: 'k', a: 'start', w: 120 });
       const at0 = f.mark();
+      f.text(30, bottom(pex) + 19, '2 再檢查', { st: 'k', tone: 'grey', a: 'start', w: 120 });
       const sta = engine(bottom(pex) + 46, 88, (cx, cy) => {
         const [x0, x1, cross, setup, edge] = [cx - 40, cx + 40, cx - 12, cx + 6, cx + 22];
         g.rect(cross + 4, cy - 34, setup - cross - 4, 26, { rx: 0, fill: TONE.green[1] });
@@ -2061,20 +2063,47 @@
       g.path(`M195.5 ${bottom(pex) + 5}h11l6 6v13h-17zM206.5 ${bottom(pex) + 5}v6h6M199.5 ${bottom(pex) + 15}h9M199.5 ${bottom(pex) + 19.5}h9`, { tone: 'blue', fill: SURFACE, sw: 1.3 });
       at(f, 219, bottom(pex) + 15, '.spef', { a: 'start', tone: 'blue' });
 
-      // Gate: one criterion per engine above
-      g.wire([[155, panelB], [155, panelB + 22]], { tone: 'green', sw: 2.2 });
-      const gate = f.rect(8, panelB + 23, 280, 94, { fill: TONE.green[1], stroke: TONE.green[0], sw: 1.8 });
-      f.text(148, gate.y + 7, '簽核門禁', { st: 'h', tone: 'green' });
-      ['WNS ≥ 0', 'IR/EM Clean', '0 DRC / LVS / PERC'].forEach((label, i) => {
-        const cy = gate.y + 37 + i * 20;
-        g.path(`M92 ${cy}l4 4.5l7 -9`, { tone: 'green', sw: 2.2 });
-        f.text(111, cy - 7.5, label, { a: 'start' });
+      // Gate: a row of results per engine above, a column for each run (example values)
+      g.wire([[155, panelB], [155, panelB + 22]], { sw: 2 });
+      const gate = f.rect(8, panelB + 23, 280, 236, { stroke: TONE.green[0], sw: 1.8 });
+      const [left, cw] = [36, 116];
+      const runs = [[left, 'red', '第 1 輪', '1 項不過'], [left + cw + 8, 'green', '第 2 輪', '3 項全過']];
+      f.text(left, gate.y + 8, '簽核門禁', { st: 'h', tone: 'green', a: 'start', w: 150 });
+      f.text(276, gate.y + 9, '示意', { st: 'm', a: 'end', w: 80 });
+      const failY = gate.y + 86;
+      [['WNS ≥ 0', ['−35 ps', '+8 ps']], ['IR/EM Clean', ['壓降 6%', '壓降 6%']], ['0 DRC / LVS / PERC', ['0 / 0 / 0', '0 / 0 / 0']]].forEach(([label, results], j) => {
+        const cy = failY + j * 54;
+        if (j) g.hair(left, cy - 35, 276, cy - 35);
+        f.text(left, cy - 29, label, { a: 'start' });
+        results.forEach((result, i) => {
+          const fail = i + j === 0;
+          const [x, color] = [runs[i][0], fail ? KIT.ON_ACCENT : TONE.green[0]];
+          g.rect(x, cy - 11, cw, 22, { rx: 5, fill: TONE[fail ? 'red' : 'green'][fail ? 0 : 1], stroke: fail ? TONE.red[0] : KIT.TONE.green.edge });
+          g.path(fail ? `M${x + 12} ${cy - 4}l8 8m0 -8l-8 8` : `M${x + 11} ${cy}l4 4.5l7 -9`, { stroke: color, sw: 2.2 });
+          at(f, x + 32, cy, result, { c: color, a: 'start', w: 84 });
+        });
+      });
+      runs.forEach(([x, tone, run, verdict]) => {
+        f.text(x + cw / 2, gate.y + 30, run, { st: 'k', tone, w: cw });
+        g.line(x, gate.y + 48, x + cw, gate.y + 48, { tone, sw: 2, cap: 'butt' });
+        f.text(x + cw / 2, gate.y + 213, verdict, { st: 'k', tone, w: cw });
       });
       f.y = bottom(gate);
-      f.down('', { x: 148, tone: 'green', sw: 2.4 });
-      f.stack([['FOUNDRY HANDOFF', 'k'], ['黃金投片交付', 'h'], ['GDSII / OASIS', 'n'], ['OPC · Mask Shop', 'm']], { x: 8, w: 280, solid: true, tone: 'green' });
-      g.wire([[288, mid(gate)], [309, mid(gate)], [309, y + 88], [290, y + 88]], { tone: 'copper', dash: true });
-      f.text(302, bottom(db) + 3, '簽核 ECO 修正迴圈（Metal / Cell ECO）', { st: 'k', tone: 'copper', a: 'end', w: 270 });
+      // Only the run that passes everything leaves for the foundry
+      f.down('', { x: runs[1][0] + cw / 2, tone: 'green', sw: 2.4 });
+      f.stack([['FOUNDRY HANDOFF', 'k'], ['黃金投片交付', 'h'], ['GDSII / OASIS', 'n'], ['OPC · Mask Shop', 'm']], { x: left, w: 252, solid: true, tone: 'green' });
+      f.y += 20;
+      // The failed cell starts the ECO; the repaired design starts the next run from the database
+      const eco = f.rect(8, f.y, 280, 122, { fill: TONE.copper[1], stroke: TONE.copper[0], sw: 1.6 });
+      g.wire([[left, failY], [21, failY], [21, eco.y - 1]], { tone: 'copper', sw: 2.2, r: 8 });
+      f.text(148, eco.y + 9, '簽核 ECO 修正迴圈（Metal / Cell ECO）', { st: 'k', tone: 'copper', w: 268 });
+      global.IcBackEndArt.ecoCell(g, 18, eco.y + 62);
+      f.text(180, eco.y + 38, 'X1 → X4', { st: 'k', tone: 'copper', a: 'start', w: 100 });
+      f.text(180, eco.y + 54, '換大元件（示意）', { a: 'start', w: 104 });
+      f.text(148, eco.y + 97, '修完從萃取起全部重跑', { w: 268 });
+      g.wire([[288, mid(eco)], [309, mid(eco)], [309, y + 88], [290, y + 88]], { tone: 'copper', sw: 2.2 });
+      f.text(302, bottom(db) + 4, '第 2 輪', { st: 'k', tone: 'copper', a: 'end', w: 100 });
+      f.y = bottom(eco);
     },
 
     // Blue arrows are the branch currents when Vin+ rises, as wide as they are large. Copper is the supply, green the clocks
