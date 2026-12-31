@@ -171,7 +171,7 @@
   function drawSignoffGate(g, gate) {
     const { TONE, ON_ACCENT } = global.IcSvgKit;
     g.group(pillarAttrs('P4'), () => {
-      g.raw(`<polygon points="${gate.cx},${gate.t} ${gate.r},${gate.cy} ${gate.cx},${gate.b} ${gate.l},${gate.cy}" fill="${TONE.green.line}" stroke="${TONE.green.line}" stroke-width="2.6" stroke-linejoin="round"/>`);
+      g.raw(`<polygon class="flow-gate" points="${gate.cx},${gate.t} ${gate.r},${gate.cy} ${gate.cx},${gate.b} ${gate.l},${gate.cy}" fill="${TONE.green.line}" stroke="${TONE.green.line}" stroke-width="2.6" stroke-linejoin="round"/>`);
       g.stack(gate.cx, gate.cy, [['SIGNOFF', 'k', { c: ON_ACCENT, s: 13, b: 700 }], ['Calibre/IR', 'n', ON_ACCENT]], { gap: 4 });
     });
   }

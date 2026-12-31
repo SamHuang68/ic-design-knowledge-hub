@@ -602,7 +602,7 @@
    * @return {string} Inline SVG markup.
    */
   function buildSt05Svg(isEn) {
-    const g = kit().canvas({ h: 486, isEn, aria: isEn ? 'Logic Synthesis from RTL, SDC, and Liberty to Standard-Cell Gate Netlist' : '邏輯合成：由 RTL、SDC 與 .lib 映射至標準元件閘級網表示意圖' });
+    const g = kit().canvas({ h: 508, isEn, aria: isEn ? 'Logic Synthesis from RTL, SDC, and Liberty to Standard-Cell Gate Netlist' : '邏輯合成：由 RTL、SDC 與 .lib 映射至標準元件閘級網表示意圖' });
     const { tr } = g;
     const { TONE, SURFACE, SUBTLE, TEXT, MUTED } = kit();
 
@@ -667,11 +667,11 @@
     g.wire([ff.q, [846, mid]], {});
     pin(854, mid, 'q');
 
-    g.rect(20, 420, 840, 50, { rx: 10, fill: TONE.ink.soft });
-    g.text(34, 450, tr('合成品質 (QoR) 摘要', 'SYNTHESIS QoR SUMMARY'), { st: 'k', c: MUTED });
-    g.text(tr(166, 206), 450, tr('元件：3 顆標準元件 (≈9.0 GE，Nangate 45nm)', 'Cells: 3 Std Cells (≈9.0 GE, Nangate 45nm)'), { st: 't' });
-    g.text(484, 450, tr('面積：依 PDK 決定  |  WNS: +0.12 ns', 'Area: PDK-Scaled  |  WNS: +0.12 ns'), { st: 't' });
-    g.tag(810, 445, '1G MET', { tone: 'green', look: 'solid', w: 72, h: 24 });
+    g.rect(20, 420, 840, 72, { rx: 10, fill: TONE.ink.soft });
+    g.text(34, 446, tr('合成品質 (QoR) 摘要', 'SYNTHESIS QoR SUMMARY'), { st: 'k', c: MUTED });
+    g.text(34, 474, tr('元件：3 顆標準元件 (≈9.0 GE，Nangate 45nm)', 'Cells: 3 Std Cells (≈9.0 GE, Nangate 45nm)'), { st: 't' });
+    g.text(430, 474, tr('面積：依 PDK 決定  |  WNS: +0.12 ns', 'Area: PDK-Scaled  |  WNS: +0.12 ns'), { st: 't' });
+    g.tag(810, 456, '1G MET', { tone: 'green', look: 'solid', w: 72, h: 24 });
     return g.done();
   }
 
