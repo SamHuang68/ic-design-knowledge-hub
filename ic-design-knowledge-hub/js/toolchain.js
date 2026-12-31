@@ -373,11 +373,12 @@
     return Object.assign(open(0), { finish: (h) => open(h).done() });
   }
 
-  /** Heading of a phone banner: the title in one or two lines, then the note. Returns the y below it. */
+  /** Heading of a phone banner: the lines of the title, then those of the note. Returns the y below it. */
   function phoneTitle(g, title, note, tone) {
     g.text(8, 18, title, { st: 'h', s: 14, lh: 19 });
-    const y = 2 + title.length * 19 + (note ? 16 : 0);
-    if (note) g.text(8, y + 2, note, { st: 'k', tone });
+    const noteY = 20 + title.length * 19;
+    if (note) g.text(8, noteY, note, { st: 'k', tone, lh: 16 });
+    const y = 2 + title.length * 19 + (note ? [].concat(note).length * 16 : 0);
     g.hair(8, y + 12, 312, y + 12);
     return y + 12;
   }
@@ -409,6 +410,7 @@
     const headerTitle = tr('Front-End RTL-to-Gate 流程管線（點擊節點跳至對應卡片）', 'RTL-to-Gate Front-End Pipeline (Click Stage to Jump)');
     const note = tr('7 階段 · FE-01 → FE-07', '7 STAGES · FE-01 → FE-07');
     const parallel = tr('同一份 RTL，三種驗證並行', 'One RTL, Three Parallel Checks');
+    const anyFail = tr('任一項出錯', ['Any check', 'fails']);
     const fixRtl = tr('修 RTL', 'Fix RTL');
     const scanNet = tr('掃描網表 → ATPG', 'Scan netlist → ATPG');
     const kit = global.IcSvgKit;
@@ -457,10 +459,10 @@
     const mainIcon = (g, st, x, y, tone) => {
       const meta = stageMeta[st.id];
       if (meta && meta.icon) {
-        g.icon(meta.icon, x, y, 26, { tone });
+        g.icon(meta.icon, x, y, 22, { tone });
       } else {
-        g.path(`M${x} ${y + 8}h6M${x} ${y + 18}h6M${x + 23} ${y + 13}h5`, { tone, sw: 1.7 });
-        g.gate('and', x + 5, y + 4, 18, 18, { tone, fill: SURFACE });
+        g.path(`M${x - 2} ${y + 6}h6M${x - 2} ${y + 16}h6M${x + 20} ${y + 11}h4`, { tone, sw: 1.7 });
+        g.gate('and', x + 3, y + 2, 17, 18, { tone, fill: SURFACE });
       }
     };
     /** A stage: code, name, tool, and either an icon or the picture of a check. */
@@ -471,32 +473,32 @@
         g.rect(x, y, w, h, { stroke: TONE[p.tone][p.picture ? 'edge' : 'line'], sw: p.picture ? 1.25 : 1.6 });
         const tx = x + (p.textX || 12);
         g.text(tx, y + 21, code, { st: 'k', tone: p.tone });
-        g.text(tx, y + 42, meta.name, { st: 't', s: 13.5, lh: 18 });
-        g.text(tx, y + 80, clampText(shortGoldenTool(st.goldenStandard, st.id), 19));
+        g.text(tx, y + 44, meta.name, { st: 't', s: 13.5, lh: 18 });
+        g.text(tx, y + 81, clampText(shortGoldenTool(st.goldenStandard, st.id), 19));
         if (p.picture) {
           if (p.below) g.text(tx, y + 98, meta.handoff, { st: 'k' });
           else g.text(x + w - 11, y + 21, meta.handoff, { st: 'k', a: 'end' });
           if (pictures[st.id]) pictures[st.id](g, x + 10, y + (h - 66) / 2);
         } else {
-          mainIcon(g, st, x + w - 38, y + 8, p.tone);
+          mainIcon(g, st, x + w - 33, y + 6, p.tone);
         }
       });
     };
 
-    const g = kit.canvas({ w: 1040, h: 358, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    const g = kit.canvas({ w: 1040, h: 390, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
     g.title(headerTitle, note, { st: 'k', tone: 'blue' });
-    const [top, h, w] = [86, 94, 138];
+    const [top, h, w] = [86, 94, 136];
     const axis = top + h / 2;
-    const x = { esl: 20, rtl: 254, dft: 592, syn: 806 };
+    const x = { esl: 20, rtl: 270, dft: 574, syn: 788 };
     const main = (from, to, label, tone) => {
       g.wire([[from, axis], [to - 1, axis]], { tone, sw: 3.4, size: 11 });
       g.text((from + to) / 2 - 3, axis - 12, label, { st: 'k', tone, a: 'middle' });
     };
-    const area = { x: 130, y: 214, w: 784, h: 114 };
-    const cellW = 248;
-    const cellX = [0, 1, 2].map((i) => area.x + 10 + i * (cellW + 10));
-    const drop = cellX.map((v) => v + 160); // Right of the way back to the RTL
-    const bus = 198;
+    const area = { x: 122, y: 238, w: 776, h: 114 };
+    const cellW = 246;
+    const cellX = [0, 1, 2].map((i) => area.x + 9 + i * (cellW + 10));
+    const drop = cellX.map((v) => v + 170); // Right of the way back to the RTL
+    const bus = 216;
 
     node(g, esl, x.esl, top, w, h, { tone: 'blue' });
     main(x.esl + w, x.rtl, handoff(esl), 'blue');
@@ -504,16 +506,19 @@
     main(x.rtl + w, x.dft, handoff(rtl), 'blue');
 
     // The three checks hang below the stretch that carries the finished RTL
-    g.panel(area.x, area.y, area.w, area.h, null, { tone: 'blue' });
-    const fork = x.rtl + w + 22;
+    g.panel(area.x, area.y, area.w, area.h, null, { tone: 'blue', edge: true });
+    const fork = x.rtl + w + 20;
     g.dot(fork, axis, { r: 4.5, tone: 'blue' });
     g.wire([[fork, axis], [fork, bus]], { tone: 'blue', sw: 2.2, head: 'none' });
     g.line(drop[0], bus, drop[2], bus, { tone: 'blue', sw: 2.2 });
     drop.forEach((v) => g.wire([[v, bus], [v, area.y + 9]], { tone: 'blue', sw: 2.2, size: 9 }));
-    g.text(fork + 11, bus - (isEn ? 31 : 21), isEn ? ['One RTL,', 'Three Parallel Checks'] : parallel, { st: 'k', s: 12.5, tone: 'blue', lh: 16 });
-    [sim, formal, emu].forEach((st, i) => node(g, st, cellX[i], area.y + 10, cellW, h, { tone: 'blue', textX: 120, picture: true }));
-    g.wire([[x.rtl + 18, area.y - 1], [x.rtl + 18, top + h + 2]], { dash: true });
-    g.text(x.rtl + 9, bus + 5, fixRtl, { st: 'k', a: 'end' });
+    g.text(fork + 12, bus - 11, parallel, { st: 'k', s: 12.5, tone: 'blue' });
+    [sim, formal, emu].forEach((st, i) => node(g, st, cellX[i], area.y + 10, cellW, h, { tone: 'blue', textX: 119, picture: true }));
+    // An error in any of the three goes back, so the way back starts at the whole panel
+    const [backX, backY] = [30, area.y + area.h / 2];
+    g.wire([[area.x - 1, backY], [backX, backY], [backX, 201], [x.rtl + 14, 201], [x.rtl + 14, top + h + 2]], { dash: true });
+    g.text((backX + area.x) / 2, backY - (isEn ? 25 : 10), anyFail, { st: 'k', a: 'middle', lh: 15 });
+    g.text((backX + area.x) / 2, backY + 20, fixRtl, { st: 'k', a: 'middle' });
 
     node(g, dft, x.dft, top, w, h, { tone: 'blue' });
     main(x.dft + w, x.syn, handoff(dft), 'blue');
@@ -527,7 +532,7 @@
     // The netlist returns to be compared with the RTL
     const lane = area.y + area.h + 14;
     const lecX = cellX[1] + cellW / 2;
-    g.wire([[x.syn + w - 12, top + h + 1], [x.syn + w - 12, lane], [lecX, lane], [lecX, area.y + h + 12]], { dash: true, tone: 'green' });
+    g.wire([[x.syn + w - 9, top + h + 1], [x.syn + w - 9, lane], [lecX, lane], [lecX, area.y + h + 12]], { dash: true, tone: 'green' });
     g.tag((lecX + x.syn + w) / 2, lane, 'LEC', { tone: 'green' });
 
     // Phone: the main line runs down the left edge, past the panel with the three checks
@@ -536,7 +541,7 @@
     const [rail, cardX, cardW, right] = [24, 8, 280, 304];
     const y = { esl: y0, rtl: y0 + h + 32 };
     const cellH = 108;
-    const areaTop = y.rtl + h + 40;
+    const areaTop = y.rtl + h + 54;
     const cellY = [0, 1, 2].map((i) => areaTop + 32 + i * (cellH + 10));
     const areaEnd = cellY[2] + cellH + 10;
     y.dft = areaEnd + 32;
@@ -566,7 +571,8 @@
     p.wire([[250, y.syn - 1], [250, y.dft + h + 2]], { dash: true, tone: 'green' });
     p.text(241, y.dft + h + 20, scanNet, { st: 'k', tone: 'green', a: 'end' });
     p.wire([[250, areaTop - 1], [250, y.rtl + h + 2]], { dash: true });
-    p.text(241, y.rtl + h + 24, fixRtl, { st: 'k', a: 'end' });
+    p.text(241, y.rtl + h + 23, [].concat(anyFail).join(' '), { st: 'k', a: 'end' });
+    p.text(241, y.rtl + h + 40, fixRtl, { st: 'k', a: 'end' });
     p.wire([[cardX + cardW + 1, y.syn + h / 2], [right, y.syn + h / 2], [right, cellY[1] + cellH / 2], [284, cellY[1] + cellH / 2]], { dash: true, tone: 'green' });
     p.tag(right - 3, areaEnd + 16, 'LEC', { tone: 'green', w: 34 });
     return bannerHtml('frontend', isEn, g.done(), p.finish(y.syn + h + 40));
@@ -597,21 +603,31 @@
     const pkg = pick('be-pkg-3dic', 6);
 
     const headerTitle = tr('Back-End 匯聚簽核與 2.5D/3D-IC 流程（點擊區塊跳至對應卡片）', 'Convergent Back-End Signoff & 2.5D/3D-IC Flow (Click Block to Jump)');
-    const note = tr('實體實作 → 三路匯聚簽核 → 2.5D/3D-IC', 'IMPLEMENTATION → 3-WAY SIGNOFF → 2.5D/3D-IC');
+    const note = tr(['實體實作 → 三路匯聚簽核 → 2.5D/3D-IC'], ['IMPLEMENTATION →', '3-WAY SIGNOFF → 2.5D/3D-IC']);
     const clusterName = tr(['簽核叢集：1 項萃取 + 3 路匯聚'], ['Signoff cluster:', '1 extraction + 3 converging checks']);
+    // The order is numbered: extraction, then the checks, then the gate
+    const order = [tr('先萃取', 'Extract first'), tr('再檢查', 'Then check'), tr('全過才放行', ['All must', 'pass'])];
+    const into = (files) => `${tr('輸入', 'In:')} ${files}`;
+    const outOf = (files) => `${tr('輸出', 'Out:')} ${files}`;
+    const layoutFiles = '.gds / .cdl';
+    const direct = tr('不經萃取', 'No extraction');
     const kit = global.IcSvgKit;
-    const { TONE, SURFACE } = kit;
+    const { TONE, SURFACE, ON_ACCENT } = kit;
 
-    const node = (g, item, fallbackOrder, x, y, w, h, title, sub, p) => {
+    const orderMark = (g, i, x, y) => {
+      g.tag(x + 10, y, String(i + 1), { look: 'solid', w: 20, h: 20, tone: i === 2 ? 'green' : 'ink' });
+      g.text(x + 26, y + (Array.isArray(order[i]) ? -3 : 4.5), order[i], { st: 'k', s: 12.5, b: 700, tone: i === 2 ? 'green' : 'ink', lh: 15 });
+    };
+    /** A block: code, name, tool, then whatever draw adds. io: files at the top right; p.nameY moves the text down. */
+    const node = (g, item, fallbackOrder, x, y, w, h, title, p) => {
       const code = `BE-0${item.order || fallbackOrder}`;
-      const tx = x + (p.icon ? 42 : p.pad || 12);
+      const tx = x + (p.pad || 12);
+      const nameY = y + (p.nameY || 40);
       bannerNode(g, item.id, `${code}: ${tr(item.stageZh, item.stageEn)}`, () => {
         g.rect(x, y, w, h, { fill: p.tone ? TONE[p.tone].soft : SURFACE, stroke: p.tone ? TONE[p.tone].line : TONE.ink.edge, sw: p.tone ? 1.8 : 1.25 });
-        if (p.icon) g.icon(p.icon, x + 10, y + h / 2 - 12, 24);
         g.text(tx, y + 20, code, { st: 'k', tone: p.tone });
-        g.text(x + w - 11, y + 20, sub, { a: 'end' });
-        g.text(tx, y + 39, title, { st: 't', lh: 18 });
-        g.text(tx, y + 57 + (Array.isArray(title) ? 18 : 0), shortGoldenTool(item.goldenStandard, item.id));
+        g.text(tx, nameY, title, { st: 't', lh: 18 });
+        g.text(tx, nameY + 18 + (Array.isArray(title) ? 18 : 0), p.tool || shortGoldenTool(item.goldenStandard, item.id), { lh: 16 });
         if (p.draw) p.draw(x, y);
       });
     };
@@ -623,6 +639,60 @@
       const zig = (zx) => `h4l2 -5l4 10l4 -10l4 10l2 -5h${zx}`;
       g.path(`M${x + 66} ${y + 10}${zig(5)}${zig(8)}`, Object.assign({}, c, { tone: 'blue' }));
       g.path([91, 121].map((dx) => `M${x + dx} ${y + 10}v11M${x + dx - 7} ${y + 21}h14M${x + dx - 7} ${y + 26}h14M${x + dx} ${y + 26}v8M${x + dx - 6} ${y + 34}h12`).join(''), Object.assign({}, c, { tone: 'blue' }));
+    };
+    // Each check is shown by the error it catches; the white cross on red marks the place
+    const fault = (g, x, y) => {
+      g.dot(x, y, { r: 7.5, tone: 'red' });
+      g.path(`M${x - 3} ${y - 3}l6 6M${x + 3} ${y - 3}l-6 6`, { stroke: ON_ACCENT, sw: 2 });
+    };
+    /** Timing, 112 by 46: the data still changes inside the setup window before the clock edge. */
+    const staPicture = (g, x, y) => {
+      g.path(`M${x + 50} ${y - 2}h26v48h-26z`, { fill: TONE.red.soft, stroke: null });
+      g.path(`M${x + 50} ${y - 2}v48`, { tone: 'red', sw: 1.4, dash: '3 2.5', cap: 'butt' });
+      g.path(`M${x} ${y + 15}h76v-14h36`, { tone: 'green', sw: 2, cap: 'butt' });
+      g.busCell(x, x + 63, y + 25, y + 43, { k: 6, tone: 'blue' });
+      g.busCell(x + 63, x + 112, y + 25, y + 43, { k: 6, tone: 'blue' });
+      fault(g, x + 63, y + 34);
+    };
+    /** Power, 112 by 46: the supply sags below its limit (dashed) while the cells switch. */
+    const irPicture = (g, x, y) => {
+      const [level, limit, centre] = [y + 4, y + 21, x + 56];
+      const sag = (v) => level + 36 * Math.exp(-(((v - centre) / 15) ** 2));
+      const curve = (from, to) => Array.from({ length: 29 }, (_, i) => from + (to - from) * i / 28).map((v) => `${v.toFixed(1)} ${sag(v).toFixed(1)}`).join('L');
+      const half = 15 * Math.sqrt(Math.log(36 / 17));
+      g.path(`M${curve(centre - half, centre + half)}Z`, { fill: TONE.red.soft, tone: 'red', sw: 1 });
+      g.path(`M${curve(x, x + 112)}`, { tone: 'blue', sw: 2.2 });
+      g.path(`M${curve(centre - half, centre + half)}`, { tone: 'red', sw: 2.4 });
+      g.path(`M${x} ${limit}h112`, { tone: 'ink', sw: 1.3, dash: '5 3', cap: 'butt' });
+      fault(g, centre, y + 30);
+    };
+    /** Physical verification: two wires too close together, and a layout whose two nets touch where the schematic keeps them apart. */
+    const pvPicture = (g, l, r, y) => {
+      const metal = { fill: TONE.ink.edge, stroke: TONE.ink.line, sw: 1.2 };
+      const wires = (x) => `M${x} ${y}h16v38h-16z`;
+      g.path(wires(l) + wires(l + 23) + wires(l + 66), metal);
+      g.path(`M${l + 16.6} ${y + 1}h5.8v36h-5.8z`, { fill: TONE.red.line, stroke: null });
+      fault(g, l + 19.5, y + 19);
+      g.wire([[l + 40, y + 19], [l + 65, y + 19]], { head: 'both', sw: 1.3, size: 5.5 });
+      const s = r - 118;
+      g.path(`M${s} ${y + 2}h46v9h-46zM${s} ${y + 27}h46v9h-46z`, metal);
+      g.path(`M${s + 19} ${y + 11}h9v16h-9z`, { fill: TONE.red.line, stroke: null });
+      fault(g, s + 23.5, y + 19);
+      g.path(`M${s + 55} ${y + 15.5}h12M${s + 55} ${y + 22.5}h12M${s + 65} ${y + 10}l-8 18`, { tone: 'red', sw: 2 });
+      [y, y + 25].forEach((top) => {
+        g.path(`M${s + 76} ${top + 6.5}h42`, { tone: 'blue', sw: 1.6, cap: 'butt' });
+        g.gate('inv', s + 86, top, 21, 13, { tone: 'blue', fill: SURFACE });
+      });
+      g.text(l, y + 56, tr('DRC：間距不足', 'DRC: too close'));
+      g.text(r, y + 56, tr('LVS：與電路圖不符', 'LVS: ≠ schematic'), { a: 'end' });
+    };
+    /** Placed cell rows with routed wires, 126 by 73. */
+    const pnrPicture = (g, x, y) => {
+      const row = [[0, 26], [30, 18], [52, 34], [90, 20], [114, 12]];
+      const flipped = [[0, 12], [16, 34], [54, 20], [78, 26], [108, 18]];
+      [0, 1, 2, 3, 4].forEach((j) => g.path((j % 2 ? flipped : row).map(([dx, w]) => `M${x + dx} ${y + j * 16}h${w}v9h${-w}z`).join(''), { tone: 'blue', fill: SURFACE, sw: 1.1 }));
+      g.path(`M${x + 13} ${y + 4.5}h56v32h50M${x + 33} ${y + 20.5}h67v-16M${x + 13} ${y + 36.5}v32h87v-16h18`, { tone: 'blue', sw: 2 });
+      [[13, 4.5], [69, 4.5], [69, 36.5], [119, 36.5], [33, 20.5], [100, 20.5], [100, 4.5], [13, 36.5], [13, 68.5], [100, 68.5], [100, 52.5], [118, 52.5]].forEach(([dx, dy]) => g.dot(x + dx, y + dy, { r: 2.6, tone: 'blue' }));
     };
     /** The three results are accepted or sent back here. */
     const gate = (g, cx, cy, rw, rh) => {
@@ -645,110 +715,142 @@
       bannerNode(g, pkg.id, `${code}: ${tr(pkg.stageZh, pkg.stageEn)}`, () => {
         g.rect(x, y, w, h, { fill: TONE.green.soft, stroke: TONE.green.line, sw: 1.8 });
         const [l, r] = [x + 12, x + w - 12];
-        g.text(l, y + 24, code, { st: 'k', tone: 'green' });
-        g.text(r, y + 24, tr('封裝與投片', 'PKG & TAPE-OUT'), { st: 'k', tone: 'green', a: 'end' });
-        g.text(l, y + 49, tr('封裝與 2.5D / 3D-IC', 'Pkg & 2.5D / 3D-IC'), { st: 'h' });
-        g.text(l, y + 69, tr('異質整合協同設計與簽核', 'Heterogeneous Co-Design'));
-        pkgPicture(g, wideText ? x + w - 88 : x + w / 2, y + (wideText ? 86 : 95));
-        const ty = y + (wideText ? 98 : 192);
-        g.text(l, ty, wideText ? ['3DIC /', 'Integrity'] : shortGoldenTool(pkg.goldenStandard, pkg.id), { st: 'k', tone: 'green', lh: 17 });
-        g.text(l, ty + (wideText ? 36 : 21), ['.3dblox · .gds ·', '.oasis · CTM'], { lh: 17 });
+        g.text(l, y + 22, code, { st: 'k', tone: 'green' });
+        g.text(r, y + 22, tr('封裝與投片', wideText ? 'PKG & TAPE-OUT' : ['PKG &', 'TAPE-OUT']), { st: 'k', tone: 'green', a: 'end', lh: 15 });
+        const ty = y + (isEn && !wideText ? 58 : 48);
+        g.text(l, ty, tr('封裝與 2.5D / 3D-IC', 'Pkg & 2.5D / 3D-IC'), { st: 'h' });
+        g.text(l, ty + 19, tr('異質整合協同設計與簽核', 'Heterogeneous Co-Design'));
+        pkgPicture(g, wideText ? x + w - 88 : x + w / 2, ty + (wideText ? 38 : isEn ? 27 : 32));
+        const by = wideText ? ty + 50 : y + h - 42;
+        g.text(l, by, wideText ? ['3DIC /', 'Integrity'] : shortGoldenTool(pkg.goldenStandard, pkg.id), { st: 'k', tone: 'green', lh: 17 });
+        g.text(l, by + (wideText ? 36 : 18), ['.3dblox · .gds ·', '.oasis · CTM'], { lh: 16 });
       });
     };
     const names = {
       pnr: tr(['數位實體設計', '與繞線 (P&R)'], ['Digital Place &', 'Route (P&R)']),
       analog: tr(['類比與客製電路', '/ SPICE'], ['Analog /', 'Custom Macro']),
-      sta: tr('靜態時序與 SI 簽核', 'STA & Crosstalk SI'),
+      sta: tr(['靜態時序', '與 SI 簽核'], ['STA &', 'Crosstalk SI']),
       pex: tr(['寄生參數萃取', '(PEX)'], ['Parasitic', 'Extraction (PEX)']),
       pv: 'DRC / LVS / PERC / DFM',
-      piem: tr('動態壓降 IR 與 EM 簽核', 'Dynamic IR Drop & EM'),
+      piem: tr(['動態壓降 IR', '與 EM 簽核'], ['Dynamic IR', 'Drop & EM']),
     };
     const [trackD, trackA] = [tr('數位主線', 'Digital Track'), tr('平行巨集軌道', 'Parallel Macro')];
 
-    const g = kit.canvas({ w: 1040, h: 354, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
-    g.title(headerTitle, note, { st: 'k', tone: 'blue' });
-    const [top, bottom, lane] = [80, 338, 63];
-    const rows = [[110, 66], [182, 66], [254, 74]];
+    const g = kit.canvas({ w: 1040, h: 506, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    g.title(headerTitle, note.join(' '), { st: 'k', tone: 'blue' });
+    const [top, bottom, lane] = [80, 490, 63];
+    const rows = [[146, 90], [246, 90], [346, 132]];
     const mid = rows.map(([y, h]) => y + h / 2);
     const tall = rows[1][0] + rows[1][1] - rows[0][0];
-    const cluster = g.panel(242, top, 422, bottom - top, clusterName.join(' '), { a: 'middle', s: 12, edge: true });
-    const [colA, colB, wA, wB] = [cluster.x + 10, 456, 156, 198];
-    const inY = [rows[0][0] + tall / 2, mid[2]];
+    const [colA, colB, wA, wB] = [270, 484, 150, 290];
+    const cluster = g.panel(258, top, 528, bottom - top, clusterName.join(' '), { a: 'middle', s: 12, edge: true });
+    const pnrY = rows[0][0] + tall / 2;
+    orderMark(g, 0, colA, 128);
+    orderMark(g, 1, colB, 128);
 
-    node(g, pnr, 1, 20, rows[0][0], 156, tall, names.pnr, trackD, { tone: 'blue', draw: (x, y) => {
-      // Cell rows with routed wires
-      [0, 1, 2].forEach((j) => g.path([[12, 26], [42, 18], [64, 34], [102, 22], [128, 16]].map(([dx, w]) => `M${x + dx + (j % 2) * -0.5} ${y + 90 + j * 14}h${w}v9h${-w}z`).join(''), { tone: 'blue', fill: SURFACE, sw: 1.1 }));
-      g.path(`M${x + 25} ${y + 94.5}h56v28h38M${x + 52} ${y + 108.5}h60v-14h24`, { tone: 'blue', sw: 2 });
-      [[25, 94.5], [81, 94.5], [81, 122.5], [119, 122.5], [52, 108.5], [112, 108.5], [112, 94.5], [136, 94.5]].forEach(([dx, dy]) => g.dot(x + dx, y + dy, { r: 2.6, tone: 'blue' }));
+    [[trackD, rows[0][0] - 9], [trackA, mid[2] - 58]].forEach(([label, y]) => g.text(20, y, label));
+    node(g, pnr, 1, 20, rows[0][0], 150, tall, names.pnr, { tone: 'blue', draw: (x, y) => pnrPicture(g, x + 12, y + 100) });
+    node(g, analog, 6, 20, mid[2] - 49, 150, 98, names.analog, { tone: 'copper' });
+    node(g, pex, 3, colA, rows[0][0], wA, tall, names.pex, { draw: (x, y) => {
+      rcPicture(g, x + 11, y + 100);
+      g.text(x + 12, y + tall - 16, outOf('.spef / .dspf'));
     } });
-    node(g, sta, 2, colB, rows[0][0], wB, rows[0][1], names.sta, '.sdc / .spef', { icon: 'clock' });
-    node(g, pex, 3, colA, rows[0][0], wA, tall, names.pex, '.spef / .dspf', { draw: (x, y) => rcPicture(g, x + 12, y + 90) });
-    node(g, pv, 4, colA, rows[2][0], colB + wB - colA, rows[2][1], names.pv, '.gds / .cdl', { icon: 'layers' });
-    node(g, piem, 5, colB, rows[1][0], wB, rows[1][1], names.piem, '.fsdb / .ctm', { icon: 'bolt' });
-    node(g, analog, 6, 20, rows[2][0], 156, bottom - rows[2][0], names.analog, trackA, { tone: 'copper' });
+    node(g, sta, 2, colB, rows[0][0], wB, rows[0][1], names.sta, { draw: (x, y) => {
+      g.text(x + wB - 12, y + 20, into('.sdc / .spef'), { a: 'end' });
+      staPicture(g, x + wB - 124, y + 34);
+    } });
+    node(g, piem, 5, colB, rows[1][0], wB, rows[1][1], names.piem, { draw: (x, y) => {
+      g.text(x + wB - 92, y + 20, into('.fsdb'), { a: 'end' });
+      g.text(x + wB - 12, y + 20, outOf('.ctm'), { a: 'end' });
+      irPicture(g, x + wB - 124, y + 34);
+    } });
+    node(g, pv, 4, colB, rows[2][0], wB, rows[2][1], names.pv, { draw: (x, y) => pvPicture(g, x + 14, x + wB - 14, y + 68) });
 
-    [['blue', '.def / .gds', 3.4], ['copper', '.oa / .cdl', 2.4]].forEach(([tone, files, sw], i) => {
-      g.wire([[177, inY[i]], [cluster.l - 1, inY[i]]], { tone, sw });
-      g.text(207, inY[i] - 11, files, { st: 'k', tone, a: 'middle' });
-      if (i === 0) g.text(207, inY[i] + 21, '.v', { st: 'k', tone, a: 'middle' });
+    [['blue', '.def / .gds', 3.4, pnrY], ['copper', '.oa / .cdl', 2.4, mid[2]]].forEach(([tone, files, sw, y], i) => {
+      g.wire([[171, y], [cluster.l - 1, y]], { tone, sw });
+      g.text(211, y - 11, files, { st: 'k', tone, a: 'middle' });
+      if (i === 0) g.text(211, y + 21, '.v', { st: 'k', tone, a: 'middle' });
     });
-    // Extracted parasitics go to timing and to power signoff
+    // Extracted parasitics go to timing and to power signoff; physical verification reads the layout itself
     [mid[0], mid[1]].forEach((y) => {
       g.wire([[colA + wA + 1, y], [colB - 1, y]], { tone: 'blue', sw: 2.2 });
       g.text((colA + wA + colB) / 2 - 3, y - 9, '.spef', { st: 'k', tone: 'blue', a: 'middle' });
     });
+    g.wire([[cluster.l + 1, mid[2]], [colB - 1, mid[2]]], { sw: 2.2 });
+    g.text((cluster.l + colB) / 2, mid[2] - 11, layoutFiles, { st: 'k', a: 'middle' });
+    g.text((cluster.l + colB) / 2, mid[2] + 21, direct, { a: 'middle' });
     // Three results meet at the gate
-    const [bus, gx, rw, rh] = [678, 744, 46, 46];
+    const [bus, gx, rw, rh] = [800, 905, 50, 45];
     mid.forEach((y) => g.wire([[colB + wB + 1, y], [bus, y]], { tone: 'green', sw: 2.2, head: 'none' }));
     g.line(bus, mid[0], bus, mid[2], { tone: 'green', sw: 2.2 });
-    g.wire([[bus, mid[1]], [gx - rw - 2, mid[1]]], { tone: 'green', sw: 3.4 });
-    gate(g, gx, mid[1], rw, rh);
-    g.wire([[gx, mid[1] - rh - 2], [gx, lane], [98, lane], [98, rows[0][0] - 2]], { dash: true, r: 10 });
-    g.tag(453, lane, 'ECO');
-    const out = { x: 854, w: 170 };
-    g.wire([[gx + rw + 2, mid[1]], [out.x - 1, mid[1]]], { tone: 'green', sw: 3.4 });
-    g.text(823, mid[1] - 12, 'GDS/OAS', { st: 'k', tone: 'green', a: 'middle' });
-    g.text(823, mid[1] + 22, 'CTM/CPM', { a: 'middle' });
-    pkgNode(g, out.x, top, out.w, bottom - top);
+    g.wire([[bus, mid[0]], [gx - rw - 2, mid[0]]], { tone: 'green', sw: 3.4 });
+    gate(g, gx, mid[0], rw, rh);
+    orderMark(g, 2, gx + 20, 128);
+    g.wire([[gx, mid[0] - rh - 2], [gx, lane], [146, lane], [146, rows[0][0] - 2]], { dash: true, r: 10 });
+    g.tag(cluster.cx, lane, 'ECO');
+    const out = { x: 846, y: 278, w: 174 };
+    g.wire([[gx, mid[0] + rh + 2], [gx, out.y - 1]], { tone: 'green', sw: 3.4 });
+    g.text(gx + 13, 260, 'GDS/OAS', { st: 'k', tone: 'green' });
+    g.text(gx - 13, 260, 'CTM/CPM', { a: 'end' });
+    pkgNode(g, out.x, out.y, out.w, bottom - out.y);
 
-    // Phone: the same steps from top to bottom, with the way back along the left edge
+    // Phone: the same steps from top to bottom. Results run down the left of the cluster, the layout files that need no
+    // extraction down its right, and the way back along the left edge of the drawing
     const p = phoneCanvas(isEn, headerTitle);
-    const y0 = phoneTitle(p, tr(['Back-End 匯聚簽核與 2.5D/3D-IC 流程', '（點擊區塊跳至對應卡片）'], ['Convergent Back-End Signoff', '& 2.5D/3D-IC Flow (Click Block to Jump)']), note, 'blue') + 14;
+    const y0 = phoneTitle(p, tr(['Back-End 匯聚簽核與 2.5D/3D-IC 流程', '（點擊區塊跳至對應卡片）'], ['Convergent Back-End Signoff', '& 2.5D/3D-IC Flow', '(Click Block to Jump)']), note, 'blue') + 30;
     const [left, right, half, h] = [22, 172, 140, 84];
     const under = (clusterName.length - 1) * 16; // Second line of the cluster name
-    const area = p.panel(left, y0 + h + 44, 290, 346 + under, null, { edge: true });
+    const area = p.panel(left, y0 + h + 44, 290, 618 + under, null, { edge: true });
     p.text(area.cx, area.t + 21, clusterName, { st: 'k', a: 'middle', lh: 16 });
-    const [r1, r2, r3] = [34, 164, 264].map((dy) => area.t + under + dy);
-    node(p, pnr, 1, left, y0, half, h, names.pnr, trackD, { tone: 'blue' });
+    const [r1, r2, r3] = [60, 232, 474].map((dy) => area.t + under + dy);
+    [[left, trackD], [right, trackA]].forEach(([x, label]) => p.text(x, y0 - 8, label));
+    node(p, pnr, 1, left, y0, half, h, names.pnr, { tone: 'blue' });
+    node(p, analog, 6, right, y0, half, h, names.analog, { tone: 'copper' });
     [[left + 70, 'blue', '.def / .gds', 3.4], [right + 70, 'copper', '.oa / .cdl', 2.4]].forEach(([x, tone, files, sw], i) => {
       p.wire([[x, y0 + h + 1], [x, area.t - 1]], { tone, sw });
       p.text(x + 11, area.t - 18, files, { st: 'k', tone });
       if (i === 0) p.text(x - 11, area.t - 18, '.v', { st: 'k', tone, a: 'end' });
     });
-    const [x1, xr] = [area.l + 8, area.r - 8];
-    node(p, sta, 2, x1, r2, 132, h, tr(['靜態時序', '與 SI 簽核'], ['STA &', 'Crosstalk SI']), '.sdc / .spef', { pad: 9 });
-    node(p, pex, 3, x1, r1, xr - x1, 96, names.pex, '.spef / .dspf', { draw: (x, y) => rcPicture(p, x + 124, y + 38) });
-    [x1 + 66, xr - 66].forEach((x) => {
-      p.wire([[x, r1 + 97], [x, r2 - 1]], { tone: 'blue', sw: 2.2 });
-      p.text(x + 10, r2 - 12, '.spef', { st: 'k', tone: 'blue' });
+    const [x1, xr, wide, small] = [area.l + 6, area.r - 22, 262, 127];
+    orderMark(p, 0, x1, r1 - 16);
+    node(p, pex, 3, x1, r1, wide, 116, names.pex, { draw: (x, y) => {
+      p.text(x + wide - 12, y + 20, outOf('.spef / .dspf'), { a: 'end' });
+      rcPicture(p, x + 122, y + 60);
+    } });
+    [[x1 + 34, 10], [xr - 34, -10]].forEach(([x, dx]) => {
+      p.wire([[x, r1 + 117], [x, r2 - 1]], { tone: 'blue', sw: 2.2 });
+      p.text(x + dx, r1 + 137, '.spef', { st: 'k', tone: 'blue', a: dx < 0 ? 'end' : 'start' });
     });
-    node(p, pv, 4, x1 + 22, r3, xr - x1 - 44, 66, names.pv, '.gds / .cdl', { icon: 'layers' });
-    node(p, piem, 5, xr - 132, r2, 132, h, tr(['動態壓降 IR', '與 EM 簽核'], ['Dynamic IR', 'Drop & EM']), '.fsdb / .ctm', { pad: 9 });
-    node(p, analog, 6, right, y0, half, h, names.analog, trackA, { tone: 'copper' });
-    const meet = area.b + 16;
-    [[x1 + 10, r2 + h + 1], [area.cx, r3 + 67], [xr - 10, r2 + h + 1]].forEach(([x, from]) => p.wire([[x, from], [x, meet]], { tone: 'green', sw: 2.2, head: 'none' }));
-    p.line(x1 + 10, meet, xr - 10, meet, { tone: 'green', sw: 2.2 });
+    orderMark(p, 1, (x1 + xr) / 2 - (isEn ? 50 : 32), r2 - 15);
+    node(p, sta, 2, x1, r2, small, 190, names.sta, { pad: 8, nameY: 58, draw: (x, y) => {
+      p.text(x + 8, y + 37, into('.sdc / .spef'));
+      staPicture(p, x + 7.5, y + 122);
+    } });
+    node(p, piem, 5, xr - small, r2, small, 190, names.piem, { pad: 8, nameY: 58, tool: ['RedHawk-SC', '/ Totem'], draw: (x, y) => {
+      p.text(x + 8, y + 37, into('.fsdb'));
+      irPicture(p, x + 7.5, y + 122);
+      p.text(x + 8, y + 182, outOf('.ctm'));
+    } });
+    const [pvX, pvH, sumX, sumY, meet] = [x1 + 18, 132, x1 + 5, r2 + 202, area.b + 16];
+    node(p, pv, 4, pvX, r3, xr - pvX, pvH, names.pv, { pad: 10, draw: (x, y) => pvPicture(p, x + 10, xr - 10, y + 66) });
+    p.wire([[303, area.t + 1], [303, r3 + pvH / 2], [xr + 1, r3 + pvH / 2]], { sw: 2.2, size: 8 });
+    p.text(xr + 4, r3 - 10, direct, { a: 'end' });
+    p.text(xr - (isEn ? 88 : 56), r3 - 10, layoutFiles, { st: 'k', a: 'end' });
+    p.wire([[xr - small / 2, r2 + 191], [xr - small / 2, sumY], [sumX, sumY], [sumX, meet], [area.cx, meet]], { tone: 'green', sw: 2.2, head: 'none' });
+    p.line(x1 + small / 2, r2 + 191, x1 + small / 2, sumY, { tone: 'green', sw: 2.2 });
+    p.line(area.cx, r3 + pvH + 1, area.cx, meet, { tone: 'green', sw: 2.2 });
     const gy = meet + 60;
     p.wire([[area.cx, meet], [area.cx, gy - 40]], { tone: 'green', sw: 3.4 });
     gate(p, area.cx, gy, 52, 38);
+    orderMark(p, 2, area.cx + 60, gy);
     p.wire([[area.cx - 54, gy], [9, gy], [9, y0 + h / 2], [left - 2, y0 + h / 2]], { dash: true, r: 8 });
     p.tag(62, gy, 'ECO');
     const last = gy + 80;
     p.wire([[area.cx, gy + 40], [area.cx, last - 1]], { tone: 'green', sw: 3.4 });
     p.text(area.cx + 13, gy + 62, 'GDS/OAS', { st: 'k', tone: 'green' });
     p.text(area.cx - 13, gy + 62, 'CTM/CPM', { a: 'end' });
-    pkgNode(p, left, last, 290, 166, true);
-    return bannerHtml('backend', isEn, g.done(), p.finish(last + 176));
+    pkgNode(p, left, last, 290, 162, true);
+    return bannerHtml('backend', isEn, g.done(), p.finish(last + 172));
   }
 
   /**
@@ -862,7 +964,8 @@
       },
     }));
 
-    const [rowTop, rowH, cellX, cellW, toolX] = [104, 38, 296, 140, 872];
+    const [rowTop, rowH, cellX, cellW, toolX] = [120, 38, 292, 145, 884];
+    const colLines = [isEn ? ['28nm+', 'Mature'] : ['28nm+', '成熟製程'], ['16–10nm', 'FinFET'], ['7–3nm EUV', '/ FinFET'], ['2nm GAA /', 'A16 / 3D-IC']];
     const kit = global.IcSvgKit;
     const g = kit.canvas({ w: 1040, h: rowTop + rows.length * rowH + 36, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
     const copper = kit.TONE.copper;
@@ -885,15 +988,15 @@
       g.text(x + 20, 30, levels[lv].name, { st: levels[lv].st, tone: lv === 'basic' ? 'ink' : 'copper' });
     });
 
-    g.text(32, 72, isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目', { st: 'k' });
-    g.text(toolX, 72, isEn ? 'PRIMARY TOOL' : '主要簽核工具', { st: 'k' });
-    cols.forEach((label, c) => {
+    g.text(32, 88, isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目', { st: 'k' });
+    g.text(toolX, 88, isEn ? 'PRIMARY TOOL' : '主要簽核工具', { st: 'k' });
+    colLines.forEach((label, c) => {
       const x = cellX + c * cellW;
-      g.text(x + cellW / 2 - 2, 72, label, { st: 'k', s: 12, c: kit.TEXT, a: 'middle' });
+      g.text(x + cellW / 2 - 2, 70, label, { st: 'k', s: 12, c: kit.TEXT, a: 'middle', lh: 17 });
       // One segment per gate, filled when that node makes it mandatory
       const step = (cellW - 30) / rows.length;
-      g.text(x + cellW - 6, 91.5, `${mandatory[c]}/${rows.length}`, { st: 'k', tone: mandatory[c] ? 'copper' : 'ink', a: 'end' });
-      rows.forEach((_, i) => g.rect(x + i * step, 84, step - 3, 6, { rx: 2, fill: i < mandatory[c] ? copper.line : kit.HAIR }));
+      g.text(x + cellW - 6, 107.5, `${mandatory[c]}/${rows.length}`, { st: 'k', tone: mandatory[c] ? 'copper' : 'ink', a: 'end' });
+      rows.forEach((_, i) => g.rect(x + i * step, 100, step - 3, 6, { rx: 2, fill: i < mandatory[c] ? copper.line : kit.HAIR }));
     });
 
     const rowParts = ({ ck, meta }) => {
@@ -929,12 +1032,11 @@
     // Phone: one block per gate, its four cells under the same four process nodes
     const p = phoneCanvas(isEn, headerTitle);
     const y0 = phoneTitle(p, isEn ? ['Process-Node Signoff', 'Escalation Matrix (Click Row to Jump)'] : ['製程節點簽核門禁升級矩陣', '（點擊任一列跳至對應卡片）'], null) - 13;
-    [['basic', 8], ['triggered', 106], ['mandatory', 196]].forEach(([lv, x]) => {
-      swatch(x, y0 + 26, 14, 14, lv, p);
-      p.text(x + 20, y0 + 37, levels[lv].name, { st: levels[lv].st, tone: lv === 'basic' ? 'ink' : 'copper' });
+    [['basic', 7], ['triggered', 98], ['mandatory', 188]].forEach(([lv, x]) => {
+      swatch(x, y0 + 26, 13, 13, lv, p);
+      p.text(x + 17, y0 + 37, levels[lv].name, { st: levels[lv].st, tone: lv === 'basic' ? 'ink' : 'copper' });
     });
     const [x0, pitch, blockH, cellTop] = [7, 77, 98, 46];
-    const colLines = [isEn ? ['28nm+', 'Mature'] : ['28nm+', '成熟製程'], ['16–10nm', 'FinFET'], ['7–3nm EUV', '/ FinFET'], ['2nm GAA /', 'A16 / 3D-IC']];
     colLines.forEach((lines, c) => {
       const x = x0 + c * pitch;
       p.text(x + pitch / 2 - 2, y0 + 66, lines, { st: 'k', c: kit.TEXT, a: 'middle', lh: 16 });

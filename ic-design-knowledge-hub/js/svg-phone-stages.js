@@ -98,7 +98,9 @@
         f.y += f.text(10, f.y, '面積預算切分 (12 mm²)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
         legend(['NPU 30%', 'SRAM 23.3%', 'CPU 15%', '其他+PMU 19.2%', '裕度 1.5 mm² · 12.5%']);
         f.text(310, f.y - 22, '合計 10.5 mm²', { st: 'k', tone: 'grey', a: 'end', w: 110 });
-        global.IcBudgetBars(f.g, 10, f.y, 300, 20, 36);
+        const bars = global.IcBudgetBars(f.g, 10, f.y, 300, 20, 36);
+        [bars.area[4], bars.power[4]].forEach((s) => f.text(s.cx, s.cy - 7.5, '12.5%', { st: 'm', w: 60 }));
+        f.text(bars.pmuX, f.y + 38, 'PMU', { st: 'k', tone: 'green', w: 60 });
         [f.y, f.y + 56].forEach((y) => f.g.line(309, y - 4, 309, y + 24, { sw: 2.2, cap: 'butt' }));
         f.y += 84;
         f.y += f.text(10, f.y, '功耗預算切分 (2.0 W)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
@@ -260,8 +262,11 @@
           const y = f.y;
           const top = y + 18;
           const rows = { clk: [y + 26, y + 42], req: [y + 58, y + 74], gnt: [y + 134, y + 152], data: [y + 166, y + 184] };
-          const end = y + 192;
-          f.g.step('2 3 4', () => bar(f, X(2), top, X(6) - X(2), end - top, TONE.red[1]));
+          const end = y + 224;
+          f.g.step('2 3 4', () => {
+            bar(f, X(2), top, X(6) - X(2), end - top, TONE.red[1]);
+            f.text(X(4), rows.data[1] + 5, '檢查視窗：GNT 要在 4 週期內回應', { st: 'k', tone: 'red', w: 136 });
+          });
           for (let i = 0; i <= 7; i += 1) {
             if (i < 7) f.text(X(i) + cw / 2, y, `C${i}`, { st: 'm', w: 30 });
             // The time-out label covers the edges in the middle, the idle value those on the bus
@@ -339,18 +344,26 @@
         f.g.step(6, () => f.panel('即時覆蓋率收斂進度', () => {
           f.note('UVM Regression · 10k Seeds');
           f.y += 6;
-          [['程式碼覆蓋率', '98%', 0.98], ['功能覆蓋率', '96%', 0.96], ['SVA 斷言狀態', '127/128 (1 Fail)', 127 / 128]].forEach(([label, value, share], i) => {
-            const fail = i === 2;
+          const row = (label, value, fail) => {
             f.text(14, f.y, label, { a: 'start', w: 160 });
             f.y += f.text(306, f.y, value, { st: 'k', tone: fail ? 'red' : 'grey', a: 'end', w: 130 }) + 3;
-            bar(f, 14, f.y, 292, 10, fail ? TONE.red[0] : SURFACE);
+          };
+          [['程式碼覆蓋率', '98%', 0.98], ['功能覆蓋率', '96%', 0.96]].forEach(([label, value, share]) => {
+            row(label, value);
+            bar(f, 14, f.y, 292, 10, SURFACE);
             bar(f, 14, f.y, 292 * share, 10, TONE.grey[0]);
             f.y += 20;
           });
+          // One square for each of the 128 assertions; the one that failed holds the gate shut
+          const gridTop = f.y;
+          row('SVA 斷言狀態', '127/128 (1 Fail)', true);
+          const bad = global.IcAssertionGrid(f.g, 14, f.y + 2, 9);
+          f.g.wire([[bad.x, bad.y + 9], [bad.x, f.y + 57]], { tone: 'red', sw: 2.2, size: 8 });
+          f.y += 58;
           const gate = f.stack([['門檻：攔截 RTL 凍結', 'k'], ['修復仲裁器 RTL 並重跑 UVM', 'm']], { tone: 'red', plain: true });
-          // The one failure holds the gate shut
+          // The failure and the gate it holds shut
           f.g.only(6, () => {
-            f.g.rect(9, gate.y - 42, 302, 36, { fill: 'none', stroke: TONE.red[0], sw: 2 });
+            f.g.rect(9, gridTop - 4, 302, 62, { fill: 'none', stroke: TONE.red[0], sw: 2 });
             f.g.rect(gate.x, gate.y, gate.w, gate.h, { fill: 'none', stroke: TONE.red[0], sw: 3 });
           });
         }, { tone: 'grey' }));

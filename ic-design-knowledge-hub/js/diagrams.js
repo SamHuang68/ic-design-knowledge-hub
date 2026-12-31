@@ -366,7 +366,7 @@
     main(p3.b, synth.t, 'blue');
     g.text(rail + 13, feEnd + 18, 'Verified RTL + SDC + DFT', { st: 'k', tone: 'blue' });
     g.text(rail + 13, feEnd + 36, join(text.handoff), { st: 'k' });
-    const own = { x: 92, r: 316, t: synth.b + 16, h: 186 };
+    const own = { x: 92, r: 316, t: synth.b + 16, h: 203 };
     own.b = own.t + own.h;
     const pnr = station(4, own.b + 36);
     main(synth.b, pnr.t, 'green');
@@ -379,8 +379,8 @@
       line(20, tr(['P5 · Ch 17–20 · 平行類比、', '混合訊號與記憶體'], ['P5 · Ch 17–20 ·', 'PARALLEL ANALOG,', 'AMS & MEMORY']), { st: 'k', b: 700, tone: 'copper' });
       if (!isEn) line(55, 'PARALLEL ANALOG & MEMORY', { st: 'k', tone: 'copper' });
       pictures.analog(own.x + 14, own.t + 62, 68);
-      line(122, tr(['Op-Amp / PLL / ADC / SerDes /', 'SRAM / eNVM / 客製佈局'], ['Op-Amp / PLL / ADC / SerDes /', 'SRAM / eNVM / Custom Layout']), { st: 't' });
-      line(159, ['Virtuoso · Spectre X ·', 'PrimeSim HSPICE · Calibre xACT'], { lh: 15 });
+      line(122, ['Op-Amp / PLL / ADC /', 'SerDes / SRAM /', tr('eNVM / 客製佈局', 'eNVM / Custom Layout')], { st: 't' });
+      line(176, ['Virtuoso · Spectre X ·', 'PrimeSim HSPICE · Calibre xACT'], { lh: 15 });
     });
     g.wire([[150, own.b + 1], [150, pnr.t - 1]], { tone: 'copper', sw: 2.8, size: 11 });
     g.text(162, own.b + 22, 'Macro GDS/LEF/.lib', { st: 'k', tone: 'copper' });
@@ -391,12 +391,12 @@
     gate.b = gate.t + 90;
     main(pnr.b, gate.t, 'green');
     drawSignoffGate(g, gate);
-    const fab = gate.b + 76;
-    const pkgTop = fab + 106;
+    const fab = gate.b + 88;
+    const pkgTop = fab + 144;
     main(gate.b, fab - 28, 'green', 'GDSII');
     pictures.wafer(rail, fab, 28);
     main(fab + 29, pkgTop, 'green');
-    g.text(rail + 12, fab + 58, isEn ? text.fab.split(' ') : ['晶圓', '製造'], { st: 'k', tone: 'green', lh: 16 });
+    g.text(rail + 12, fab + 70, isEn ? text.fab.split(' ') : ['晶圓', '製造'], { st: 'k', tone: 'green', lh: 16 });
     const adv = { x: 133, r: 307, t: gate.t + 4, b: pkgTop - 22 };
     [[[adv.x - 1, gate.cy], [gate.r + 2, gate.cy]], [[230, adv.b + 1], [230, pkgTop - 1]]].forEach((pts) => g.wire(pts, { tone: 'red', sw: 2 }));
     g.group(toolchainAttrs('advanced'), () => {
@@ -411,7 +411,7 @@
         line(57, '先進製程強制追加門禁', Object.assign({}, red, { s: 13, b: 700 }));
         line(74, ['（≤ 7nm / GAA /', '2nm BSPDN / 3D-IC）'], red);
       }
-      line(isEn ? 94 : 113, ['EUV/MPT LFD · POCV/SHE ·', 'IR-STA/BSPDN · PERC ESD ·', tr('UPF Formal · 3D 熱分析', 'UPF Formal · 3D Thermal')], { st: 't', s: 12 });
+      line(isEn ? 94 : 113, ['EUV/MPT LFD ·', 'POCV/SHE ·', 'IR-STA/BSPDN ·', 'PERC ESD ·', 'UPF Formal ·', tr('3D 熱分析', '3D Thermal')], { st: 't', s: 12 });
       pictures.stairs(adv.x + 11, adv.b - 87);
       line(adv.b - adv.t - 27, tr(['點選檢視 28nm+ vs.', '2nm/3D-IC 演進階梯矩陣 →'], ['Click to open 6-Gate', 'Escalation Matrix →']), Object.assign({}, red, { b: 700 }));
     });
@@ -428,8 +428,8 @@
     g.text(metalLane - 8, pnr.b + 20, 'Metal-only ECO', { st: 'k', a: 'end' });
     g.wire([[rail, pkg.b + 1], [rail, beEnd + 14], [homeLane, beEnd + 14], [homeLane, p1.cy], [card.x - 2, p1.cy]], { dash: '8 5', r: 6, sw: 2.6, size: 9 });
     g.text(rail + 10, beEnd + 18, 'ECO / Bring-Up Loop', { st: 'k' });
-    g.text(160, beEnd + 40, tr(['← 矽後驗證 / Shmoo / 良率回饋閉環', '（B0 改版與 AI-EDA 模型校準） ←'], ['← Silicon Bring-Up / Shmoo / Yield Feedback Loop', '(B0 Respin & AI-EDA Calibration) ←']), { st: 'k', a: 'middle', lh: 17 });
-    const h = beEnd + 68;
+    g.text(160, beEnd + 40, tr(['← 矽後驗證 / Shmoo / 良率回饋閉環', '（B0 改版與 AI-EDA 模型校準） ←'], ['← Silicon Bring-Up / Shmoo /', 'Yield Feedback Loop', '(B0 Respin & AI-EDA Calibration) ←']), { st: 'k', a: 'middle', lh: 17 });
+    const h = beEnd + (isEn ? 85 : 68);
 
     // The two areas go behind everything drawn so far
     const drawn = out.splice(fe);
