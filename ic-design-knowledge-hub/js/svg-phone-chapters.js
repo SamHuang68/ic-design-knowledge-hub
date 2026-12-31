@@ -980,88 +980,101 @@
       // The rails move down when the domain name needs a second line
       const name = 'PD_SW · 電源閘控域（可斷電 VVDD）';
       const frame = f.y;
-      const top = frame + f.boxH(276, [[name, 'k']]) - f.boxH(276, [['PD_SW', 'k']]);
+      const top = frame + f.boxH(258, [[name, 'k']]) - f.boxH(258, [['PD_SW', 'k']]);
       const power = { tone: 'copper', sw: 3.2, cap: 'butt' };
       const cut = { ...power, dash: '11 4' };
       const ctl = { tone: 'blue', dash: true };
       const node = (x, y) => f.dot(x, y, { tone: 'copper', r: 3.6 });
+      /** Numbers of the moments in the sequence below at which this wire acts. */
+      const moment = (x, cy, n, tone) => g.tag(x, cy, String(n), { tone, look: 'solid', w: 15, h: 15 });
       const [vdd, vvdd] = [top + 46, top + 108];
-      const low = top + 268;
-      g.rect(4, frame, 280, low - frame, { rx: 8, fill: TONE.copper[1], stroke: KIT.TONE.copper.edge, dash: true });
-      f.text(14, frame + 8, name, { st: 'k', tone: 'copper', a: 'start', w: 266 });
+      const low = top + 280;
+      g.rect(4, frame, 258, low - frame, { rx: 8, fill: TONE.copper[1], stroke: KIT.TONE.copper.edge, dash: true });
+      f.text(14, frame + 8, name, { st: 'k', tone: 'copper', a: 'start', w: 248 });
       // Rails and the header switch between them
-      g.line(16, vdd, 252, vdd, power);
+      g.line(14, vdd, 224, vdd, power);
       const powered = '1 2 4 5 6'; // Steps in which VVDD is up or rising
-      g.step(powered, () => g.line(16, vvdd, 272, vvdd, cut));
-      f.text(16, vdd - 18, 'VDD 0.75V', { st: 'k', tone: 'copper', a: 'start' });
-      f.text(272, vvdd + 5, 'VVDD', { st: 'k', tone: 'copper', a: 'end' });
-      const sw = g.mos('p', 226, vdd + 31, { tone: 'copper', gate: 'right', h: 31, lead: 6 });
-      node(226, vdd);
-      node(226, vvdd);
-      f.text(213, vdd + 16, '電源開關 Power Switch', { a: 'end', w: 176 });
-      f.text(213, vdd + 32, 'VDD 0.75V → VVDD', { st: 'k', tone: 'copper', a: 'end', w: 176 });
+      g.step(powered, () => g.line(14, vvdd, 256, vvdd, cut));
+      f.text(14, vdd - 18, 'VDD 0.75V', { st: 'k', tone: 'copper', a: 'start' });
+      f.text(256, vvdd + 5, 'VVDD', { st: 'k', tone: 'copper', a: 'end' });
+      const sw = g.mos('p', 204, vdd + 31, { tone: 'copper', gate: 'right', h: 31, lead: 6 });
+      node(204, vdd);
+      node(204, vvdd);
+      f.text(166, vdd + 16, '電源開關 Power Switch', { a: 'end', w: 162 });
+      f.text(166, vdd + 32, 'VDD 0.75V → VVDD', { st: 'k', tone: 'copper', a: 'end', w: 162 });
       // Retention flip-flop: the body runs on VVDD, its balloon latch stays on VDD
-      const ff = g.dff(24, top + 200, 62, 50, null, { ck: 'left', pins: false });
+      const ff = g.dff(146, top + 200, 56, 50, null, { ck: 'left', pins: false });
       const data = top + 218;
-      g.rect(28, top + 156, 28, 24, { rx: 3, fill: TONE.copper[0] });
-      g.path(`M42 ${vdd}V${vvdd - 8}a8 8 0 0 1 0 16V${top + 156}`, power);
-      node(42, vdd);
-      g.step('2 5', () => g.wire([[42, top + 180], [42, ff.t]], { head: 'both', size: 6 }));
+      const latch = g.rect(163, top + 156, 28, 24, { rx: 3, fill: TONE.copper[0] });
+      g.path(`M177 ${vdd}V${vvdd - 8}a8 8 0 0 1 0 16V${latch.t}`, power);
+      node(177, vdd);
+      g.step('2 5', () => g.wire([[177, latch.b], [177, ff.t]], { head: 'both', size: 6 }));
       g.step(powered, () => {
-        g.line(72, vvdd, 72, ff.t, cut);
-        node(72, vvdd);
+        // The branch leaves a gap for the leader of the latch label
+        g.line(155, vvdd, 155, top + 161, cut);
+        g.line(155, top + 169, 155, ff.t, cut);
+        node(155, vvdd);
       });
-      f.text(84, vvdd + 7, '資料保留正反器 (RFF)', { a: 'start', w: 128 });
-      f.text(84, vvdd + 24, '保留鎖存器接未切斷的 VDD 0.75V', { st: 'm', c: TONE.copper[0], a: 'start', w: 114 });
+      f.text(146, top + 125, '保留鎖存器接未切斷的 VDD 0.75V', { st: 'm', c: TONE.copper[0], a: 'end', w: 100 });
+      g.line(148, top + 165, latch.x + 1, top + 165, { tone: 'copper', sw: 1.4 });
+      f.text(158, ff.b + 5, '資料保留正反器 (RFF)', { a: 'end', w: 150 });
       // Switched logic hangs on VVDD only
       g.step(powered, () => {
-        g.line(214, vvdd, 214, top + 188, cut);
-        node(214, vvdd);
-        g.cloud(124, top + 182, 154, 76, { fill: SURFACE });
-        words(f, 201, data + 4, 122, [['可斷電運算邏輯', 'n'], ['VVDD = 0.75V / 0V', 'k']], { tone: 'copper' });
-        g.wire([[130, data], [ff.r, data]], { sw: 2 });
+        g.line(36, vvdd, 36, top + 210, cut);
+        node(36, vvdd);
+        g.cloud(8, top + 180, 130, 74, { fill: SURFACE });
+        words(f, 73, data + 2, 116, [['可斷電運算邏輯', 'n'], ['VVDD = 0.75V / 0V', 'k']], { tone: 'copper' });
+        g.wire([[131, data], [ff.l, data]], { sw: 2, size: 7 });
       });
       // Data: gated domain, clamp, level shift, always-on domain. The clamp is an AND of data and inverted ISO_EN
-      const [iso, ls] = [low + 60, low + 122];
-      g.wire([[44, ff.b], [44, iso]], { sw: 2 });
-      g.raw(`<g transform="rotate(90 54 ${iso + 19})">`);
-      g.gate('and', 35, iso, 38, 38);
+      const [iso, ls] = [low + 56, low + 116];
+      g.wire([[165, ff.b], [165, iso]], { sw: 2 });
+      g.raw(`<g transform="rotate(90 175 ${iso + 19})">`);
+      g.gate('and', 156, iso, 38, 38);
       g.raw('</g>');
-      g.wire([[54, iso + 38], [54, ls]], { sw: 2 });
-      g.rect(35, ls, 38, 38, { rx: 3, stroke: TONE.grey[0], sw: 1.6 });
-      g.path(`M42 ${ls + 28}h12V${ls + 10}h12`, { tone: 'copper', sw: 2 });
-      words(f, 86, iso + 19, 190, [['隔離單元 ISO', 'n'], ['Clamp 0', 'm']], { a: 'start' });
-      words(f, 86, ls + 19, 190, [['電位轉換器 LS', 'n'], ['0.75V → 0.90V', 'm']], { a: 'start' });
+      g.wire([[175, iso + 38], [175, ls]], { sw: 2 });
+      g.rect(156, ls, 38, 38, { rx: 3, stroke: TONE.grey[0], sw: 1.6 });
+      g.path(`M163 ${ls + 28}h12V${ls + 10}h12`, { tone: 'copper', sw: 2 });
+      words(f, 146, iso + 19, 136, [['隔離單元 ISO', 'n'], ['Clamp 0', 'm']], { a: 'end' });
+      words(f, 146, ls + 19, 136, [['電位轉換器 LS', 'n'], ['0.75V → 0.90V', 'm']], { a: 'end' });
       // Always-on side
       const ao0 = ls + 54;
       const from = f.mark();
-      f.text(66, ao0 + 8, 'PD_AO · 常開電源域', { st: 'k', a: 'start', w: 214 });
-      const ao = f.box(24, ao0 + 30, 250, [['常開接收邏輯', 'n'], ['防止浮接 X 態傳播', 'm']], line('grey'));
-      g.wire([[54, ls + 38], [54, ao.y]], { sw: 2 });
+      f.text(14, ao0 + 8, 'PD_AO · 常開電源域', { st: 'k', a: 'start', w: 156 });
+      const ao = f.box(10, ao0 + 30, 246, [['常開接收邏輯', 'n'], ['防止浮接 X 態傳播', 'm']], line('grey'));
+      g.wire([[175, ls + 38], [175, ao.y]], { sw: 2 });
       const rail = bottom(ao) + 24;
-      const pmu = f.box(24, rail + 24, 250, [['電源管理控制器 PMU', 'n'], ['PWR_EN / ISO_EN / SAVE / RESTORE', 'm']], line('blue'));
-      g.line(140, rail, 274, rail, power);
-      g.line(256, bottom(ao), 256, pmu.y, power);
-      node(256, rail);
-      f.text(248, rail - 17, 'VDD_AO = 0.90V', { st: 'k', tone: 'copper', a: 'end', w: 120 });
+      const pmu = f.box(10, rail + 20, 246, [['電源管理控制器 PMU', 'n'], ['PWR_EN / ISO_EN / SAVE / RESTORE', 'm']], line('blue'));
+      g.line(110, rail, 248, rail, power);
+      g.line(232, bottom(ao), 232, pmu.y, power);
+      node(232, rail);
+      f.text(224, rail - 17, 'VDD_AO = 0.90V', { st: 'k', tone: 'copper', a: 'end', w: 120 });
       f.y = bottom(pmu) + 10;
-      f.behind(from, 4, ao0, 280, f.y - ao0, { fill: TONE.blue[1], stroke: KIT.TONE.blue.edge, rx: 8 });
-      // Two wires of their own on the right: PWR_EN, inverted at the PMOS gate, and ISO_EN. Save and restore run up the left
+      f.behind(from, 4, ao0, 258, f.y - ao0, { fill: TONE.blue[1], stroke: KIT.TONE.blue.edge, rx: 8 });
+      // Three control wires side by side, each named where it ends. PWR_EN is inverted at the PMOS gate
+      const up = (dy, lane, pts, p) => g.wire([[right(pmu), mid(pmu) + dy], [lane, mid(pmu) + dy], [lane, pts[0][1]], ...pts], { ...ctl, size: 7, ...p });
       g.step('3 4', () => {
-        g.wire([[right(pmu), mid(pmu) + 9], [314, mid(pmu) + 9], [314, sw.g[1]], [306, sw.g[1]]], { ...ctl, head: 'none' });
-        g.raw(`<g transform="translate(594 0) scale(-1 1)">`);
-        g.gate('inv', 286, sw.g[1] - 9, 22, 18, { tone: 'blue' });
+        const cy = sw.g[1];
+        up(11, 314, [[270, cy]], { head: 'none' });
+        g.raw('<g transform="translate(556 0) scale(-1 1)">');
+        g.gate('inv', 286, cy - 9, 22, 18, { tone: 'blue' });
         g.raw('</g>');
-        g.line(286, sw.g[1], sw.g[0], sw.g[1], { tone: 'blue' });
+        g.line(248, cy, sw.g[0], cy, { tone: 'blue' });
+        f.text(316, cy - 26, 'PWR_EN', { st: 'k', a: 'end', w: 80 });
+        [3, 4].forEach((n, i) => moment(281 + i * 17, cy, n, 'copper'));
       });
-      g.step('1 6', () => g.wire([[right(pmu), mid(pmu) - 9], [298, mid(pmu) - 9], [298, iso - 20], [64, iso - 20], [64, iso - 8]], { ...ctl, size: 7 }));
-      g.dot(64, iso - 4, { r: 3.8, fill: SURFACE, stroke: TONE.grey[0] });
-      g.step('3 4', () => f.text(308, low + 10, 'PWR_EN', { st: 'k', a: 'end', w: 80 }));
-      g.step('1 6', () => f.text(292, iso - 16, 'ISO_EN', { st: 'k', a: 'end', w: 80 }));
+      const [save, clamp] = [top + 168, iso - 20];
       g.step('2 5', () => {
-        g.wire([[pmu.x, mid(pmu)], [13, mid(pmu)], [13, top + 168], [28, top + 168]], { ...ctl, size: 7 });
-        f.text(19, rail + 4, 'SAVE / RESTORE', { st: 'k', a: 'start', w: 120 });
+        up(0, 298, [[latch.r, save]]);
+        f.text(197, save - 35, 'SAVE / RESTORE', { st: 'k', a: 'start', w: 62 });
+        [2, 5].forEach((n, i) => moment(263 + i * 17, save, n, 'ink'));
       });
+      g.step('1 6', () => {
+        up(-11, 282, [[185, clamp], [185, iso - 8]]);
+        f.text(274, clamp - 26, 'ISO_EN', { st: 'k', a: 'end', w: 80 });
+        [1, 6].forEach((n, i) => moment(245 + i * 17, clamp, n, 'blue'));
+      });
+      g.dot(185, iso - 4, { r: 3.8, fill: SURFACE, stroke: TONE.grey[0] });
 
       // The same moment in the circuit: control levels, switch, supply, the bit in the flip-flop and in its latch, and what leaves the clamp
       [
@@ -1073,29 +1086,41 @@
         ['1', '0', 'ON', '0.75V', '1', '1', '1'],
       ].forEach(([pwrEn, isoOn, state, supply, bit, kept, clamped], n) => g.only(n + 1, () => {
         const val = (x, cy, label, tone, o) => g.tag(x, cy, label, { tone, look: 'solid', mono: true, rx: 4, h: 17, w: label.length > 1 ? undefined : 20, ...o });
-        val(246, low + 18, pwrEn, pwrEn === '1' ? 'blue' : 'ink');
-        val(234, iso - 8, isoOn, isoOn === '1' ? 'blue' : 'ink');
-        if (n === 1 || n === 4) val(164, rail + 12.5, n === 1 ? 'SAVE = 1' : 'RESTORE = 1', 'blue', { h: 16 });
-        val(265, vdd + 15, state, state === 'ON' ? 'green' : 'red', { w: 27, rx: 3 });
-        val(143, vvdd - 2, supply, state === 'ON' ? 'copper' : 'red', { h: 16 });
-        if (kept) g.text(42, top + 172.5, kept, { st: 'sig', a: 'middle', c: KIT.ON_ACCENT });
-        val(58, top + 226, bit, bit === 'X' ? 'red' : 'ink', { w: 24 });
-        val(44, low + 18, bit, bit === 'X' ? 'red' : 'ink');
-        val(54, iso + 17, clamped, 'green');
-        val(54, ls + 49, clamped, 'green');
+        val(307, sw.g[1] + 24, pwrEn, pwrEn === '1' ? 'blue' : 'ink');
+        val(212, clamp, isoOn, isoOn === '1' ? 'blue' : 'ink');
+        if (n === 1 || n === 4) val(252, save + 20, n === 1 ? 'SAVE = 1' : 'RESTORE = 1', 'blue', { h: 16 });
+        val(240, vdd + 13, state, state === 'ON' ? 'green' : 'red', { w: 27, h: 16, rx: 3 });
+        val(96, vvdd - 2, supply, state === 'ON' ? 'copper' : 'red', { h: 16 });
+        if (kept) g.text(177, top + 172.5, kept, { st: 'sig', a: 'middle', c: KIT.ON_ACCENT });
+        val(177, top + 226, bit, bit === 'X' ? 'red' : 'ink', { w: 24 });
+        val(165, low + 18, bit, bit === 'X' ? 'red' : 'ink');
+        val(175, iso + 17, clamped, 'green');
+        val(175, ls + 49, clamped, 'green');
       }));
 
       // Sequence. Only the order is meant, not the durations; the shaded span is the time without power
       f.y += 16;
-      const [x0, x1, off, on] = [68, 312, 134, 212];
-      const t = { iso: 86, save: [102, 116], restore: [260, 274], clear: 292 };
+      const [x0, x1, off, on] = [68, 312, 134, 216];
+      const t = { iso: 84, save: [109, 121], restore: [256, 268], clear: 288 };
       const y0 = f.y;
-      const row = (i) => y0 + 32 + i * 24;
+      const row = (i) => y0 + 104 + i * 24;
       const [hi, lo] = [(i) => row(i) - 7, (i) => row(i) + 7];
-      g.rect(off, y0, on - off, 144, { rx: 5, fill: TONE.copper[1] });
-      f.text((x0 + off) / 2, y0 + 2, '斷電', { st: 'k', tone: 'grey', w: 90 });
+      g.rect(off, y0, on - off, 216, { rx: 5, fill: TONE.copper[1] });
+      f.text((x0 + off) / 2 - 5, y0 + 2, '斷電', { st: 'k', tone: 'grey', w: 90 });
       f.text((on + x1) / 2, y0 + 2, '復電', { st: 'k', tone: 'grey', w: 90 });
-      [t.iso, t.save[0], off, on, t.restore[0], t.clear].forEach((x) => g.line(x, y0 + 19, x, y0 + 141, { stroke: EDGE, sw: 1, dash: '3 3', cap: 'butt' }));
+      // Three spans, one inside the other: what is done first on the way down is undone last on the way up
+      [
+        [t.iso, t.clear, 1, '輸出隔離', 'blue', TONE.blue[1]],
+        [t.save[0], t.restore[0], 2, '資料留在鎖存器', 'ink', SUBTLE],
+        [off, on, 3, 'VVDD 斷電', 'copper', SURFACE],
+      ].forEach(([a, b, n, label, tone, fill], i) => {
+        const cy = y0 + 32 + i * 21;
+        [a, b].forEach((x) => g.line(x, cy, x, y0 + 213, { stroke: EDGE, sw: 1, dash: '3 3', cap: 'butt' }));
+        g.rect(a, cy - 8.5, b - a, 17, { rx: 8.5, fill, stroke: KIT.TONE[tone].line, sw: 1.3 });
+        at(f, (off + on) / 2, cy, label, { tone: tone === 'ink' ? 'grey' : tone, w: 160 });
+        moment(a, cy, n, tone);
+        moment(b, cy, 7 - n, tone);
+      });
       // Each row: name, first level, times at which it toggles
       [['ISO_EN', 0, [t.iso, t.clear]], ['SAVE', 0, t.save], ['PWR_EN', 1, [off, on]], ['VVDD'], ['RESTORE', 0, t.restore]].forEach(([label, first, toggles], i) => {
         at(f, 8, row(i), label, { tone: toggles ? 'blue' : 'copper', a: 'start', w: 60 });
@@ -1111,12 +1136,12 @@
         g.path(`${d}H${x1}`, { tone: 'blue', sw: 2, cap: 'butt' });
       });
       // Time cursor of each step; the dots mark the level of every row there, and what follows fades
-      [[94, '10110'], [109, '11110'], [175, '10000'], [on + 18, '101r0'], [267, '10111'], [302, '00110']].forEach(([x, levels], n) => g.only(n + 1, () => {
-        g.rect(x, y0 + 18, x1 - x + 2, 127, { rx: 0, fill: SURFACE, opacity: 0.75 });
-        g.line(x, y0 + 20, x, y0 + 144, { tone: 'blue', sw: 2, cap: 'butt' });
+      [[97, '10110'], [115, '11110'], [175, '10000'], [on + 18, '101r0'], [262, '10111'], [303, '00110']].forEach(([x, levels], n) => g.only(n + 1, () => {
+        g.rect(x, y0 + 20, x1 - x + 2, 195, { rx: 0, fill: SURFACE, opacity: 0.75 });
+        g.line(x, y0 + 20, x, y0 + 216, { tone: 'blue', sw: 2, cap: 'butt' });
         Array.from(levels).forEach((lv, i) => g.dot(x, lv === '1' ? hi(i) : lv === '0' ? lo(i) : lo(i) - 5, { tone: i === 3 ? 'copper' : 'blue', r: 3.8, stroke: SURFACE }));
       }));
-      f.y = y0 + 150;
+      f.y = y0 + 222;
       f.note('休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電', { st: 'k', tone: 'copper' });
     },
 
@@ -2296,7 +2321,7 @@
         const y = f.y + 4;
         const [l, r] = [44, 292];
         const on = ['4 6 7', '5', '5 6 7', '3 6 7'];
-        const [pfd, cp, lpf, vco] = [[y + 26, 106], [y + 154, 54], [y + 230, 78], [y + 330, 54]].map(([top, h], i) => {
+        const [pfd, cp, lpf, vco] = [[y + 26, 140], [y + 188, 54], [y + 264, 78], [y + 364, 54]].map(([top, h], i) => {
           let b;
           g.step(on[i], () => { b = f.rect(l, top, r - l, h, { stroke: EDGE }); });
           return b;
@@ -2306,16 +2331,21 @@
           if (sub) f.text(l + 44, b.y + 7, sub, { st: 'm', a: 'start' });
         }));
         // Signals, all on the time axis of the first one
-        const [wx, span] = [94, 6.4];
+        const [wx, span] = [94, 6.5];
         const lock = lockTransient(span);
         const px = (t) => Math.round((wx + t * (r - 8 - wx) / span) * 10) / 10;
+        const pulse = [pfd.y + 43, pfd.y + 115]; // Height of the three waveforms of the PFD
         lock.pulses.forEach(([a, b]) => {
           [pfd, cp, lpf].forEach((r0, i) => g.step(['4 5 6 7', '5', '5 6 7'][i], () => {
-            const [y1, y2] = [r0.y + 26, bottom(r0) - 5];
+            const [y1, y2] = i ? [r0.y + 26, bottom(r0) - 5] : pulse;
             if (b - a > 0.03) g.rect(px(a), y1, px(b) - px(a), y2 - y1, { rx: 0, fill: TONE.blue[1] });
             g.line(px(a), y1, px(a), y2, { stroke: KIT.TONE.blue.edge, sw: 1, dash: '2 3' });
           }));
         });
+        // Step 7 frames one F_ref period; the frame lies under the signals, so the aligned edges stay visible
+        const last = lock.first + 5;
+        const cursor = (t1, t2, y1, y2) => g.rect(px(t1), y1, px(t2) - px(t1), y2 - y1, { rx: 2, fill: 'none', stroke: TONE.blue[0], sw: 1.8 });
+        g.only(7, () => cursor(last, last + 1, ...pulse));
         const digital = (steps, cy, amp, edges, level, tone, label) => g.step(steps, () => {
           let [d, lv] = [`M${px(0)} ${cy + (level ? -amp : amp)}`, level];
           edges.forEach((t) => {
@@ -2326,10 +2356,10 @@
           at(f, 88, cy, label, { tone, a: 'end' });
         });
         const refEdges = Array.from({ length: 14 }, (_, i) => lock.first + i / 2).filter((t) => t < span);
-        digital('4 6 7', pfd.y + 37, 8, refEdges, false, 'green', 'F_ref');
+        digital('4 6 7', pfd.y + 53, 8, refEdges, false, 'green', 'F_ref');
         // The feedback clock is F_out divided by four: it flips at every fourth half cycle
-        digital('4 6 7', pfd.y + 63, 8, lock.halves.filter(([, i]) => i % 4 === 0).map(([t]) => t), false, 'green', 'F_fb');
-        digital('4 5 6 7', pfd.y + 89, 8, lock.pulses.flat(), false, 'blue', 'UP');
+        digital('4 6 7', pfd.y + 79, 8, lock.halves.filter(([, i]) => i % 4 === 0).map(([t]) => t), false, 'green', 'F_fb');
+        digital('4 5 6 7', pfd.y + 105, 8, lock.pulses.flat(), false, 'blue', 'UP');
         digital('5', cp.y + 36, 9, lock.pulses.flat(), false, 'blue', 'I_cp');
         const vy = (v) => lpf.y + 48 - v * 48;
         const curve = (list) => list.map(([t, v], i) => `${i ? 'L' : 'M'}${px(t)} ${Math.round(vy(v) * 10) / 10}`).join('');
@@ -2339,6 +2369,20 @@
           at(f, 88, vy(-0.1), 'V_ctrl', { tone: 'blue', a: 'end' });
         });
         digital('6 7', vco.y + 36, 9, lock.halves.map(([t]) => t), lock.halves[0][1] % 2 !== 0, 'green', 'F_out');
+
+        // The rule of the loop where it starts, and what it ends in
+        const late = lock.pulses[0];
+        g.step('4 5', () => {
+          g.path(`M${px(late[0])} ${pulse[0]}v-3H${px(late[1])}v3`, { tone: 'blue', cap: 'butt' });
+          f.text(px(late[0]), pfd.y + 24, '落後多久，UP 就多寬', { st: 'k', a: 'start', w: 180 });
+        });
+        g.step(7, () => {
+          // Around the last rising edges of F_ref and F_fb; the leader passes UP on the right
+          const x = px(last + 1);
+          g.rect(x - 6, pfd.y + 41, 12, 50, { rx: 3, fill: 'none', stroke: TONE.green[0], sw: 1.8 });
+          g.line(x + 6, pfd.y + 88, x + 6, pfd.y + 121, { tone: 'green', sw: 1.8 });
+          f.text(r - 3, pfd.y + 122, '兩個時脈緣對齊：鎖定', { st: 'k', tone: 'green', a: 'end', w: 180 });
+        });
 
         const x = 66;
         const down = (from, to, tone) => g.wire([[x, from], [x, to]], { tone, sw: 1.8 });
@@ -2361,7 +2405,7 @@
         g.raw('</g>');
         g.step(3, () => {
           g.wire([...feed, [309, mid(vco)], [r + 1, mid(vco)]], { tone: 'copper', sw: 2.2 });
-          at(f, 302, y + 9, '低雜訊 V_DD → VCO', { tone: 'copper', a: 'end' });
+          at(f, 302, (bottom(lpf) + vco.y) / 2, '低雜訊 V_DD → VCO', { tone: 'copper', a: 'end' });
         });
         g.only(3, () => {
           g.rect(l, vco.y, r - l, vco.h, { fill: 'none', stroke: TONE.copper[0], sw: 2.2 });
@@ -2370,14 +2414,13 @@
 
         // Steps 4 and 5: the first pulse. Steps 6 and 7: how far F_fb lags at every edge, and four F_out per F_ref
         const [p0, p1] = lock.pulses[0];
-        const cursor = (t1, t2, y1, y2) => g.rect(px(t1), y1, px(t2) - px(t1), y2 - y1, { rx: 2, fill: 'none', stroke: TONE.blue[0], sw: 1.8 });
         const lag = (n, list) => g.only(n, () => {
           at(f, px(1.4), bottom(pfd) + 11, '落後量', { tone: 'blue', a: 'start' });
           list.forEach(([a, b]) => at(f, px((a + b) / 2), cp.y + 13, (b - a).toFixed(2), { tone: 'blue' }));
         });
         lag(4, lock.pulses.slice(0, 1));
         lag('6 7', lock.pulses.filter(([a, b]) => b - a > 0.04));
-        g.only(4, () => cursor(p0, p1, pfd.y + 25, bottom(pfd) - 5));
+        g.only(4, () => cursor(p0, p1, ...pulse));
         g.only(5, () => {
           cursor(p0, p1, cp.y + 24, bottom(cp) - 4);
           cursor(p0, p1, lpf.y + 24, bottom(lpf) - 3);
@@ -2386,9 +2429,7 @@
         g.only('6 7', () => at(f, r - 6, lpf.y + 15, '虛線：鎖定時的 V_ctrl', { st: 'm', a: 'end', w: 140 }));
         // Above the dashed line F_fb runs faster than F_ref
         g.only(6, () => g.path(curve(lock.volts.filter(([t, v]) => t > 1.4 && t < 2.35 && v > 0)) + curve(lock.volts.filter(([t, v]) => t > 2.35 && t < 5 && v > 0)), { tone: 'blue', sw: 4.4 }));
-        const last = lock.first + 5;
         g.only(7, () => {
-          cursor(last, last + 1, pfd.y + 25, bottom(pfd) - 5);
           cursor(last, last + 1, vco.y + 23, bottom(vco) - 5);
           at(f, px(last) - 5, vco.y + 15, 'N = 4', { tone: 'green', a: 'end' });
         });
@@ -2432,14 +2473,14 @@
         }, [['S/H', 'n'], ['取樣保持 · kT/C 雜訊', 'm']], {});
         next();
         g.raw(`</g><g data-step="1 ${sar}">`);
-        const held = f.y + 28;
+        const vin = 0.5 + value(0.9);
         step(56, (y) => {
           const v = (i) => n1(y - 52 * value(i / 10));
           g.rect(x0 + w * 0.9, v(9), w / 10, y + 28 - v(9), { rx: 0, fill: TONE.blue[1] });
           g.hair(x0, y, x0 + w, y);
           g.path(plot(40, (t) => x0 + t * w, (t) => y - 52 * value(t)), { stroke: KIT.TONE.blue.edge, sw: 1.3, dash: '3 3' });
           g.path(Array.from({ length: 10 }, (_, i) => `${i ? 'V' : `M${x0} `}${v(i)}H${x0 + (i + 1) * w / 10}`).join(''), { tone: 'blue', sw: 2.2, cap: 'butt' });
-        });
+        }, [[`V_in = ${vin.toFixed(3)}`, 'k', TONE.blue[0]], ['示意值，滿刻度 = 1', 'm']]);
         next();
         g.raw(`</g><g data-step="${sar}">`);
         const quant = f.y + 39;
@@ -2459,15 +2500,13 @@
           g.dot(cx + 44, amp.cy, { r: 2.8, tone: 'copper' });
         }, [['Quantizer / SAR', 'n'], ['比較器 + 電容陣列 DAC', 'm']], {});
         next();
-        // The search: every trial halves the interval that still holds V_in (tinted); the comparison is the bit. The plot
-        // shows 0.42 to 0.83 of full scale only, so the bars below repeat each interval on the full scale
-        const { searchBand, searchBar } = global.IcBackEndArt;
+        // The search, drawn to scale from 0 to full scale: every trial halves the interval that still holds V_in (tinted);
+        // the comparison is the bit
         f.y += 4;
         f.y += f.text(15, f.y, 'Binary Search', { a: 'start' }) + 4;
-        const [px, pw, pt, pb] = [15, 54, f.y, f.y + 124];
-        const [view, barY, waveB, axis] = [[0.42, 0.83], pb + 25, pb + 85, px + 5 * pw];
-        const vin = 0.5 + value(0.9);
-        const vy = (v) => pb - (v - 0.42) / 0.41 * (pb - pt);
+        const [px, pw, pt, pb] = [15, 54, f.y, f.y + 210];
+        const [barY, waveB, axis] = [pb + 47, pb + 86, px + 5 * pw];
+        const vy = (v) => pb - v * (pb - pt);
         const steps = [];
         for (let [lo, hi, i] = [0, 1, 0]; i < 5; i += 1) {
           const dac = (lo + hi) / 2;
@@ -2476,27 +2515,27 @@
           if (bit) lo = dac;
           else hi = dac;
         }
-        steps.forEach((s) => searchBand(g, s.x, pw, vy, view, [s.lo, s.hi], { fill: TONE.copper[1] }));
+        const band = (s, [lo, hi], p) => g.rect(s.x, vy(hi), pw, vy(lo) - vy(hi), { rx: 0, ...p });
         [0, 1, 2, 3, 4, 5].forEach((i) => {
           g.hair(px + i * pw, pt, px + i * pw, pb);
-          g.hair(px + i * pw, barY - 4, px + i * pw, waveB + 4);
+          g.hair(px + i * pw, barY - 9, px + i * pw, waveB + 4);
         });
-        g.path([0.5, 0.6, 0.7, 0.8].map((v) => `M${axis} ${n1(vy(v))}h4`).join(''), { sw: 1.2, cap: 'butt' });
-        [0.5, 0.6, 0.7, 0.8].forEach((v) => at(f, axis + 6, vy(v), String(v), { st: 'm', a: 'start' }));
-        f.text(px, pb + 5, '搜尋範圍（滿刻度 = 100%）', { st: 'k', tone: 'copper', a: 'start' });
-        steps.forEach((s) => {
-          searchBar(g, s.x + 4, pw - 8, barY, [s.lo, s.hi]);
-          at(f, s.x + pw / 2, barY + 20, `${100 * (s.hi - s.lo)}%`, { tone: 'copper' });
-        });
+        steps.forEach((s) => band(s, [s.lo, s.hi], { fill: TONE.copper[1], stroke: KIT.TONE.copper.edge, sw: 1.1 }));
+        const ticks = [0, 0.5, 0.6, 0.7, 0.8, 1];
+        g.path(ticks.map((v) => `M${axis} ${n1(vy(v))}h4`).join(''), { sw: 1.2, cap: 'butt' });
+        ticks.forEach((v) => at(f, axis + 6, vy(v), String(v), { st: 'm', a: 'start' }));
+        f.text(px, pb + 5, '每比一次，範圍減半', { c: TONE.copper[0], a: 'start' });
+        f.text(px, pb + 21, '搜尋範圍（滿刻度 = 100%）', { st: 'k', tone: 'copper', a: 'start' });
+        steps.forEach((s) => at(f, s.x + pw / 2, barY, `${100 * (s.hi - s.lo)}%`, { tone: 'copper' }));
         // What is left after each comparison
         steps.forEach((s, i) => g.only(i + 2, () => {
           const [lo, hi] = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
-          searchBand(g, s.x, pw, vy, view, [lo, hi], { fill: KIT.TONE.copper.edge, opacity: 0.6 });
-          searchBar(g, s.x + 4, pw - 8, barY, null, [lo, hi]);
+          band(s, [lo, hi], { fill: KIT.TONE.copper.edge, opacity: 0.6 });
         }));
-        g.line(px, vy(vin), axis, vy(vin), { tone: 'blue', sw: 2, cap: 'butt' });
-        g.path(steps.map((s, i) => `${i ? 'V' : `M${px} `}${n1(vy(s.dac))}H${s.x + pw}`).join(''), { tone: 'copper', sw: 2.8, cap: 'butt' });
-        steps.forEach((s) => at(f, s.x + pw / 2, vy(s.dac) + (s.bit ? 10.5 : -10), String(s.dac), { tone: 'copper' }));
+        g.line(px, vy(vin), axis, vy(vin), { tone: 'blue', sw: 1.6, cap: 'butt' });
+        g.path(steps.map((s, i) => `${i ? 'V' : `M${px} `}${n1(vy(s.dac))}H${s.x + pw}`).join(''), { tone: 'copper', sw: 2.2, cap: 'butt' });
+        // Beside its line, and outside the range where that is too narrow for it
+        steps.forEach((s, i) => at(f, s.x + pw / 2, s.bit ? vy(i > 2 ? s.lo : s.dac) + 10.5 : vy(i > 2 ? s.hi : s.dac) - 10, String(s.dac), { tone: 'copper' }));
         at(f, px + 4, vy(vin) - 10, 'V_in', { a: 'start', tone: 'blue' });
         at(f, px + 4, vy(0.5) - 10, 'V_DAC', { a: 'start', tone: 'copper' });
         g.wave(px, waveB - 24, waveB, pw, steps.map((s) => (s.bit ? '1' : '0')).join(''), { tone: 'blue', sw: 2.2 });
@@ -2504,12 +2543,11 @@
         f.text(px, waveB + 9, 'Digital Out', { a: 'start' });
         g.raw('</g>');
         g.step(6, () => f.text(axis, waveB + 9, 'D[N-1:0] (10110)', { st: 'm', a: 'end' }));
-        g.only(`1 ${sar}`, () => at(f, 132, held, `V_in = ${vin.toFixed(3)}`, { tone: 'blue', a: 'start' }));
         // One comparison per step; the trials still to come are covered
         steps.forEach((s, i) => g.only(i + 2, () => {
           const rest = px + (i + 1) * pw;
-          // Two parts, so that the caption between plot and bars stays readable
-          [[pt - 2, pb + 2], [barY - 5, waveB + 5]].forEach(([y1, y2]) => {
+          // Two parts, so that the caption between plot and percentages stays readable
+          [[pt - 2, pb + 2], [barY - 10, waveB + 5]].forEach(([y1, y2]) => {
             if (i < 4) g.rect(rest + 1.5, y1, (4 - i) * pw - 1.5, y2 - y1, { rx: 0, fill: SURFACE, opacity: 0.86 });
             g.rect(s.x, y1, pw, y2 - y1, { rx: 3, fill: 'none', stroke: TONE.blue[0], sw: 2 });
           });
@@ -2582,7 +2620,8 @@
         const [ex, ew] = [98, 172];
         const ey = f.y + 32;
         drawEye(g, ex, ey, ew, 60, { tau: 0.14, span: 2, tone: 'blue', sw: 1.4 });
-        words(f, 196, ey, 112, [['NRZ Eye · BER<1e-12', 'k', TONE.blue[0]]], { a: 'start' });
+        f.pill(250, ey - 20, '眼圖重新張開');
+        words(f, 196, ey + 12, 112, [['NRZ Eye · BER<1e-12', 'k', TONE.blue[0]]], { a: 'start' });
         const cdr = f.rect(ex - ew / 2, ey + 52, ew, 38, { fill: TONE.green[1], stroke: TONE.green[0] });
         g.wave(cdr.x, cdr.y + 9, cdr.y + 29, ew / 4, '1010', { tone: 'green' });
         g.wire([[ex - 64, ey + 34], [ex - 64, cdr.y - 1]], { tone: 'blue', sw: 1.8 });
@@ -2590,8 +2629,8 @@
         g.dot(ex, ey, { tone: 'green', r: 4 });
         words(f, 196, mid(cdr), 112, [['CDR', 'n'], ['時脈資料回復', 'm']], { a: 'start' });
         g.raw('</g>');
-        remark(7, open, '眼圖張開', 'blue');
-        remark(7, shut, '眼圖閉合', 'copper');
+        g.step(7, () => f.pill(166, open, '眼圖張開'));
+        g.step('7 8', () => f.pill(166, shut, '眼圖閉合', { tone: 'copper' }));
         remark(8, rx - 50, '補回高頻', 'blue');
         remark(8, rx + 40, '扣掉拖尾', 'blue');
         g.only(8, () => at(f, ex + 8, ey + 41, '在這裡取樣', { tone: 'green', a: 'start' }));
