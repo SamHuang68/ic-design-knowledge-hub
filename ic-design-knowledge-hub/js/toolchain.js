@@ -610,7 +610,7 @@
     const into = (files) => `${tr('輸入', 'In:')} ${files}`;
     const outOf = (files) => `${tr('輸出', 'Out:')} ${files}`;
     const layoutFiles = '.gds / .cdl';
-    const direct = tr('不經萃取', 'No extraction');
+    const direct = `BE-0${pv.order || 4} ${tr('不需 .spef', 'needs no .spef')}`;
     const kit = global.IcSvgKit;
     const { TONE, SURFACE, ON_ACCENT } = kit;
 
@@ -742,7 +742,7 @@
     const rows = [[146, 90], [246, 90], [346, 132]];
     const mid = rows.map(([y, h]) => y + h / 2);
     const tall = rows[1][0] + rows[1][1] - rows[0][0];
-    const [colA, colB, wA, wB] = [270, 484, 150, 290];
+    const [colA, colB, wA, wB] = [278, 484, 148, 290];
     const cluster = g.panel(258, top, 528, bottom - top, clusterName.join(' '), { a: 'middle', s: 12, edge: true });
     const pnrY = rows[0][0] + tall / 2;
     orderMark(g, 0, colA, 128);
@@ -752,7 +752,7 @@
     node(g, pnr, 1, 20, rows[0][0], 150, tall, names.pnr, { tone: 'blue', draw: (x, y) => pnrPicture(g, x + 12, y + 100) });
     node(g, analog, 6, 20, mid[2] - 49, 150, 98, names.analog, { tone: 'copper' });
     node(g, pex, 3, colA, rows[0][0], wA, tall, names.pex, { draw: (x, y) => {
-      rcPicture(g, x + 11, y + 100);
+      rcPicture(g, x + 10, y + 100);
       g.text(x + 12, y + tall - 16, outOf('.spef / .dspf'));
     } });
     node(g, sta, 2, colB, rows[0][0], wB, rows[0][1], names.sta, { draw: (x, y) => {
@@ -766,19 +766,24 @@
     } });
     node(g, pv, 4, colB, rows[2][0], wB, rows[2][1], names.pv, { draw: (x, y) => pvPicture(g, x + 14, x + wB - 14, y + 68) });
 
+    // Both layouts, digital and analog, meet on one line inside the cluster; it feeds extraction and physical verification
+    const join = cluster.l + 7;
+    g.line(join, pnrY, join, mid[2], { sw: 2.2 });
+    g.wire([[join, pnrY], [colA - 1, pnrY]], { sw: 2.2, size: 8 });
+    g.wire([[join, mid[2]], [colB - 1, mid[2]]], { sw: 2.2 });
     [['blue', '.def / .gds', 3.4, pnrY], ['copper', '.oa / .cdl', 2.4, mid[2]]].forEach(([tone, files, sw, y], i) => {
-      g.wire([[171, y], [cluster.l - 1, y]], { tone, sw });
+      g.wire([[171, y], [join, y]], { tone, sw, head: 'none' });
+      g.dot(join, y, { r: 4, tone: 'ink' });
       g.text(211, y - 11, files, { st: 'k', tone, a: 'middle' });
       if (i === 0) g.text(211, y + 21, '.v', { st: 'k', tone, a: 'middle' });
     });
-    // Extracted parasitics go to timing and to power signoff; physical verification reads the layout itself
+    // Extracted parasitics go to timing and to power signoff; physical verification reads the layouts themselves
     [mid[0], mid[1]].forEach((y) => {
       g.wire([[colA + wA + 1, y], [colB - 1, y]], { tone: 'blue', sw: 2.2 });
       g.text((colA + wA + colB) / 2 - 3, y - 9, '.spef', { st: 'k', tone: 'blue', a: 'middle' });
     });
-    g.wire([[cluster.l + 1, mid[2]], [colB - 1, mid[2]]], { sw: 2.2 });
-    g.text((cluster.l + colB) / 2, mid[2] - 11, layoutFiles, { st: 'k', a: 'middle' });
-    g.text((cluster.l + colB) / 2, mid[2] + 21, direct, { a: 'middle' });
+    g.text((join + colB) / 2, mid[2] - 11, layoutFiles, { st: 'k', a: 'middle' });
+    g.text((join + colB) / 2, mid[2] + 21, direct, { a: 'middle' });
     // Three results meet at the gate
     const [bus, gx, rw, rh] = [800, 905, 50, 45];
     mid.forEach((y) => g.wire([[colB + wB + 1, y], [bus, y]], { tone: 'green', sw: 2.2, head: 'none' }));
@@ -794,20 +799,27 @@
     g.text(gx - 13, 260, 'CTM/CPM', { a: 'end' });
     pkgNode(g, out.x, out.y, out.w, bottom - out.y);
 
-    // Phone: the same steps from top to bottom. Results run down the left of the cluster, the layout files that need no
-    // extraction down its right, and the way back along the left edge of the drawing
+    // Phone: the same steps from top to bottom. Both layouts meet on a line above the name of the cluster, which feeds
+    // extraction and, down the right side, physical verification. Results run down the left of the cluster, and the way
+    // back along the left edge of the drawing
     const p = phoneCanvas(isEn, headerTitle);
     const y0 = phoneTitle(p, tr(['Back-End 匯聚簽核與 2.5D/3D-IC 流程', '（點擊區塊跳至對應卡片）'], ['Convergent Back-End Signoff', '& 2.5D/3D-IC Flow', '(Click Block to Jump)']), note, 'blue') + 30;
     const [left, right, half, h] = [22, 172, 140, 84];
-    const under = (clusterName.length - 1) * 16; // Second line of the cluster name
+    const under = 18 + (clusterName.length - 1) * 16; // The line of the layouts, and a second line of the cluster name
     const area = p.panel(left, y0 + h + 44, 290, 618 + under, null, { edge: true });
-    p.text(area.cx, area.t + 21, clusterName, { st: 'k', a: 'middle', lh: 16 });
+    const toPex = 281;
+    p.text((area.l + toPex) / 2, area.t + 38, clusterName, { st: 'k', a: 'middle', lh: 16 });
     const [r1, r2, r3] = [60, 232, 474].map((dy) => area.t + under + dy);
     [[left, trackD], [right, trackA]].forEach(([x, label]) => p.text(x, y0 - 8, label));
     node(p, pnr, 1, left, y0, half, h, names.pnr, { tone: 'blue' });
     node(p, analog, 6, right, y0, half, h, names.analog, { tone: 'copper' });
+    const [joinY, side, pvMid] = [area.t + 14, 303, r3 + 66];
+    p.wire([[left + 70, joinY], [side, joinY], [side, pvMid], [area.r - 21, pvMid]], { sw: 2.2, size: 8 });
+    p.wire([[toPex, joinY], [toPex, r1 - 1]], { sw: 2.2, size: 8 });
+    p.dot(toPex, joinY, { r: 3.6, tone: 'ink' });
     [[left + 70, 'blue', '.def / .gds', 3.4], [right + 70, 'copper', '.oa / .cdl', 2.4]].forEach(([x, tone, files, sw], i) => {
-      p.wire([[x, y0 + h + 1], [x, area.t - 1]], { tone, sw });
+      p.wire([[x, y0 + h + 1], [x, joinY]], { tone, sw, head: 'none' });
+      p.dot(x, joinY, { r: 4, tone: 'ink' });
       p.text(x + 11, area.t - 18, files, { st: 'k', tone });
       if (i === 0) p.text(x - 11, area.t - 18, '.v', { st: 'k', tone, a: 'end' });
     });
@@ -833,9 +845,8 @@
     } });
     const [pvX, pvH, sumX, sumY, meet] = [x1 + 18, 132, x1 + 5, r2 + 202, area.b + 16];
     node(p, pv, 4, pvX, r3, xr - pvX, pvH, names.pv, { pad: 10, draw: (x, y) => pvPicture(p, x + 10, xr - 10, y + 66) });
-    p.wire([[303, area.t + 1], [303, r3 + pvH / 2], [xr + 1, r3 + pvH / 2]], { sw: 2.2, size: 8 });
     p.text(xr + 4, r3 - 10, direct, { a: 'end' });
-    p.text(xr - (isEn ? 88 : 56), r3 - 10, layoutFiles, { st: 'k', a: 'end' });
+    p.text(xr - (isEn ? 142 : 112), r3 - 10, layoutFiles, { st: 'k', a: 'end' });
     p.wire([[xr - small / 2, r2 + 191], [xr - small / 2, sumY], [sumX, sumY], [sumX, meet], [area.cx, meet]], { tone: 'green', sw: 2.2, head: 'none' });
     p.line(x1 + small / 2, r2 + 191, x1 + small / 2, sumY, { tone: 'green', sw: 2.2 });
     p.line(area.cx, r3 + pvH + 1, area.cx, meet, { tone: 'green', sw: 2.2 });

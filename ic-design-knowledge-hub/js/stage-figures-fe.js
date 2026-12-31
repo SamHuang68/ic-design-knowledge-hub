@@ -34,8 +34,8 @@
   /**
    * The area bar at y and, gap below it, the power bar, both w wide and h high, without words. The band between them
    * follows each block from its share of the area to its share of the power: one that widens is dense in power. The PMU
-   * counts as area under the rest but as power with the CPU, so the last band also reaches the end of the green bar; pmuX is
-   * the middle of that end, for a label on the band.
+   * counts as area under the rest but as power with the CPU, so the last band also reaches the end of the green bar. A
+   * bracket marks that end; pmuX is where its label starts, about 10 above the power bar and wholly on the last band.
    * The dashed end of each bar is its margin, the last of its segments.
    * @return {{area: !Array<!Object>, power: !Array<!Object>, pmuX: number}} Bar segments, for the labels.
    */
@@ -53,7 +53,9 @@
     const bar = (at, top) => BUDGET.tones.map((tone, i) => g.rect(at[i], top, at[i + 1] - at[i] - 2, h, { rx: 2, fill: TONE[tone].line }));
     const segments = { area: bar(from, y), power: bar(to, y2) };
     [[segments.area, from, y], [segments.power, to, y2]].forEach(([list, at, top]) => list.push(g.rect(at[4] + 0.7, top + 0.7, x + w - at[4] - 3.4, h - 1.4, { rx: 2, fill: kit().SURFACE, stroke: TONE.ink.line, sw: 1.4, dash: '4 3' })));
-    return Object.assign(segments, { pmuX: (pmu + to[3]) / 2 });
+    const end = to[3] - 2;
+    g.path(`M${pmu.toFixed(1)} ${y2 - 1.5}v-3.5H${end.toFixed(1)}v3.5M${((pmu + end) / 2).toFixed(1)} ${y2 - 5}v-3`, { tone: 'green', sw: 1.5, cap: 'butt' });
+    return Object.assign(segments, { pmuX: pmu + 4 });
   }
 
   /**
@@ -136,7 +138,7 @@
       labels.forEach((label, i) => g.text(segments[bar][i].cx, segments[bar][i].cy - 2.7, label, { st: 't', s: 12, lh: 14.5, a: 'middle', c: kit().ON_ACCENT }));
     });
     [segments.area[4], segments.power[4]].forEach((s) => g.text(s.cx, s.cy + 4.3, '12.5%', { st: 'k', a: 'middle' }));
-    g.text(segments.pmuX, powerY - 6, 'PMU', { st: 'k', b: 700, tone: 'green', a: 'middle' });
+    g.text(segments.pmuX, powerY - 10, 'PMU', { st: 'k', b: 700, tone: 'green' });
     const limit = barX + barW - 1;
     [areaY, powerY].forEach((y) => g.line(limit, y - 5, limit, y + barH + 5, { sw: 2.4, cap: 'butt' }));
     g.text(segments.area[0].l + 8, areaY + barH + 27, tr('合計 10.5 mm²', 'Total 10.5 mm²'), { st: 'k' });

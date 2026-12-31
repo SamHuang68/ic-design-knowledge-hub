@@ -98,11 +98,12 @@
         f.y += f.text(10, f.y, '面積預算切分 (12 mm²)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
         legend(['NPU 30%', 'SRAM 23.3%', 'CPU 15%', '其他+PMU 19.2%', '裕度 1.5 mm² · 12.5%']);
         f.text(310, f.y - 22, '合計 10.5 mm²', { st: 'k', tone: 'grey', a: 'end', w: 110 });
-        const bars = global.IcBudgetBars(f.g, 10, f.y, 300, 20, 36);
-        [bars.area[4], bars.power[4]].forEach((s) => f.text(s.cx, s.cy - 7.5, '12.5%', { st: 'm', w: 60 }));
-        f.text(bars.pmuX, f.y + 38, 'PMU', { st: 'k', tone: 'green', w: 60 });
-        [f.y, f.y + 56].forEach((y) => f.g.line(309, y - 4, 309, y + 24, { sw: 2.2, cap: 'butt' }));
-        f.y += 84;
+        const bars = global.IcBudgetBars(f.g, 10, f.y, 300, 20, 44);
+        // The dashed ends are too narrow for their share, so it stands under the upper and above the lower one
+        [f.y + 23, f.y + 47].forEach((y) => f.text(310, y, '12.5%', { st: 'm', a: 'end', w: 60 }));
+        f.text(bars.pmuX, f.y + 43, 'PMU', { st: 'k', tone: 'green', a: 'start', w: 60 });
+        [f.y, f.y + 64].forEach((y) => f.g.line(309, y - 4, 309, y + 24, { sw: 2.2, cap: 'butt' }));
+        f.y += 92;
         f.y += f.text(10, f.y, '功耗預算切分 (2.0 W)', { st: 'k', tone: 'grey', a: 'start', w: 300 }) + 4;
         legend(['NPU 38.5%', 'SRAM 15%', 'CPU+PMU 18.5%', 'DDR+IO 15.5%', '裕度 0.25 W · 12.5%']);
         f.y += f.text(310, f.y - 22, '合計 1.75 W', { st: 'k', tone: 'grey', a: 'end', w: 100 }) - 22;
