@@ -663,7 +663,8 @@
       f.line([[50, y], [50, y + 25]], { sw: 2, head: false });
       step('1 5 6', () => f.line([[50, y + 25], [50, muxY]], { sw: 2 }));
       step(2, () => f.line([[50, y + 25], [143, y + 25], [143, next.y]], { tone: 'copper', sw: 2 }));
-      step(2, () => f.line([[143, bottom(next)], [143, skid.y]], { tone: 'copper', sw: 2 }));
+      step(2, () => f.line([[143, bottom(next) + 7], [143, skid.y]], { tone: 'copper', sw: 2 }));
+      f.line([[143, bottom(next)], [143, bottom(next) + 7]], { tone: 'copper', sw: 2, head: false });
       f.dot(50, y + 25);
       step(4, () => f.line([[143, bottom(skid)], [143, muxY]], { tone: 'copper', sw: 2 }));
       f.text(58, y + 6, 'in_valid / in_data', { st: 'k', a: 'start', w: 140 });

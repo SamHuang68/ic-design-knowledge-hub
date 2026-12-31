@@ -787,8 +787,9 @@
     const skid = g.dff(352, ySkid - 18, 60, 48, 'Skid FF', { tone: 'copper', fill: TONE.copper.soft, pins: false, pin: 18, nameY: 124 });
     g.step(2, () => {
       g.wire([[156, yIn], [156, ySkid], [next.l, ySkid]], { tone: 'copper', sw: 2.2 });
-      g.wire([[next.r, ySkid], [skid.l, ySkid]], { tone: 'copper', sw: 2.2 });
+      g.wire([[324, ySkid], [skid.l, ySkid]], { tone: 'copper', sw: 2.2 });
     });
+    g.wire([[next.r, ySkid], [324, ySkid]], { tone: 'copper', sw: 2.2, head: 'none' });
     g.dot(156, yIn, { tone: 'blue', r: 4 });
     g.step(4, () => g.wire([[skid.r, skid.qy], [mux.l, ySkid]], { tone: 'copper', sw: 2.2 }));
     const main = g.dff(534, 103, 60, 66, 'Main FF', { tone: 'blue', fill: TONE.blue.soft, pins: false, pin: yOut - 103, nameY: 94 });
