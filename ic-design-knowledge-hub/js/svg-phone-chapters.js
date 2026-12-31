@@ -1300,20 +1300,22 @@
       };
 
       f.panel('1) 形式屬性驗證 (FPV / SVA)', () => {
-        const files = ['RTL 設計 (.sv)', 'SVA 屬性斷言'].map((l, i) => file(f, 12 + i * 152, f.y, 144, 30, [[l, 'n']]));
-        const top = f.y + 48;
+        ['RTL 設計 (.sv)', 'SVA 屬性斷言'].forEach((l, i) => file(f, 12 + i * 152, f.y, 144, 30, [[l, 'n']]));
+        const top = f.y + 54;
         const from = f.mark();
-        files.forEach((r) => f.line([[r.x + 72, bottom(r)], [r.x + 72, top]], { tone: 'grey' }));
+        // Both files enter as one: either verdict is about this design and this property together
+        f.line([[84, f.y + 30], [84, f.y + 41], [236, f.y + 41], [236, f.y + 30]], { tone: 'grey', head: false });
+        f.line([[160, f.y + 41], [160, top]], { tone: 'grey' });
         f.y = top + 7;
         [['形式數學證明引擎', 'h', TEXT], ['SAT / SMT · BMC · k-Induction', 'k'], ['窮舉狀態空間證明（assert / assume / cover）', 'm']].forEach(([l, st, c]) => { f.y += f.text(160, f.y, l, { st, c, w: 284 }) + 1; });
-        const xAt = (k) => 34 + k * 55; // State k is reached in clock cycle k
+        const xAt = (k) => 44 + k * 49; // State k is reached in clock cycle k
         const space = (cy, closed) => {
           [[3, 16, 27], [2, 20, 20], [1, 24, 13]].forEach(([k, l, ry]) => {
             const rx = (xAt(k) + 15 - l) / 2;
             const rim = closed && k === 3;
             g.path(`M${l} ${cy}a${rx} ${ry} 0 1 1 ${rx * 2} 0a${rx} ${ry} 0 1 1 ${-rx * 2} 0Z`, { stroke: rim ? T.green.line : T.blue.line, sw: rim ? 2.8 : 1, opacity: rim ? undefined : 0.6, fill: k === 3 ? T.blue.soft : 'none' });
           });
-          const bad = { x: xAt(4) - 24, y: cy - 27, w: 74, h: 36 };
+          const bad = { x: xAt(4) - 11, y: cy - 27, w: 78, h: 36 };
           g.rect(bad.x, bad.y, bad.w, bad.h, { fill: T.red.soft, stroke: T.red.line, sw: 1.3 });
           let hatch = '';
           for (let o = 8 - bad.h; o < bad.w; o += 8) {
@@ -1336,14 +1338,18 @@
         g.hair(11, ok + 80, 309, ok + 80);
         // Counterexample: the path replayed as a waveform, one clock cycle per state
         const cex = ok + 114;
-        const { path } = space(cex, false);
+        const { bad: hit, path } = space(cex, false);
         path.push([xAt(4), cex - 5]);
-        const [ckHi, ckLo, sigHi, sigLo] = [cex + 36, cex + 45, cex + 52, cex + 64];
+        g.rect(hit.x + 18, cex - 19, 57, 20, { rx: 3 });
+        at(f, hit.x + 47, cex - 9, '違規狀態', { tone: 'red', w: 74 });
+        const [ckHi, ckLo, sigHi, sigLo] = [cex + 35, cex + 45, cex + 53, cex + 64];
         path.forEach(([x, y], k) => g.line(x, y + 5, x, k === 4 ? sigLo : ckLo, k === 4 ? { tone: 'red', sw: 1.2, dash: '3 2' } : { stroke: T.ink.edge, sw: 1, dash: '2 3' }));
         g.wire(path, { tone: 'red', sw: 2.6, r: 0, size: 9 });
         path.slice(0, 4).forEach(([x, y]) => g.dot(x, y, { r: 4.4, tone: 'red' }));
-        g.path(`M16 ${ckLo}${path.map(([x]) => `H${x}V${ckHi}H${x + 27}V${ckLo}`).join('')}H304`, { sw: 1.5, cap: 'butt' });
-        g.path(`M16 ${sigLo}H${xAt(4)}V${sigHi}H304`, { tone: 'red', sw: 2.2, cap: 'butt' });
+        at(f, 38, ckLo - 4, 'clk', { a: 'end', w: 26 });
+        at(f, 38, sigLo - 4, '違規', { tone: 'red', a: 'end', w: 30 });
+        g.path(`M41 ${ckLo}${path.map(([x]) => `H${x}V${ckHi}H${x + 27}V${ckLo}`).join('')}H304`, { sw: 1.5, cap: 'butt' });
+        g.path(`M41 ${sigLo}H${path[4][0]}V${sigHi}H304`, { tone: 'red', sw: 2.2, cap: 'butt' });
         f.line([[160, sigLo + 5], [160, sigLo + 22]], { tone: 'red', sw: 2, dash: true });
         verdict(20, sigLo + 22, 280, 28, false, '反例追蹤波形(CEX · 死結與違規定位)');
         f.y = sigLo + 60;
@@ -1356,10 +1362,16 @@
         const cx = [58, 160, 262];
         const names = ['修訂後閘級網表 (.v)', '黃金 RTL (.sv)', '修訂後閘級網表 (.v)'];
         const cardH = Math.max(...names.map((l) => f.boxH(92, [[l, 'n']]))) - 2;
-        const cards = names.map((l, i) => file(f, cx[i] - 46, f.y, 92, cardH, [[l, 'n']], i === 1 ? 'blue' : undefined));
+        f.y += 6;
+        const cards = names.map((l, i) => file(f, cx[i] - 46, f.y, 92, cardH, [[l, 'n']], ['green', 'blue', 'red'][i]));
+        // The good netlist and the broken one are told apart by a badge on the sheet
+        [[0, 'check', 'green'], [2, 'cross', 'red']].forEach(([i, icon, tone]) => {
+          g.dot(cx[i] - 45, f.y + 1, { r: 9, fill: SURFACE, stroke: TONE[tone][0] });
+          g.icon(icon, cx[i] - 51, f.y - 5, 12, { tone, sw: 2 });
+        });
         const top = f.y + cardH + 18;
         const from = f.mark();
-        cards.forEach((r, i) => f.line([[cx[i], bottom(r)], [cx[i], top]], { tone: i === 1 ? 'blue' : 'grey' }));
+        cards.forEach((r, i) => f.line([[cx[i], bottom(r)], [cx[i], top]], { tone: ['green', 'blue', 'red'][i] }));
         f.y = top + 7;
         [['邏輯錐等價比對引擎', 'h', TEXT], ['Key-Point Map (DFF/PO) · BDD/SAT', 'k'], ['合成 / 繞線 / ECO 邏輯等價驗證', 'm']].forEach(([l, st, c]) => { f.y += f.text(160, f.y, l, { st, c, w: 284 }) + 1; });
         const y0 = f.y + 14;
@@ -1437,12 +1449,12 @@
       slant(66, 0, [['ATPG 測試', 'n'], ['解壓縮器', 'n']]);
       const fan = f.y;
       const chains = [0, 1, 2, 3, 4].map((i) => 64 + i * 52);
-      g.rect(chains[0] - 19, fan + 9, 38, 59, { rx: 5, fill: T.blue.soft, stroke: T.blue.line, sw: 1.4 });
+      g.rect(chains[0] - 19, fan + 8, 38, 45, { rx: 5, fill: T.blue.soft, stroke: T.blue.line, sw: 1.4 });
       chains.forEach((x, i) => {
-        f.line([[x, fan], [x, fan + 134]], { sw: 2 });
-        [0, 1, 2, 3, 4, 5].forEach((j) => g.rect(x - 13, fan + 14 + j * 19, 26, 11, { rx: 2, fill: !i && j < 3 ? T.blue.line : SURFACE, stroke: T.blue.line, sw: 1.4 }));
+        f.line([[x, fan], [x, fan + 101]], { sw: 2 });
+        [0, 1, 2, 3, 4, 5].forEach((j) => g.rect(x - 13, fan + 12 + j * 14, 26, 9, { rx: 2, fill: !i && j < 3 ? T.blue.line : SURFACE, stroke: T.blue.line, sw: 1.4 }));
       });
-      f.y = fan + 134;
+      f.y = fan + 101;
       slant(0, 66, [['回應壓縮器', 'n'], ['MISR Compactor', 'm']]);
       f.down('SO', { x: 168, h: 24, sw: 4 });
       f.y += 16;
@@ -1450,14 +1462,17 @@
       // Lens
       const lens = f.y;
       const from = f.mark();
-      g.path(`M${chains[0] - 19} ${fan + 38}H14V${lens + 20}H34`, { tone: 'blue', sw: 1.4 });
+      g.path(`M${chains[0] - 19} ${fan + 30}H18V${lens + 20}H34`, { tone: 'blue', sw: 1.4 });
       f.y += 9;
       const legend = f.y;
-      f.y += f.text(76, f.y, '粗實線：掃描移位路徑 (SE=1) | 虛線：功能擷取組合邏輯 (SE=0)', { st: 'n', c: TONE.grey[0], a: 'start', w: 216 });
+      f.y += f.text(76, f.y, '粗實線：掃描移位路徑 (SE=1)', { st: 'n', c: TONE.grey[0], a: 'start', w: 222 }) + 2;
+      const second = f.y;
+      f.y += f.text(76, f.y, '虛線：功能擷取組合邏輯 (SE=0)', { st: 'n', c: TONE.grey[0], a: 'start', w: 222 });
       f.line([[44, legend + 8], [70, legend + 8]], { ...shift, head: false });
-      f.line([[44, legend + 23], [70, legend + 23]], { ...capture, head: false });
+      f.line([[44, second + 8], [70, second + 8]], { ...capture, head: false });
       const chain = f.y + 4;
       f.y += 52;
+      const GAP = 80; // Below a cell: SE from the left and the clock from the right, then the scan line, then the capture path
       const cells = ['SFF0', 'SFF1', 'SFF2'].map((name) => {
         const [y, c] = [f.y, f.y + 27];
         g.rect(80, y, 170, 54, { rx: 8 });
@@ -1468,10 +1483,10 @@
         f.line([[120, c], [142, c]], { tone: 'grey' });
         f.line([[196, c], [270, c]], { tone: 'grey', head: false, sw: 2 });
         f.text(224, c - 19, name, { st: 'k', w: 60 });
-        f.y += 54 + 56;
+        f.y += 54 + GAP;
         return { y, c, mux, ff };
       });
-      f.y -= 56;
+      f.y -= GAP;
       const cloud = (cy) => {
         g.cloud(142, cy - 19, 66, 38, { tone: 'copper' });
         at(f, 175, cy + 1, 'Comb', { tone: 'copper' });
@@ -1484,11 +1499,11 @@
       f.line([[146, chain + 24], [68, chain + 24], [68, cells[0].c - 9], [94, cells[0].c - 9]], capture);
       [0, 1].forEach((i) => {
         const [y, next] = [cells[i].y + 54, cells[i + 1].c];
-        const fork = y + 11;
+        const fork = y + 29;
         f.line([[270, cells[i].c], [270, fork], [52, fork], [52, next + 9], [94, next + 9]], shift);
-        f.line([[270, fork], [270, y + 35], [204, y + 35]], { ...capture, head: false });
-        cloud(y + 34);
-        f.line([[146, y + 35], [68, y + 35], [68, next - 9], [94, next - 9]], capture);
+        f.line([[270, fork], [270, y + 56], [204, y + 56]], { ...capture, head: false });
+        cloud(y + 55);
+        f.line([[146, y + 56], [68, y + 56], [68, next - 9], [94, next - 9]], capture);
         f.dot(270, fork, { tone: 'grey' });
       });
       f.line([[270, cells[2].c], [270, f.y + 26]], shift);
@@ -1496,15 +1511,49 @@
       f.behind(from, 34, lens, 268, f.y - lens, { fill: TONE.blue[1], stroke: 'none', rx: 10 });
       f.y += 14;
 
-      // What the OCC sends: slow shift clocks while SE is high, then two back-to-back pulses at speed while it is low
+      // One pattern through those three cells, clock by clock; the lanes of SE and clock pass at both sides
+      const process = f.y;
+      const area = f.mark();
+      f.y += 9;
+      f.y += f.text(24, f.y, '一筆測試向量：移入、擷取、移出比對', { st: 'h', tone: 'grey', c: TEXT, a: 'start', w: 274 }) + 2;
+      f.y += f.text(24, f.y, '示意：整條鏈只有這三個正反器', { st: 'm', a: 'start', w: 274 }) + 6;
+      const p0 = f.y;
+      const P = [66, 97, 128, 192, 236, 264, 292];
+      const ff = [0, 1, 2].map((i) => p0 + 136 + i * 38);
+      const y12 = { si: p0 + 98, so: p0 + 256, good: p0 + 282 };
+      const step = global.IcScanArt.pattern(g, {
+        edges: P, from: 50, to: 304, pulse: 12, top: p0, end: p0 + 226, foot: p0 + 318,
+        se: [p0 + 41, p0 + 52], ck: [p0 + 62, p0 + 76], si: y12.si, ff, so: y12.so, good: y12.good,
+        cell: 18, at: 14, out: [32, 21, 23], fall: 27, rise: 24, cloud: [28, 21, -18], mark: [0, 32, 15],
+      });
+      [['1 移入測試值', 'blue', 104], ['2 擷取一拍', 'copper', 50], ['3 移出比對', 'blue', 88]].forEach(([label, tone, w], i) => words(f, step.phases[i], p0 + 19, w, [[label, 'k']], { tone }));
+      at(f, 20, p0 + 47, 'SE', { a: 'start', w: 30 });
+      at(f, 20, p0 + 70, 'clk', { tone: 'green', a: 'start', w: 30 });
+      at(f, 20, y12.si, 'SI', { tone: 'blue', a: 'start', w: 30 });
+      ff.forEach((fy, i) => at(f, 20, fy, `SFF${i}`, { tone: 'blue', a: 'start', w: 40 }));
+      at(f, 206, y12.so, 'SO', { tone: 'blue', a: 'end', w: 40 });
+      at(f, 206, y12.good, '預期值', { a: 'end', w: 60 });
+      at(f, step.defect[0], step.defect[1] + 19, '缺陷', { tone: 'red', w: 60 });
+      let ly = p0 + 239;
+      [['測試值', 'blue'], ['擷取到的結果', 'copper'], ['其他測試向量的位元', null]].forEach(([label, tone]) => {
+        global.IcScanArt.bit(g, 29, ly + 8, 14, null, tone);
+        ly += f.text(41, ly, label, { st: 'm', a: 'start', w: 108 }) + 7;
+      });
+      f.y = p0 + 328;
+      f.y += f.text(160, f.y, '第 2 個位元應為 1 卻是 0：SFF1 前的 Comb 有缺陷', { st: 'k', tone: 'red', w: 268 }) + 8;
+      f.behind(area, 14, process, 294, f.y - process, { stroke: T.blue.edge, rx: 8 });
+      f.y += 14;
+
+      // What the OCC sends in an at-speed test: slow shift clocks while SE is high, then two back-to-back pulses while it is low
       const box = (h) => { const r = f.rect(40, f.y, 260, h, { stroke: TONE.grey[0] }); f.y += h; return r; };
-      const occ = box(96);
+      const occ = box(112);
       words(f, 170, occ.y + 21, 250, [['片上時脈 OCC 與掃描控制', 'n'], ['全速轉態測試', 'm']]);
       g.rect(176, occ.y + 42, 54, 46, { rx: 3, fill: T.copper.soft });
       at(f, 50, occ.y + 51, 'SE', { a: 'start', w: 30 });
       g.path(`M72 ${occ.y + 46}H176V${occ.y + 56}H230V${occ.y + 46}H290`, { sw: 1.6, dash: '2 3', cap: 'butt' });
       const pulses = [[80, 15], [111, 15], [142, 15], [192, 6], [204, 6], [241, 15], [272, 15]];
       g.path(`M72 ${occ.y + 84}${pulses.map(([px, w]) => `H${px}V${occ.y + 66}H${px + w}V${occ.y + 84}`).join('')}`, { tone: 'green', sw: 1.8, cap: 'butt' });
+      at(f, 203, occ.y + 99, '發射 → 擷取', { tone: 'copper' });
       f.y += 12;
       const bist = box(88);
       words(f, 123, mid(bist), 180, [['MBIST 記憶體內建自測', 'n'], ['March C- 演算法 · 冗餘修復', 'm']]);
@@ -1520,17 +1569,19 @@
       const tap = box(44);
       words(f, 170, mid(tap), 250, [['JTAG TAP 測試存取埠', 'n'], ['TDI / TDO / TMS / TCK / IJTAG', 'm']]);
       // The access port reaches every instrument over one shared bus
-      const [trunk, low] = [22, occ.y + 74];
+      const [trunk, low] = [22, occ.y + 80];
       g.wire([[tap.x, mid(tap)], [trunk, mid(tap)], [trunk, low], [occ.x, low]], { sw: 2.6, size: 8.5 });
       g.wire([[trunk, mid(bist)], [bist.x, mid(bist)]], { sw: 2.6, size: 8.5 });
       g.dot(trunk, mid(bist), { r: 4 });
-      // The scan enable fans out to every multiplexer, the at-speed clock to every flip-flop
-      const [seY, ckY] = [occ.y + 22, occ.y + 22];
-      cells.forEach(({ y, c, mux }, i) => {
-        g.wire([[300, ckY], [310, ckY], [310, c + 30], [169, c + 30], [169, c + 22]], { tone: 'green', head: 'none' });
-        if (i < 2) g.dot(310, c + 30, { tone: 'green', r: 2.8 });
-        g.wire([[occ.x, seY], [22, seY], [22, y + 60], [106, y + 60], [106, mux.b - 4]], { sw: 1.5, dash: '2 3', size: 7 });
-        f.text(66, y + 43, 'SE', { st: 'k', tone: 'grey' });
+      // The scan enable reaches every multiplexer along the left margin, the clock every flip-flop along the right one
+      const [seX, ckX] = [6, 314];
+      const pinY = occ.y + 22;
+      cells.forEach(({ y, mux }, i) => {
+        g.wire([[occ.x + 260, pinY], [ckX, pinY], [ckX, y + 64], [169, y + 64], [169, y + 49]], { tone: 'green', head: 'none' });
+        if (i) g.dot(ckX, y + 64, { tone: 'green', r: 2.8 });
+        g.wire([[occ.x, pinY], [seX, pinY], [seX, y + 64], [106, y + 64], [106, mux.b - 4]], { sw: 1.5, dash: '2 3', size: 7 });
+        if (i) g.dot(seX, y + 64, { r: 2.4 });
+        at(f, 64, y + 48, 'SE', { w: 30 });
       });
     },
 
