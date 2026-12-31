@@ -509,6 +509,9 @@ async function runSmokeTest() {
     assert(gateCheck.length >= 2 && gateCheck.every((ratio) => ratio >= 4.5), `Selected SIGNOFF gate is unreadable: ${JSON.stringify(gateCheck)}`);
 
     // v2.79.0 Labels of the chapter and stage figures stay apart even with a wide fallback font (DejaVu Sans on Linux, Verdana here)
+    // The drawings arrive in the background (js/load-parts.js), so wait for all of them first
+    await cdp.evaluate(`['ch01', 'ch13', 'figures'].forEach((part) => window.IcParts.load(part)); true;`);
+    await waitForCondition(cdp, "['ch01', 'ch13', 'figures'].every((part) => window.IcParts.isReady(part))", 'all figure scripts', 20000);
     const labelClash = await cdp.evaluate(`(() => {
       const wide = (lang) => {
         const map = {};
