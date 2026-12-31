@@ -2887,11 +2887,17 @@
 
     // Green passes, red is the setup wall, copper the hold row that no frequency rescues
     ch23: (f) => {
+      let feed = 0;
       f.panel('ATE Shmoo Plot（電壓 vs. 頻率）', () => {
-        const y = f.y;
         const tone = { P: 'green', F: 'red', H: 'copper' };
+        f.row([[[['P: Pass', 'k']], { tone: 'green' }], [[['F: Setup', 'k'], ['Wall', 'k']], { tone: 'red' }], [[['H: Hold', 'k'], ['Fail', 'k']], { tone: 'copper' }]]);
+        f.y += 12;
+        const y = f.y;
         const cell = (x, cy, w, h, kind) => f.g.rect(x, cy, w, h, { rx: 2, fill: TONE[tone[kind]][1], stroke: KIT.TONE[tone[kind]].edge, sw: 1 });
         f.text(8, y - 3, 'V_DD', { a: 'start' });
+        // What each shape means, beside the shape: over the row that fails and under the foot of the staircase
+        f.text(49, y - 3, '整列失效＝Hold', { st: 'k', tone: 'copper', a: 'start' });
+        f.text(312, y - 3, '降到 1.0 GHz 也沒用', { a: 'end' });
         const [x0, top, cw, ch] = [47, y + 16, 33.2, 29];
         const rows = [['0.95V', 'HHHHHHHH'], ['0.90V', 'PPPPPPFF'], ['0.85V', 'PPPPPFFF'], ['0.80V', 'PPPPFFFF'], ['0.75V', 'PPPFFFFF'], ['0.70V', 'PPFFFFFF']];
         rows.forEach(([v, row], j) => {
@@ -2910,10 +2916,14 @@
         }, ''), { tone: 'red', sw: 3, cap: 'butt' });
         f.g.line(x0, top + ch, x0 + 8 * cw, top + ch, { tone: 'copper', sw: 3, cap: 'butt' });
         ['1.0', '1.4', '1.8', '2.2', '2.6', '3.0', '3.4', '3.8'].forEach((v, i) => f.text(x0 + (i + 0.5) * cw, base + 4, v, { st: 'm' }));
-        f.y = base + 22;
-        f.note('Frequency (GHz)', { st: 'n' });
-        f.y += 6;
-        f.row([[[['P: Pass', 'k']], { tone: 'green' }], [[['F: Setup', 'k'], ['Wall', 'k']], { tone: 'red' }], [[['H: Hold', 'k'], ['Fail', 'k']], { tone: 'copper' }]]);
+        f.text(x0 + 5.4 * cw, base + 22, 'Frequency (GHz)');
+        const box = f.rect(34, base + 46, 276, 46, { fill: TONE.red[1], stroke: TONE.red[0] });
+        const foot = x0 + 2 * cw;
+        f.g.line(foot, base, foot, box.y, { tone: 'red', sw: 1.6 });
+        words(f, 44, mid(box), 146, [['階梯邊界＝Setup', 'k'], ['升壓就能跑更快', 'n']], { a: 'start', tone: 'red' });
+        words(f, 184, mid(box), 130, [['0.70V 最高 1.4 GHz', 'n'], ['0.90V 最高 3.0 GHz', 'n']], { a: 'start' });
+        feed = base;
+        f.y = bottom(box);
       }, { fill: SURFACE });
       const wafer = f.y + 10;
       f.y = wafer;
@@ -2948,8 +2958,9 @@
         // The next silicon is measured again
         f.g.wire([[x + w, first + 2 * pitch], [301, first + 2 * pitch], [301, first], [x + w + 2, first]], { tone: 'copper', dash: true });
       }, { fill: SURFACE });
-      // Both measurements enter the loop: the shmoo from the top and the wafer map from its side
-      f.g.wire([[20, wafer - 10], [20, first], [36, first]], { tone: 'blue', sw: 2 });
+      // Both measurements enter the loop: the shmoo from its corner and the wafer map from its side
+      f.g.wire([[47, feed], [20, feed], [20, first], [36, first]], { tone: 'blue', sw: 2 });
+      f.dot(47, feed, { r: 3.4 });
       f.g.line(119, wafer + 73, 20, wafer + 73, { tone: 'blue', sw: 2 });
       f.dot(20, wafer + 73, { r: 3.4 });
     },
@@ -2959,8 +2970,8 @@
       const g = f.g;
       f.panel('AI-EDA 智慧最佳化閉環（RL / GNN）', () => {
         // The agent on top acts on the engine; the reward and the next state climb back along the sides
-        const agent = g.rect(12, f.y, 296, 150, { fill: TONE.blue[1], stroke: TONE.blue[0], sw: 2.2 });
-        const [px, ny, fy] = [66, agent.b - 34, agent.y + 34];
+        const agent = g.rect(12, f.y, 296, 214, { fill: TONE.blue[1], stroke: TONE.blue[0], sw: 2.2 });
+        const [px, ny, fy] = [78, agent.b - 68, agent.y + 38];
         const layers = [[4, ny + 21], [5, ny], [2, ny - 21]].map(([n, y]) => Array.from({ length: n }, (_, i) => [px + (i - (n - 1) / 2) * 19, y]));
         [0, 1].forEach((l) => layers[l].forEach((a) => layers[l + 1].forEach((b) => g.line(...a, ...b, { stroke: KIT.TONE.blue.edge, sw: 1 }))));
         layers.flat().forEach(([x, y]) => g.dot(x, y, { r: 4, fill: SURFACE, stroke: TONE.blue[0], sw: 1.4 }));
@@ -2968,14 +2979,19 @@
         [[5, 5, 22, 16], [5, 27, 22, 16], [33, 5, 14, 16]].forEach(([dx, dy, w, h]) => g.rect(px - 44 + dx, fy - 24 + dy, w, h, { rx: 1, fill: TONE.blue[0] }));
         g.rect(px + 14, fy + 1, 24, 17, { rx: 1, stroke: TONE.blue[0], dash: '3 2.5' });
         g.wire([[px - 4, fy], [px - 4, fy + 10], [px + 12, fy + 10]], { tone: 'blue', sw: 1.4, r: 4 });
-        words(f, 213, agent.cy, 178, [['強化學習決策代理 (RL)', 'h', TEXT], ['巨集擺放與參數搜尋', 'm'], ['Design Space Exploration', 'm'], ['DSO.ai · Cerebrus', 'k', TONE.blue[0]]]);
+        f.text(px, fy + 30, '動作：擺下一顆巨集', { st: 'k', w: 128 });
+        f.text(px, ny + 31, '策略網路：狀態 → 動作', { st: 'k', w: 128 });
+        words(f, 226, agent.y + 74, 176, [['強化學習決策代理 (RL)', 'h', TEXT], ['巨集擺放與參數搜尋', 'm'], ['Design Space Exploration', 'm'], ['DSO.ai · Cerebrus', 'k', TONE.blue[0]]]);
+        // The reward goes to the network: each arrow meets what it is for
+        at(f, 226, ny, '用獎勵更新策略', { tone: 'copper', w: 130 });
+        g.wire([[168, ny], [px + 48, ny]], { tone: 'copper', dash: true });
         f.y = agent.b + 46;
 
         const node = (x, w, h, draw, lines) => {
           const r = f.rect(x, f.y, w, h, { stroke: EDGE });
           draw(x + w / 2, f.y + 31);
           // The width estimate runs a fifth over for these spaced lists, so they may ask for more than the box
-          const widths = lines.map(([, st]) => (st === 'h' ? w - 4 : w * 1.2));
+          const widths = lines.map(([, st]) => (st === 'h' ? w - 4 : st === 'k' ? 190 : w * 1.2));
           let y = f.y + 57 + (h - 63 - lines.reduce((sum, line, i) => sum + f.boxH(widths[i] + 10, [line]) - 14, 0)) / 2;
           lines.forEach(([l, st], i) => { y += f.text(x + w / 2, y, l, { st, w: widths[i], c: st === 'h' ? TEXT : undefined }); });
           return r;
@@ -2997,13 +3013,12 @@
           [[36, -35], [48, -26], [62, -30], [74, -20], [54, -41]].forEach(([dx, dy]) => g.dot(x + dx, y + dy, { r: 2.6, fill: EDGE }));
         };
         // Two more engine runs behind the front one: the same search, in parallel
-        [8, 4].forEach((d) => g.rect(38 + d, f.y - d, 236, 112, { stroke: EDGE }));
-        const engine = node(38, 236, 112, rowsOf, [['商業 / 開源 EDA 引擎', 'h'], ['Synth · P&R · STA · IR', 'm'], ['Fusion Compiler · Innovus · OpenROAD', 'm']]);
-        f.y = bottom(engine) + 54;
+        [8, 4].forEach((d) => g.rect(38 + d, f.y - d, 236, 148, { stroke: EDGE }));
+        const engine = node(38, 236, 148, rowsOf, [['商業 / 開源 EDA 引擎', 'h'], ['Synth · P&R · STA · IR', 'm'], ['Fusion Compiler · Innovus · OpenROAD', 'm'], ['雲端平行探索→ 加速先進製程 PPA 收斂', 'k']]);
+        f.y = bottom(engine) + 46;
         const net = node(12, 148, 126, graph, [['網表與佈局圖特徵', 'h'], ['GNN Embedding', 'm'], ['線長 · 壅塞 · 時序拓撲', 'm']]);
         const ppa = node(167, 143, 126, pareto, [['PPA 獎勵與代理模型', 'h'], ['WNS · TNS · Power · Area', 'm'], ['多目標柏拉圖收斂', 'm']]);
         f.y = bottom(net) + 2;
-        const mark = bottom(engine) + 27;
         g.wire([[160, agent.b], [160, engine.y - 10]], { tone: 'blue', sw: 2.8 });
         g.wire([[25, net.y], [25, agent.b + 2]], { tone: 'blue', sw: 1.6 });
         g.wire([[295, ppa.y], [295, agent.b + 2]], { tone: 'copper', sw: 2.8, dash: '6 4' });
@@ -3011,7 +3026,7 @@
         at(f, 32, agent.b + 17, '狀態', { tone: 'blue', a: 'start' });
         at(f, 287, agent.b + 17, '獎勵', { tone: 'copper', a: 'end' });
         [66, 254].forEach((x) => g.wire([[x, bottom(engine)], [x, net.y - 2]], { tone: 'blue', sw: 1.6 }));
-        words(f, 160, mark, 168, [['雲端平行探索→ 加速先進製程 PPA 收斂', 'k']]);
+        words(f, 246, bottom(engine) + 22, 175, [['報告：時序、功耗、面積', 'k']], { tone: 'blue', a: 'end' });
       }, { fill: SURFACE });
       f.y += 10;
       f.panel('IC 工程角色分工與跨領域交會圖', () => {
@@ -3045,7 +3060,7 @@
           at(f, axis + 8, (a + b) / 2 - 1, what, { tone: 'blue', a: 'start' });
         });
         g.wire([[right(ams), mid(ams)], [be.x - 1, mid(be)]], give);
-        at(f, 144, mid(ams) - 12, 'LEF/LIB', { tone: 'blue' });
+        f.text(143, mid(ams) - 38, 'LEF/LIB', { st: 'k', w: 34 });
         const learn = { tone: 'copper', sw: 1.5, dash: true, r: 9 };
         const key = bottom(fe) + 22;
         g.wire([[x, key], [x + 26, key]], give);
@@ -3055,6 +3070,65 @@
         g.wire([[46, si.y], [46, bottom(ams) + 1]], learn);
         g.wire([[right(si), mid(si)], [310, mid(si)], [310, mid(fe)], [right(fe) + 1, mid(fe)]], learn);
         f.y = bottom(si);
+      }, { fill: SURFACE });
+      f.y += 10;
+      // The same loop unrolled: a row per turn, and at the left the cost it leaves
+      f.panel('同一個迴圈跑四輪（示意數值）', () => {
+        const { turns, turn } = global.IcBackEndArt;
+        const left = 112;
+        const long = (label, st) => f.boxH(122, [[label, st]]) - 14;
+        // A row is as high as the words of its action, which wrap differently in the two languages
+        const rows = [];
+        turns.reduce((y, t) => {
+          const effect = y + 27 + long(t.by[0][0], 'k');
+          const report = Math.max(y + 62, effect + long(t.by[1][0], 'm') + 6);
+          rows.push({ y, effect, report, h: report - y + (t.reward ? 46 : 38) });
+          return report + (t.reward ? 46 : 38);
+        }, f.y + 34);
+        const lane = (cost) => 26 + (cost - 0.748) / 0.14 * 60;
+        // Row names in the order of the loop
+        at(f, 14, f.y + 8, '成本', { a: 'start' });
+        f.text(14, f.y + 14, '越低越好', { st: 'm', a: 'start' });
+        [['動作', 'blue', 128], ['報告', 'grey', 202], ['獎勵', 'copper', 280]].forEach(([name, tone, x], i) => {
+          at(f, x, f.y + 8, name, { tone });
+          if (i) g.wire([[x - 52, f.y + 8], [x - 24, f.y + 8]], { tone: 'ink', sw: 1.4 });
+        });
+        turns.forEach((t, i) => {
+          const { y, effect, report, h } = rows[i];
+          const tone = t.bad ? 'red' : i === 4 ? 'green' : 'blue';
+          if (t.bad || i === 4) g.rect(left - 6, y + 2, 206, h - 4, { rx: 8, fill: TONE[tone][1] });
+          else if (i) g.hair(left - 6, y, 312, y);
+          f.text(left, y + 7, t.name[0], { st: 'h', a: 'start', c: TEXT });
+          f.text(left, y + 26, t.by[0][0], { st: 'k', tone: i ? 'blue' : 'grey', a: 'start', w: 112 });
+          f.text(left, effect, t.by[1][0], Object.assign({ st: 'm', a: 'start', w: 112 }, t.bad ? { c: TONE.red[0] } : {}));
+          turn(g, 228, y + 9, t.fp);
+          ['WNS', '功耗', '面積'].forEach((name, k) => {
+            const [value, mark] = t.report[k];
+            const x = [131, 177, 219][k];
+            f.text(x, report, name, { st: 'm' });
+            f.text(x, report + 16, value, { st: 'k', tone: mark === 'ink' ? 'grey' : mark });
+          });
+          if (!t.reward) return;
+          f.text(277, report, '獎勵', { st: 'k', tone: 'copper' });
+          if (t.bad) {
+            g.rect(248, report + 16, 58, 20, { rx: 5, fill: TONE.red[0] });
+            f.text(277, report + 19, t.reward, { st: 'k', c: KIT.ON_ACCENT });
+          } else f.pill(277, report + 26, t.reward, { tone: 'copper', fill: SURFACE });
+          const from = turns[t.from];
+          g.wire([[lane(from.cost), rows[t.from].y + 46], [lane(t.cost), y + 46]], { tone: t.bad ? 'red' : 'blue', sw: 2.2, head: 'none', dash: t.bad });
+        });
+        turns.forEach((t, i) => {
+          const [x, y] = [lane(t.cost), rows[i].y + 46];
+          const tone = t.bad ? 'red' : i === 4 ? 'green' : 'blue';
+          f.dot(x, y, { r: 5, tone });
+          const high = t.cost > 0.85;
+          at(f, x + (high ? -11 : 11), y, t.cost.toFixed(3), { a: high ? 'end' : 'start', tone: tone === 'blue' ? 'grey' : tone });
+        });
+        f.text(40, rows[3].y + 72, '第 4 輪接第 2 輪', { st: 'k', a: 'start', w: 70 });
+        f.y = rows[4].y + rows[4].h + 6;
+        f.note('成本＝0.5 × 功耗＋0.3 × 面積＋0.2 × 時序懲罰（WNS 每差 100 ps 記 1）');
+        f.y += 4;
+        f.note('獎勵＝成本降了多少', { st: 'k', tone: 'copper' });
       }, { fill: SURFACE });
     },
   };
