@@ -95,7 +95,7 @@
     ch01: (f) => {
       f.head('半導體產業價值鏈與晶片交付節點', '交付物：GDSII / OASIS → 晶圓 → 封裝晶片');
       // Left: what the company hands on; right: who it is
-      const [axis, k, card] = [65, 0.86, { x: 126, w: 112 }];
+      const [axis, k, card] = [59, 0.78, { x: 115, w: 112 }];
       let last = null;
       f.y += 4;
       /** half: half height of the drawing; the item handed over is written beside the arrow into it. */
@@ -119,14 +119,14 @@
       const osat = step('pkg', 43, 'Wafer', [['04 · OSAT', 'k'], ['封測廠', 'h'], ['先進封裝與凸塊', 'm'], ['CP 針測 / FT 測試', 'm']]);
       const sys = step('board', 57, 'Pkg IC', [['05 · SYSTEM', 'k'], ['系統與終端', 'h'], ['主機板 / 矽驗證', 'm'], ['AI / 行動 / 車用', 'm']]);
       f.y = Math.max(last.low, last.card);
-      // Fab and test floor share the copper return; the field has its own on the outside
-      const [lane, r] = [249, card.x + card.w];
-      f.line([[r, mid(osat)], [lane, mid(osat)], [lane, mid(fabless) + 14], [r, mid(fabless) + 14]], { tone: 'copper', dash: true, sw: 1.8 });
-      f.line([[r, mid(fab)], [lane, mid(fab)]], { tone: 'copper', dash: true, sw: 1.8, head: false });
-      f.dot(lane, mid(fab), { tone: 'copper', r: 3.4 });
-      words(f, 256, (mid(fabless) + mid(fab)) / 2 + 12, 54, [['DTCO · 製程良率與 PDK 協同回饋', 'k']], { tone: 'copper', a: 'start' });
-      f.line([[r, mid(sys)], [313, mid(sys)], [313, mid(fabless) - 14], [r, mid(fabless) - 14]], { tone: 'grey', dash: true });
-      words(f, 306, mid(sys) - 26, 64, [['場域遙測 / 失效分析', 'k']], { a: 'end' });
+      // One return per sender, the nearest one innermost: DTCO with the fab, test yield from the OSAT, returns from the field
+      const r = card.x + card.w;
+      [[fab, 237, 20, 'copper'], [osat, 303, 0, 'copper'], [sys, 314, -20, 'grey']].forEach(([from, lane, dy, tone]) => {
+        f.line([[r, mid(from)], [lane, mid(from)], [lane, mid(fabless) + dy], [r, mid(fabless) + dy]], { tone, dash: true, sw: tone === 'grey' ? 1.5 : 1.8 });
+      });
+      words(f, 243, (mid(fabless) + mid(fab)) / 2 + 12, 56, [['DTCO · 製程良率與 PDK 協同回饋', 'k']], { tone: 'copper', a: 'start' });
+      words(f, 297, mid(osat) - 24, 64, [['CP / FT 良率資料', 'k']], { tone: 'copper', a: 'end' });
+      words(f, 307, mid(sys) - 26, 64, [['場域遙測 / 失效分析', 'k']], { a: 'end' });
     },
 
     ch02: (f) => {
@@ -147,17 +147,17 @@
         const low = y + 194;
         [
           [56, 'dvfs', '效能提高', '功耗增加'],
-          [160, 'pipeline', '效能提高', '面積增加'],
+          [160, 'pipeline', '效能提高', '面積、功耗增加'],
           [264, 'leakage', '漏電降低', '面積增加'],
         ].forEach(([cx, knob, gain, pay]) => {
           radar(f.g, cx, low + 45, 44, KNOBS[knob], BASE);
           f.text(cx, low + 89, gain, { st: 'k', tone: 'green', w: 100 });
-          f.text(cx, low + 105, pay, { st: 'k', tone: 'red', w: 100 });
+          f.text(cx, low + 105, pay, { st: 'k', tone: 'red', w: 114 });
         });
         f.text(56, low + 72, 'DVFS / Vt', { w: 92 });
         f.text(160, low + 72, 'Pipeline', { w: 92 });
-        f.text(264, low + 72, '面積 vs.', { a: 'end', w: 80 });
-        f.text(268, low + 72, '漏電', { a: 'start', w: 80 });
+        f.text(259, low + 72, '面積 vs.', { a: 'end', w: 80 });
+        f.text(263, low + 72, '漏電', { a: 'start', w: 80 });
         f.y = low + 124;
       });
       f.y += 10;
@@ -315,7 +315,7 @@
 
     ch04: (f) => {
       f.head('軟硬體協同設計與開源 RISC-V / IP 重用架構', '左移虛擬原型驗證 → 實體晶片');
-      const [X, w, rail] = [58, 230, 303];
+      const [X, w, rail, outer] = [58, 230, 298, 307];
       const cx = X + w / 2;
       const inner = { x: X + 8, w: w - 16 };
       const group = (label, line, fn) => {
@@ -340,7 +340,8 @@
         f.y += 6;
         f.stack(cell('SystemC TLM-2.0', '近似週期效能評估'), { ...inner, ...INK });
       });
-      f.y += 22;
+      f.y += 8;
+      f.y += f.text(289, f.y, '左移協同回饋：效能剖析、指令集調校與軟硬體切分', { st: 'k', tone: 'copper', a: 'end', w: 254 }) + 9;
       const soc = group('RISC-V 核心與可重用驗證 IP 子系統', true, () => {
         const [core, ext] = f.row([[cell('RISC-V Core', 'RV64GC + Vector'), INK], [cell('客製化指令擴充', 'RoCC / X-IF Accel'), { tone: 'copper' }]], { ...inner, gap: 14 });
         f.g.wire([[right(core), mid(core)], [ext.x, mid(ext)]], { tone: 'copper', head: 'both', size: 6 });
@@ -360,7 +361,7 @@
       f.g.wire([[bit, bottom(soc)], [bit, fpga.y]], { sw: 2 });
       f.text(bit + 8, node + 5, 'Bitstream', { st: 'k', tone: 'grey', a: 'start' });
       const tape = bottom(fpga) + 26;
-      f.g.path(`M8 ${tape}H296`, { sw: 2.8, cap: 'butt' });
+      f.g.path(`M8 ${tape}H292`, { sw: 2.8, cap: 'butt' });
       f.y = tape + 24;
       const si = f.box(X, f.y, w, [['SILICON', 'k'], ['實體晶片', 'h'], ['工程樣品點亮', 'n'], ['首日開機驗證', 'n']], INK);
       f.g.icon('chip', right(si) - 34, si.y + 8, 26);
@@ -373,16 +374,16 @@
       f.g.wire([[22, low], [22, targets[2]], [X, targets[2]]], { tone: 'blue', sw: 2.8, r: 6 });
       targets.slice(0, 2).forEach((y) => f.g.wire([[22, y], [X, y]], { tone: 'blue', sw: 2.8 }));
       targets.forEach((y) => f.text(39, y - 18, 'ELF', { st: 'k' }));
-      // Profiling: the prototypes report while the hardware can still change, silicon reports last
+      // Profiling: the prototypes report while the hardware can still change
       const fb = { tone: 'copper', dash: true, sw: 1.8 };
-      f.line([[right(fpga), mid(fpga)], [rail, mid(fpga)]], { ...fb, head: false });
-      const back = bottom(si) + 16;
-      f.line([[cx, bottom(si)], [cx, back], [rail, back], [rail, low]], fb);
+      f.line([[right(fpga), mid(fpga)], [rail, mid(fpga)], [rail, low]], fb);
       f.line([[rail, mid(soc)], [right(soc), mid(soc)]], fb);
       f.line([[right(vp), mid(vp)], [rail, mid(vp)]], { ...fb, head: false });
-      [vp, soc, fpga].forEach((r) => f.dot(rail, mid(r), { tone: 'copper', r: 3.4 }));
-      f.y = back + 7;
-      f.note('左移協同回饋：效能剖析、指令集調校與軟硬體切分', { st: 'k', tone: 'copper', w: 304 });
+      f.dot(rail, mid(vp), { tone: 'copper', r: 3.4 });
+      // Silicon reports after tape-out: too late for this chip's hardware, so the line ends at the software
+      f.line([[right(si), mid(si)], [outer, mid(si)], [outer, low]], { tone: 'grey', dash: true, sw: 1.8 });
+      f.y = bottom(si) + 7;
+      f.note('矽後：修軟體，硬體等下一版', { st: 'k', tone: 'grey', w: 304 });
       // The gain on a time axis
       f.y += 16;
       f.head('軟體何時能開工（示意）', '', { tone: 'grey' });
@@ -1082,7 +1083,7 @@
       f.note('休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電', { st: 'k', tone: 'copper' });
     },
 
-    // Blue is stimulus, green what is observed, copper the gap that remains
+    // Blue is stimulus and what it should give, green what is observed, copper the gap that remains
     ch09: (f) => {
       f.head('UVM 驗證平台、覆蓋率收斂與形式驗證 / LEC 架構');
       const p = {};
@@ -1121,22 +1122,22 @@
         p.loop = f.y + 21;
         during(6, () => f.text(24, f.y + 2, '覆蓋率導向約束調整', { st: 'k', tone: 'copper', a: 'start', w: 250 }));
         f.y = p.loop + 14;
-        const rows = [['Sequencer', '約束隨機激勵', 'Driver', 'TLM → Pin'], ['Monitor', 'Pin → TLM', 'Scoreboard', '參考模型比對']];
-        const h = Math.max(...rows.flatMap(([a, b, c, d]) => [f.boxH(86, [[a, 'n'], [b, 'm']]), f.boxH(86, [[c, 'n'], [d, 'm']])]));
+        const [seqText, drvText, monText] = [['Sequencer', '約束隨機激勵'], ['Driver', 'TLM → Pin'], ['Monitor', 'Pin → TLM']].map(([a, b]) => [[a, 'n'], [b, 'm']]);
+        const h = Math.max(...[seqText, drvText, monText].map((text) => f.boxH(86, text)));
         // A transaction goes from box to box; pins are what lies between Driver and Monitor
-        // steps: left box, wire to the card, card, right box with its wire
-        const pass = ([a, b, c, d], names, tone, steps) => {
-          const o = { ...line(tone), h };
-          const l = during(steps[0], () => f.box(28, f.y, 86, [[a, 'n'], [b, 'm']], o));
-          const r = during(steps[3], () => f.box(202, f.y, 86, [[c, 'n'], [d, 'm']], o));
+        // steps: box, wire to the card, card
+        const send = (text, names, tone, steps) => {
+          const l = during(steps[0], () => f.box(28, f.y, 86, text, { ...line(tone), h }));
           during(steps[1], () => f.line([[114, mid(l)], [127, mid(l)]], { tone, sw: 2, head: false }));
-          during(steps[3], () => f.line([[189, mid(l)], [202, mid(l)]], { tone, sw: 2 }));
           during(steps[2], () => card(mid(l), names, tone));
-          f.y += h;
-          return [l, r];
+          return l;
         };
-        const [seq] = pass(rows[0], stim, 'blue', ['1 6', 1, '1 2', 2]);
-        p.seq = seq;
+        p.seq = send(seqText, stim, 'blue', ['1 6', 1, '1 2']);
+        during(2, () => {
+          const drv = f.box(202, f.y, 86, drvText, { ...line('blue'), h });
+          f.line([[189, mid(drv)], [202, mid(drv)]], { sw: 2 });
+        });
+        f.y += h;
         badge(1, 158, f.y + 9.5, '交易', 'blue');
         during(2, () => f.line([[245, f.y], [245, f.y + 20]], { sw: 2 }));
         f.y += 20;
@@ -1154,22 +1155,60 @@
         samples(3, p.clk, 'blue');
         during(3, () => f.line([[180, f.y], [180, f.y + 17]], { sw: 2 }));
         f.y += 22;
-        p.dut = chip(f, 20, f.y, 268, 48, 'ink', [['DUT (RTL)', 'h', TEXT], ['待測設計', 'm']]);
+        p.dut = chip(f, 28, f.y, 260, 48, 'ink', [['DUT (RTL)', 'h', TEXT], ['待測設計', 'm']]);
         badge(3, 254, mid(p.dut), 'Dn → Qn', 'grey');
         f.y += 53;
         during(3, () => f.line([[180, f.y], [180, f.y + 15]], { tone: 'green', sw: 2 }));
         f.y += 20;
         samples(4, during('3 4', () => signals('green', seen)), 'green');
         f.y += 4;
-        f.behind(from, 32, top, 252, f.y - top, { stroke: TONE.grey[0], sw: 1.5, rx: 4 });
+        f.behind(from, 36, top, 248, f.y - top, { stroke: TONE.grey[0], sw: 1.5, rx: 4 });
         during(4, () => f.line([[71, f.y], [71, f.y + 20]], { tone: 'green', sw: 2 }));
         f.y += 20;
-        const [mon] = pass(rows[1], seen, 'green', [4, 4, '4 5 6', 5]);
-        badge(5, 245, f.y + 9.5, '3 個都相符', 'green');
+        const mon = send(monText, seen, 'green', [4, 4, '4 5 6']);
+        f.y += h + 30;
+        // The comparison: a reference model gets the inputs the pins really carried and works out what must come back
+        const sb = f.y;
+        let exp;
+        during(5, () => {
+          const from = f.mark();
+          f.y += 7;
+          f.y += f.text(211, f.y, 'Scoreboard', { tone: 'green', w: 112 });
+          f.y += f.text(211, f.y, '參考模型比對', { st: 'm', w: 116 });
+          exp = f.y + 14;
+          [[exp, '預期', 'E', 'blue'], [exp + 37, '實際', 'Q', 'green']].forEach(([cy, name, letter, tone]) => {
+            at(f, 156, cy, name, { tone, a: 'start', w: 40 });
+            [0, 1, 2].forEach((i) => {
+              f.g.rect(188 + i * 26, cy - 9, 25, 18, { rx: 2, fill: TONE[tone][1], stroke: TONE[tone][0], sw: 1.2 });
+              at(f, 200.5 + i * 26, cy, letter + i, { tone, w: 40 });
+            });
+          });
+          [0, 1, 2].forEach((i) => f.g.icon('check', 194 + i * 26, exp + 12, 13, { tone: 'green', sw: 2.2 }));
+          f.y = exp + 55;
+          f.behind(from, 150, sb, 122, f.y - sb, { stroke: TONE.green[0] });
+          f.line([[189, mid(mon)], [211, mid(mon)], [211, sb]], { tone: 'green', sw: 2 });
+          const model = [['參考模型', 'n'], ['Dn → En', 'm']];
+          f.box(31, exp - f.boxH(97, model) / 2, 97, model, line('grey'));
+          f.line([[128, exp], [150, exp]], { sw: 2 });
+          f.line([[150, exp + 37], [138, exp + 37]], { tone: 'red' });
+          words(f, 80, exp + 41, 104, [['任一不符就報錯', 'k']], { tone: 'red' });
+        });
+        // Taken from the input pins, outside the DUT, not from the Driver
+        during('3 5', () => {
+          const y = p.clk + 51;
+          f.dot(36, y, { r: 3.2 });
+          f.line([[36, y], [20, y], [20, exp], [31, exp]], { sw: 2 });
+          f.dot(20, bottom(mon) + 17, { r: 3.2 });
+          f.text(28, bottom(mon) + 9.5, '輸入端 Monitor 取樣', { st: 'k', a: 'start', w: 180 });
+        });
+        badge(5, 82, sb + 13, '3 個都相符', 'green');
         // Bins: the upper row from the monitored transactions, the lower row read out of the running RTL
-        during(6, () => f.line([[71, bottom(mon)], [71, bottom(mon) + 20]], { tone: 'green', sw: 2 }));
-        f.y += 20;
+        f.y += 18;
         const c = f.y;
+        during(6, () => {
+          f.line([[189, mid(mon)], [282, mid(mon)], [282, c]], { tone: 'green', sw: 2 });
+          f.dot(211, mid(mon), { tone: 'green' });
+        });
         const each = (y, fn) => ['011111101111', '111011111111'].forEach((row, r) => Array.from(row).forEach((hit, i) => fn(hit === '1', 40 + i * 20, y + r * 19)));
         during(6, () => {
           f.y += 7 + f.text(158, c + 7, '功能覆蓋率與程式碼覆蓋率收集器', { st: 'k', tone: 'copper', w: 244 }) + 6;
@@ -1178,7 +1217,7 @@
           f.y = bins + 41;
           p.cov = f.rect(28, c, 260, f.y - c, { stroke: TONE.copper[0], fill: 'none' });
           p.bin = bins + 7;
-          f.g.wire([[40, p.bin], [14, p.bin], [14, p.loop], [71, p.loop], [71, p.seq.y]], { tone: 'copper', dash: true, sw: 1.8 });
+          f.g.wire([[40, p.bin], [11, p.bin], [11, p.loop], [71, p.loop], [71, p.seq.y]], { tone: 'copper', dash: true, sw: 1.8 });
           p.code = bins + 26;
         });
         f.g.only(6, () => each(p.bin - 7, (full, x, y) => { if (!full) f.g.rect(x, y, 16, 14, { rx: 2, fill: TONE.copper[0], stroke: TONE.copper[0], sw: 3 }); }));
