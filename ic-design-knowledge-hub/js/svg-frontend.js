@@ -1069,12 +1069,12 @@
 
   /** Ch08: copper is power (solid rail = never cut, broken rail = switched), blue dashes are PMU control, ink is data. */
   function renderCh08UpfPowerDomain(isEn) {
-    const g = kit().canvas({ h: 554, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
+    const g = kit().canvas({ h: 630, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
     const { tr } = g;
     g.title(tr('UPF 多電源域低功耗架構（IEEE 1801）', 'UPF MULTI-POWER DOMAIN ARCHITECTURE (IEEE 1801)'), 'VDD_AO (Always-On) vs. VVDD (Switched)');
     const [top, h, y] = [58, 306, 290]; // y: data line through all domains
     g.panel(20, top, 456, h, tr('PD_SW · 電源閘控域（可斷電 VVDD）', 'PD_SW · POWER-GATED DOMAIN (VVDD)'), { tone: 'copper', edge: true, dash: true });
-    g.panel(664, top, 196, h, tr('PD_AO · 常開電源域', 'PD_AO · ALWAYS-ON'), { tone: 'blue', edge: true });
+    g.panel(672, top, 188, h, tr('PD_AO · 常開電源域', 'PD_AO · ALWAYS-ON'), { tone: 'blue', edge: true });
     const power = { tone: 'copper', sw: 3.4, cap: 'butt' };
     const [vdd, vvdd, ctl] = [104, 172, 138];
 
@@ -1110,15 +1110,15 @@
       g.dot(234, vvdd, { tone: 'copper', r: 4 });
     });
     during('2 5', () => g.wire([[263, latch.b], [263, ff.t]], { head: 'both', size: 6 }));
-    g.text(312, 316, tr('資料保留正反器 (RFF)', 'Retention FF (RFF)'), { st: 't' });
-    g.text(312, 335, tr(['保留鎖存器接未切斷的 ', 'VDD 0.75V'], ['Balloon Latch on', 'Unswitched VDD 0.75V']), { c: kit().TONE.copper.line });
+    g.text(312, 320, tr('資料保留正反器 (RFF)', 'Retention FF (RFF)'), { st: 't' });
+    g.text(292, 205, tr(['保留鎖存器接未切斷的 ', 'VDD 0.75V'], ['Balloon Latch on', 'Unswitched VDD 0.75V']), { c: kit().TONE.copper.line });
 
     // Data: gated domain, clamp, level shift, always-on domain
     // Clamp to 0: data and the inverted ISO_EN meet in an AND gate
-    const iso = g.gate('and', 522, y - 33, 46, 44);
+    const iso = g.gate('and', 516, y - 33, 46, 44);
     const [isoPin, yo] = [y - 22, y - 11];
     g.wire([[ff.r, y], [iso.l, y]], { sw: 2 });
-    const ls = g.rect(596, yo - 22, 44, 44, { rx: 3, stroke: kit().TONE.ink.line, sw: 1.6 });
+    const ls = g.rect(586, yo - 22, 44, 44, { rx: 3, stroke: kit().TONE.ink.line, sw: 1.6 });
     g.wire([[iso.r, yo], [ls.l, yo]], { sw: 2 });
     g.path(`M${ls.l + 8} ${yo + 11}h14V${yo - 11}h14`, { tone: 'copper', sw: 2 });
     g.text(iso.l + 23, y + 42, tr('隔離單元 ISO', 'Isolation Cell'), { st: 't', a: 'middle' });
@@ -1127,18 +1127,18 @@
     g.text(ls.cx, yo - 32, '0.75V → 0.90V', { a: 'middle' });
 
     // Always-on side
-    const pmu = g.box(680, 100, 156, 104, [[tr('電源管理控制器 PMU', 'PMU Power Controller'), 't'], [['PWR_EN / ISO_EN /', 'SAVE / RESTORE'], 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
-    const ao = g.box(680, 252, 156, 86, null, { sw: 1.6, look: 'line' });
-    g.line(680, 234, 836, 234, power);
-    [[pmu.b, 234], [234, ao.t]].forEach(([p, q]) => g.line(700, p, 700, q, power));
-    g.dot(700, 234, { tone: 'copper', r: 4 });
-    g.text(712, 225, 'VDD_AO = 0.90V', { st: 'sig', s: 12, tone: 'copper' });
+    const pmu = g.box(688, 100, 156, 104, [[tr('電源管理控制器 PMU', 'PMU Power Controller'), 't'], [['PWR_EN / ISO_EN /', 'SAVE / RESTORE'], 'n']], { tone: 'blue', look: 'line', sw: 1.6 });
+    const ao = g.box(688, 252, 156, 86, null, { sw: 1.6, look: 'line' });
+    g.line(688, 234, 844, 234, power);
+    [[pmu.b, 234], [234, ao.t]].forEach(([p, q]) => g.line(708, p, 708, q, power));
+    g.dot(708, 234, { tone: 'copper', r: 4 });
+    g.text(720, 225, 'VDD_AO = 0.90V', { st: 'sig', s: 12, tone: 'copper' });
     g.stack(ao.cx, ao.cy, [[tr('常開接收邏輯', 'Always-On Logic'), 't'], [tr('防止浮接 X 態傳播', 'Protected from X-Prop'), 'n']]);
     g.wire([[ls.r, yo], [ao.l, yo]], { sw: 2 });
 
     // Three control wires, one label each. PWR_EN = 1 turns the PMOS header on, so it is inverted at the gate
     const c = { tone: 'blue', dash: true, r: 10 };
-    const [ret, isoEn] = [ctl + 25, ctl + 50];
+    const [ret, isoEn] = [ctl + 28, ctl + 56];
     during('3 4', () => {
       g.wire([[pmu.l, ctl], [518, ctl]], c);
       g.wire([[494, ctl], [sw.g[0], ctl]], { tone: 'blue', head: 'none' });
@@ -1149,7 +1149,12 @@
     during('2 5', () => g.wire([[pmu.l, ret], [486, ret], [486, latch.cy], [latch.r, latch.cy]], c));
     during('1 6', () => g.wire([[pmu.l, isoEn], [502, isoEn], [502, isoPin], [iso.l - 8, isoPin]], Object.assign({}, c, { size: 7 })));
     g.dot(iso.l - 4, isoPin, { r: 4, fill: kit().SURFACE, stroke: kit().TONE.ink.line, sw: 1.6 });
-    [['PWR_EN', ctl, '3 4'], ['SAVE / RESTORE', ret, '2 5'], ['ISO_EN', isoEn, '1 6']].forEach(([name, ly, at]) => during(at, () => g.text(596, ly - 6, name, { st: 'sig', s: 12, tone: 'blue', a: 'middle' })));
+    // The numbers are the moments of the sequence below
+    const moment = (x, cy, n, tone) => g.tag(x, cy, String(n), { tone, look: 'solid', w: 16, h: 16 });
+    [['PWR_EN', ctl, [3, 4], 'copper', 36], ['SAVE / RESTORE', ret, [2, 5], 'ink', 64], ['ISO_EN', isoEn, [1, 6], 'blue', 36]].forEach(([name, ly, ns, tone, dx]) => during(ns.join(' '), () => {
+      g.text(592, ly - 6, name, { st: 'sig', s: 12, tone: 'blue', a: 'middle' });
+      ns.forEach((n, i) => moment(592 + (i ? dx : -dx), ly - 10, n, tone));
+    }));
 
     // The same moment in the circuit: control levels, switch, supply, the bit in the flip-flop and in its latch, and what leaves the clamp
     [
@@ -1161,28 +1166,40 @@
       ['1', '0', 'ON', '0.75V', '1', '1', '1'],
     ].forEach(([pwrEn, isoOn, state, supply, bit, kept, clamped], n) => g.only(n + 1, () => {
       const val = (x, cy, label, tone, o) => g.tag(x, cy, label, Object.assign({ tone, look: 'solid', mono: true, rx: 4, h: 18 }, o));
-      val(533, ctl, pwrEn, pwrEn === '1' ? 'blue' : 'ink');
-      val(533, isoEn, isoOn, isoOn === '1' ? 'blue' : 'ink');
-      if (n === 1 || n === 4) val(384, latch.cy, n === 1 ? 'SAVE = 1' : 'RESTORE = 1', 'blue');
+      val(533, ctl, pwrEn, pwrEn === '1' ? 'blue' : 'ink', { h: 16 });
+      val(533, isoEn, isoOn, isoOn === '1' ? 'blue' : 'ink', { h: 16 });
+      if (n === 1 || n === 4) val(428, latch.cy, n === 1 ? 'SAVE = 1' : 'RESTORE = 1', 'blue');
       val(461, 117, state, state === 'ON' ? 'green' : 'red', { w: 27, h: 17, rx: 3 });
       val(172, vvdd, supply, state === 'ON' ? 'copper' : 'red');
       if (kept) g.text(latch.cx, latch.cy + 4.6, kept, { st: 'sig', s: 13, a: 'middle', c: kit().ON_ACCENT });
       val(ff.cx, y + 8, bit, bit === 'X' ? 'red' : 'ink', { w: 24, h: 20 });
       val(440, y, bit, bit === 'X' ? 'red' : 'ink');
       val(iso.l + 20, yo, clamped, 'green', { w: 20 });
-      val(660, yo, clamped, 'green', { w: 20 });
+      val(651, yo, clamped, 'green', { w: 20 });
     }));
 
     // Sequence. Only the order is meant, not the durations; the shaded span is the time without power
-    const [x0, x1, off, on] = [104, 860, 252, 628];
-    const t = { iso: 146, save: [180, 212], restore: [728, 760], clear: 800 };
-    const line = (i) => 422 + i * 25;
+    const [x0, x1, off, on] = [92, 860, 268, 628];
+    const t = { iso: 118, save: [192, 222], restore: [712, 742], clear: 792 };
+    const line = (i) => 500 + i * 25;
     const [hi, lo] = [(i) => line(i) - 8, (i) => line(i) + 7];
-    g.rect(off, 380, on - off, 162, { rx: 6, fill: kit().TONE.copper.soft });
+    g.rect(off, 380, on - off, 238, { rx: 6, fill: kit().TONE.copper.soft });
     g.text((x0 + off) / 2, 397, tr('斷電', 'Power-Down'), { st: 'k', a: 'middle' });
     g.text((off + on) / 2, 397, tr('休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電', 'Sleep: Switch OFF → Only Switch + RFF Leakage Remains'), { st: 'k', tone: 'copper', a: 'middle' });
     g.text((on + x1) / 2, 397, tr('復電', 'Power-Up'), { st: 'k', a: 'middle' });
-    [t.iso, t.save[0], off, on, t.restore[0], t.clear].forEach((x) => g.line(x, 406, x, 536, { stroke: kit().TONE.ink.edge, sw: 1, dash: '3 3', cap: 'butt' }));
+    // Three spans, one inside the other: what is done first on the way down is undone last on the way up
+    [
+      [t.iso, t.clear, 1, tr('輸出隔離', 'Outputs isolated'), 'blue', kit().TONE.blue.soft],
+      [t.save[0], t.restore[0], 2, tr('資料留在鎖存器', 'Data held in latch'), 'ink', kit().SUBTLE],
+      [off, on, 3, tr('VVDD 斷電', 'VVDD off'), 'copper', kit().SURFACE],
+    ].forEach(([a, b, n, label, tone, fill], i) => {
+      const cy = 418 + i * 23;
+      [a, b].forEach((x) => g.line(x, cy, x, 612, { stroke: kit().TONE.ink.edge, sw: 1, dash: '3 3', cap: 'butt' }));
+      g.rect(a, cy - 9, b - a, 18, { rx: 9, fill, stroke: kit().TONE[tone].line, sw: 1.4 });
+      g.text((off + on) / 2, cy + 4.3, label, { st: 'k', tone, a: 'middle' });
+      moment(a, cy, n, tone);
+      moment(b, cy, 7 - n, tone);
+    });
     // Each row: name, first level, times at which it toggles
     [['ISO_EN', 0, [t.iso, t.clear]], ['SAVE', 0, t.save], ['PWR_EN', 1, [off, on]], ['VVDD'], ['RESTORE', 0, t.restore]].forEach(([name, first, toggles], i) => {
       g.text(20, line(i) + 4, name, { st: 'sig', tone: toggles ? 'blue' : 'copper' });
@@ -1198,9 +1215,9 @@
       g.path(`${d}H${x1}`, { tone: 'blue', sw: 2.2, cap: 'butt' });
     });
     // Time cursor of each step; the dots mark the level of every row there, and what follows fades
-    [[163, '10110'], [196, '11110'], [440, '10000'], [on + 34, '101r0'], [744, '10111'], [830, '00110']].forEach(([x, levels], n) => g.only(n + 1, () => {
-      g.rect(x, 403, x1 - x + 2, 138, { rx: 0, fill: kit().SURFACE, opacity: 0.75 });
-      g.line(x, 404, x, 540, { tone: 'blue', sw: 2, cap: 'butt' });
+    [[155, '10110'], [207, '11110'], [448, '10000'], [on + 34, '101r0'], [727, '10111'], [826, '00110']].forEach(([x, levels], n) => g.only(n + 1, () => {
+      g.rect(x, 403, x1 - x + 2, 214, { rx: 0, fill: kit().SURFACE, opacity: 0.75 });
+      g.line(x, 404, x, 616, { tone: 'blue', sw: 2, cap: 'butt' });
       Array.from(levels).forEach((lv, i) => g.dot(x, lv === '1' ? hi(i) : lv === '0' ? lo(i) : lo(i) - 5, { tone: i === 3 ? 'copper' : 'blue', r: 4.2, stroke: kit().SURFACE }));
     }));
     return g.done();
