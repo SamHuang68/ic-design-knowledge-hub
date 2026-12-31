@@ -24,10 +24,11 @@
     const [top, axis, barH] = [56, 340, 52];
     // The browser test looks for this band: the first rect with x >= 640, 30-140 wide and at least 150 high
     g.rect(X(920), top, X(1000) - X(920), axis - top, { rx: 0, fill: kit.SUBTLE });
-    const mid = X(960);
-    g.text(mid, top + 15, tr('建立+', 'T_su +'), { a: 'middle', b: 600 });
-    g.text(mid, top + 30, tr('不確定度', 'T_unc'), { a: 'middle', b: 600 });
-    g.text(mid, top + 45, '80 ps', { a: 'middle' });
+    // The band is measured like a dimension: its size inside, its name beside it
+    g.wire([[X(920) + 2, top + 32], [X(1000) - 2, top + 32]], { head: 'both', size: 6, sw: 1.3 });
+    g.text(X(1000) + 8, top + 28, tr('建立+', 'T_su +'), { b: 600 });
+    g.text(X(1000) + 8, top + 43, tr('不確定度', 'T_unc'), { b: 600 });
+    g.text(X(960), top + 25, '80 ps', { a: 'middle' });
 
     const path = (y, o) => {
       const cy = y + barH / 2;
@@ -41,7 +42,7 @@
       const late = o.slack < 0;
       const [from, to] = late ? [920, 920 - o.slack] : [920 - o.slack, 920];
       g.rect(X(from), y, X(to) - X(from), barH, { rx: 0, sw: 1.6, stroke: late ? red.line : green.line, fill: late ? red.line : kit.SURFACE, dash: late ? undefined : '4 3' });
-      g.text(X((from + to) / 2), late ? cy + 4.5 : y - 7, o.slackText, { st: 'sig', s: 12, a: 'middle', tone: o.tone, c: late ? kit.ON_ACCENT : undefined });
+      g.text(late ? X((from + to) / 2) : X(to) - 8, late ? cy + 4.5 : y - 7, o.slackText, { st: 'sig', s: 12, a: late ? 'middle' : 'end', tone: o.tone, c: late ? kit.ON_ACCENT : undefined });
       if (!late) g.wire([[X(from) + 1, cy], [X(to) - 1, cy]], { tone: 'green', head: 'both', size: 6 });
       g.box(808, y, 52, barH, [[`${o.slackText} ps`, 'k', { s: 13 }], [o.verdict, 'k', { s: 13 }]], { tone: o.tone });
     };
@@ -75,14 +76,87 @@
   }
 
   /**
+   * Stage 07, shared with the phone drawing: two neighbouring steps in the right order, or swapped, close up.
+   * Every picture is 120 wide and 80 high.
+   * @param {!Object} g Drawing helpers of svg-kit.js.
+   * @param {number} n Which pair: 0 floorplan and placement, 1 placement and clock tree, 2 clock tree and routing.
+   * @param {boolean} swapped True for the picture of what goes wrong.
+   * @param {number} x Left edge.
+   * @param {number} y Top edge.
+   */
+  function drawPnrPair(g, n, swapped, x, y) {
+    const kit = global.IcSvgKit;
+    const { ink, blue, green, copper, red } = kit.TONE;
+    const flat = (tone, sw) => ({ stroke: tone.line, sw, cap: 'butt' });
+    const word = (tx, ty, label, tone, a) => g.text(x + tx, y + ty, label, { st: 'sig', s: 12, tone, a });
+
+    if (n === 0) {
+      // Cells sit between the rails and beside the macro; placed too early they have no rails and the macro lands on them
+      const cells = swapped ? [[0, 18], [21, 12], [36, 22], [61, 14], [78, 20], [101, 19]] : [[50, 20], [73, 12], [88, 18], [109, 11]];
+      cells.forEach(([cx, w]) => {
+        const hit = swapped && cx + w > 34 && cx < 86;
+        g.rect(x + cx, y + 24, w, 34, { rx: 1, fill: hit ? red.soft : blue.soft, stroke: hit ? red.line : blue.line, sw: hit ? 1.8 : 1.2 });
+      });
+      if (swapped) {
+        g.rect(x + 34, y + 2, 52, 42, { rx: 1, stroke: red.line, sw: 1.8 });
+        word(60, 27, 'SRAM', 'red', 'middle');
+        return;
+      }
+      [20, 62].forEach((ry) => g.line(x + 46, y + ry, x + 120, y + ry, flat(copper, 4)));
+      word(83, 13, 'VDD', 'copper', 'middle');
+      word(83, 78, 'VSS', 'copper', 'middle');
+      g.rect(x, y + 16, 40, 50, { rx: 0, fill: 'none', stroke: copper.line, sw: 1, dash: '3 3' });
+      g.rect(x + 4, y + 20, 32, 42, { rx: 1, fill: blue.soft, stroke: blue.line, sw: 1.4 });
+      word(20, 45, 'SRAM', 'blue', 'middle');
+    } else if (n === 1) {
+      // Equal branches end at the flip-flops; when one of them moves afterwards, its branch grows
+      const flop = (cx, top, tone) => {
+        g.rect(x + cx - 11, y + top, 22, 20, { rx: 2, fill: kit.SURFACE, stroke: tone.line, sw: 1.5 });
+        g.path(`M${x + cx - 4} ${y + top + 20}l4 -5l4 5`, { stroke: tone.line, sw: 1.2 });
+        g.text(x + cx, y + top + 12.5, 'FF', { st: 'sig', s: 12, a: 'middle', c: tone.line });
+      };
+      g.path(`M${x + 60} ${y + 80}V${y + 70}M${x + 28} ${y + 70}H${x + 92}M${x + 28} ${y + 71}V${y + 60}M${x + 92} ${y + 71}V${y + 60}`, flat(green, 2.4));
+      g.path(`M${x + 12} ${y + 60}H${x + 44}M${x + 76} ${y + 60}H${x + 108}`, flat(green, 2));
+      [12, 44, 76, 108].forEach((cx, i) => {
+        g.path(`M${x + cx} ${y + 61}V${y + 48}`, flat(green, 2));
+        if (!swapped || i < 3) flop(cx, 28, blue);
+      });
+      if (swapped) {
+        g.rect(x + 97, y + 28, 22, 20, { rx: 2, fill: 'none', stroke: ink.edge, sw: 1.3, dash: '3 2.5' });
+        g.wire([[x + 108, y + 49], [x + 108, y + 10], [x + 71, y + 10], [x + 71, y + 24], [x + 50, y + 24], [x + 50, y + 21]], { tone: 'red', head: 'none', sw: 2, r: 2 });
+        flop(50, 0, red);
+      }
+    } else {
+      // Tracks of one layer. Power and the clock (with free space on both sides) go first; signals take the rest
+      [[2, 'VDD'], [78, 'VSS']].forEach(([ty, name]) => {
+        g.line(x + 30, y + ty, x + 120, y + ty, flat(copper, 4));
+        word(0, ty + 4.2, name, 'copper');
+      });
+      word(0, 44.2, 'CLK', 'green');
+      const net = (ty, x1, x2) => {
+        g.line(x + x1, y + ty, x + x2, y + ty, flat(blue, 2.4));
+        [x1, x2].forEach((end) => g.dot(x + end, y + ty, { r: 2.6, tone: 'blue' }));
+      };
+      if (swapped) {
+        [13, 22, 31, 40, 49, 58].forEach((ty, i) => net(ty, 54 - (i % 2) * 3, 101 + (i % 3) * 3));
+        g.wire([[x + 28, y + 40], [x + 40, y + 40], [x + 40, y + 68], [x + 114, y + 68], [x + 114, y + 40], [x + 121, y + 40]], { tone: 'red', sw: 2.6, size: 7, r: 3 });
+      } else {
+        [[12, 34, 78], [12, 88, 117], [21, 42, 112], [59, 34, 98], [68, 34, 62], [68, 72, 117]].forEach((args) => net(...args));
+        g.wire([[x + 28, y + 40], [x + 121, y + 40]], { tone: 'green', sw: 3.4, size: 9 });
+      }
+    }
+  }
+
+  /**
    * Stage 07: the same die, four times. What a step adds is in colour (copper power, blue cells and
-   * wires, green clock); what was already there fades.
+   * wires, green clock); what was already there fades, except the clock tree, which the wires go around.
+   * Below every arrow: what the later step takes from the earlier one, and what breaks when they are swapped.
    * @param {boolean} isEn True for English labels, false for Traditional Chinese.
    * @return {string} Inline SVG markup.
    */
   function buildSt07Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 312, isEn, aria: isEn ? 'Place and Route Four-Step Die Progression' : '實體設計四步驟晶片演進圖' });
+    const g = kit.canvas({ h: isEn ? 540 : 524, isEn, aria: isEn ? 'Place and Route Four-Step Die Progression' : '實體設計四步驟晶片演進圖' });
     const { tr } = g;
     const { ink, blue, green, copper } = kit.TONE;
     const [dieW, dieH, top] = [180, 206, 54];
@@ -113,14 +187,14 @@
     const clockTree = (x, y, isNew) => {
       const cx = x + 90;
       const cy = y + 128;
-      const c = (sw) => ({ stroke: isNew ? green.line : green.edge, sw: isNew ? sw : 1.4, cap: 'butt' });
+      const c = (sw) => ({ stroke: green.line, sw: isNew ? sw : 1.8, cap: 'butt' });
       g.path(`M${cx} ${y + 172}V${cy}`, c(2.8));
       g.path(`M${cx - 45} ${cy}H${cx + 45}`, c(2.4));
       [-45, 45].forEach((dx) => {
         g.path(`M${cx + dx} ${cy - 32}v64`, c(2));
         [-32, 32].forEach((dy) => {
           g.path(`M${cx + dx - 22} ${cy + dy}h44`, c(1.6));
-          if (isNew) [-22, 22].forEach((leaf) => g.dot(cx + dx + leaf, cy + dy, { r: 3.4, tone: 'green' }));
+          [-22, 22].forEach((leaf) => g.dot(cx + dx + leaf, cy + dy, { r: isNew ? 3.4 : 2.8, tone: 'green' }));
         });
         if (isNew) g.path(`M${cx + dx * 0.4} ${cy - 5.5}v11l${Math.sign(dx) * 9} -5.5Z`, { tone: 'green', fill: kit.SURFACE });
       });
@@ -129,7 +203,7 @@
     /** The PLL is a macro: it is placed with the SRAMs in step 1 and becomes the clock root in step 3. */
     const pll = (cx, y, n) => {
       const [fill, stroke, label] = [
-        [blue.soft, blue.line, blue.line], [kit.SUBTLE, ink.edge, kit.MUTED], [green.line, green.line, kit.ON_ACCENT], [green.soft, green.edge, kit.MUTED],
+        [blue.soft, blue.line, blue.line], [kit.SUBTLE, ink.edge, kit.MUTED], [green.line, green.line, kit.ON_ACCENT], [green.soft, green.line, green.line],
       ][n];
       if (n === 0) g.rect(cx - 23, y + 166, 46, 25, { rx: 0, stroke: copper.line, sw: 1, dash: '3 3' });
       g.rect(cx - 19, y + 170, 38, 17, { rx: n === 0 ? 1 : 2, fill, stroke, sw: 1.4 });
@@ -138,10 +212,10 @@
     /** Nets: one metal runs across (dark), the other up and down (light); a via joins them. */
     const routes = (x, y) => {
       const nets = [
-        [[38, 66], [38, 101], [74, 101], [74, 119]], [[66, 66], [66, 92], [110, 92], [110, 137]],
-        [[116, 66], [116, 83], [98, 83], [98, 110], [146, 110], [146, 146]], [[142, 66], [142, 101], [128, 101], [128, 164], [104, 164]],
-        [[26, 92], [26, 155], [62, 155], [62, 181]], [[50, 119], [50, 137], [86, 137], [86, 155], [116, 155], [116, 181]],
-        [[154, 128], [154, 173], [134, 173]], [[38, 128], [38, 173], [50, 173]], [[74, 128], [98, 128], [98, 146]],
+        [[38, 66], [38, 104], [74, 104], [74, 120]], [[66, 66], [66, 86], [105, 86], [105, 137]],
+        [[116, 66], [116, 77], [97, 77], [97, 115], [142, 115], [142, 146]], [[142, 66], [142, 104], [128, 104], [128, 144], [112, 144]],
+        [[30, 86], [30, 152], [60, 152], [60, 181]], [[53, 119], [53, 137], [80, 137], [80, 152], [121, 152], [121, 181]],
+        [[150, 128], [150, 173], [134, 173]], [[38, 120], [38, 173], [50, 173]], [[60, 112], [86, 112], [86, 120]],
       ];
       [true, false].forEach((down) => nets.forEach((net) => net.slice(1).forEach(([bx, by], i) => {
         const [ax, ay] = net[i];
@@ -169,14 +243,43 @@
       });
       if (first) {
         g.rect(x + 18, top + 80, 144, 107, { rx: 0, fill: 'none', stroke: ink.edge, dash: true });
-        g.text(cx, top + 112, 'Core Area', { a: 'middle' });
-        g.text(cx, top + 148, 'VDD / VSS Ring', { st: 'k', tone: 'copper', a: 'middle' });
-        g.wire([[cx - 36, top + 154], [cx - 36, top + 192]], { tone: 'copper', sw: 1.3 });
+        g.text(cx, top + 126, 'Core Area', { a: 'middle' });
+        // Below the die, each name on its own ring: VDD the outer, VSS the inner one
+        g.text(x + 6, top + 230, 'VDD / VSS Ring', { st: 'k', tone: 'copper' });
+        [[x + 18, 200], [x + 52, 194]].forEach(([lx, ring]) => {
+          g.line(lx, top + 219, lx, top + ring, { tone: 'copper', sw: 1.3 });
+          g.dot(lx, top + ring, { r: 3.4, tone: 'copper' });
+        });
       } else {
         g.wire([[x - 32, top + dieH / 2], [x - 8, top + dieH / 2]], { tone: 'ink', sw: 2 });
       }
       pll(cx, top, n);
-      g.text(cx, top + dieH + 24, caption, { a: 'middle' });
+      g.text(cx, top + dieH + 44, caption, { a: 'middle' });
+    });
+
+    const pairs = [
+      [tr('(2) 需要 (1)：電源列與巨集位置', '(2) needs (1): rails, macros'),
+        tr('接上電源，避開巨集', ['On the rails,', 'clear of macros']), tr('沒電源，還壓到巨集', ['No rails, and a', 'macro on top'])],
+      [tr('(3) 需要 (2)：正反器的定位', '(3) needs (2): placed flops'),
+        tr('每條分支等長', ['Branches of', 'equal length']), tr('正反器移位，偏斜變大', ['Flop has moved:', 'skew grows'])],
+      [tr('(4) 需要 (3)：時脈先占軌道', '(4) needs (3): clock tracks'),
+        tr('訊號走剩下的軌道', ['Signals use the', 'free tracks']), tr('時脈被擋，只能繞遠', ['Clock is blocked:', 'long detour'])],
+    ];
+    const py = 328;
+    pairs.forEach(([need, good, bad], n) => {
+      const x = 20 + n * 284;
+      const gap = 220 + n * 220;
+      g.line(gap, top + dieH / 2 + 12, gap, py, { stroke: ink.edge, dash: '3 4' });
+      g.panel(x, py, 272, isEn ? 196 : 180, need, { a: 'middle' });
+      [good, bad].forEach((effect, i) => {
+        const [cx, tone] = [x + 70 + i * 132, i ? 'red' : 'green'];
+        const order = i ? [n + 2, n + 1] : [n + 1, n + 2];
+        g.rect(cx - 64, py + 34, 128, isEn ? 152 : 136, { rx: 6 });
+        g.icon(i ? 'cross' : 'check', cx - 42, py + 40, 15, { tone, sw: 2.4 });
+        g.text(cx + 8, py + 52, `(${order[0]}) → (${order[1]})`, { st: 'k', tone, a: 'middle' });
+        drawPnrPair(g, n, i === 1, cx - 60, py + 62);
+        g.text(cx, py + 163, effect, { st: 'k', tone, a: 'middle' });
+      });
     });
     return g.done();
   }
@@ -660,6 +763,7 @@
     ];
   }
 
+  global.IcPnrPair = drawPnrPair;
   global.IcStageFiguresBE = {
     getStages: getStages
   };
