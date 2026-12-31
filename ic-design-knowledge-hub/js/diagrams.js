@@ -134,7 +134,7 @@
         g.path([1, 2, 3, 4, 5].map((i) => `M${m + i * 8} ${y + 2}v36`).join('') + [1, 2, 3].map((j) => `M${m} ${y + 2 + j * 9}h48`).join(''), { stroke: copper.line, sw: 1 });
         fill(box(m + 16, y + 11, 8, 9), copper.line);
       },
-      /** Number of mandatory gates at 28nm+, 16-7nm, 5-3nm and 2nm: 0, 2, 5 and 6 of 6. */
+      /** Number of mandatory gates at 28nm+, 16-10nm, 7-3nm and 2nm: 0, 2, 5 and up to 6 of 6. */
       stairs: (x, y) => {
         [0, 2, 5, 6].forEach((count, c) => {
           for (let i = 0; i < 6; i += 1) {
@@ -205,7 +205,7 @@
       if (label) g.text((from + to) / 2 - 1, rail - 14 - (label.length - 1) * 16, label, { st: 'k', tone, a: 'middle' });
     };
     const header = (tab, hx, name, scope, tone) => g.group(toolchainAttrs(tab), () => {
-      const hw = g.measure(`${name} ${scope}`, 13) + 118;
+      const hw = g.measure(`${name} ${scope}`, 13) + 130;
       g.rect(hx, 11, hw, 30, { stroke: TONE[tone].edge });
       g.text(hx + 11, 30.5, `${name} ${scope}`, { st: 'k', s: 13, b: 700, tone });
       g.text(hx + hw - 21, 30.5, text.stages, { a: 'end', c: kit.TEXT2 });
@@ -259,7 +259,7 @@
 
     // P5 leaves with the first station and joins at place and route, on a rail of its own
     const low = 332;
-    const own = { x: 134, r: 676, rail: low + 54 };
+    const own = { x: 134, r: 672, rail: low + 54 };
     const join = x[4] + 34;
     g.group(pillarAttrs('P5'), () => {
       g.rect(own.x, low, own.r - own.x, 118, { rx: 10, fill: TONE.copper.soft, stroke: TONE.copper.edge });
@@ -278,7 +278,7 @@
     g.text(join - 11, low - 12, 'Macro GDS/LEF/.lib', { st: 'k', tone: 'copper', a: 'end' });
 
     // Advanced nodes add checks to signoff and to packaging
-    const adv = { x: 690, r: 1007 };
+    const adv = { x: 698, r: 1007 };
     [[gate.cx, gate.b + 2], [x[5] + 34, bottom + 2]].forEach(([ax, ay]) => g.wire([[ax, low - 1], [ax, ay]], { tone: 'red', sw: 2 }));
     g.group(toolchainAttrs('advanced'), () => {
       g.rect(adv.x, low, adv.r - adv.x, 118, { rx: 10, fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.5 });
@@ -292,10 +292,15 @@
       pictures.stairs(adv.r - 61, low + 10);
     });
 
-    // Silicon results leave the last station and restart the flow at the first one
+    // Silicon results leave the last station and restart the flow at the first one; a fix in the metal
+    // layers alone goes back no further than place and route
     const home = 474;
+    const metal = (own.r + adv.x) / 2;
+    g.wire([[metal, home], [metal, bottom + 3]], { dash: '6 4', sw: 2, size: 10 });
+    g.dot(metal, home, { r: 4.5 });
+    g.text(metal + 10, low - 20, ['Metal-only', 'ECO'], { st: 'k', lh: 14 });
     g.wire([[x[5] + w - 10, bottom + 1], [x[5] + w - 10, home], [x[0] + 24, home], [x[0] + 24, bottom + 3]], { dash: '8 5', r: 10, sw: 3, size: 12 });
-    g.tag(412, home, tr('← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←', '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin & AI-EDA Calibration) ←'), { h: 26, look: 'solid' });
+    g.tag(isEn ? 384 : 412, home, tr('← 矽後驗證 / Shmoo / 良率回饋閉環（B0 改版與 AI-EDA 模型校準） ←', '← Silicon Bring-Up / Shmoo / Yield Feedback Loop (B0 Respin & AI-EDA Calibration) ←'), { h: 26, look: 'solid' });
     g.tag(856, home, 'ECO / Bring-Up Loop', { bare: true });
     return g.done();
   }
@@ -318,7 +323,7 @@
     const join = (lines) => lines.reduce((a, b) => a + (/[\u2E80-\u9FFF]$/.test(a) && /^[\u2E80-\u9FFF]/.test(b) ? '' : ' ') + b);
 
     const card = { x: 16, w: 268, h: 100 };
-    const [rail, textX, ecoLane, ownLane, homeLane] = [68, 126, 296, 308, 5];
+    const [rail, textX, ecoLane, ownLane, homeLane, metalLane] = [68, 126, 296, 308, 5, 314];
     const main = (from, to, tone, label) => {
       g.wire([[rail, from], [rail, to - 1]], { tone, sw: 5, size: 14 });
       if (label) g.text(rail + 12, (from + to) / 2 + 3, label, { st: 'k', tone });
@@ -381,7 +386,7 @@
     g.text(162, own.b + 22, 'Macro GDS/LEF/.lib', { st: 'k', tone: 'copper' });
 
     // Signoff, the wafer and the package on the left; the extra gates of advanced nodes on the right
-    const gate = { cx: rail, l: 18, r: 118, t: pnr.b + 34 };
+    const gate = { cx: rail, l: 18, r: 118, t: pnr.b + 52 };
     gate.cy = gate.t + 45;
     gate.b = gate.t + 90;
     main(pnr.b, gate.t, 'green');
@@ -390,8 +395,9 @@
     const pkgTop = fab + 106;
     main(gate.b, fab - 28, 'green', 'GDSII');
     pictures.wafer(rail, fab, 28);
-    main(fab + 29, pkgTop, 'green', text.fab);
-    const adv = { x: 143, r: 317, t: gate.t + 4, b: pkgTop - 22 };
+    main(fab + 29, pkgTop, 'green');
+    g.text(rail + 12, fab + 58, isEn ? text.fab.split(' ') : ['晶圓', '製造'], { st: 'k', tone: 'green', lh: 16 });
+    const adv = { x: 133, r: 307, t: gate.t + 4, b: pkgTop - 22 };
     [[[adv.x - 1, gate.cy], [gate.r + 2, gate.cy]], [[230, adv.b + 1], [230, pkgTop - 1]]].forEach((pts) => g.wire(pts, { tone: 'red', sw: 2 }));
     g.group(toolchainAttrs('advanced'), () => {
       g.rect(adv.x, adv.t, adv.r - adv.x, adv.b - adv.t, { rx: 10, fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.5 });
@@ -416,7 +422,10 @@
     g.wire([[right + 1, synth.cy], [ecoLane, synth.cy], [ecoLane, p2.cy], [right + 2, p2.cy]], { dash: true, r: 6 });
     g.text(ecoLane - 9, feEnd + 55, 'RTL / SDC ECO', { st: 'k', a: 'end' });
     g.wire([[96, gate.t + 19], [96, pnr.b + 2]], { dash: true });
-    g.text(105, pnr.b + 20, 'Metal / Cell ECO', { st: 'k' });
+    g.text(105, pnr.b + 41, 'Metal / Cell ECO', { st: 'k' });
+    // A fix in the metal layers alone goes back from silicon no further than place and route
+    g.wire([[right + 1, pkg.cy], [metalLane, pkg.cy], [metalLane, pnr.cy], [right + 2, pnr.cy]], { dash: '6 4', r: 6, sw: 2, size: 9 });
+    g.text(metalLane - 8, pnr.b + 20, 'Metal-only ECO', { st: 'k', a: 'end' });
     g.wire([[rail, pkg.b + 1], [rail, beEnd + 14], [homeLane, beEnd + 14], [homeLane, p1.cy], [card.x - 2, p1.cy]], { dash: '8 5', r: 6, sw: 2.6, size: 9 });
     g.text(rail + 10, beEnd + 18, 'ECO / Bring-Up Loop', { st: 'k' });
     g.text(160, beEnd + 40, tr(['← 矽後驗證 / Shmoo / 良率回饋閉環', '（B0 改版與 AI-EDA 模型校準） ←'], ['← Silicon Bring-Up / Shmoo / Yield Feedback Loop', '(B0 Respin & AI-EDA Calibration) ←']), { st: 'k', a: 'middle', lh: 17 });
