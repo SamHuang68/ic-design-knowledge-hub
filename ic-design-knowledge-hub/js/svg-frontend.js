@@ -273,14 +273,29 @@
     return g.done();
   }
 
+  /** Diagonal hatching that fills a rectangle. Shared with the phone figures. */
+  const hatch = (g, x, y, w, h, tone, step = 9) => {
+    let d = '';
+    for (let o = -h; o < w; o += step) {
+      const [t0, t1] = [Math.max(0, -o), Math.min(h, w - o)];
+      if (t1 > t0) d += `M${(x + o + t0).toFixed(1)} ${(y + h - t0).toFixed(1)}L${(x + o + t1).toFixed(1)} ${(y + h - t1).toFixed(1)}`;
+    }
+    g.path(d, { stroke: kit().TONE[tone].edge, sw: 1, cap: 'butt' });
+  };
+  global.IcHatch = hatch;
+
+  /** Ch03 example in GB/s (DDR5-6400 x 128 bit; usable is 75% of the peak). Shared with the phone figure. */
+  const CH03_TRAFFIC = { masters: [['CPU', 20], ['NPU', 60], ['GPU', 40]], total: 120, hit: 60, usable: 76.8, peak: 102.4 };
+  global.IcMemTraffic = CH03_TRAFFIC;
+
   /**
-   * Ch03: a real crossbar, one row per master and one column per slave. Two transfers run at once:
-   * blue is the path to memory: three initiators share the SLC port, and a miss goes on to DRAM. Green is the
-   * coherency point they all pass.
+   * Ch03: a real crossbar, one row per master and one column per slave. Blue is the path
+   * to memory: three initiators share the SLC port, and only the misses go on to DRAM. Green is the coherency
+   * point they all pass, and the hits that turn back there.
    */
   function renderCh03SocInterconnect(isEn) {
-    const { TONE, SURFACE, SUBTLE } = kit();
-    const g = kit().canvas({ h: 484, isEn, aria: isEn ? 'SoC Architecture Bus Interconnect Schematic' : 'SoC 匯流排互連架構圖' });
+    const { TONE, SURFACE, SUBTLE, ON_ACCENT } = kit();
+    const g = kit().canvas({ h: 654, isEn, aria: isEn ? 'SoC Architecture Bus Interconnect Schematic' : 'SoC 匯流排互連架構圖' });
     const { tr } = g;
     g.title(tr('SoC 匯流排互連架構（AMBA AXI / CHI）', 'SOC INTERCONNECT ARCHITECTURE (AMBA AXI / CHI)'));
 
@@ -294,7 +309,7 @@
     const slaves = [
       ['L3 / SLC', tr('系統共用快取', 'System LLC'), 'CHI'],
       ['On-Chip SRAM', tr('片上暫存記憶體', 'Scratchpad'), 'AXI5'],
-      ['DDR5 / HBM3', tr('記憶體控制器', 'Mem Controller'), 'MC'],
+      ['DDR5 / HBM3', tr('記憶體控制器', 'Mem Controller'), 'CHI / AXI5 (MC)'],
       ['APB / AHB Periph', 'UART / SPI / I2C', 'APB'],
     ];
 
@@ -306,8 +321,14 @@
     // Idle wires first, the active path on top of them
     masters.forEach((m, i) => g.line(fab.l, row(i), col(3), row(i), { stroke: TONE.ink.edge, sw: 1.5 }));
     slaves.forEach((s, i) => g.line(col(i), row(0), col(i), svcY, { stroke: TONE.ink.edge, sw: 1.5 }));
-    active.m.forEach((m) => g.line(fab.l, row(m), col(0), row(m), { tone: 'blue', sw: 3 }));
-    g.line(col(0), row(0), col(0), svcY, { tone: 'blue', sw: 3 });
+    // Blue wires are as thick as the traffic they carry in the strip below, so the trunk is the sum of the three
+    const thick = (gbs) => gbs / 10;
+    const load = CH03_TRAFFIC.masters.map(([, gbs]) => gbs);
+    active.m.forEach((m) => {
+      g.line(fab.l, row(m), col(0), row(m), { tone: 'blue', sw: thick(load[m]), cap: 'butt' });
+      const sum = load.slice(0, m + 1).reduce((a, b) => a + b, 0);
+      g.line(col(0), row(m), col(0), m === 2 ? svcY : row(m + 1), { tone: 'blue', sw: thick(sum), cap: 'butt' });
+    });
     // Every crossing has a switch: open circles are idle, the solid ones are closed
     masters.forEach((m, i) => slaves.forEach((s, j) => g.dot(col(j), row(i), { r: 4.5, fill: SURFACE, stroke: TONE.ink.edge })));
     active.m.forEach((m) => g.dot(col(0), row(m), { r: 7, tone: 'blue' }));
@@ -315,23 +336,62 @@
     masters.forEach(([name, note, proto], i) => {
       const tone = toneOf('m', i);
       g.box(20, row(i) - 20, 158, 40, [[name, 't'], [note, 'n']], { tone, a: 'start', gap: 3 });
-      g.wire([[178, row(i)], [fab.l, row(i)]], { tone, sw: tone === 'ink' ? 1.6 : 3, size: 9 });
-      g.text(214, row(i) - 7, proto, { st: 'k', tone, a: 'middle' });
+      g.wire([[tone === 'ink' ? 178 : 179 + thick(load[i]) / 2, row(i)], [fab.l, row(i)]], { tone, sw: tone === 'ink' ? 1.6 : thick(load[i]), size: tone === 'ink' ? 9 : 9 + load[i] / 12 });
+      g.text(210, row(i) - 8, proto, { st: 'k', tone, a: 'middle' });
     });
     slaves.forEach(([name, note, proto], i) => {
       const tone = toneOf('s', i);
       const hot = i === 0; // The direct way to the memory controller stays idle in this picture
       const layers = i === 2 ? [10, 5] : []; // One sheet per memory channel
-      g.wire([[col(i), svcY], [col(i), 398 - (layers[0] || 0)]], { tone: hot ? 'blue' : 'ink', sw: hot ? 3 : 1.6, size: 9 });
-      g.text(col(i) + 9, 377, proto, { st: 'k', tone: hot ? 'blue' : 'ink' });
+      g.wire([[col(i), svcY], [col(i), 398 - (layers[0] || 0)]], { tone: hot ? 'blue' : 'ink', sw: hot ? thick(CH03_TRAFFIC.total) : 1.6, size: hot ? 20 : 9 });
+      g.text(col(i) + (hot ? 14 : 9), 377, proto, { st: 'k', tone: hot ? 'blue' : 'ink' });
       layers.forEach((d) => g.rect(col(i) - 66 + d, 398 - d, 132, 46, { fill: TONE.blue.soft, stroke: TONE.blue.line }));
       g.box(col(i) - 66, 398, 132, 46, [[name, 't'], [note, 'n']], { tone, gap: 4 });
     });
-    // A miss in the shared cache goes on to DRAM
-    g.wire([[col(0), 444], [col(0), 466], [col(2), 466], [col(2), 445]], { tone: 'blue', sw: 3, size: 9, r: 10 });
+    // Half of the trunk is answered by the shared cache and turns back; only the misses go on to DRAM
+    const back = col(0) - 40;
+    g.wire([[back, 394], [back, svcY + 17]], { tone: 'green', sw: thick(CH03_TRAFFIC.hit), size: 14 });
+    g.text(back - 13, 371, tr(['命中 60 GB/s，', '就地回覆'], ['Hits: 60 GB/s,', 'served here']), { st: 'k', tone: 'green', a: 'end' });
+    g.wire([[col(0), 448], [col(0), 471], [col(2), 471], [col(2), 445]], { tone: 'blue', sw: thick(CH03_TRAFFIC.total - CH03_TRAFFIC.hit), size: 14, r: 10 });
+    g.tag((col(0) + col(2)) / 2, 471, tr('未命中 60 GB/s', 'Misses: 60 GB/s'), { tone: 'blue' });
     g.box(col(0) - 66, svcY - 16, 132, 32, [[tr('快取一致性', 'Coherency'), 'k']], { tone: 'green', look: 'line' });
     g.box(col(1) - 66, svcY - 16, 278, 32, [[tr('QoS 仲裁', 'QoS Arbiter'), 'k']], {});
     g.box(col(3) - 66, svcY - 16, 132, 32, [[tr('NIU / 橋接', 'NIU / Bridge'), 'k']], {});
+
+    // The same traffic as bars on one GB/s scale, against what the memory can deliver
+    const at = (gbs) => 150 + gbs * 4.2;
+    const [usable, peak, end] = [at(CH03_TRAFFIC.usable), at(CH03_TRAFFIC.peak), at(CH03_TRAFFIC.total)];
+    const [y1, y2, bh] = [560, 602, 28];
+    g.rect(20, 498, 840, 144, { rx: 10, stroke: TONE.ink.edge });
+    g.text(34, 521, tr('共用快取替 DRAM 擋掉多少流量（示意）', 'How much traffic the shared cache keeps away from DRAM (example)'), { st: 'k', s: 13 });
+    g.text(846, 521, tr('以 DDR5-6400、128-bit 為例，單位 GB/s', 'Assumes DDR5-6400, 128-bit; GB/s'), { a: 'end' });
+    g.text(usable - 6, 548, tr('可用 76.8（峰值的 75%）', 'Usable 76.8 (75% of peak)'), { st: 'k', tone: 'green', a: 'end' });
+    g.text(peak + 6, 548, tr('峰值 102.4', 'Peak 102.4'), {});
+    // Bar 1: everything past the usable bandwidth has to wait
+    g.text(34, y1 + 18, tr('沒有 SLC', 'Without SLC'), { st: 't' });
+    g.rect(at(0), y1, usable - at(0), bh, { rx: 0, fill: TONE.blue.line });
+    g.rect(usable, y1, end - usable, bh, { rx: 0, fill: TONE.red.soft });
+    hatch(g, usable, y1, end - usable, bh, 'red');
+    g.rect(usable, y1, end - usable, bh, { rx: 0, fill: 'none', stroke: TONE.red.line, sw: 1.5 });
+    g.line(peak, 538, peak, y1 + bh + 5, { stroke: TONE.ink.line, sw: 1.2, cap: 'butt' });
+    let from = 0;
+    CH03_TRAFFIC.masters.forEach(([name, gbs], i) => {
+      const cx = (at(from) + at(from + gbs)) / 2;
+      from += gbs;
+      if (i < 2) g.line(at(from), y1, at(from), y1 + bh, { stroke: i ? TONE.red.line : SURFACE, sw: 1.4, cap: 'butt' });
+      if (i === 2) g.rect(cx - 30, y1 + 5, 60, bh - 10, { rx: 3, fill: TONE.red.soft });
+      g.text(cx, y1 + 18.3, `${name} ${gbs}`, { st: 'k', a: 'middle', tone: 'red', c: i === 2 ? undefined : ON_ACCENT });
+    });
+    g.icon('cross', end + 12, y1 + 6, 16, { tone: 'red', sw: 2.2 });
+    g.text(end + 34, y1 + 10, tr(['多出 43.2 GB/s，', '只能排隊'], ['43.2 GB/s too much:', 'it has to queue']), { st: 'k', tone: 'red' });
+    // Bar 2: the hits never reach DRAM, so what is left fits
+    g.text(34, y2 + 18, tr('SLC 命中 50%', 'SLC hit rate 50%'), { st: 't' });
+    g.box(at(0), y2, at(60) - at(0), bh, [[tr('到 DRAM：60', 'To DRAM: 60'), 'k']], { tone: 'blue', look: 'solid', rx: 0 });
+    g.rect(at(60), y2, end - at(60), bh, { rx: 0, stroke: TONE.green.line, dash: true });
+    g.line(usable, 538, usable, y2 + bh + 5, { tone: 'green', sw: 2, dash: '6 4', cap: 'butt' });
+    g.text((usable + end) / 2, y2 + 18.3, tr('命中：60，不進 DRAM', 'Hits: 60, skip DRAM'), { st: 'k', tone: 'green', a: 'middle' });
+    g.icon('check', end + 12, y2 + 6, 16, { tone: 'green', sw: 2.4 });
+    g.text(end + 34, y2 + 18.3, tr('放得下', 'Fits'), { st: 'k', tone: 'green' });
     return g.done();
   }
 
@@ -459,11 +519,15 @@
   };
   global.IcCriticalPathArt = CH05_PATHS;
 
+  /** Ch05 example in ps: clock period, what the capture side keeps (Tsu 30 + skew and jitter 55), and each path as [tone, Tcq, Tcomb]. */
+  const CH05_RACE = { period: 500, reserve: 85, paths: [['copper', 45, 370], ['blue', 45, 200], ['ink', 45, 75]] };
+  global.IcPathRace = CH05_RACE;
+
   /** Ch05: copper marks the critical path and its setup check, green the clock, blue the state loop. */
   function renderCh05PipelineFsm(isEn) {
-    const g = kit().canvas({ h: 420, isEn, aria: isEn ? 'Synchronous Pipeline and FSM Microarchitecture Schematic' : '同步管線與有限狀態機微架構圖' });
+    const g = kit().canvas({ h: 660, isEn, aria: isEn ? 'Synchronous Pipeline and FSM Microarchitecture Schematic' : '同步管線與有限狀態機微架構圖' });
     const { tr } = g;
-    g.title(tr('同步管線、有限狀態機與關鍵路徑架構', 'Synchronous Pipeline, FSM & Critical Path'), 'Tclk ≥ Tcq + Tcomb,max + Tsu − Tskew', { st: 'sig', tone: 'copper' });
+    g.title(tr('同步管線、有限狀態機與關鍵路徑架構', 'Synchronous Pipeline, FSM & Critical Path'), 'Tclk ≥ Tcq + Tcomb,max + Tsu + Tjitter − Tskew', { st: 'sig', tone: 'copper' });
 
     const y = 156; // Data runs along this line
     const reg1 = { x: 248, w: 56 };
@@ -514,12 +578,50 @@
     // Setup check at its limit: the delays on top fill one period plus the skew that delays the capture edge
     g.text(split, 245, tr('建立時間視窗檢查', 'Setup Window Check'), { st: 'k', s: 13, tone: 'copper', a: 'middle' });
     [
-      ['copper', 254, [['Tcq', 38], ['Tcomb,max', 234, 'solid'], ['Tsu', 34]]],
+      ['copper', 254, [['Tcq', 38], ['Tcomb,max', 174, 'solid'], ['Tsu', 34], ['Tjitter', 60]]],
       ['green', 283, [['Tclk', 254], ['+Tskew', 52, 'line']]],
     ].forEach(([tone, y, parts]) => parts.reduce((x, [name, bw, look]) => {
       g.box(x, y, bw, 24, [[name, 'sig', { s: 12 }]], { tone, look: look || 'soft', dash: look === 'line', rx: 0 });
       return x + bw;
     }, 288));
+
+    // The chapter's 2 GHz example, one unit per ps: every path races to the same deadline
+    const { TONE } = kit();
+    const { period, reserve, paths } = CH05_RACE;
+    const t = (ps) => 214 + ps;
+    const due = t(period - reserve);
+    const rowY = (i) => 502 + i * 30;
+    const bh = 22;
+    g.rect(20, 412, 840, 234, { rx: 10, stroke: TONE.ink.edge });
+    g.text(34, 438, tr('三條路徑比同一個期限（2 GHz，週期 500 ps）', 'Three paths, one deadline (2 GHz, 500 ps period)'), { st: 'k', s: 13 });
+    g.text((due + t(period)) / 2, 438, tr('留給 Tsu 30 + 偏斜與抖動 55', 'Kept for Tsu 30 + skew and jitter 55'), { st: 'k', tone: 'copper', a: 'middle' });
+    g.rect(due, 446, reserve, rowY(2) + bh + 6 - 446, { rx: 0, fill: TONE.copper.soft });
+    g.text(t(0) + 6, 463, tr('發射緣 0 ps', 'Launch edge 0 ps'), { st: 'k', tone: 'green' });
+    g.text(due - 7, 463, tr('最晚 415 ps 到', 'Arrive by 415 ps'), { st: 'k', c: kit().TEXT, a: 'end' });
+    g.text(t(period) + 6, 463, tr('擷取緣 500 ps', 'Capture edge 500 ps'), { st: 'k', tone: 'green' });
+    g.path(`M${t(-26)} 488H${t(0)}V470H${t(250)}V488H${t(period)}V470H${t(period + 40)}`, { tone: 'green', sw: 2, cap: 'butt' });
+    [0, period].forEach((ps) => g.line(t(ps), 488, t(ps), rowY(2) + bh + 6, { tone: 'green', sw: 1.2, dash: '3 3', cap: 'butt' }));
+    const names = [tr('關鍵路徑', 'Critical path'), tr('狀態回授（示意）', 'State loop (example)'), tr('灰色短路徑（示意）', 'Grey short path (example)')];
+    const slacks = [tr('裕度 0', 'Slack 0'), tr('裕度 170 ps', 'Slack 170 ps'), tr('裕度 295 ps', 'Slack 295 ps')];
+    paths.forEach(([tone, cq, comb], i) => {
+      const ry = rowY(i);
+      const arrive = t(cq + comb);
+      const grey = tone === 'ink';
+      g.text(t(0) - 10, ry + 15.5, names[i], { st: 't', a: 'end', c: TONE[tone].line });
+      if (arrive < due) {
+        g.rect(arrive, ry, due - arrive, bh, { rx: 0, fill: TONE.green.soft });
+        hatch(g, arrive, ry, due - arrive, bh, 'green');
+        g.rect((arrive + due) / 2 - 46, ry + 2, 92, bh - 4, { rx: 3, fill: TONE.green.soft });
+      }
+      g.box(t(0), ry, cq, bh, [[String(cq), 'k']], { tone, look: 'soft', rx: 0 });
+      g.box(t(cq), ry, comb, bh, [[String(comb), 'k', grey ? { c: kit().TEXT } : {}]], { tone, look: grey ? 'soft' : 'solid', rx: 0 });
+      g.text(arrive < due ? (arrive + due) / 2 : due + reserve / 2, ry + 15.3, slacks[i], { st: 'k', tone: arrive < due ? 'green' : 'copper', a: 'middle' });
+    });
+    g.line(due, 452, due, rowY(2) + bh + 6, { stroke: kit().TEXT, sw: 2.4, cap: 'butt' });
+    g.icon('cross', 34, 600, 15, { tone: 'red', sw: 2.2 });
+    g.text(56, 612, tr('狀態回授再快 100 ps：週期還是 500 ps，2 GHz', 'State loop 100 ps faster: period still 500 ps, 2 GHz'), { st: 't' });
+    g.icon('check', 34, 620, 15, { tone: 'green', sw: 2.4 });
+    g.text(56, 632, tr('關鍵路徑縮短 100 ps：週期可降到 400 ps，2.5 GHz', 'Critical path 100 ps shorter: period down to 400 ps, 2.5 GHz'), { st: 't' });
     return g.done();
   }
 

@@ -228,28 +228,89 @@
         f.g.line(col(i), row(0), col(i), svc, idle);
         if (toneOf('m', i) === 'grey') { f.g.line(port(i), y + 36, port(i), row(i), idle); f.g.dot(port(i), row(i), { r: 2.4, fill: EDGE }); }
       });
-      active.m.forEach((m) => f.g.wire([[port(m), y + 30], [port(m), row(m)], [col(0), row(m)]], { tone: 'blue', sw: 2.8, head: 'none', r: 0 }));
-      f.g.line(col(0), row(0), col(0), svc, { tone: 'blue', sw: 2.8 });
+      // Blue wires are as thick as the traffic they carry in the strip below; a gap in a grey wire is a crossing, not a connection
+      const traffic = global.IcMemTraffic;
+      const thick = (gbs) => gbs / 12;
+      const load = traffic.masters.map(([, gbs]) => gbs);
+      [1, 2, 3].forEach((m) => f.g.line(port(m), row(0) - 8, port(m), row(m) - 8, { stroke: SUBTLE, sw: 11, cap: 'butt' }));
+      f.g.line(port(3), y + 36, port(3), row(3), idle);
+      active.m.forEach((m) => {
+        f.g.wire([[port(m), y + 30], [port(m), row(m)], [col(0), row(m)]], { tone: 'blue', sw: thick(load[m]), head: 'none', r: 0 });
+        f.g.line(col(0), row(m), col(0), m === 2 ? svc : row(m + 1), { tone: 'blue', sw: thick(load.slice(0, m + 1).reduce((a, b) => a + b, 0)), cap: 'butt' });
+      });
       // Every crossing has a switch: open circles are idle, the solid ones are closed
       [0, 1, 2, 3].forEach((i) => [0, 1, 2, 3].forEach((j) => f.g.dot(col(j), row(i), { r: 4, fill: SURFACE, stroke: EDGE })));
       active.m.forEach((m) => f.dot(col(0), row(m), { r: 6 }));
       f.box(9, y + 7, 302, [['AMBA AXI5 / CHI CROSSBAR FABRIC', 'k']], INK);
-      const link = (x, from, to, label, tone, y = (from + to) / 2) => {
-        f.line([[x, from], [x, to]], { tone, sw: tone === 'grey' ? 1.5 : 2.6 });
-        f.text(x + 7, y - 9, label, { st: 'k', tone, a: 'start', w: 50 });
+      const link = (x, from, to, label, i) => {
+        const hot = active.m.includes(i);
+        f.g.wire([[x, from], [x, to]], { tone: hot ? 'blue' : 'ink', sw: hot ? thick(load[i]) : 1.5, size: hot ? 8 + load[i] / 20 : 7 });
+        f.text(x + 8, (from + to) / 2 - 9, label, { st: 'k', tone: hot ? 'blue' : 'grey', a: 'start', w: 50 });
       };
-      ['CHI', 'AXI5', 'ACE-L', 'AXI4'].forEach((l, i) => link(port(i), y0, y + 7, l, toneOf('m', i)));
+      ['CHI', 'AXI5', 'ACE-L', 'AXI4'].forEach((l, i) => link(port(i), y0, y + 7, l, i));
       services.forEach(([l, i, w, o]) => f.box(col(i) - (i === 1 ? 33 : 37), svc, w, [[l, 'k']], { ...o, h: svcH }));
-      // The direct way to the memory controller stays idle; its box is a stack, one sheet per memory channel
-      ['CHI', 'AXI5', 'MC', 'APB'].forEach((l, i) => link(col(i), svc + svcH, end + (i === 2 ? 23 : 28), l, i ? 'grey' : 'blue', (svc + svcH + end + 28) / 2));
-      f.y = end + 28;
+      // Half of the trunk is answered by the shared cache and turns back; the direct way to the memory controller stays idle
+      const [top, back] = [end + 70, col(0) + 14.5];
+      f.g.wire([[col(0), svc + svcH], [col(0), top]], { tone: 'blue', sw: thick(traffic.total), size: 17 });
+      f.g.wire([[back, top - 3], [back, svc + svcH + 1]], { tone: 'green', sw: thick(traffic.hit), size: 12 });
+      [1, 2, 3].forEach((i) => f.g.wire([[col(i), svc + svcH], [col(i), top - (i === 2 ? 5 : 0)]], { sw: 1.5, size: 7 }));
+      f.text(col(0) - 9, end + 26, 'CHI', { st: 'k', a: 'end', w: 40 });
+      f.text(back + 6, end + 4, '命中 60 GB/s，就地回覆', { st: 'k', tone: 'green', a: 'start', w: 52 });
+      ['AXI5', 'CHI / AXI5 (MC)', 'APB'].forEach((l, i) => f.text(col(i + 1) + 7, end + (i === 1 ? 19 : 26), l, { st: 'k', tone: 'grey', a: 'start', w: i === 1 ? 66 : 50 }));
+      f.y = top;
       const at0 = f.mark();
       cells([['L3 / SLC', '系統共用快取'], ['On-Chip SRAM', '片上暫存記憶體'], ['DDR5 / HBM3', '記憶體控制器'], ['APB / AHB Periph', 'UART / SPI / I2C']], 's');
-      // A miss in the shared cache goes on to DRAM
-      [2.5, 5].forEach((d) => f.behind(at0, col(2) - 35.25 + d, end + 28 - d, 70.5, f.y - end - 28, { fill: TONE.blue[1], stroke: TONE.blue[0] }));
-      f.g.wire([[col(0), f.y], [col(0), f.y + 16], [col(2), f.y + 16], [col(2), f.y + 1]], { tone: 'blue', sw: 2.8, size: 8 });
-      f.y += 24;
+      // One sheet per memory channel
+      [2.5, 5].forEach((d) => f.behind(at0, col(2) - 35.25 + d, top - d, 70.5, f.y - top, { fill: TONE.blue[1], stroke: TONE.blue[0] }));
+      f.g.wire([[col(0), f.y + 3], [col(0), f.y + 23], [col(2), f.y + 23], [col(2), f.y + 1]], { tone: 'blue', sw: thick(traffic.total - traffic.hit), size: 12 });
+      f.pill((col(0) + col(2)) / 2, f.y + 23, '未命中 60 GB/s', { fill: SURFACE });
+      f.y += 38;
       f.note('從屬端 Slaves', { st: 'k', tone: 'grey' });
+      // The same traffic as bars on one GB/s scale, against what the memory can deliver
+      f.y += 10;
+      f.g.hair(10, f.y, 310, f.y);
+      f.y += 10;
+      f.head('共用快取替 DRAM 擋掉多少流量（示意）', '以 DDR5-6400、128-bit 為例，單位 GB/s');
+      const K = KIT.TONE;
+      const px = (gbs) => 10 + gbs * 2.45;
+      const [usable, peak, total, bh] = [px(traffic.usable), px(traffic.peak), px(traffic.total), 28];
+      const limit = (from, to) => {
+        f.g.line(peak, from, peak, to, { stroke: EDGE, sw: 1.4, cap: 'butt' });
+        f.g.line(usable, from, usable, to, { tone: 'green', sw: 2, dash: '6 4', cap: 'butt' });
+      };
+      f.text(10, f.y, '沒有 SLC', { st: 'n', a: 'start' });
+      f.y += 21;
+      f.text(usable - 4, f.y, '可用 76.8（峰值的 75%）', { st: 'k', tone: 'green', a: 'end' });
+      f.text(peak, f.y, '峰值 102.4', { st: 'm' });
+      const b1 = f.y + 21;
+      f.g.rect(px(0), b1, usable - px(0), bh, { rx: 0, fill: K.blue.line });
+      f.g.rect(usable, b1, total - usable, bh, { rx: 0, fill: K.red.soft });
+      global.IcHatch(f.g, usable, b1, total - usable, bh, 'red', 8);
+      f.g.rect(usable, b1, total - usable, bh, { rx: 0, fill: 'none', stroke: K.red.line, sw: 1.5 });
+      limit(b1 - 5, b1 + bh + 5);
+      let sum = 0;
+      traffic.masters.forEach(([name, gbs], i) => {
+        const cx = (px(sum) + px(sum + gbs)) / 2;
+        sum += gbs;
+        if (i < 2) f.g.line(px(sum), b1, px(sum), b1 + bh, { stroke: i ? K.red.line : SURFACE, sw: 1.4, cap: 'butt' });
+        if (i === 2) f.g.rect(cx - 25, b1 + 5, 50, bh - 10, { rx: 3, fill: K.red.soft });
+        at(f, cx, b1 + bh / 2, `${name} ${gbs}`, i === 2 ? { tone: 'red' } : { c: KIT.ON_ACCENT });
+      });
+      const verdict = (icon, tone, vy, label, w) => {
+        f.g.icon(icon, 10, vy, 14, { tone, sw: 2.2 });
+        f.text(29, vy, label, { st: 'k', tone, a: 'start', w });
+      };
+      verdict('cross', 'red', b1 + bh + 9, '多出 43.2 GB/s，只能排隊', 280);
+      f.y = b1 + bh + 38;
+      f.text(10, f.y, 'SLC 命中 50%', { st: 'n', a: 'start' });
+      const b2 = f.y + 23;
+      f.g.rect(px(0), b2, px(60) - px(0), bh, { rx: 0, fill: K.blue.line });
+      f.g.rect(px(60), b2, total - px(60), bh, { rx: 0, stroke: K.green.line, dash: true });
+      limit(b2 - 5, b2 + bh + 5);
+      at(f, (px(0) + px(60)) / 2, b2 + bh / 2, '到 DRAM：60', { c: KIT.ON_ACCENT });
+      f.text(total, b2 + bh + 9, '命中：60，不進 DRAM', { st: 'k', tone: 'green', a: 'end' });
+      verdict('check', 'green', b2 + bh + 9, '放得下', 280);
+      f.y = b2 + bh + 24;
     },
 
     ch04: (f) => {
@@ -350,7 +411,7 @@
     },
 
     ch05: (f) => {
-      f.head('同步管線、有限狀態機與關鍵路徑架構', 'Tclk ≥ Tcq + Tcomb,max + Tsu − Tskew');
+      f.head('同步管線、有限狀態機與關鍵路徑架構', 'Tclk ≥ Tcq + Tcomb,max + Tsu + Tjitter − Tskew');
       const [x, w, cx] = [50, 184, 142];
       const cloud = (lines, tone) => {
         const h = Math.max(62, f.boxH(150, lines) + 22);
@@ -404,15 +465,15 @@
       // State feedback: from Q back to the next-state logic
       const tap = bottom(r1) + 9;
       const into = s1.y + s1.h * 0.72;
-      f.g.wire([[cx, tap], [252, tap], [252, into], [234, into]], { tone: 'blue', dash: true });
+      f.g.wire([[cx, tap], [244, tap], [244, into], [230, into]], { tone: 'blue', dash: true });
       f.dot(cx, tap);
-      f.text(259, (into + tap) / 2 - 8, '狀態回授', { st: 'k', a: 'start', w: 56 });
+      f.text(250, (into + tap) / 2 - 8, '狀態回授', { st: 'k', a: 'start', w: 62 });
       // Setup check at its limit: the delays on top fill one period plus the skew that delays the capture edge
       f.y += 16;
       f.note('建立時間視窗檢查', { st: 'k', tone: 'copper' });
       f.y += 5;
       [
-        ['copper', [['Tcq', 38], ['Tcomb,max', 226, 'solid'], ['Tsu', 36]]],
+        ['copper', [['Tcq', 38], ['Tcomb,max', 174, 'solid'], ['Tsu', 36], ['Tjitter', 52]]],
         ['green', [['Tclk', 246], ['+Tskew', 54, 'line']]],
       ].forEach(([tone, parts]) => {
         parts.reduce((x, [name, bw, look]) => {
@@ -422,6 +483,50 @@
         }, 10);
         f.y += 31;
       });
+      // The chapter's 2 GHz example: every path races to the same deadline
+      f.y += 8;
+      f.g.hair(10, f.y, 310, f.y);
+      f.y += 10;
+      f.head('三條路徑比同一個期限（2 GHz，週期 500 ps）');
+      const K = KIT.TONE;
+      const { period, reserve, paths } = global.IcPathRace;
+      const t = (ps) => 10 + ps * 0.6;
+      const due = t(period - reserve);
+      f.text(t(0), f.y, '發射緣 0 ps', { st: 'k', tone: 'green', a: 'start' });
+      f.text(t(period), f.y, '擷取緣 500 ps', { st: 'k', tone: 'green', a: 'end' });
+      const hi = f.y + 20;
+      const [first, pitch, bh] = [hi + 45, 48, 24];
+      const low = first + 2 * pitch + bh + 7;
+      f.g.rect(due, hi, t(period) - due, low - hi, { rx: 0, fill: K.copper.soft });
+      f.g.path(`M4 ${hi + 16}H${t(0)}V${hi}H${t(period / 2)}V${hi + 16}H${t(period)}V${hi}H316`, { tone: 'green', sw: 2, cap: 'butt' });
+      [0, period].forEach((ps) => f.g.line(t(ps), hi + 16, t(ps), low, { tone: 'green', sw: 1.2, dash: '3 3', cap: 'butt' }));
+      f.text(due - 6, first - 19, '最晚 415 ps 到', { st: 'k', c: TEXT, a: 'end' });
+      const names = ['關鍵路徑', '狀態回授（示意）', '灰色短路徑（示意）'];
+      const slacks = ['裕度 0', '裕度 170 ps', '裕度 295 ps'];
+      paths.forEach(([tone, cq, comb], i) => {
+        const ry = first + i * pitch;
+        const arrive = t(cq + comb);
+        const [early, grey, my] = [i > 0, tone === 'ink', ry + bh / 2];
+        f.text(t(0) + 5, ry - 19, names[i], { st: 'k', c: K[tone].line, a: 'start' });
+        if (early) {
+          f.g.rect(arrive, ry, due - arrive, bh, { rx: 0, fill: K.green.soft });
+          global.IcHatch(f.g, arrive, ry, due - arrive, bh, 'green', 8);
+          f.g.rect((arrive + due) / 2 - 40, ry + 3, 80, bh - 6, { rx: 3, fill: K.green.soft });
+        }
+        f.g.rect(t(0), ry, cq * 0.6, bh, { rx: 0, fill: K[tone].soft, stroke: K[tone].line });
+        f.g.rect(t(cq), ry, comb * 0.6, bh, { rx: 0, fill: grey ? K.ink.soft : K[tone].line, stroke: K[tone].line });
+        at(f, t(cq / 2), my, String(cq), { c: K[tone].line });
+        at(f, t(cq + comb / 2), my, String(comb), { c: grey ? TEXT : KIT.ON_ACCENT });
+        at(f, early ? (arrive + due) / 2 : (due + t(period)) / 2, my, slacks[i], { tone: early ? 'green' : 'copper' });
+      });
+      f.g.line(due, first - 20, due, low, { stroke: TEXT, sw: 2.4, cap: 'butt' });
+      f.text(t(period), low + 4, '留給 Tsu 30 + 偏斜與抖動 55', { st: 'k', tone: 'copper', a: 'end' });
+      f.y = low + 30;
+      [['cross', 'red', '狀態回授再快 100 ps：週期還是 500 ps，2 GHz'], ['check', 'green', '關鍵路徑縮短 100 ps：週期可降到 400 ps，2.5 GHz']].forEach(([icon, tone, label]) => {
+        f.g.icon(icon, 10, f.y, 14, { tone, sw: 2.2 });
+        f.y += f.text(29, f.y, label, { st: 'n', a: 'start', w: 280 }) + 7;
+      });
+      f.y -= 7;
     },
 
     ch06: (f) => {
