@@ -1718,12 +1718,13 @@
       f.y -= 6;
     },
 
-    // The die seen from above. Copper is power, blue the macros, green the clock; cells stay grey
+    // The die seen from above, then what the H-tree is for. Copper is power, blue the macros, green the clock; cells stay grey
     ch15: (f) => {
       const g = f.g;
       const [copper, blue, ink] = [KIT.TONE.copper, KIT.TONE.blue, KIT.TONE.ink];
       f.note('晶片邊界與 I/O 焊墊環', { st: 'n' });
-      const y = f.y + 5;
+      // VDD and VSS get a line of their own below the heading
+      const y = f.y + 22;
       g.rect(6, y, 308, 306, { rx: 3, fill: SUBTLE, stroke: ink.line, sw: 1.6 });
       const pad = (x, py) => g.rect(x, py, 10, 10, { rx: 1.5, stroke: ink.line, sw: 1 });
       for (let i = 0; i < 12; i += 1) {
@@ -1750,12 +1751,13 @@
       cells(rows.x, rows.y, rows.w, 8, 17);
       g.rect(rows.x, rows.y, rows.w, rows.h, { rx: 0, fill: 'none', stroke: ink.line, sw: 1.2 });
       // Power straps run in pairs: VDD (copper) ends on the outer ring, VSS (grey) on the inner one
-      const strap = (vdd, vss) => {
-        g.path(vdd, { stroke: copper.edge, sw: 1.7, cap: 'butt' });
-        g.path(vss, { stroke: MUTED, sw: 1.1, cap: 'butt', opacity: 0.6 });
+      const strap = (vdd, vss, fade = 1) => {
+        g.path(vdd, { stroke: copper.edge, sw: 1.7, cap: 'butt', opacity: fade });
+        g.path(vss, { stroke: MUTED, sw: 1.1, cap: 'butt', opacity: 0.6 * fade });
       };
-      for (let x = 60; x < 280; x += 40) strap(`M${x - 2} ${core.y}v${core.h}`, `M${x + 2} ${core.y + 7}v${core.h - 14}`);
-      [44, 107, 170, 233].forEach((d) => strap(`M${core.x} ${core.y + d - 2}h${core.w}`, `M${core.x + 7} ${core.y + d + 2}h${core.w - 14}`));
+      const cols = [60, 100, 140, 180, 220, 260];
+      cols.forEach((x) => strap(`M${x - 2} ${core.y}v${core.h}`, `M${x + 2} ${core.y + 7}v${core.h - 14}`));
+      [27, 121, 181, 233].forEach((d) => strap(`M${core.x} ${core.y + d - 2}h${core.w}`, `M${core.x + 7} ${core.y + d + 2}h${core.w - 14}`));
       g.rect(core.x, core.y, core.w, core.h, { rx: 0, fill: 'none', stroke: copper.line, sw: 4 });
       g.rect(core.x + 7, core.y + 7, core.w - 14, core.h - 14, { rx: 0, fill: 'none', stroke: ink.line, sw: 2 });
       // Leaders pass between the pads to the ring they name
@@ -1764,20 +1766,30 @@
         f.dot(x, ry, { tone, r: 3 });
         at(f, x, y - 12, name, { tone, w: 40 });
       });
-      // Hard macros keep their halo free of cells
-      const halo = (x, hy, w, h) => g.rect(x, hy, w, h, { rx: 2, stroke: blue.line, sw: 1.2, dash: '4 3' });
+      // Hard macros keep their halo free of cells; the upper-metal straps run on over it, except over the analog block
+      const halo = (x, hy, w, h, fill = 'none') => g.rect(x, hy, w, h, { rx: 2, fill, stroke: blue.line, sw: 1.2, dash: '4 3' });
+      const via = (x, vy, stroke) => g.rect(x - 1.9, vy - 1.9, 3.8, 3.8, { rx: 0, stroke, sw: 1.2 });
       const keepout = '禁佈緩衝區';
       const keepH = f.boxH(80, [[keepout, 'm']]) - 5;
       const macro = (x, w, h, label) => {
-        halo(x, core.y + 14, w, h + (label.startsWith('SRAM') ? keepH : 10));
+        const sram = label.startsWith('SRAM');
+        halo(x, core.y + 14, w, h + (sram ? keepH : 10), sram ? 'none' : SURFACE);
         const b = g.rect(x + 5, core.y + 19, w - 10, h, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 1.7 });
-        if (label.startsWith('SRAM')) {
+        if (sram) {
           let d = '';
           for (let gx = b.l + 6; gx < b.r - 1; gx += 6) d += `M${gx} ${b.t}V${b.b}`;
           for (let gy = b.t + 6; gy < b.b - 1; gy += 6) d += `M${b.l} ${gy}H${b.r}`;
           g.path(d, { stroke: blue.edge, sw: 0.7, cap: 'butt' });
-          g.rect(b.cx - 30, b.cy - 17, 60, 34, { rx: 2 });
-          f.text(b.cx, b.b + 2, keepout, { st: 'm', w: 70 });
+          // The mesh passes over the macro and drops to its supply pins where the straps cross
+          const by = core.y + 27;
+          strap(`M${b.l} ${by - 2}H${b.r}`, `M${b.l} ${by + 2}H${b.r}`, 0.8);
+          cols.filter((sx) => sx > b.l && sx < b.r).forEach((sx) => {
+            strap(`M${sx - 2} ${b.t}V${b.b}`, `M${sx + 2} ${b.t}V${b.b}`, 0.8);
+            via(sx - 2, by - 2, copper.line);
+            via(sx + 2, by + 2, ink.line);
+          });
+          g.rect(b.cx - 30, b.cy - 15, 60, 32, { rx: 2 });
+          f.text(b.cx, b.b + 2, keepout, { st: 'm', w: 70, halo: true });
         }
         words(f, b.cx, b.cy, 60, [[label, 'k']], { tone: 'blue' });
         return b;
@@ -1785,6 +1797,13 @@
       macro(42, 76, 58, 'SRAM MACRO A');
       macro(202, 76, 58, 'SRAM MACRO B');
       const pll = macro(124, 72, 52, 'PLL / ANALOG IP');
+      // Its own pads feed it, crossing the rings on another layer
+      [[149, copper], [171, ink]].forEach(([x, tone]) => {
+        g.path(`M${x} ${y + 16}V${pll.t - 3}`, { stroke: SURFACE, sw: 5, cap: 'butt' });
+        g.rect(x - 5, y + 5, 10, 10, { rx: 1.5, fill: tone.soft, stroke: tone.line, sw: 1.4 });
+        g.path(`M${x} ${y + 15}V${pll.t}`, { stroke: tone.line, sw: 1.8, cap: 'butt' });
+        via(x, pll.t, tone.line);
+      });
       // H-tree: every leaf is the same wire length away from the centre
       const [cx, cy] = [160, rows.y + 54];
       const tree = (d, sw) => g.path(d, { tone: 'green', sw });
@@ -1793,26 +1812,85 @@
       [-58, 58].forEach((dx) => {
         tree(`M${cx + dx} ${cy - 27}v54`, 2.2);
         [-27, 27].forEach((dy) => {
-          tree(`M${cx + dx - 28} ${cy + dy}h56`, 1.8);
-          [-28, 28].forEach((ex) => {
-            tree(`M${cx + dx + ex} ${cy + dy - 11}v22`, 1.5);
-            [-11, 11].forEach((ey) => g.dot(cx + dx + ex, cy + dy + ey, { tone: 'green', r: 3 }));
+          tree(`M${cx + dx - 30} ${cy + dy}h60`, 1.8);
+          [-30, 30].forEach((ex) => {
+            tree(`M${cx + dx + ex} ${cy + dy - 11.4}v22.8`, 1.5);
+            [-11.4, 11.4].forEach((ey) => g.dot(cx + dx + ex, cy + dy + ey, { tone: 'green', r: 3 }));
           });
         });
       });
-      g.dot(cx, cy, { tone: 'green', r: 5 });
+      // Two of the paths, as an example for the strip below: A is near the centre, B far, both 126.4 units of tree away
+      const arms = [58, 27, 30, 11.4];
+      [[-1, 1, 'A'], [1, -1, 'B']].forEach(([ex, ey, name]) => {
+        const [x, ly] = [cx + arms[0] + ex * arms[2], cy - arms[1] + ey * arms[3]];
+        tree(`M${cx} ${cy}h${arms[0]}`, 4.1);
+        tree(`M${cx + arms[0]} ${cy}v${-arms[1]}`, 3.7);
+        tree(`M${cx + arms[0]} ${cy - arms[1]}h${ex * arms[2]}`, 3.3);
+        tree(`M${x} ${cy - arms[1]}v${ey * arms[3]}`, 3);
+        g.dot(x, ly, { r: 8, fill: SURFACE, stroke: TONE.green[0], sw: 1.8 });
+        at(f, x, ly, name, { tone: 'green', w: 20 });
+      });
+      g.dot(cx, cy, { tone: 'green', r: 8 });
+      at(f, cx, cy, 'S', { c: KIT.ON_ACCENT, w: 20 });
       f.pill(cx, core.y + 97, 'CLK_ROOT', { tone: 'green', fill: SURFACE });
       f.pill(cx, rows.y + 118, '標準元件擺放區（Std-Cell）', { tone: 'grey', fill: SURFACE });
-      f.y = y + 318;
+      f.y = y + 316;
+
+      // Both wirings on one scale, 1000 um = 200 px; delays from 0.5·r·c·L² with 2 ohm/um, 0.2 fF/um
+      f.panel('', () => {
+        f.y += f.text(160, f.y, '從 S 到 A、B 的走線長度（設 S 到 B 為 1000 µm）', { st: 'k', tone: 'grey', w: 240 }) + 6;
+        const [x0, near, far, th] = [64, 69, 200, 15];
+        const pair = (head, tone, draw) => {
+          f.y += f.text(16, f.y, head, { st: 'k', tone, a: 'start', w: 288 }) + 5;
+          const [aY, bY] = [f.y, f.y + 42];
+          [['S → A', aY], ['S → B', bY]].forEach(([name, by]) => at(f, 16, by + th / 2, name, { a: 'start', tone, w: 48 }));
+          draw(aY, bY, (aY + th + bY) / 2, (by, w) => g.rect(x0, by, w, th, { rx: 0, fill: TONE[tone][0] }));
+          f.y = bY + th;
+        };
+        pair('直接拉線', 'red', (aY, bY, m, bar) => {
+          bar(aY, near);
+          bar(bY, far);
+          at(f, x0 + near + 7, aY + th / 2, '345 µm，24 ps', { st: 'n', a: 'start', w: 160 });
+          at(f, x0 + far / 2, bY + th / 2, '1000 µm，200 ps', { c: KIT.ON_ACCENT, w: 190 });
+          g.path(`M${x0 + near} ${aY + th}V${m + 5}M${x0 + far} ${m - 5}V${bY}`, { tone: 'red', sw: 1.2, cap: 'butt' });
+          const mx = x0 + (near + far) / 2;
+          g.wire([[mx - 40, m], [x0 + near, m]], { tone: 'red' });
+          g.wire([[mx + 40, m], [x0 + far, m]], { tone: 'red' });
+          at(f, mx, m, '偏斜 176 ps', { tone: 'red', w: 100 });
+        });
+        f.y += 14;
+        pair('H-Tree：每條路一樣長', 'green', (aY, bY, m, bar) => {
+          [aY, bY].forEach((by) => {
+            bar(by, far);
+            // One tick where the path turns: the same four tree arms on both ways
+            let tick = x0;
+            arms.slice(0, 3).forEach((arm) => { tick += arm * far / 126.4; g.line(tick, by, tick, by + th, { stroke: SURFACE, sw: 1.6, cap: 'butt' }); });
+          });
+          g.line(x0 + far, aY - 6, x0 + far, bY + th + 6, { tone: 'green', sw: 2.6, cap: 'butt' });
+          at(f, x0 + far - 9, m, '長度相同，偏斜 ≈ 0', { tone: 'green', a: 'end', w: 190 });
+        });
+        f.y += 12;
+        f.note('只算導線延遲 0.5·r·c·L²，未加緩衝器');
+      });
+      f.y += 14;
+
+      // The numbers are the order in which the parts are made
+      const badge = (x, by, n) => { f.dot(x, by, { tone: 'grey', r: 8.5 }); at(f, x, by, n, { c: KIT.ON_ACCENT, w: 20 }); };
       f.note('實體規劃與時脈樹圖例', { st: 'n' });
-      f.y += 5;
+      f.note('編號 = 實作順序');
+      f.y += 6;
       // The swatches are pieces of the drawing
       [['VDD/VSS 電源環與網格', (sy) => { g.rect(14, sy + 2, 30, 18, { rx: 0, stroke: copper.line, sw: 3.5 }); g.rect(19, sy + 7, 20, 8, { rx: 0, stroke: ink.line, sw: 1.6 }); }],
         ['硬體巨集與禁佈區', (sy) => { halo(12, sy, 34, 22); g.rect(17, sy + 5, 24, 12, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 1.7 }); }],
         ['標準元件核心列', (sy) => { cells(12, sy, 34, 2, 11); g.rect(12, sy, 34, 22, { rx: 0, fill: 'none', stroke: ink.line, sw: 1.2 }); }],
         ['平衡時脈樹 (H-Tree)', (sy) => { tree(`M19 ${sy + 11}h20M19 ${sy + 3}v16M39 ${sy + 3}v16`, 1.8); [19, 39].forEach((x) => [3, 19].forEach((d) => g.dot(x, sy + d, { tone: 'green', r: 2.8 }))); g.dot(29, sy + 11, { tone: 'green', r: 3.4 }); }],
-      ].forEach(([label, draw]) => { draw(f.y); at(f, 58, f.y + 11, label, { st: 'n', a: 'start', w: 250 }); f.y += 30; });
-      f.stack([['KEY P&R TARGETS', 'k'], ['使用率：68-75%（防繞線壅塞）', 'm'], ['時脈偏斜：平衡葉端延遲', 'm'], ['繞線：全域 → 軌道 → 細節', 'm']], { tone: 'grey', stroke: 'none' });
+      ].forEach(([label, draw], i) => { draw(f.y); badge(62, f.y + 11, '2134'[i]); at(f, 78, f.y + 11, label, { st: 'n', a: 'start', w: 230 }); f.y += 30; });
+      f.panel('KEY P&R TARGETS', () => [['使用率：68-75%（規則模組）', 1], ['高互連模組 60-65%（防繞線壅塞）'], ['時脈偏斜：平衡葉端延遲', 1], ['繞線：全域 → 軌道 → 細節', 5]].forEach(([label, mark], i) => {
+        if (i > 1) f.y += 5;
+        if (mark === 5) badge(26, f.y + 8, '5');
+        else if (mark) f.dot(26, f.y + 8, { tone: 'grey', r: 2.4 });
+        f.y += f.text(42, f.y, label, { st: 'm', a: 'start', w: 264 }) + 2;
+      }), { labelX: 18 });
     },
 
     // Each engine shows what it looks for. Extraction comes first (blue); timing and IR/EM wait for its .spef
