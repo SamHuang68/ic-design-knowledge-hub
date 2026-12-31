@@ -119,31 +119,34 @@
       const osat = step('pkg', 43, 'Wafer', [['04 · OSAT', 'k'], ['封測廠', 'h'], ['先進封裝與凸塊', 'm'], ['CP 針測 / FT 測試', 'm']]);
       const sys = step('board', 57, 'Pkg IC', [['05 · SYSTEM', 'k'], ['系統與終端', 'h'], ['主機板 / 矽驗證', 'm'], ['AI / 行動 / 車用', 'm']]);
       f.y = Math.max(last.low, last.card);
-      // The data of the three senders runs down to the drawings below; what they change goes back up to the design company
-      const { data, fix, pad } = { data: { x: 4, w: 142 }, fix: { x: 168, w: 148 }, pad: 6 };
+      // The data of each sender runs down the left margin into its own card below, the lanes nested so that none cross;
+      // what the design company changes goes back up to it
+      const { data, fix, pad } = { data: { x: 31, w: 131 }, fix: { x: 180, w: 136 }, pad: 5 };
       const r = card.x + card.w;
-      const top = f.y + 52;
-      [[sys, 244, 58, 14, 'grey'], [osat, 258, 74, 26, 'copper'], [fab, 272, 90, 38, 'copper']].forEach(([from, lane, x, turn, tone]) => {
-        f.line([[r, mid(from)], [lane, mid(from)], [lane, f.y + turn], [x, f.y + turn], [x, top]], { tone, dash: true, sw: tone === 'grey' ? 1.5 : 1.8 });
-      });
+      const [low, top] = [f.y, f.y + 48];
+      /** Way of one sender's data to y, the middle of its card: down at lane, left at turn, down again at x. */
+      const deliver = ([from, lane, x, turn], y, tone) => {
+        f.line([[r, mid(from)], [lane, mid(from)], [lane, low + turn], [x, low + turn], [x, y], [data.x - 1, y]], { tone, dash: true, sw: tone === 'grey' ? 1.5 : 1.8 });
+      };
       f.line([[302, top], [302, mid(fabless)], [r, mid(fabless)]], { sw: 2 });
       f.text(296, (mid(fabless) + mid(fab)) / 2 - 8, '回到設計', { st: 'k', a: 'end', w: 62 });
 
       const behind = f.mark();
       const heads = [[data, '資料說了什麼', '圖形為示意', 'grey'], [fix, '下一版改什麼', '由 IC 設計公司修改', 'blue']];
-      const headH = Math.max(...heads.map(([c, a, b]) => f.boxH(c.w, [[a, 'h'], [b, 'm']])));
-      heads.forEach(([c, a, b, tone]) => words(f, c.x + c.w / 2, top + headH / 2 + 2, c.w - 10, [[a, 'h', tone === 'grey' ? TEXT : undefined], [b, 'm']], { tone }));
+      const headH = Math.max(...heads.map(([c, a, b]) => f.boxH(c.w + 8, [[a, 'h'], [b, 'm']])));
+      heads.forEach(([c, a, b, tone]) => words(f, c.x + c.w / 2, top + headH / 2 + 2, c.w - 2, [[a, 'h', tone === 'grey' ? TEXT : undefined], [b, 'm']], { tone }));
       f.y = top + headH + 4;
       const say = (x, y, zh, en, a) => f.text(x, y - 11.3, zh, { st: 'm', a, w: 60 });
       [
-        ['dtco', 'copper', 'DTCO · 製程良率與 PDK 協同回饋', '這種間距容易短路', '照新版 PDK 拉開間距'],
-        ['test', 'copper', 'CP / FT 良率資料', '壞晶粒多半敗在 SRAM', 'SRAM 加備援列'],
-        ['field', 'grey', '場域遙測 / 失效分析', '越用越慢，裕度用完', '簽核預留老化裕度'],
-      ].forEach(([art, tone, label, finding, change]) => {
+        [[fab, 272, 21, 38], 'dtco', 'copper', 'DTCO · 製程良率與 PDK 協同回饋', '這種間距容易短路', '照新版 PDK 拉開間距'],
+        [[osat, 258, 13, 26], 'test', 'copper', 'CP / FT 良率資料', '壞晶粒多半敗在 SRAM', 'SRAM 加備援列'],
+        [[sys, 244, 5, 14], 'field', 'grey', '場域遙測 / 失效分析', '越用越慢，裕度用完', '簽核預留老化裕度'],
+      ].forEach(([route, art, tone, label, finding, change]) => {
         const [lh, th] = [f.boxH(data.w, [[label, 'k']]), Math.max(f.boxH(data.w, [[finding, 'n']]), f.boxH(fix.w - 2 * pad, [[change, 'n']]))];
         const h = lh + 72 + th - 4;
         const cy = f.y + lh + 34;
         const [cl, cr] = [data.x + data.w / 2, fix.x + fix.w / 2];
+        deliver(route, cy, tone);
         f.rect(data.x, f.y, data.w, h, { stroke: TONE[tone][0] });
         words(f, cl, f.y + lh / 2, data.w - 10, [[label, 'k']], { tone });
         f.g.group(`transform="translate(${cl} ${cy})"`, () => global.IcFeedbackArt[art](f.g, say, false));
