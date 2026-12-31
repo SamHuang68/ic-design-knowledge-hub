@@ -1457,18 +1457,18 @@
 
   /** Ch11: what each engine decides, drawn twice: once with the verdict that passes (green), once with the one that fails (red). */
   function renderCh11FormalLec(isEn) {
-    const g = kit().canvas({ h: 568, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
+    const g = kit().canvas({ h: 582, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
     const { tr } = g;
     const { TONE, SURFACE } = kit();
     g.title(tr('形式驗證（FPV / SVA 屬性證明）與邏輯等價性檢查（LEC）', 'FORMAL VERIFICATION (FPV / SVA) & LOGIC EQUIVALENCE CHECKING (LEC)'));
 
-    /** Tinted lane with the engine frame in the middle; its texts stay on the two header lines. */
-    const lane = (y, h, name, note, engine, method) => {
+    /** Tinted lane with the engine frame in the middle; its method stands beside the engine name, or below it when both are long. */
+    const lane = (y, h, name, note, engine, method, below) => {
       g.panel(20, y, 840, h, name);
       g.text(846, y + 23, note, { a: 'end' });
       const f = g.rect(184, y + 32, 438, h - 40, { stroke: TONE.blue.line, sw: 1.8 });
       g.text(f.l + 14, f.t + 20, engine, { st: 'h', s: 13.5 });
-      g.text(f.r - 12, f.t + 20, method, { st: 'k', tone: 'blue', a: 'end' });
+      g.text(below ? f.l + 14 : f.r - 12, f.t + (below ? 37 : 20), method, { st: 'k', tone: 'blue', a: below ? 'start' : 'end' });
       return f;
     };
     /** Source file: a sheet with a folded corner. */
@@ -1532,14 +1532,14 @@
     verdict(fpv.r, 262, false, tr(['反例追蹤波形', '(CEX · 死結與違規定位)'], ['Counterexample Trace', '(CEX Waveform)']));
 
     /* ---- LEC: golden (a & b) | (a & c) in the middle; a & (b | c) above equals it, a & ~(b | c) below does not ---- */
-    const lec = lane(306, 248, tr('2) 邏輯等價性驗證 (LEC)', '2) LOGIC EQUIVALENCE CHECKING (LEC)'), tr('合成 / 繞線 / ECO 邏輯等價驗證', 'Synthesis / P&R / ECO Equivalence'),
-      tr('邏輯錐等價比對引擎', 'Logic-Cone Equivalence Engine'), 'Key-Point Map (DFF/PO) · BDD/SAT');
-    const rows = [396, 454, 512];
+    const lec = lane(306, 262, tr('2) 邏輯等價性驗證 (LEC)', '2) LOGIC EQUIVALENCE CHECKING (LEC)'), tr('合成 / 繞線 / ECO 邏輯等價驗證', 'Synthesis / P&R / ECO Equivalence'),
+      tr('邏輯錐等價比對引擎', 'Logic-Cone Equivalence Engine'), 'Key-Point Map (DFF/PO) · BDD/SAT', true);
+    const rows = [410, 468, 526];
     const rail = { a: 204, b: 217, c: 230 };
     const thin = { sw: 1.4, cap: 'butt' };
     Object.keys(rail).forEach((name) => {
-      g.text(rail[name], 377, name, { st: 'sig', s: 12, a: 'middle' });
-      g.line(rail[name], 382, rail[name], rows[2] + { a: -14, b: 3, c: 14 }[name], thin);
+      g.text(rail[name], 391, name, { st: 'sig', s: 12, a: 'middle' });
+      g.line(rail[name], 396, rail[name], rows[2] + { a: -14, b: 3, c: 14 }[name], thin);
     });
     const [x1, x2, tap] = [246, 462, 484];
     const tapIn = (name, y, x) => { g.line(rail[name], y, x, y, thin); g.dot(rail[name], y, { r: 2.6 }); };

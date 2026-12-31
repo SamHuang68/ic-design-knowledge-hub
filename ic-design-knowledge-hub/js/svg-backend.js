@@ -1599,16 +1599,48 @@
     }));
   }
 
-  /** Ch22: green is the good die on its way to HB1; red are the bins that fail. */
+  /** What Ch22 counts, for both drawings of it. Bins are characters: 1 good, 2 good at a lower speed, 4 HB4, 5 HB5. */
+  const TEST_ART = {
+    /** Row of packages, each a die on its substrate, standing on y = base; one every `pitch`. */
+    packs: (g, x, base, pitch, h, bins) => {
+      const { TONE } = kit();
+      const n = (v) => v.toFixed(2);
+      const foot = h * 0.24;
+      const look = { 1: [TONE.green.line, null], 2: [TONE.green.soft, TONE.green.line], 4: [TONE.red.line, null], 5: [TONE.red.soft, TONE.red.line] };
+      Object.keys(look).forEach((kind) => {
+        const [fill, stroke] = look[kind];
+        const k = stroke ? 0.5 : 0;
+        const w = pitch * 0.72 - 2 * k;
+        const d = Array.from(bins).map((bin, i) => (bin === kind ? `M${n(x + (i + 0.14) * pitch + k)} ${n(base - h + k)}h${n(w)}V${n(base - foot - 1)}h${n(-w)}Z` : '')).join('');
+        if (d) g.path(d, { fill, stroke, sw: 1 });
+      });
+      g.path(Array.from(bins).map((_, i) => `M${n(x + (i + 0.05) * pitch)} ${n(base - foot / 2)}h${n(pitch * 0.9)}`).join(''), { sw: foot, cap: 'butt' });
+    },
+    tray: (g, x, y, w, h) => g.path(`M${x} ${y}v${h}h${w}v${-h}`, { sw: 1.8 }),
+    /** Tray of 52 x 36 with the 14 dies that wafer sort rejects, bare and in the bins of the wafer map. */
+    rejects: (g, x, y) => {
+      const { TONE } = kit();
+      ['5555', '55444', '44444'].forEach((row, j) => Array.from(row).forEach((bin, i) => {
+        const k = bin === '5' ? 0.5 : 0;
+        g.rect(x + 4.5 + i * 9 + k, y + 5.5 + j * 9.5 + k, 7 - 2 * k, 7.5 - 2 * k, { rx: 1, fill: k ? TONE.red.soft : TONE.red.line, stroke: k ? TONE.red.line : undefined, sw: 1.1 });
+      }));
+      TEST_ART.tray(g, x, y, 52, 36);
+    },
+  };
+
+  /**
+   * Ch22: green is the good die on its way to HB1; red are the bins that fail. The rejects of wafer sort leave before
+   * packaging, so the trays after final test hold only packages: two speed grades and what fails there.
+   */
   function renderCh22TestFlow(isEn) {
-    const g = kit().canvas({ h: 542, isEn, aria: isEn ? 'ATE Volume Test Flow and Hard Soft Binning Wafer Map Schematic' : 'ATE 量產測試流程、分級與晶圓良率圖' });
+    const g = kit().canvas({ h: 700, isEn, aria: isEn ? 'ATE Volume Test Flow and Hard Soft Binning Wafer Map Schematic' : 'ATE 量產測試流程、分級與晶圓良率圖' });
     const { tr } = g;
     const { SURFACE, SUBTLE, MUTED, ON_ACCENT, TONE } = kit();
     const { ink, green, red } = TONE;
     g.title(tr('ATE 量產測試流程、分級 (Binning) 與晶圓良率圖', 'ATE VOLUME TEST FLOW, BINNING & WAFER MAP'), tr('STDF 數據紀錄 · 良裸晶篩選 (KGD) · DPPM < 50', 'STDF Telemetry · KGD Screening · DPPM < 50'));
 
-    const [step, floor] = [218, 134];
-    const x = (i) => 20 + i * step;
+    const floor = 134;
+    const x = (i) => [20, 256, 468, 680][i];
     const part = (px, py, w, h, p) => g.rect(px, py, w, h, Object.assign({ rx: 1.5, fill: SURFACE, stroke: ink.line, sw: 1.4 }, p));
 
     // 01 Probe needles land on one die of the wafer
@@ -1630,11 +1662,17 @@
     g.path(`M${x(2) + 32} ${floor - 44}V${floor - 12}H${x(2) + 116}V${floor - 44}`, { sw: 1.6 });
     part(x(2) + 40, floor - 26, 68, 14);
     part(x(2) + 6, floor - 10, 136, 10, { fill: ink.line });
-    // 04 Three trays, filled the way the lot splits
-    [[0, 76, green.line, green.line, 13, 4], [90, 28, red.line, red.line, 1, 1], [132, 28, red.soft, red.line, 1, 1]].forEach(([dx, w, fill, stroke, count, cols]) => {
+    // 04 Final test grades the packages; its own failures are few
+    [
+      [0, 58, ['11', '111', '111'], tr(['SB101 ', '頂級頻率'], ['SB101', 'Prime']), 'green'],
+      [67, 58, ['2', '222'], tr(['SB102 ', '降頻檔'], ['SB102', 'Low-Freq']), 'green'],
+      [136, 38, ['4'], tr('FT 失效', 'FT Fail'), 'red'],
+    ].forEach(([dx, w, load, label, tone]) => {
       const left = x(3) + dx;
-      for (let i = 0; i < count; i += 1) part(left + 8 + (i % cols) * 16, floor - 14 - Math.floor(i / cols) * 14, 12, 10, { fill, stroke, sw: 1.2 });
-      g.path(`M${left} ${floor - 58}V${floor}H${left + w}V${floor - 58}`, { sw: 1.8 });
+      const pad = (w - load[load.length - 1].length * 16) / 2;
+      load.forEach((bins, i) => TEST_ART.packs(g, left + pad, floor - 3 - (load.length - 1 - i) * 13.5, 16, 11, bins));
+      TEST_ART.tray(g, left, floor - 44, w, 44);
+      g.text(left + w / 2, floor - (Array.isArray(label) ? 66 : 51), label, { st: 'k', tone, a: 'middle', lh: 15 });
     });
 
     [
@@ -1649,59 +1687,81 @@
       g.text(x(i), floor + 84, line2);
       if (i < 3) g.wire([[x(i) + 160, floor - 32], [x(i + 1) - 12, floor - 32]], { tone: 'green', sw: 2 });
     });
+    // Wafer sort splits the lot: the good dies go on, the rejects leave here and are never packaged
+    g.text(212, floor - 41, tr('86 顆', '86 dies'), { st: 'k', tone: 'green', a: 'middle' });
+    g.wire([[200, floor - 31], [200, floor + 24]], { tone: 'red', sw: 2 });
+    TEST_ART.rejects(g, 174, floor + 28);
+    g.text(200, 218, tr('14 顆', '14 dies'), { st: 'k', tone: 'red', a: 'middle' });
+    g.text(200, 235, tr('不封裝', 'not packaged'), { st: 'k', tone: 'red', a: 'middle' });
 
     // CP wafer map. The three small wafers show what a systematic failure looks like against scattered ones
     const [wx, wy, wr] = [98, 322, 78];
     lotWafer(g, wx, wy, wr);
-    g.text(236, 262, tr('CP 晶圓良率圖與空間缺陷診斷', 'CP WAFER MAP & YIELD DIAGNOSTICS'), { st: 'h' });
-    g.hair(236, 274, 860, 274);
+    g.text(262, 262, tr('CP 晶圓良率圖與空間缺陷診斷', 'CP WAFER MAP & YIELD DIAGNOSTICS'), { st: 'h' });
+    g.hair(262, 274, 860, 274);
     // The E-map is the same map as a file; it travels ahead of the wafer and tells the packaging step what to pick
-    const map = { x: 194, y: 300, w: 42, h: 46 };
+    const map = { x: 226, y: 300, w: 42, h: 46 };
     g.wire([[wx + wr + 1, wy], [map.x - 2, wy]], { sw: 1.4 });
     file(g, map.x, map.y, map.w, map.h, []);
     ['1111', '1141', '1551', '1151'].forEach((row, j) => Array.from(row).forEach((bin, i) => {
       g.rect(map.x + 8.5 + i * 6.5, map.y + 14 + j * 6.5, 5, 5, { rx: 0.5, fill: bin === '1' ? green.line : bin === '4' ? red.line : red.soft, stroke: bin === '5' ? red.line : undefined, sw: 0.9 });
     }));
-    g.wire([[map.x + 15, map.y], [map.x + 15, floor - 14], [x(1) + 12, floor - 14]], { sw: 1.4, dash: '4 3' });
-    g.text(194, 368, tr(['電子良率圖 (E-Map)', '交付封測廠精準挑揀'], ['E-Map KGD Handoff', '→ OSAT Pick-and-Place']), { lh: 17 });
+    g.wire([[map.x + 20, map.y], [map.x + 20, floor - 20], [x(1) + 13, floor - 20]], { sw: 1.4, dash: '4 3' });
+    g.text(212, 368, tr(['電子良率圖 (E-Map)', '交付封測廠精準挑揀'], ['E-Map KGD Handoff', '→ OSAT Pick-and-Place']), { lh: 17 });
 
     g.text(364, 299, tr('空間特徵辨識：', 'Spatial Signature:'));
+    g.text(352, 417, tr('下一步：', 'Next step:'), { a: 'end' });
     [
-      [tr('邊緣環', 'Edge Ring'), ['000', '01110', '0111110', '0111110', '0111110', '01110', '000']],
-      [tr('刮痕', 'Scratch'), ['111', '10111', '1101111', '1110111', '1111001', '11110', '111']],
-      [tr('群聚失效', 'Cluster'), ['111', '11111', '1111001', '1110001', '1111001', '11111', '111']],
-    ].forEach(([label, rows], i) => {
+      [tr('邊緣環', 'Edge Ring'), ['000', '01110', '0111110', '0111110', '0111110', '01110', '000'], tr(['查微影焦距、', 'CMP、蝕刻'], ['Check litho', 'focus, CMP,', 'etch'])],
+      [tr('刮痕', 'Scratch'), ['111', '10111', '1101111', '1110111', '1111001', '11110', '111'], tr('查晶圓搬運', ['Check wafer', 'handling'])],
+      [tr('群聚失效', 'Cluster'), ['111', '11111', '1111001', '1110001', '1111001', '11111', '111'], tr(['連鄰近晶粒', '一起剔除 (GDBN)'], ['Drop nearby', 'dies too', '(GDBN)'])],
+    ].forEach(([label, rows, next], i) => {
       const cx = 398 + i * 88;
       g.wafer(cx, 346, 34, rows, { 1: 'green', 0: 'red' }, { quiet: '1', pitch: 8 });
       g.text(cx, 398, label, { st: 'k', a: 'middle' });
+      g.text(cx, 417, next, { a: 'middle', lh: 16 });
     });
 
-    // Part average test: limits come from the wafer's own spread, at six sigma, so a lone outlier stands out
+    // Part average test: limits come from the wafer's own spread, at six sigma, so an outlier stands out although it meets the spec
     const [mean, sigma, base] = [748, 10.5, 380];
     const [lo, hi] = [mean - 6 * sigma, mean + 6 * sigma];
-    g.rect(hi, 306, 860 - hi, base - 306, { rx: 0, fill: red.soft });
-    g.rect(660, 306, lo - 660, base - 306, { rx: 0, fill: red.soft });
+    const [specLo, specHi, seen] = [640, 856, mean + 8.2 * sigma];
+    g.rect(hi, 310, specHi - hi, base - 310, { rx: 0, fill: red.soft });
+    g.rect(specLo, 310, lo - specLo, base - 310, { rx: 0, fill: red.soft });
     let bell = '';
-    for (let d = -40; d <= 40; d += 2) bell += `L${mean + d} ${(base - 66 * Math.exp(-0.5 * (d / sigma) ** 2)).toFixed(1)}`;
+    for (let d = -40; d <= 40; d += 2) bell += `L${mean + d} ${(base - 62 * Math.exp(-0.5 * (d / sigma) ** 2)).toFixed(1)}`;
     g.path(`M${bell.slice(1)}Z`, { tone: 'green', fill: green.soft, sw: 1.8 });
-    [lo, hi].forEach((v) => g.line(v, 300, v, base, { dash: '4 3', sw: 1.4, cap: 'butt' }));
-    g.line(660, base, 860, base, { sw: 1.4 });
-    g.dot(mean + 8.2 * sigma, base - 7, { r: 4.5, tone: 'red' });
-    g.text(660, 398, tr(['STDF 數據', '→ PAT 異常值剔除'], ['STDF', '→ PAT Outlier Screening']), { lh: 17 });
+    [lo, hi].forEach((v) => g.line(v, 304, v, base, { dash: '4 3', sw: 1.4, cap: 'butt' }));
+    [specLo, specHi].forEach((v) => g.line(v, 304, v, base, { sw: 2, cap: 'butt' }));
+    g.line(636, base, 860, base, { sw: 1.4 });
+    g.line(seen, base - 7, seen, base + 8, { tone: 'red', sw: 1.4 });
+    g.dot(seen, base - 7, { r: 4.5, tone: 'red' });
+    g.text(860, 297, tr('規格上限', 'Upper spec limit'), { a: 'end' });
+    g.text(860, 401, tr('規格內，但離群', 'Within spec, but an outlier'), { st: 'k', tone: 'red', a: 'end' });
+    g.text(636, 420, tr('STDF 數據 → PAT 異常值剔除', 'STDF → PAT Outlier Screening'));
 
-    // Yield bar: segment widths are the real shares of the lot, in the colours of the wafer map
-    const [top, h, full] = [466, 34, 840];
-    g.hair(20, 432, 860, 432);
-    g.text(20, top - 12, tr('硬分級 (Hard Bin) 與軟分級 (Soft Bin) 良率分佈', 'HARD BIN / SOFT BIN PARETO DISTRIBUTION'), { st: 'h' });
-    let left = 20;
-    [[86, 'HB1: Pass (86%)', green.line, green.line, ON_ACCENT], [8, 'HB4', red.line, red.line, ON_ACCENT], [6, 'HB5', red.soft, red.line, red.line]].forEach(([share, label, fill, stroke, c]) => {
-      const w = full * share / 100;
-      g.rect(left, top, w - (share === 6 ? 0 : 3), h, { rx: 2, fill, stroke, sw: 1.2 });
-      g.text(left + w / 2 - 1, top + 22, label, { st: 't', a: 'middle', c });
-      left += w;
+    // Result of wafer sort: segment widths are the real shares of the lot, in the colours of the wafer map
+    const [left, top, h, per] = [20, 502, 34, 8.4];
+    g.hair(20, 464, 860, 464);
+    g.text(left, top - 12, tr('CP 針測分級', 'CP Sort Result'), { st: 'h' });
+    g.text(860, top - 12, tr('硬分級 (Hard Bin) 與軟分級 (Soft Bin) 良率分佈', 'HARD BIN / SOFT BIN PARETO DISTRIBUTION'), { a: 'end' });
+    [[0, 86, 'HB1: Pass (86%)', green.line, green.line, ON_ACCENT], [86, 8, 'HB4', red.line, red.line, ON_ACCENT], [94, 6, 'HB5', red.soft, red.line, red.line]].forEach(([from, share, label, fill, stroke, c]) => {
+      const w = share * per - (share === 6 ? 0 : 3);
+      g.rect(left + from * per, top, w, h, { rx: 2, fill, stroke, sw: 1.2 });
+      g.text(left + from * per + w / 2, top + 22, label, { st: 't', a: 'middle', c });
     });
-    g.text(20, top + h + 20, tr('SB101 頂級頻率 | SB102 降頻檔', 'SB101 Prime | SB102 Low-Freq'), { st: 'k', tone: 'green' });
     g.text(860, top + h + 20, tr('HB4: 掃描/邏輯失效 (8%) · HB5: IDDQ/漏電 (6%)', 'HB4: Scan/Logic (8%) · HB5: IDDQ/Leak (6%)'), { st: 'k', tone: 'red', a: 'end' });
+    // What the rejects would have cost: one package per die, on the scale of the bar above
+    g.text(left, 584, tr('封裝要做幾次（每片 100 顆）', 'How many packages get built (100 dies per wafer)'), { st: 'h' });
+    [
+      [634, '', tr('先針測：封裝 86 顆', 'Sort first: 86 built'), tr('省下 14 次封裝', '14 packages saved'), 'green'],
+      [682, '44444444555555', tr('不針測：封裝 100 顆', 'No sort: 100 built'), tr('白做 14 次封裝', '14 packages wasted'), 'red'],
+    ].forEach(([y, extra, label, effect, tone]) => {
+      g.text(left, y - 26, label, { st: 't' });
+      g.text(860, y - 26, effect, { st: 't', c: TONE[tone].line, a: 'end' });
+      TEST_ART.packs(g, left, y, per, 18, '1'.repeat(86) + extra);
+      if (!extra) g.rect(left + 86 * per + 1, y - 18, 14 * per - 1, 18, { rx: 2, fill: 'none', stroke: green.line, dash: '4 3' });
+    });
     return g.done();
   }
 
@@ -1772,13 +1832,15 @@
       return `${d}${i ? `H${wall}` : `M${wall} ${y0 + 6 * ch}`}V${y0 + (5 - i) * ch}`;
     }, ''), { tone: 'red', sw: 3.4, cap: 'butt' });
     g.line(x0, y0 + ch, x0 + 8 * cw, y0 + ch, { tone: 'copper', sw: 3.4, cap: 'butt' });
-    [[92, 'P', ['P: Pass']], [190, 'F', ['F: Setup', 'Wall']], [322, 'H', ['H: Hold', 'Fail']]].forEach(([x, kind, words]) => {
+    [[92, 'P', ['P: Pass']], [188, 'F', ['F: Setup', 'Wall']], [326, 'H', ['H: Hold', 'Fail']]].forEach(([x, kind, words]) => {
       cell(x, 57, 24, 18, kind);
-      words.forEach((word, i) => g.text(x + 32 + i * (kind === 'F' ? 51 : 47), 70.5, word, { st: 'k', tone: tones[kind] }));
+      // Two words grow away from the space between them, so a wider font does not close it
+      const gap = x + { P: 34, F: 82, H: 78 }[kind];
+      words.forEach((word, i) => g.text(gap + i * 4, 70.5, word, { st: 'k', tone: tones[kind], a: words.length > 1 && !i ? 'end' : 'start' }));
     });
 
     const px = 592;
-    g.text(px, 30, tr('晶圓良率圖 (Wafer Map)', 'WAFER MAP & YIELD'), { st: 'title' });
+    g.text(px, 30, tr('晶圓良率圖 (Wafer Map)', 'WAFER MAP & YIELD'), { st: 'h' });
     g.hair(px, 44, 860, 44);
     // The failing dies leak (Bin 5), so they look like HB5 in Ch22
     const [wx, wy, wr] = [px + 58, 124, 58];
@@ -1792,7 +1854,7 @@
       ['HTOL · ESD · DPPM < 50', 'n'],
     ].forEach(([label, st, tone], i) => g.text(px + 130, 97 + i * 21, label, { st, tone }));
 
-    g.text(px, 210, tr('矽驗證與 AI-EDA 閉環最佳化', 'SILICON-TO-EDA / AI-EDA LOOP'), { st: 'title' });
+    g.text(px, 210, tr('矽驗證與 AI-EDA 閉環最佳化', 'SILICON-TO-EDA / AI-EDA LOOP'), { st: 'h' });
     g.hair(px, 224, 860, 224);
     const [y1, nh, pitch, nw] = [238, 62, 77, 232];
     [
@@ -2020,6 +2082,6 @@
   }
 
   /** Wordless parts that the phone figures draw with as well. */
-  global.IcBackEndArt = { synthesisStep, pairResponse, searchBand, searchBar, loop: LOOP_ART, role: ROLE_ART };
+  global.IcBackEndArt = { test: TEST_ART, synthesisStep, pairResponse, searchBand, searchBar, loop: LOOP_ART, role: ROLE_ART };
   global.IcSvgBackEnd = { getDiagram: getDiagram };
 }(typeof window !== 'undefined' ? window : globalThis));
