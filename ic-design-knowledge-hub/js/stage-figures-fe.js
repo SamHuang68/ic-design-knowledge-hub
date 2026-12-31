@@ -34,9 +34,10 @@
   /**
    * The area bar at y and, gap below it, the power bar, both w wide and h high, without words. The band between them
    * follows each block from its share of the area to its share of the power: one that widens is dense in power. The PMU
-   * counts as area under the rest but as power with the CPU, so the last band also reaches the notched end of the green bar.
+   * counts as area under the rest but as power with the CPU, so the last band also reaches the end of the green bar. A
+   * bracket marks that end; pmuX is where its label starts, about 10 above the power bar and wholly on the last band.
    * The dashed end of each bar is its margin, the last of its segments.
-   * @return {{area: !Array<!Object>, power: !Array<!Object>}} Bar segments, for the labels.
+   * @return {{area: !Array<!Object>, power: !Array<!Object>, pmuX: number}} Bar segments, for the labels.
    */
   function budgetBars(g, x, y, w, h, gap) {
     const { TONE } = kit();
@@ -52,8 +53,9 @@
     const bar = (at, top) => BUDGET.tones.map((tone, i) => g.rect(at[i], top, at[i + 1] - at[i] - 2, h, { rx: 2, fill: TONE[tone].line }));
     const segments = { area: bar(from, y), power: bar(to, y2) };
     [[segments.area, from, y], [segments.power, to, y2]].forEach(([list, at, top]) => list.push(g.rect(at[4] + 0.7, top + 0.7, x + w - at[4] - 3.4, h - 1.4, { rx: 2, fill: kit().SURFACE, stroke: TONE.ink.line, sw: 1.4, dash: '4 3' })));
-    g.path(`M${pmu.toFixed(1)} ${y2}v${h * 0.25}`, { stroke: kit().SURFACE, sw: 2, cap: 'butt' });
-    return segments;
+    const end = to[3] - 2;
+    g.path(`M${pmu.toFixed(1)} ${y2 - 1.5}v-3.5H${end.toFixed(1)}v3.5M${((pmu + end) / 2).toFixed(1)} ${y2 - 5}v-3`, { tone: 'green', sw: 1.5, cap: 'butt' });
+    return Object.assign(segments, { pmuX: pmu + 4 });
   }
 
   /**
@@ -135,6 +137,8 @@
     [['area', [['NPU', '30%'], ['SRAM', '23.3%'], ['CPU', '15%'], [tr('其他+PMU', 'Other+PMU'), '19.2%']]], ['power', [['NPU', '38.5%'], ['SRAM', '15%'], ['CPU+PMU', '18.5%'], ['DDR+IO', '15.5%']]]].forEach(([bar, labels]) => {
       labels.forEach((label, i) => g.text(segments[bar][i].cx, segments[bar][i].cy - 2.7, label, { st: 't', s: 12, lh: 14.5, a: 'middle', c: kit().ON_ACCENT }));
     });
+    [segments.area[4], segments.power[4]].forEach((s) => g.text(s.cx, s.cy + 4.3, '12.5%', { st: 'k', a: 'middle' }));
+    g.text(segments.pmuX, powerY - 10, 'PMU', { st: 'k', b: 700, tone: 'green' });
     const limit = barX + barW - 1;
     [areaY, powerY].forEach((y) => g.line(limit, y - 5, limit, y + barH + 5, { sw: 2.4, cap: 'butt' }));
     g.text(segments.area[0].l + 8, areaY + barH + 27, tr('合計 10.5 mm²', 'Total 10.5 mm²'), { st: 'k' });
@@ -290,23 +294,42 @@
   }
 
   /**
+   * The 128 assertions of stage 03 as 32 by 4 squares from (x, y); the last one failed and is drawn larger, so that it can
+   * be seen. Returns its centre.
+   */
+  function assertionGrid(g, x, y, pitch) {
+    const { TONE, SURFACE } = kit();
+    const size = pitch * 0.78;
+    let d = '';
+    for (let i = 0; i < 127; i += 1) d += `M${(x + (i % 32) * pitch).toFixed(1)} ${(y + Math.floor(i / 32) * pitch).toFixed(1)}h${size.toFixed(1)}v${size.toFixed(1)}h-${size.toFixed(1)}z`;
+    g.path(d, { fill: TONE.ink.line, stroke: null });
+    const bad = { x: x + 31 * pitch + size / 2, y: y + 3 * pitch + size / 2 };
+    g.rect(bad.x - 7, bad.y - 7, 14, 14, { rx: 2, fill: TONE.red.line, stroke: SURFACE, sw: 1.5 });
+    g.path(`M${(bad.x - 3).toFixed(1)} ${(bad.y - 3).toFixed(1)}l6 6m0 -6l-6 6`, { stroke: SURFACE, sw: 1.8 });
+    return bad;
+  }
+
+  /**
    * Stage 03: REQ is first sampled high at the C2 edge, so ##[1:4] looks at the edges C3..C6 (marked on GNT).
    * GNT rises just after the C6 edge: too late. Red is the time-out, copper the late grant.
    * @param {boolean} isEn True for English labels.
    * @return {string} Inline SVG markup.
    */
   function buildSt03Svg(isEn) {
-    const g = kit().canvas({ h: 480, isEn, aria: isEn ? 'Functional Verification Waveform with SVA Failure and Coverage Bars' : '功能驗證波形、SVA 斷言錯誤捕捉與覆蓋率儀表板示意圖' });
+    const g = kit().canvas({ h: 506, isEn, aria: isEn ? 'Functional Verification Waveform with SVA Failure and Coverage Bars' : '功能驗證波形、SVA 斷言錯誤捕捉與覆蓋率儀表板示意圖' });
     const { tr } = g;
     const { TONE, SURFACE, MUTED, TEXT } = kit();
     g.title(tr('UVM 模擬波形與 SVA 斷言抓錯', 'UVM Waveform & SVA Catch'));
 
     const step = 111;
     const X = (cycle) => 78 + cycle * step;
-    const bottom = 268;
-    g.step('2 3 4', () => g.rect(X(2), 76, X(6) - X(2), bottom - 76, { rx: 0, fill: TONE.red.soft }));
+    const bottom = 288;
+    g.step('2 3 4', () => {
+      g.rect(X(2), 76, X(6) - X(2), bottom - 76, { rx: 0, fill: TONE.red.soft });
+      g.text(X(4), 278, tr('檢查視窗：GNT 要在 4 週期內回應', 'Check window: GNT due within 4 cycles'), { st: 'k', s: 12.5, tone: 'red', a: 'middle' });
+    });
     for (let i = 0; i <= 7; i += 1) {
-      g.hair(X(i), 76, X(i), bottom, { dash: '3 4' });
+      g.hair(X(i), 76, X(i), i > 2 && i < 6 ? 264 : bottom, { dash: '3 4' });
       if (i < 7) g.text(X(i) + step / 2, 66, `C${i}`, { a: 'middle' });
     }
     g.step('2 3 4', () => g.line(X(2), 76, X(2), bottom, { tone: 'red', dash: true }));
@@ -336,7 +359,7 @@
     g.step('3 4', () => [3, 4, 5].forEach((i) => g.dot(X(i), rows.gnt[1], { r: 4.5, fill: SURFACE, stroke: TONE.copper.line, sw: 1.8 })));
     g.only(5, () => g.rect(X(6) + 1, 51, step - 2, bottom - 51, { rx: 8, fill: 'none', stroke: TONE.blue.line, sw: 2 }));
     g.step('4 5', () => {
-      g.wire([[X(6), 76], [X(6), 288]], { tone: 'red', sw: 2.4 });
+      g.wire([[X(6), 76], [X(6), 306]], { tone: 'red', sw: 2.4 });
       g.dot(X(6), rows.gnt[1], { r: 10, tone: 'red' });
       g.icon('cross', X(6) - 7, rows.gnt[1] - 7, 14, { stroke: SURFACE, sw: 2.2 });
     });
@@ -374,31 +397,33 @@
     });
 
     g.step('4 5', () => {
-      g.rect(20, 290, 840, 58, { fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.6 });
-      g.text(36, 314, 'SVA ASSERTION FAIL @ C6: assert property (@(posedge clk) req |-> ##[1:4] gnt);', { st: 'sig', tone: 'red', s: 14, b: 700 });
-      g.text(36, 335, tr('根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'Root Cause: Arbiter priority mask starved master port for 5 cycles'), { c: TEXT, s: 13 });
+      g.rect(20, 308, 840, 58, { fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.6 });
+      g.text(36, 332, 'SVA ASSERTION FAIL @ C6: assert property (@(posedge clk) req |-> ##[1:4] gnt);', { st: 'sig', tone: 'red', s: 14, b: 700 });
+      g.text(36, 353, tr('根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'Root Cause: Arbiter priority mask starved master port for 5 cycles'), { c: TEXT, s: 13 });
     });
 
-    // Coverage: bars show the exact share
+    // Coverage: bars show the exact share, and one square stands for each of the 128 assertions
     g.step(6, () => {
-      g.rect(20, 364, 840, 96, { rx: 10, fill: TONE.ink.soft });
-      g.text(36, 402, tr('即時覆蓋率收斂進度', 'Live Coverage Closure'), { st: 'h', s: 14 });
-      g.text(36, 424, 'UVM Regression · 10k Seeds');
-      [[tr('程式碼覆蓋率', 'Code Coverage'), '98%', 0.98], [tr('功能覆蓋率', 'Functional Coverage'), '96%', 0.96], [tr('SVA 斷言狀態', 'SVA Assertions'), '127/128 (1 Fail)', 127 / 128]].forEach(([name, value, share], i) => {
-        const x = 212 + i * 150;
-        const fail = i === 2;
-        g.text(x, 394, name, { st: 'k', c: TEXT });
-        g.rect(x, 403, 132, 10, { rx: 0, fill: fail ? TONE.red.line : SURFACE });
-        g.rect(x, 403, 132 * share, 10, { rx: 0, fill: TONE.ink.line });
-        g.text(x, 433, value, { st: 'sig', s: 14, tone: fail ? 'red' : 'ink' });
+      g.rect(20, 384, 840, 102, { rx: 10, fill: TONE.ink.soft });
+      g.text(36, 428, tr('即時覆蓋率收斂進度', 'Live Coverage Closure'), { st: 'h', s: 14 });
+      g.text(36, 450, 'UVM Regression · 10k Seeds');
+      [[tr('程式碼覆蓋率', 'Code Coverage'), '98%', 0.98], [tr('功能覆蓋率', 'Functional Coverage'), '96%', 0.96]].forEach(([name, value, share], i) => {
+        const x = 212 + i * 142;
+        g.text(x, 412, name, { st: 'k', c: TEXT });
+        g.rect(x, 424, 122, 16, { rx: 0, fill: SURFACE });
+        g.rect(x, 424, 122 * share, 16, { rx: 0, fill: TONE.ink.line });
+        g.text(x, 463, value, { st: 'sig', s: 14, tone: 'ink' });
       });
-      g.box(660, 376, 188, 72, [[tr('門檻：攔截 RTL 凍結', 'GATE: BLOCK RTL FREEZE'), 'k', { tone: 'red', s: 13 }], [tr('修復仲裁器 RTL 並重跑 UVM', 'Fix arbiter RTL & re-run UVM'), 'n']], { tone: 'red', look: 'line' });
+      g.text(496, 412, tr('SVA 斷言狀態', 'SVA Assertions'), { st: 'k', c: TEXT });
+      const [bad, end] = [assertionGrid(g, 496, 424, 4.4), 660];
+      g.text(496, 463, '127/128 (1 Fail)', { st: 'sig', s: 14, tone: 'red' });
+      g.wire([[bad.x + 9, bad.y], [end - 1, bad.y]], { tone: 'red', sw: 2.4, size: 8 });
+      g.box(end, 398, 188, 74, [[tr('門檻：攔截 RTL 凍結', 'GATE: BLOCK RTL FREEZE'), 'k', { tone: 'red', s: 13 }], [tr('修復仲裁器 RTL 並重跑 UVM', 'Fix arbiter RTL & re-run UVM'), 'n']], { tone: 'red', look: 'line' });
     });
     // The one failure holds the gate shut
     g.only(6, () => {
-      g.rect(504, 376, 140, 66, { rx: 6, fill: 'none', stroke: TONE.red.line, sw: 2 });
-      g.wire([[646, 412], [660, 412]], { tone: 'red', sw: 2.4, size: 8 });
-      g.rect(660, 376, 188, 72, { fill: 'none', stroke: TONE.red.line, sw: 3 });
+      g.rect(486, 396, 162, 78, { rx: 6, fill: 'none', stroke: TONE.red.line, sw: 2 });
+      g.rect(660, 398, 188, 74, { fill: 'none', stroke: TONE.red.line, sw: 3 });
     });
     return g.done();
   }
@@ -880,6 +905,7 @@
 
   /** Drawing that the phone version of Stage 01 uses as well. */
   global.IcBudgetBars = budgetBars;
+  global.IcAssertionGrid = assertionGrid;
   global.IcStageFiguresFE = {
     getStages: getStages,
   };
