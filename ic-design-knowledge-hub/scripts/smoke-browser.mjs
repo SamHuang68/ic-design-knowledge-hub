@@ -482,6 +482,69 @@ async function runSmokeTest() {
     await cdp.evaluate(`document.querySelector('[data-theme-btn="light"]').click(); true;`);
     await waitForCondition(cdp, "document.documentElement.dataset.theme === 'light'", 'switch back to light');
 
+    // v2.79.0 The selected signoff gate keeps white text on a dark fill, in both themes
+    await cdp.evaluate(`window.location.hash = '#home'; true;`);
+    await waitForCondition(cdp, "!document.getElementById('view-home').hidden && document.querySelector('.flow-node .flow-gate')", '#home shows the signoff gate');
+    const gateCheck = await cdp.evaluate(`(() => {
+      const root = document.documentElement;
+      const luminance = (rgb) => {
+        const [r, g, b] = rgb.match(/[\\d.]+/g).slice(0, 3).map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const before = root.dataset.theme;
+      const ratios = ['light', 'litho-amber'].flatMap((theme) => {
+        root.dataset.theme = theme;
+        return [...document.querySelectorAll('.flow-node .flow-gate')].map((gate) => {
+          const node = gate.closest('.flow-node');
+          gate.style.transition = 'none';
+          node.classList.add('is-selected');
+          const [text, fill] = [getComputedStyle(node.querySelector('text')).fill, getComputedStyle(gate).fill].map(luminance);
+          node.classList.remove('is-selected');
+          return (Math.max(text, fill) + 0.05) / (Math.min(text, fill) + 0.05);
+        });
+      });
+      root.dataset.theme = before;
+      return ratios;
+    })()`);
+    assert(gateCheck.length >= 2 && gateCheck.every((ratio) => ratio >= 4.5), `Selected SIGNOFF gate is unreadable: ${JSON.stringify(gateCheck)}`);
+
+    // v2.79.0 Labels of the chapter and stage figures stay apart even with a wide fallback font (DejaVu Sans on Linux, Verdana here)
+    const labelClash = await cdp.evaluate(`(() => {
+      const wide = (lang) => {
+        const map = {};
+        for (let n = 1; n <= 24; n += 1) {
+          const id = 'ch' + String(n).padStart(2, '0');
+          map[id] = window.IcSvgFrontEnd.getDiagram(id, lang) || window.IcSvgBackEnd.getDiagram(id, lang);
+          const extra = window.IcSvgFrontEnd.getExtraDiagram(id, lang);
+          if (extra) map[id + 'b'] = extra.svg || extra;
+        }
+        [...window.IcStageFiguresFE.getStages(lang), ...window.IcStageFiguresBE.getStages(lang)].forEach((s) => { map[s.id] = s.svg; });
+        return map;
+      };
+      const zh = wide('zh');
+      const en = wide('en');
+      const host = document.body.appendChild(document.createElement('div'));
+      host.innerHTML = '<style>.label-probe text, .label-probe tspan { font-family: Verdana, "DejaVu Sans" !important; }</style>';
+      const hits = [];
+      let count = 0;
+      [['zh', zh], ['en', en]].forEach(([lang, set]) => Object.keys(set).forEach((id) => [[880, set[id]], [320, window.IcSvgPhone.getDiagram(id, zh[id], set[id])]].forEach(([w, svg]) => {
+        const box = host.appendChild(document.createElement('div'));
+        box.className = 'label-probe';
+        box.style.cssText = 'position:absolute;left:0;top:0;width:' + w + 'px';
+        box.innerHTML = svg;
+        box.querySelector('svg').style.minWidth = '0';
+        const texts = [...box.querySelectorAll('text')].map((t) => [t.textContent, t.getBoundingClientRect()]).filter(([s, b]) => s.trim() && b.width > 0);
+        texts.forEach(([s, a], i) => texts.slice(i + 1).forEach(([t, b]) => {
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5) hits.push(id + ' ' + lang + ' ' + w + ': ' + s + ' / ' + t);
+        }));
+        count += 1;
+        box.remove();
+      })));
+      host.remove();
+      return { count, hits };
+    })()`);
+    assert(labelClash.count === 140 && labelClash.hits.length === 0, `Figure labels overlap: ${JSON.stringify(labelClash)}`);
+
     // v2.77.0 Step-by-step reading: forward by button and arrow key, then back to the untouched figure
     await cdp.evaluate(`window.location.hash = '#ch06'; true;`);
     await waitForCondition(cdp, "document.querySelector('.fig-stepped #chapter-diagram-box')", '#ch06 offers steps');

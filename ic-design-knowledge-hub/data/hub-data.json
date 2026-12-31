@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.78.0",
+  "version": "2.79.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-30T21:13:50.999Z",
+  "generatedUtc": "2026-12-31T10:50:59.861Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 96,
@@ -1701,7 +1701,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "異質 SoC 一致性互連與記憶體階層架構",
-        "caption": "展示 CPU、GPU、NPU 經由 AMBA CHI/AXI 互連與系統級快取（SLC）存取多通道 DRAM 之資料與一致性路徑。",
+        "caption": "展示 CPU、GPU、NPU 經由 AMBA CHI/AXI 互連與系統級快取（SLC）存取多通道 DRAM 之資料與一致性路徑，並以頻寬長條示意 SLC 命中替 DRAM 擋掉的流量。",
         "nodes": [
           "CPU Cluster (L1/L2 Cache)",
           "GPU & NPU (Local Scratchpad)",
@@ -1882,7 +1882,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Heterogeneous SoC Architecture with Coherent NoC and Memory Hierarchy",
-          "caption": "Depicts data and coherency paths connecting CPU, GPU, and NPU engines through an AMBA CHI/AXI interconnect and System Level Cache to multi-channel DRAM.",
+          "caption": "Depicts data and coherency paths connecting CPU, GPU, and NPU engines through an AMBA CHI/AXI interconnect and System Level Cache to multi-channel DRAM, with example bandwidth bars showing the traffic that SLC hits keep away from DRAM.",
           "nodes": [
             "CPU Cluster (L1/L2 Cache)",
             "GPU & NPU (Local Scratchpad)",
@@ -2058,7 +2058,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "軟硬體協同設計與 RISC-V IP 重用架構",
-        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，投片後再以實體晶片點亮與開機驗證，並將效能剖析結果回饋至軟硬體切分。下方時間軸對照軟體提早開工與等晶片回來才開工的差別（示意，非實際時程）。",
+        "caption": "呈現軟體堆疊先在虛擬平台（ISS 與 SystemC TLM-2.0）執行，再對接 RISC-V 核心、客製指令擴充與可重用 IP，投片前以 FPGA 原型驗證，並將虛擬平台與 FPGA 的效能剖析結果回饋至軟硬體切分；投片後再以實體晶片點亮與開機驗證，此時發現的問題只能先修軟體，硬體要等下一版。下方時間軸對照軟體提早開工與等晶片回來才開工的差別（示意，非實際時程）。",
         "nodes": [
           "Workload Profiling & Partitioning",
           "SystemRDL / IP-XACT Single Source",
@@ -2282,7 +2282,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "HW/SW Co-Design and RISC-V IP Reuse Architecture",
-          "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, checked on FPGA prototypes before tape-out and on silicon during bring-up, with profiling results fed back into HW/SW partitioning. The time axis below compares starting software early with waiting for silicon (illustrative, not a real schedule).",
+          "caption": "Shows the software stack running first on a virtual platform (ISS and SystemC TLM-2.0), then on a RISC-V core with custom ISA extensions and reusable IP, and checked on FPGA prototypes before tape-out, with profiling results from both fed back into HW/SW partitioning. Silicon bring-up follows after tape-out; what it finds can only be fixed in software, while hardware waits for the next revision. The time axis below compares starting software early with waiting for silicon (illustrative, not a real schedule).",
           "nodes": [
             "Workload Profiling & Partitioning",
             "SystemRDL / IP-XACT Single Source",
@@ -2413,7 +2413,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "同步管線、有限狀態機與關鍵路徑架構",
-        "caption": "呈現次態邏輯、狀態暫存器與狀態回授、兩級暫存器之間的關鍵路徑與建立時間檢查，以及輸出解碼邏輯與時脈樹分配。",
+        "caption": "呈現次態邏輯、狀態暫存器與狀態回授、兩級暫存器之間的關鍵路徑與建立時間檢查，以及輸出解碼邏輯與時脈樹分配；下方以 2 GHz 為例，比較三條路徑距離同一個期限的裕度。",
         "nodes": [
           "Launch FF (t_cq)",
           "Next-State Combinational Logic (t_comb)",
@@ -2572,7 +2572,7 @@
         "diagramSpec": {
           "type": "circuit",
           "title": "Synchronous Pipeline, FSM, and Critical Path Architecture",
-          "caption": "Shows next-state logic, the state register with its feedback, the register-to-register critical path with its setup check, and the output decode logic and clock tree distribution.",
+          "caption": "Shows next-state logic, the state register with its feedback, the register-to-register critical path with its setup check, and the output decode logic and clock tree distribution. The panel below uses a 2 GHz example to compare the slack of three paths against one deadline.",
           "nodes": [
             "Launch FF (t_cq)",
             "Next-State Combinational Logic (t_comb)",
@@ -3005,7 +3005,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "CDC 雙級同步器與格雷碼非同步 FIFO",
-        "caption": "上半部為單一位元控制訊號的 2-FF 同步器；下半部展示寫入與讀取時脈域如何以格雷碼與 2-FF 同步器安全傳遞讀寫指標，用以判斷滿／空並避免多位元撕裂。",
+        "caption": "上方為單一位元控制訊號的 2-FF 同步器；中間展示寫入與讀取時脈域如何以格雷碼與 2-FF 同步器安全傳遞讀寫指標，用以判斷滿／空並避免多位元撕裂；下方比較取樣剛好落在翻轉途中時，二進位與格雷碼各會讀到什麼。",
         "nodes": [
           "Write Domain (Bin-to-Gray wptr)",
           "2-FF Sync Cell (wptr to rd_clk)",
@@ -3167,7 +3167,7 @@
         "diagramSpec": {
           "type": "timing",
           "title": "CDC 2-FF Synchronizer and Gray-Code Asynchronous FIFO",
-          "caption": "Top: a 2-FF synchronizer for a single-bit control signal. Bottom: write and read domains safely exchange pointers through Gray coding and 2-FF synchronizers to derive full/empty status without multi-bit coherency errors.",
+          "caption": "Top: a 2-FF synchronizer for a single-bit control signal. Middle: write and read domains safely exchange pointers through Gray coding and 2-FF synchronizers to derive full/empty status without multi-bit coherency errors. Bottom: what binary and Gray code each read when the sampling edge lands in mid-change.",
           "nodes": [
             "Write Domain (Bin-to-Gray wptr)",
             "2-FF Sync Cell (wptr to rd_clk)",
@@ -3600,7 +3600,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "分層自檢測試平台與形式驗證、LEC 架構",
-        "caption": "激勵經由 Driver 與介面驅動 DUT，Monitor 將匯流排活動送往記分板與覆蓋率收集器，覆蓋率結果再回饋調整約束；下方為同一份 RTL 並行進行的形式屬性驗證與邏輯等價性檢查。",
+        "caption": "激勵經由 Driver 與介面驅動 DUT，Monitor 將匯流排活動送往記分板與覆蓋率收集器；參考模型用輸入端取樣到的資料算出預期值，由記分板逐筆比對。覆蓋率結果再回饋調整約束；下方為同一份 RTL 並行進行的形式屬性驗證與邏輯等價性檢查。",
         "nodes": [
           "vPlan & Test Scenarios",
           "Transaction Generator",
@@ -3771,7 +3771,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Layered Self-Checking Testbench with Formal and LEC Architecture",
-          "caption": "Stimulus drives the DUT through the driver and interface, the monitor sends bus activity to the scoreboard and coverage collector, and coverage results feed back into the constraints. Below, the same RTL also goes through formal property verification and logic equivalence checking.",
+          "caption": "Stimulus drives the DUT through the driver and interface, and the monitor sends bus activity to the scoreboard and coverage collector. A reference model computes the expected values from the inputs sampled at the pins, and the scoreboard compares them one by one. Coverage results feed back into the constraints. Below, the same RTL also goes through formal property verification and logic equivalence checking.",
           "nodes": [
             "vPlan & Test Scenarios",
             "Transaction Generator",
@@ -5566,7 +5566,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "平面規劃、電源網格與平衡時脈樹",
-        "caption": "以晶片俯視圖呈現 I/O 焊墊環、電源環與網格、硬體巨集與禁佈緩衝區、標準元件擺放區，以及由時脈根節點展開的 H-Tree。",
+        "caption": "以晶片俯視圖呈現 I/O 焊墊環、電源環與網格、硬體巨集與禁佈緩衝區、標準元件擺放區，以及由時脈根節點展開的 H-Tree；編號為實作順序。下方比較從 S 到 A、B 兩點直接拉線與走 H-Tree 的長度，延遲以本章例題的 r = 2 Ω/µm、c = 0.2 fF/µm 計算，只算導線。",
         "nodes": [
           "Floorplan & Macro Place",
           "Power Grid (PDN)",
@@ -5786,7 +5786,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Floorplan, Power Mesh, and Balanced Clock Tree",
-          "caption": "A top view of the die showing the I/O pad ring, power ring and mesh, hard macros with keepout halos, the standard-cell placement region, and the H-tree spreading from the clock root.",
+          "caption": "Top view of the die: I/O pad ring, power ring and mesh, hard macros with their keepout halos, the standard-cell region, and the H-tree that spreads from the clock root. The numbers give the order of work. The strip below compares the wire length from S to A and B with straight wires and with the H-tree; delays use r = 2 Ω/µm and c = 0.2 fF/µm from the chapter example and cover the wire only.",
           "nodes": [
             "Floorplan & Macro Place",
             "Power Grid (PDN)",
@@ -6281,7 +6281,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "差動對放大級與電荷幫浦 PLL 迴路",
-        "caption": "第一張圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；第二張圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。箭頭粗細表示 Vin+ 上升時各支路電流的大小：M4 複製 M3 增加的電流，M2 同時少取電流，兩者的差 2Δi 由 Vout 流出。",
+        "caption": "第一張圖為輸入差動對、電流鏡主動負載與尾電流源構成的單級放大器，即兩級 Miller 運算放大器的第一級（第二級與補償網路未繪出）；第二張圖為類比電路在 PLL 迴路中的應用，詳見 Ch18。箭頭粗細表示 Vin+ 上升時各支路電流的大小：M4 複製 M3 增加的電流，M2 同時少取電流，兩者的差 2Δi 由 Vout 流出。下方以同一個放大器對照兩種輸入：兩邊反向變動的訊號被放大，兩邊一起變動的雜訊大致抵銷；數值為示意，輸入與輸出的縱軸比例不同。",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -6459,7 +6459,7 @@
         "diagramSpec": {
           "type": "circuit",
           "title": "Differential-Pair Gain Stage and Charge-Pump PLL Loop",
-          "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18. Arrow width shows each branch current when Vin+ rises: M4 copies the extra current of M3 while M2 takes less, and the difference, 2Δi, leaves through Vout.",
+          "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18. Arrow width shows each branch current when Vin+ rises: M4 copies the extra current of M3 while M2 takes less, and the difference, 2Δi, leaves through Vout. The strip below feeds the same amplifier two kinds of input: a signal that moves the inputs apart is amplified, while noise that moves both together mostly cancels. The values are examples, and inputs and output use different vertical scales.",
           "nodes": [
             "Constant-gm Bias & Start-up",
             "Differential Input Pair (gm1)",
@@ -6904,7 +6904,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC 轉換鏈與高速 SerDes 通道等化",
-        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；CDR 回復的時脈在眼圖中央取樣。",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；搜尋圖只畫出滿刻度的 0.42 到 0.83，鋸齒邊表示範圍超出圖外，完整比例看下方橫條。CDR 回復的時脈在眼圖中央取樣。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -7081,7 +7081,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials; the clock recovered by the CDR samples at the center of the eye.",
+          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot shows only 0.42 to 0.83 of full scale; a jagged edge means the range runs beyond the plot, and the bars below show it at full scale. The clock recovered by the CDR samples at the center of the eye.",
           "nodes": [
             "TX Serializer & FFE",
             "Package & PCB Channel (.s4p)",
@@ -7927,7 +7927,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "量產測試流程（CP 到 FT）、分級與晶圓圖",
-        "caption": "呈現晶圓針測、封裝、成品測試到軟硬分級的流程，中段為用於空間缺陷診斷與異常值篩選的晶圓圖，下方為各分級的良率分佈。",
+        "caption": "呈現晶圓針測、封裝、成品測試到軟硬分級的流程，針測不良品在封裝前就離開。中段為用於空間缺陷診斷與異常值篩選的晶圓圖，下方為針測分級的良率分佈，以及先針測與不針測的封裝次數對照。封裝次數以針測挑出全部壞晶粒的理想情況計算。",
         "nodes": [
           "Wafer Sort (CP) & Trimming",
           "Memory Repair & KGD Map",
@@ -8107,7 +8107,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "Production Test Flow (CP to FT), Binning, and Wafer Map",
-          "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning. Below are the wafer map used for spatial defect diagnosis and outlier screening, and the yield split by bin.",
+          "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning, with the wafer-sort rejects leaving before packaging. Below are the wafer map used for spatial defect diagnosis and outlier screening, the yield split at wafer sort, and the number of packages built with and without wafer sort. The package count assumes the ideal case in which wafer sort finds every bad die.",
           "nodes": [
             "Wafer Sort (CP) & Trimming",
             "Memory Repair & KGD Map",

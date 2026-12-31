@@ -116,7 +116,7 @@
       "diagramSpec": {
         "type": "circuit",
         "title": "Differential-Pair Gain Stage and Charge-Pump PLL Loop",
-        "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18. Arrow width shows each branch current when Vin+ rises: M4 copies the extra current of M3 while M2 takes less, and the difference, 2Δi, leaves through Vout.",
+        "caption": "First drawing: a single-stage amplifier built from a differential input pair, current-mirror active load, and tail current source. It is the first stage of a two-stage Miller op-amp; the second stage and compensation network are not drawn. Second drawing: analog blocks applied in a PLL loop, covered in Ch18. Arrow width shows each branch current when Vin+ rises: M4 copies the extra current of M3 while M2 takes less, and the difference, 2Δi, leaves through Vout. The strip below feeds the same amplifier two kinds of input: a signal that moves the inputs apart is amplified, while noise that moves both together mostly cancels. The values are examples, and inputs and output use different vertical scales.",
         "nodes": [
           "Constant-gm Bias & Start-up",
           "Differential Input Pair (gm1)",
@@ -368,7 +368,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials; the clock recovered by the CDR samples at the center of the eye.",
+        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot shows only 0.42 to 0.83 of full scale; a jagged edge means the range runs beyond the plot, and the bars below show it at full scale. The clock recovered by the CDR samples at the center of the eye.",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -765,7 +765,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Production Test Flow (CP to FT), Binning, and Wafer Map",
-        "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning. Below are the wafer map used for spatial defect diagnosis and outlier screening, and the yield split by bin.",
+        "caption": "Shows the flow from wafer sort through packaging and final test to hard and soft binning, with the wafer-sort rejects leaving before packaging. Below are the wafer map used for spatial defect diagnosis and outlier screening, the yield split at wafer sort, and the number of packages built with and without wafer sort. The package count assumes the ideal case in which wafer sort finds every bad die.",
         "nodes": [
           "Wafer Sort (CP) & Trimming",
           "Memory Repair & KGD Map",

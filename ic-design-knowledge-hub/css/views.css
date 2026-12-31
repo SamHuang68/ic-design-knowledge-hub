@@ -187,6 +187,14 @@
   fill: var(--accent-primary-soft);
 }
 
+/* The signoff gate carries white text, so it keeps its solid fill and only its edge changes */
+.flow-node:hover .flow-gate,
+.flow-node:focus-visible .flow-gate,
+.flow-node.is-selected .flow-gate {
+  stroke-width: 6;
+  fill: var(--accent-pass);
+}
+
 .flow-tc-jump,
 .tc-svg-node {
   cursor: pointer;

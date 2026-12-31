@@ -124,7 +124,7 @@
             f.y += 20;
           };
           f.y += 8;
-          row('1', [[34, 'always_ff', 'green'], [92, '@(posedge clk or negedge rst_n)']]);
+          row('1', [[28, 'always_ff', 'green'], [94, '@(posedge clk or negedge rst_n)']]);
           row('2', [[42, 'if'], [54, '(!rst_n) begin']]);
           row('3', [[54, "m <= 16'd0; y <= 16'd0;"]]);
           row('4', [[42, 'end else begin']]);
@@ -333,7 +333,7 @@
             bit(X(6) - 24, rows.gnt[0] + 5, '0', 'red', 'solid');
           });
           f.y = end + 17;
-          f.g.step('4 5', () => f.stack([['SVA ASSERTION FAIL @ C6: assert property (req |-> ##[1:4] gnt);', 'k'], ['根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'n']], { tone: 'red' }));
+          f.g.step('4 5', () => f.stack([['SVA ASSERTION FAIL @ C6: assert property (@(posedge clk) req |-> ##[1:4] gnt);', 'k'], ['根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'n']], { tone: 'red' }));
         }, { tone: 'grey', fill: SURFACE });
         f.y += 10;
         f.g.step(6, () => f.panel('即時覆蓋率收斂進度', () => {
@@ -494,7 +494,7 @@
           f.g.path(clk, { tone: 'green', sw: 1.7, cap: 'butt' });
           f.g.path(`M${X(0.5)} ${y0 + 42}H${X(3.5)}V${y0 + 56}H${X(4.5)}V${y0 + 42}H${X(7.5)}`, { tone: 'copper', sw: 2.2, cap: 'butt' });
           [['CLK', y0 + 20, 'green'], ['Scan_En', y0 + 41, 'copper'], ['Scan_In', row(0) + 1, 'blue'], ['FF1', row(1) + 1, 'grey'], ['FF2', row(2) + 1, 'grey'], ['FF3 = Scan_Out', row(3) + 1, 'blue']]
-            .forEach(([name, ty, tone]) => f.text(62, ty, name, { st: 'k', tone, a: 'end', w: 62 }));
+            .forEach(([name, ty, tone]) => f.text(65, ty, name, { st: 'k', tone, a: 'end', w: 62 }));
           const bitCell = (i, from, bit, look) => {
             const ty = row(i);
             const tone = { error: 'red', vector: 'blue', answer: 'ink' }[look];
@@ -526,7 +526,7 @@
       // Blue is the assign statement and its gates; green the clock constraint, clock pin and timing result
       st05: (f) => {
         f.panel('邏輯合成輸入檔案', () => {
-          [['1. RTL (.sv)', 'assign y = (a & b) | ~c;', 'always_ff: q <= y;', 'blue'],
+          [['1. RTL (.sv)', 'assign y = (a & b) | ~c;', 'always_ff @(posedge clk) q <= y;', 'blue'],
             ['2. SDC (1 GHz Target)', 'create_clock -period 1 [get_ports clk]', 'set_max_transition .08 [current_design]', 'green'],
             ['3. Liberty (.lib)', 'NLDM Delay & Power LUTs', 'NAND2_X2 · INV_X1 · OR2_X2 · DFF']].forEach(([name, a, b, tone]) => {
             const y = f.y;
@@ -539,31 +539,39 @@
           f.y -= 8;
         }, { tone: 'grey' });
         f.down('合成');
+        const net = (pts, p) => f.g.wire(pts, Object.assign({ head: 'none', r: 0 }, p));
+        const pin = (x, py, name) => f.text(x, py - 8, name, { st: 'k', tone: 'grey', w: 20 });
+        /** The clocked statement: a flip-flop fed with y, clock pin at the lower left, output q. */
+        const register = (cy, h, name, from) => {
+          const ff = f.g.dff(242, cy - 21, 46, h, null, { ck: 'left', pin: 21 });
+          f.text(ff.cx, ff.t - 20, name, { st: 'k', tone: 'grey', w: 80 });
+          net([from, ff.d]);
+          pin(228, cy - 9, 'y');
+          f.text(221, ff.ck[1] - 8, 'CLK', { st: 'k', tone: 'green', a: 'end', w: 40 });
+          net([[225, ff.ck[1]], ff.ck], { tone: 'green', sw: 1.8 });
+          f.g.wire([ff.q, [302, cy]], { size: 6 });
+          pin(307, cy, 'q');
+        };
         // The inverter and the OR (copper) are what one NAND below stands for
-        f.panel('照 RTL 直譯：3 個通用閘', () => {
+        f.panel('照 RTL 直譯：3 個通用閘 + 1 個暫存器', () => {
           const y = f.y;
-          const net = (pts) => f.g.wire(pts, { head: 'none', r: 0 });
-          const pin = (x, py, name) => f.text(x, py - 8, name, { st: 'k', tone: 'grey', w: 20 });
           const name = (x, py, label, tone, a) => f.text(x, py, label, { st: 'k', tone, a, w: 60 });
-          [['a', y + 16], ['b', y + 34], ['c', y + 78]].forEach(([label, py]) => { pin(16, py, label); net([[23, py], [58, py]]); });
-          const and = f.g.gate('and', 56, y + 7, 50, 36, { tone: 'blue' });
-          const inv = f.g.gate('inv', 58, y + 64, 38, 28, { tone: 'copper' });
-          const or = f.g.gate('or', 186, y + 28, 56, 44, { tone: 'copper' });
-          net([and.out, [146, y + 25], [146, y + 41], [194, y + 41]]);
-          net([inv.out, [146, y + 78], [146, y + 59], [194, y + 59]]);
-          f.g.wire([or.out, [284, y + 50]], { size: 6 });
-          pin(292, y + 50, 'y');
-          name(112, y + 6, 'AND2', 'blue', 'start');
-          name(102, y + 82, 'INV', 'copper', 'start');
+          [['a', y + 16], ['b', y + 34], ['c', y + 78]].forEach(([label, py]) => { pin(16, py, label); net([[23, py], [42, py]]); });
+          const and = f.g.gate('and', 40, y + 7, 50, 36, { tone: 'blue' });
+          const inv = f.g.gate('inv', 42, y + 64, 38, 28, { tone: 'copper' });
+          const or = f.g.gate('or', 136, y + 28, 56, 44, { tone: 'copper' });
+          net([and.out, [112, y + 25], [112, y + 41], [144, y + 41]]);
+          net([inv.out, [112, y + 78], [112, y + 59], [144, y + 59]]);
+          register(y + 50, 72, 'DFF', or.out);
+          name(96, y + 6, 'AND2', 'blue', 'start');
+          name(86, y + 82, 'INV', 'copper', 'start');
           name(or.cx, y + 8, 'OR2', 'copper');
-          f.y = y + 100;
+          f.y = y + 104;
         }, { tone: 'grey' });
         f.down('反相器和 OR 併成一顆 NAND2', { tone: 'copper' });
         f.panel('映射後標準元件閘級網表 (.v)', () => {
           const y = f.y;
           const [row1, half, row2] = [y + 44, y + 88, y + 132];
-          const net = (pts, p) => f.g.wire(pts, Object.assign({ head: 'none', r: 0 }, p));
-          const pin = (x, py, name) => f.text(x, py - 8, name, { st: 'k', tone: 'grey', w: 20 });
           const label = (gate, name, expr) => {
             const cx = (gate.l + gate.r) / 2;
             f.text(cx, gate.t - 20, name, { st: 'k', tone: 'grey', w: 80 });
@@ -578,21 +586,14 @@
           label(nand1, 'NAND2_X2', '~(a & b)');
           label(nand2, 'NAND2_X2', '~(~(a&b) & c)');
           f.text((nand2.l + nand2.r) / 2, nand2.b + 20, '= (a&b)|~c', { st: 'm', w: 80 });
-          const ff = f.g.dff(242, half - 21, 46, 88, null, { ck: 'left', pin: 21 });
-          f.text(ff.cx, ff.t - 20, 'DFF_X1', { st: 'k', tone: 'grey', w: 80 });
-          net([nand2.out, ff.d]);
-          pin(228, half - 9, 'y');
-          f.text(221, ff.ck[1] - 8, 'CLK', { st: 'k', tone: 'green', a: 'end', w: 40 });
-          net([[225, ff.ck[1]], ff.ck], { tone: 'green', sw: 1.8 });
-          f.g.wire([ff.q, [302, half]], { size: 6 });
-          pin(307, half, 'q');
+          register(half, 88, 'DFF_X1', nand2.out);
           f.y = y + 176;
           const at = f.mark();
           const top = f.y;
           f.g.tag(272, top + 17, '1G MET', { tone: 'green', look: 'solid' });
           f.y += 10;
           f.y += f.text(20, f.y, '合成品質 (QoR) 摘要', { st: 'm', a: 'start', w: 200 }) + 6;
-          f.y += f.text(20, f.y, '元件：3 顆標準元件 (≈9.0 GE，Nangate 45nm)', { a: 'start', w: 276 }) + 4;
+          f.y += f.text(20, f.y, '元件：3 顆標準元件（2 NAND2 + 1 DFF，≈9.0 GE，Nangate 45nm）', { a: 'start', w: 276 }) + 4;
           f.y += f.text(20, f.y, '面積：依 PDK 決定 | WNS: +0.12 ns', { a: 'start', w: 276 }) + 8;
           f.behind(at, 10, top, 300, f.y - top, { fill: SUBTLE });
         }, { tone: 'grey', fill: SURFACE });
@@ -734,8 +735,8 @@
               if (first) g.rect(rx - 4, 17, 70, 53, { rx: 0, fill: 'none', stroke: copper.line, sw: 1.4, dash: '4 3' });
               g.rect(rx, 21, 62, 45, { rx: 1, fill: first ? blue.soft : SUBTLE, stroke: first ? blue.line : ink.edge, sw: 1.8 });
             });
-            if (first) g.rect(60, 163, 60, 32, { rx: 0, stroke: copper.line, sw: 1.4, dash: '4 3' });
-            g.rect(65, 168, 50, 22, { rx: 2, fill: PLL[n][0], stroke: PLL[n][1], sw: 1.8 });
+            if (first) g.rect(60, 163, 60, 27.5, { rx: 0, stroke: copper.line, sw: 1.4, dash: '4 3' });
+            g.rect(65, 168, 50, 19, { rx: 2, fill: PLL[n][0], stroke: PLL[n][1], sw: 1.8 });
           });
           RAMS.forEach((rx, i) => {
             const [tx, ty] = put(rx + 31, 43.5);
@@ -746,7 +747,7 @@
             f.text(x + W / 2, put(0, 122)[1], 'VDD / VSS Ring', { st: 'k', tone: 'copper', w: 110 });
             f.g.wire([put(44, 147), put(44, 192)], { tone: 'copper', sw: 1.3 });
           }
-          f.g.text(x + W / 2, put(0, 179)[1] + 4, 'PLL', { st: 'sig', s: 11.5, a: 'middle', c: PLL[n][2] });
+          f.g.text(x + W / 2, put(0, 177)[1] + 4, 'PLL', { st: 'sig', s: 11.5, a: 'middle', c: PLL[n][2] });
           f.text(x + W / 2, dy + 206 * SCALE + 6, caption, { st: 'm', w: W });
           return f.behind(at, x, y, W, h1 + 12 + 206 * SCALE + 42, { fill: SUBTLE, rx: 8, sw: 1 });
         };
@@ -761,7 +762,7 @@
         f.y = bottom(d);
       },
 
-      // Three signoff checks, at the scale of the wide drawing. Red fails its rule, green meets it.
+      // Three signoff checks, at the scale of the wide drawing, then the AND of their results. Red fails, green is clean.
       st08: (f) => {
         const [x, colW] = [28, 264];
         const { ink, blue, green, copper, red } = WIDE;
@@ -795,31 +796,46 @@
         f.y += 10;
 
         f.panel('(2) LVS 電路與佈局比對', () => {
-          // Same orientation on both sides: drain on top, gate (copper) from the left, source below
-          const y = f.y;
-          const [sx, lx, cy] = [x + 70, x + 216, y + 84];
-          f.text(x + 54, y, '電路圖', { st: 'k', tone: 'grey', w: 110 });
-          f.text(lx - 12, y, '實體佈局', { st: 'k', tone: 'grey', w: 110 });
-          f.g.mos('n', sx, cy, { h: 58, lead: 20 });
-          f.g.path(`M${sx - 20} ${cy - 13}v26M${sx - 20} ${cy}h-27.6`, { tone: 'copper', sw: 2.2, cap: 'butt' });
-          f.text(sx - 53, cy - 8, 'G', { st: 'k', tone: 'copper', a: 'end', w: 20 });
-          [sx + 9, lx + 34].forEach((tx) => {
-            f.text(tx, cy - 42, 'D', { st: 'k', tone: 'grey', a: 'start', w: 20 });
-            f.text(tx, cy + 26, 'S', { st: 'k', tone: 'grey', a: 'start', w: 20 });
+          // Same orientation on both sides: drain on top, gate (copper) from the left, source below.
+          // The extra metal strip joins drain and source, so the layout has one net less than the schematic
+          const [sx, lx] = [x + 78, x + 224];
+          f.text(sx - 16, f.y, '電路圖', { st: 'k', tone: 'grey', w: 110 });
+          f.text(lx - 12, f.y, '實體佈局', { st: 'k', tone: 'grey', w: 110 });
+          const pair = (cy, shorted) => {
+            f.g.mos('n', sx, cy, { h: 40, lead: 12 });
+            f.g.path(`M${sx - 20} ${cy - 13}v26M${sx - 20} ${cy}h-19.6`, { tone: 'copper', sw: 2.2, cap: 'butt' });
+            f.text(sx - 45, cy - 8, 'G', { st: 'k', tone: 'copper', a: 'end', w: 20 });
+            [sx + 8, lx + 25].forEach((tx) => {
+              f.text(tx, cy - 32, 'D', { st: 'k', tone: 'grey', a: 'start', w: 20 });
+              f.text(tx, cy + 17, 'S', { st: 'k', tone: 'grey', a: 'start', w: 20 });
+            });
+            // The gate stripe splits the diffusion into drain and source; its pad at the left carries the gate contact
+            f.g.rect(lx - 19, cy - 41, 38, 82, { rx: 0, fill: ink.soft, stroke: ink.line, sw: 1.5 });
+            f.g.path(`M${lx - 56} ${cy - 8}h16v4.5H${lx + 25}v7H${lx - 40}v4.5h-16Z`, { fill: copper.soft, stroke: copper.line });
+            f.g.rect(lx - 52, cy - 4, 8, 8, { rx: 0, fill: copper.line });
+            if (shorted) f.g.rect(lx + 3.5, cy - 32, 10, 64, { rx: 0, fill: blue.soft, stroke: red.line, sw: 1.8 });
+            [-1, 1].forEach((side) => [-1, 1].forEach((i) => f.g.rect(lx + i * 8.5 - 3.5, cy + side * 24 - 3.5, 7, 7, { rx: 0, fill: ink.line })));
+            const tone = shorted ? 'red' : 'green';
+            f.g.dot(x + 122, cy, { r: 14, fill: WIDE[tone].soft, stroke: WIDE[tone].line });
+            f.text(x + 122, cy - 8, shorted ? '≠' : '==', { st: 'k', tone, w: 26 });
+          };
+          const bad = f.y + 64;
+          pair(bad, true);
+          f.g.tag(x + 32, bad + 33, 'LVS ERR', { tone: 'red', look: 'solid', w: 64 });
+          f.text(lx - 27, bad + 15, 'D、S 短路', { st: 'k', tone: 'red', a: 'end', w: 66 });
+          f.g.line(lx - 24, bad + 21, lx + 3, bad + 14, { tone: 'red', sw: 1.3 });
+          f.y = bad + 50;
+          f.note('電路圖 3 個節點 G、D、S；佈局只剩 2 個', { st: 'k', tone: 'red' });
+          f.y += 8;
+          fix('移除多出的金屬');
+          const good = f.y + 52;
+          pair(good, false);
+          f.text(lx - 25, good + 12, 'Poly(G)', { st: 'k', tone: 'copper', a: 'end', w: 60 });
+          [[x + 60, 'MN0: W/L=240/16', '.sp Netlist'], [lx - 18, 'OD + Poly + CO', '.gds Extracted']].forEach(([tx, a, b]) => {
+            f.text(tx, good + 48, a, { st: 'm', w: 126 });
+            f.text(tx, good + 65, b, { st: 'm', w: 126 });
           });
-          // The gate stripe splits the diffusion into drain and source; its pad at the left carries the gate contact
-          f.g.rect(lx - 27, cy - 58, 54, 116, { rx: 0, fill: ink.soft, stroke: ink.line, sw: 1.5 });
-          f.g.path(`M${lx - 80} ${cy - 11}h22v6H${lx + 36}v10H${lx - 58}v6h-22Z`, { fill: copper.soft, stroke: copper.line });
-          f.g.rect(lx - 74, cy - 5, 10, 10, { rx: 0, fill: copper.line });
-          [-1, 1].forEach((side) => [-1, 1].forEach((i) => f.g.rect(lx + i * 12 - 5, cy + side * 34 - 5, 10, 10, { rx: 0, fill: ink.line })));
-          f.text(lx - 32, cy + 16, 'Poly(G)', { st: 'k', tone: 'copper', a: 'end', w: 60 });
-          f.g.dot(x + 114, cy, { r: 15, fill: green.soft, stroke: green.line });
-          f.text(x + 114, cy - 8, '==', { st: 'k', tone: 'green', w: 26 });
-          f.text(x + 54, cy + 66, 'MN0: W/L=240/16', { st: 'm', w: 126 });
-          f.text(x + 54, cy + 83, '.sp Netlist', { st: 'm', w: 120 });
-          f.text(lx - 12, cy + 66, 'OD + Poly + CO', { st: 'm', w: 126 });
-          f.text(lx - 12, cy + 83, '.gds Extracted', { st: 'm', w: 126 });
-          f.y = cy + 106;
+          f.y = good + 88;
           f.stack([['LVS 一致：0 斷路 / 0 短路', 'k']], { tone: 'green' });
         }, plain);
         f.y += 10;
@@ -857,6 +873,22 @@
           f.g.text(x + 132, y2 + 48.5, '28 mV', { st: 'sig', s: 13, tone: 'green', a: 'middle' });
           f.y += 95;
           f.note('修復後：28 mV (≤50mV)', { st: 'k', tone: 'green' });
+        }, plain);
+        f.y += 10;
+
+        // Signoff is the AND of the three clean results
+        f.panel('', () => {
+          const y = f.y;
+          [['DRC', 60, -16], ['LVS', 160, 0], ['IR 壓降', 260, 16]].forEach(([label, lx, dx]) => {
+            f.text(lx, y, label, { st: 'k', tone: 'green', w: 90 });
+            f.g.wire(dx ? [[lx, y + 19], [lx, y + 30], [160 + dx, y + 30], [160 + dx, y + 44]] : [[lx, y + 19], [lx, y + 44]], { tone: 'green', head: 'none', sw: 2 });
+          });
+          f.g.group(`transform="rotate(90 160 ${y + 66})"`, () => f.g.gate('and', 138, y + 38, 44, 56, { tone: 'green' }));
+          f.g.wire([[160, y + 88], [160, y + 105]], { tone: 'green', sw: 2 });
+          f.y = y + 105;
+          f.stack([['三項都過，可以投片', 'k']], { x: 40, w: 240, tone: 'green', solid: true });
+          f.y += 9;
+          f.note('任一項沒過，就不能投片', { st: 'k', tone: 'red' });
         }, plain);
       },
 
@@ -1025,6 +1057,7 @@
         f.text(110, f.y + 13, '良裸晶', { st: 'k', tone: 'green', a: 'start', w: 100 });
         f.g.wire([[93, f.y + 22], [93, f.y + 43]], { tone: 'green', sw: 2.4 });
         f.y += 44;
+        let pkg = 0;
         f.panel('2.5D CoWoS 先進封裝剖面', () => {
           const { ink, blue } = WIDE;
           const y = f.y;
@@ -1058,10 +1091,15 @@
           f.y = base + 10;
           f.stack([['ABF 基板 (Substrate)', 'n']], { tone: 'grey', plain: true, rx: 2, h: 34 });
           balls(34, 7, 42, f.y + 8.5, 8);
-          f.y += 17;
-          f.stack([['系統主機板 PCB + BGA 錫球', 'n']], { tone: 'grey', plain: true, rx: 2 });
+          // The package ends at its balls; final test starts from there
+          pkg = f.y + 28;
+          f.g.path(`M12 ${pkg - 7}v7H308v-7`, { sw: 1.6 });
+          f.text(150, pkg + 6, '封裝成品', { st: 'k', tone: 'grey', a: 'end', w: 130 });
+          f.y = pkg + 16;
         }, { tone: 'grey', fill: SURFACE });
-        f.down('成品測試', { tone: 'grey', sw: 2, h: 30 });
+        f.g.wire([[160, pkg], [160, f.y + 30]], { tone: 'ink', sw: 2 });
+        f.text(169, f.y + 7, '成品測試', { st: 'k', tone: 'grey', a: 'start', w: 130 });
+        f.y += 30;
         f.panel('V_DD 與頻率 Shmoo 測試圖', () => {
           // Each step down in voltage costs one column of frequency
           const [gx, gy, cw, ch] = [54, f.y + 12, 40, 28];
@@ -1082,6 +1120,10 @@
           f.y = gy + 6 * ch + 27;
           f.note('綠：通過 | 紅：時序極限牆');
         }, { tone: 'grey', fill: SURFACE });
+        // The board is not part of the package: it comes after the test
+        f.g.wire([[160, f.y], [160, f.y + 24]], { tone: 'ink', sw: 2, dash: true });
+        f.y += 25;
+        f.stack([['系統主機板 PCB + BGA 錫球', 'n'], ['測試通過後才上板', 'm']], { tone: 'grey', plain: true, rx: 2, dash: true });
       },
     };
   };

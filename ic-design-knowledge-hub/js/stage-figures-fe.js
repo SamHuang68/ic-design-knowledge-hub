@@ -64,14 +64,14 @@
    * @return {string} Inline SVG markup.
    */
   function buildSt01Svg(isEn) {
-    const g = kit().canvas({ h: 536, isEn, aria: isEn ? 'Edge AI SoC Specification and Partitioning Diagram' : '邊緣 AI SoC 系統規格與架構切分示意圖' });
+    const g = kit().canvas({ h: 548, isEn, aria: isEn ? 'Edge AI SoC Specification and Partitioning Diagram' : '邊緣 AI SoC 系統規格與架構切分示意圖' });
     const { tr } = g;
     const { TONE, TEXT, SURFACE } = kit();
     const [cardR, die, barX, barW, y0, high] = [190, { x: 230, y: 20, w: 630, h: 354 }, 240, 610, 110, 254];
-    const [areaY, barH, gap] = [390, 30, 46];
+    const [areaY, barH, gap] = [390, 36, 46];
     const powerY = areaY + barH + gap;
 
-    g.panel(20, 20, cardR - 20, 502);
+    g.panel(20, 20, cardR - 20, 514);
     g.text(28, 44, tr('邊緣 AI SoC 系統目標', 'Edge AI SoC Targets'), { st: 'h' });
     g.text(28, 65, 'PRD v1.0 · 12nm Class (PDK)');
     const npuY = y0 + high / 2;
@@ -132,8 +132,8 @@
     low.forEach((b, i) => g.wire([[leg + 10, b.cy], [b.l - 1, b.cy]], { tone: i ? 'ink' : 'blue', sw: i ? 1.6 : 2.2, head: i === 2 ? 'end' : 'both', size: 5.5 }));
 
     // Labels of the bars, and what is left of the limits
-    [['area', ['NPU 30%', 'SRAM 23.3%', 'CPU 15%', tr('其他+PMU 19.2%', 'Other+PMU 19.2%')]], ['power', ['NPU 38.5%', 'SRAM 15%', 'CPU+PMU 18.5%', 'DDR+IO 15.5%']]].forEach(([bar, labels]) => {
-      labels.forEach((label, i) => g.text(segments[bar][i].cx, segments[bar][i].cy + 4.5, label, { st: 't', s: 12, a: 'middle', c: kit().ON_ACCENT }));
+    [['area', [['NPU', '30%'], ['SRAM', '23.3%'], ['CPU', '15%'], [tr('其他+PMU', 'Other+PMU'), '19.2%']]], ['power', [['NPU', '38.5%'], ['SRAM', '15%'], ['CPU+PMU', '18.5%'], ['DDR+IO', '15.5%']]]].forEach(([bar, labels]) => {
+      labels.forEach((label, i) => g.text(segments[bar][i].cx, segments[bar][i].cy - 2.7, label, { st: 't', s: 12, lh: 14.5, a: 'middle', c: kit().ON_ACCENT }));
     });
     const limit = barX + barW - 1;
     [areaY, powerY].forEach((y) => g.line(limit, y - 5, limit, y + barH + 5, { sw: 2.4, cap: 'butt' }));
@@ -375,7 +375,7 @@
 
     g.step('4 5', () => {
       g.rect(20, 290, 840, 58, { fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.6 });
-      g.text(36, 314, 'SVA ASSERTION FAIL @ C6: assert property (req |-> ##[1:4] gnt);', { st: 'sig', tone: 'red', s: 14, b: 700 });
+      g.text(36, 314, 'SVA ASSERTION FAIL @ C6: assert property (@(posedge clk) req |-> ##[1:4] gnt);', { st: 'sig', tone: 'red', s: 14, b: 700 });
       g.text(36, 335, tr('根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'Root Cause: Arbiter priority mask starved master port for 5 cycles'), { c: TEXT, s: 13 });
     });
 
@@ -458,7 +458,7 @@
 
     // After: a multiplexer in front of every flip-flop. 1 takes SI (the chain), 0 takes D (the logic)
     g.text(20, 148, tr('插入 DFT 後：', 'After DFT:'), { st: 'title' });
-    g.text(isEn ? 106 : 125, 148, tr('Mux-D 掃描鏈捕捉 Stuck-at-0 故障', 'Mux-D Scan Chain Catching Stuck-at-0 Fault'), { st: 'title' });
+    g.text(isEn ? 122 : 130, 148, tr('Mux-D 掃描鏈捕捉 Stuck-at-0 故障', 'Mux-D Scan Chain Catching Stuck-at-0 Fault'), { st: 'title' });
     g.step(6, () => g.box(644, 104, 216, 50, [[tr(['ATPG 結果：', 'Stuck-at 故障覆蓋率 = 99.4%'], ['ATPG Result:', 'Stuck-at Fault Coverage = 99.4%']), 'k', { s: 13 }]], { tone: 'green' }));
     const cellX = [98, 540, 692];
     const top = 188;
@@ -486,7 +486,7 @@
 
     // The logic between FF1 and FF2, opened up: the AND output is stuck at 0
     const win = g.rect(236, 220, 268, 84, { rx: 10, fill: TONE.ink.soft });
-    g.text(win.x + 9, win.y + 16, tr('組合邏輯', 'Comb Logic'), { st: 'k', c: TEXT });
+    g.text(win.x + 8, win.y + 14, tr('組合邏輯', 'Comb Logic'), { st: 'k', c: TEXT });
     const func = { dash: true };
     const tap = c1.ff.r + 14;
     g.wire([[c1.ff.r, qY], [tap, qY]], { head: 'none', sw: 3, tone: 'blue' });
@@ -495,7 +495,7 @@
       g.wire([[tap, qY], [tap, dY - 9], [336, dY - 9]], func);
       g.wire([[306, dY + 9], [336, dY + 9]], func);
       and = g.gate('and', 336, dY - 18, 42, 36);
-      [dY - 14, dY + 24].forEach((ty) => g.text(323, ty, '1', { st: 'sig', s: 13, c: TEXT, a: 'middle' }));
+      [dY - 14, dY + 24].forEach((ty) => g.text(327, ty, '1', { st: 'sig', s: 13, c: TEXT, a: 'middle' }));
     });
     const bad = 402;
     g.step(4, () => {
@@ -602,13 +602,13 @@
    * @return {string} Inline SVG markup.
    */
   function buildSt05Svg(isEn) {
-    const g = kit().canvas({ h: 486, isEn, aria: isEn ? 'Logic Synthesis from RTL, SDC, and Liberty to Standard-Cell Gate Netlist' : '邏輯合成：由 RTL、SDC 與 .lib 映射至標準元件閘級網表示意圖' });
+    const g = kit().canvas({ h: 526, isEn, aria: isEn ? 'Logic Synthesis from RTL, SDC, and Liberty to Standard-Cell Gate Netlist' : '邏輯合成：由 RTL、SDC 與 .lib 映射至標準元件閘級網表示意圖' });
     const { tr } = g;
     const { TONE, SURFACE, SUBTLE, TEXT, MUTED } = kit();
 
     g.text(20, 40, tr('邏輯合成輸入檔案', 'Synthesis Inputs'), { st: 'h' });
     [
-      ['1. RTL (.sv)', ['assign y = (a & b) | ~c;', TONE.blue.line, 600], ['always_ff: q <= y;', TEXT]],
+      ['1. RTL (.sv)', ['assign y = (a & b) | ~c;', TONE.blue.line, 600], ['always_ff @(posedge clk) q <= y;', TEXT]],
       ['2. SDC (1 GHz Target)', ['create_clock -period 1 [get_ports clk]', TONE.green.line, 600], ['set_max_transition .08 [current_design]', TEXT]],
       ['3. Liberty (.lib)', ['NLDM Delay & Power LUTs', TEXT], ['NAND2_X2 · INV_X1 · OR2_X2 · DFF', TEXT]],
     ].forEach(([name, ...lines], i) => {
@@ -626,9 +626,20 @@
       g.text((gate.l + gate.r) / 2, gate.t - 10, name, { st: 'k', c: TEXT, a: 'middle' });
       g.text((gate.l + gate.r) / 2, gate.b + 18, expr, { st: 'code', s: 12, c: MUTED, a: 'middle' });
     };
+    /** The clocked statement: a flip-flop fed with y, clock pin at the lower left, output q. */
+    const register = (top, h, name, from) => {
+      const ff = g.dff(772, top, 56, h, null, { ck: 'left', pin: 24 });
+      g.text(ff.cx, ff.t - 10, name, { st: 'k', c: TEXT, a: 'middle' });
+      net([from, ff.d]);
+      g.text(746, ff.qy - 8, 'y', { st: 'sig', s: 14, c: TEXT, a: 'middle' });
+      g.text(714, ff.ck[1] + 4, 'CLK', { st: 'sig', tone: 'green' });
+      net([[744, ff.ck[1]], ff.ck], { tone: 'green', sw: 1.8 });
+      g.wire([ff.q, [846, ff.qy]], {});
+      pin(854, ff.qy, 'q');
+    };
     // The RTL read literally: the inverter and the OR (copper) are what one NAND below stands for
-    g.text(388, 40, tr('照 RTL 直譯：3 個通用閘', 'RTL Read Literally: 3 Generic Gates'), { st: 'h' });
-    g.rect(434, 60, 426, 112, { rx: 8, fill: SUBTLE });
+    g.text(388, 40, tr('照 RTL 直譯：3 個通用閘 + 1 個暫存器', 'RTL Read Literally: 3 Generic Gates + 1 Register'), { st: 'h' });
+    g.rect(434, 60, 406, 112, { rx: 8, fill: SUBTLE });
     [['a', 80], ['b', 100]].forEach(([name, y]) => { pin(394, y, name); net([[404, y], [470, y]]); });
     pin(394, 146, 'c');
     const and = g.gate('and', 468, 70, 54, 40, { tone: 'blue' });
@@ -637,15 +648,15 @@
     net([[404, 146], [472, 146]]);
     net([and.out, [566, 90], [566, 107], [621, 107]]);
     net([inv.out, [566, 146], [566, 127], [621, 127]]);
-    g.wire([or.out, [706, 117]], {});
-    pin(716, 117, 'y');
+    // The register is the same flip-flop before and after mapping, so it stands in one column with DFF_X1
+    register(93, 72, 'DFF', or.out);
     g.text(530, 80, 'AND2', { st: 'k', tone: 'blue' });
     g.text(520, 163, 'INV', { st: 'k', tone: 'copper' });
     g.text(or.cx, 84, 'OR2', { st: 'k', tone: 'copper', a: 'middle' });
 
-    const mapX = tr(620, 690);
+    const mapX = tr(620, 722);
     g.wire([[mapX, 176], [mapX, 208]], { tone: 'blue', sw: 2.4 });
-    g.text(mapX + 14, 197, tr('反相器和 OR 併成一顆 NAND2', 'INV + OR2 → One NAND2'), { st: 'k', tone: 'copper' });
+    g.text(mapX + 14, tr(197, 190), tr('反相器和 OR 併成一顆 NAND2', ['INV + OR2 → ', 'One NAND2']), { st: 'k', tone: 'copper' });
     g.text(388, 197, tr('映射後標準元件閘級網表 (.v)', 'Mapped Standard-Cell Gate Netlist (.v)'), { st: 'h' });
     [['a', row1 - 12], ['b', row1 + 12]].forEach(([name, y]) => { pin(394, y, name); net([[404, y], [446, y]]); });
     pin(394, row2, 'c');
@@ -658,20 +669,13 @@
     label(nand2, 'NAND2_X2', '~(~(a&b) & c)');
     g.text((nand2.l + nand2.r) / 2, nand2.b + 35, '= (a&b)|~c', { st: 'code', s: 12, c: MUTED, a: 'middle' });
 
-    const ff = g.dff(772, mid - 24, 56, 106, null, { ck: 'left' });
-    g.text(ff.cx, ff.t - 10, 'DFF_X1', { st: 'k', c: TEXT, a: 'middle' });
-    net([nand2.out, ff.d]);
-    g.text(746, mid - 8, 'y', { st: 'sig', s: 14, c: TEXT, a: 'middle' });
-    g.text(714, ff.ck[1] + 4, 'CLK', { st: 'sig', tone: 'green' });
-    net([[744, ff.ck[1]], ff.ck], { tone: 'green', sw: 1.8 });
-    g.wire([ff.q, [846, mid]], {});
-    pin(854, mid, 'q');
+    register(mid - 24, 106, 'DFF_X1', nand2.out);
 
-    g.rect(20, 420, 840, 50, { rx: 10, fill: TONE.ink.soft });
-    g.text(34, 450, tr('合成品質 (QoR) 摘要', 'SYNTHESIS QoR SUMMARY'), { st: 'k', c: MUTED });
-    g.text(tr(166, 206), 450, tr('元件：3 顆標準元件 (≈9.0 GE，Nangate 45nm)', 'Cells: 3 Std Cells (≈9.0 GE, Nangate 45nm)'), { st: 't' });
-    g.text(484, 450, tr('面積：依 PDK 決定  |  WNS: +0.12 ns', 'Area: PDK-Scaled  |  WNS: +0.12 ns'), { st: 't' });
-    g.tag(810, 445, '1G MET', { tone: 'green', look: 'solid', w: 72, h: 24 });
+    g.rect(20, 420, 840, 90, { rx: 10, fill: TONE.ink.soft });
+    g.text(34, 444, tr('合成品質 (QoR) 摘要', 'SYNTHESIS QoR SUMMARY'), { st: 'k', c: MUTED });
+    g.text(34, 469, tr('元件：3 顆標準元件（2 NAND2 + 1 DFF，≈9.0 GE，Nangate 45nm）', 'Cells: 3 Std Cells (2 NAND2 + 1 DFF, ≈9.0 GE, Nangate 45nm)'), { st: 't' });
+    g.text(34, 493, tr('面積：依 PDK 決定  |  WNS: +0.12 ns', 'Area: PDK-Scaled  |  WNS: +0.12 ns'), { st: 't' });
+    g.tag(810, 465, '1G MET', { tone: 'green', look: 'solid', w: 72, h: 24 });
     return g.done();
   }
 

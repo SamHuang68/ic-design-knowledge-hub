@@ -528,7 +528,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "平面規劃、電源網格與平衡時脈樹",
-        "caption": "以晶片俯視圖呈現 I/O 焊墊環、電源環與網格、硬體巨集與禁佈緩衝區、標準元件擺放區，以及由時脈根節點展開的 H-Tree。",
+        "caption": "以晶片俯視圖呈現 I/O 焊墊環、電源環與網格、硬體巨集與禁佈緩衝區、標準元件擺放區，以及由時脈根節點展開的 H-Tree；編號為實作順序。下方比較從 S 到 A、B 兩點直接拉線與走 H-Tree 的長度，延遲以本章例題的 r = 2 Ω/µm、c = 0.2 fF/µm 計算，只算導線。",
         "nodes": [
           "Floorplan & Macro Place",
           "Power Grid (PDN)",

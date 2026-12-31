@@ -412,7 +412,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Floorplan, Power Mesh, and Balanced Clock Tree",
-        "caption": "A top view of the die showing the I/O pad ring, power ring and mesh, hard macros with keepout halos, the standard-cell placement region, and the H-tree spreading from the clock root.",
+        "caption": "Top view of the die: I/O pad ring, power ring and mesh, hard macros with their keepout halos, the standard-cell region, and the H-tree that spreads from the clock root. The numbers give the order of work. The strip below compares the wire length from S to A and B with straight wires and with the H-tree; delays use r = 2 Ω/µm and c = 0.2 fF/µm from the chapter example and cover the wire only.",
         "nodes": [
           "Floorplan & Macro Place",
           "Power Grid (PDN)",
