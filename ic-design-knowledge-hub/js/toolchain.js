@@ -410,6 +410,7 @@
     const note = tr('7 階段 · FE-01 → FE-07', '7 STAGES · FE-01 → FE-07');
     const parallel = tr('同一份 RTL，三種驗證並行', 'One RTL, Three Parallel Checks');
     const fixRtl = tr('修 RTL', 'Fix RTL');
+    const scanNet = tr('掃描網表 → ATPG', 'Scan netlist → ATPG');
     const kit = global.IcSvgKit;
     const { TONE, SURFACE, ON_ACCENT } = kit;
 
@@ -482,20 +483,20 @@
       });
     };
 
-    const g = kit.canvas({ w: 1040, h: 332, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    const g = kit.canvas({ w: 1040, h: 358, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
     g.title(headerTitle, note, { st: 'k', tone: 'blue' });
-    const [top, h, w] = [60, 94, 138];
+    const [top, h, w] = [86, 94, 138];
     const axis = top + h / 2;
     const x = { esl: 20, rtl: 254, dft: 592, syn: 806 };
     const main = (from, to, label, tone) => {
       g.wire([[from, axis], [to - 1, axis]], { tone, sw: 3.4, size: 11 });
       g.text((from + to) / 2 - 3, axis - 12, label, { st: 'k', tone, a: 'middle' });
     };
-    const area = { x: 130, y: 188, w: 784, h: 114 };
+    const area = { x: 130, y: 214, w: 784, h: 114 };
     const cellW = 248;
     const cellX = [0, 1, 2].map((i) => area.x + 10 + i * (cellW + 10));
     const drop = cellX.map((v) => v + 160); // Right of the way back to the RTL
-    const bus = 172;
+    const bus = 198;
 
     node(g, esl, x.esl, top, w, h, { tone: 'blue' });
     main(x.esl + w, x.rtl, handoff(esl), 'blue');
@@ -519,6 +520,10 @@
     node(g, syn, x.syn, top, w, h, { tone: 'green' });
     main(x.syn + w, 1024, handoff(syn), 'green');
     g.text(1020, axis + 22, '→ BE', { st: 'k', tone: 'green', a: 'end' });
+    // DFT logic goes in before synthesis, but the test patterns are made from the netlist with its scan chains
+    const [dftX, synX, scanLane] = [x.dft + w / 2, x.syn + w / 2, 65];
+    g.wire([[synX, top - 1], [synX, scanLane], [dftX, scanLane], [dftX, top - 2]], { dash: true, tone: 'green' });
+    g.tag((dftX + synX) / 2, scanLane, scanNet, { tone: 'green' });
     // The netlist returns to be compared with the RTL
     const lane = area.y + area.h + 14;
     const lecX = cellX[1] + cellW / 2;
@@ -557,7 +562,9 @@
     node(p, syn, cardX, y.syn, cardW, h, { tone: 'green' });
     down(y.syn + h, y.syn + h + 34, null, 'green');
     p.text(rail + 12, y.syn + h + 21, handoff(syn), { st: 'k', tone: 'green' });
-    p.text(rail + 90, y.syn + h + 21, '→ BE', { st: 'k', tone: 'green' });
+    p.text(rail + 106, y.syn + h + 21, '→ BE', { st: 'k', tone: 'green' });
+    p.wire([[250, y.syn - 1], [250, y.dft + h + 2]], { dash: true, tone: 'green' });
+    p.text(241, y.dft + h + 20, scanNet, { st: 'k', tone: 'green', a: 'end' });
     p.wire([[250, areaTop - 1], [250, y.rtl + h + 2]], { dash: true });
     p.text(241, y.rtl + h + 24, fixRtl, { st: 'k', a: 'end' });
     p.wire([[cardX + cardW + 1, y.syn + h / 2], [right, y.syn + h / 2], [right, cellY[1] + cellH / 2], [284, cellY[1] + cellH / 2]], { dash: true, tone: 'green' });
@@ -590,8 +597,8 @@
     const pkg = pick('be-pkg-3dic', 6);
 
     const headerTitle = tr('Back-End 匯聚簽核與 2.5D/3D-IC 流程（點擊區塊跳至對應卡片）', 'Convergent Back-End Signoff & 2.5D/3D-IC Flow (Click Block to Jump)');
-    const note = tr('實體實作 → 四路匯聚簽核 → 2.5D/3D-IC', 'IMPLEMENTATION → 4-WAY SIGNOFF → 2.5D/3D-IC');
-    const clusterName = tr('四路匯聚簽核叢集 (4-WAY SIGNOFF CLUSTER)', '4-WAY CONVERGENT SIGNOFF CLUSTER');
+    const note = tr('實體實作 → 三路匯聚簽核 → 2.5D/3D-IC', 'IMPLEMENTATION → 3-WAY SIGNOFF → 2.5D/3D-IC');
+    const clusterName = tr(['簽核叢集：1 項萃取 + 3 路匯聚'], ['Signoff cluster:', '1 extraction + 3 converging checks']);
     const kit = global.IcSvgKit;
     const { TONE, SURFACE } = kit;
 
@@ -664,7 +671,7 @@
     const rows = [[110, 66], [182, 66], [254, 74]];
     const mid = rows.map(([y, h]) => y + h / 2);
     const tall = rows[1][0] + rows[1][1] - rows[0][0];
-    const cluster = g.panel(242, top, 422, bottom - top, clusterName, { a: 'middle', s: 12, edge: true });
+    const cluster = g.panel(242, top, 422, bottom - top, clusterName.join(' '), { a: 'middle', s: 12, edge: true });
     const [colA, colB, wA, wB] = [cluster.x + 10, 456, 156, 198];
     const inY = [rows[0][0] + tall / 2, mid[2]];
 
@@ -708,9 +715,10 @@
     const p = phoneCanvas(isEn, headerTitle);
     const y0 = phoneTitle(p, tr(['Back-End 匯聚簽核與 2.5D/3D-IC 流程', '（點擊區塊跳至對應卡片）'], ['Convergent Back-End Signoff', '& 2.5D/3D-IC Flow (Click Block to Jump)']), note, 'blue') + 14;
     const [left, right, half, h] = [22, 172, 140, 84];
-    const area = p.panel(left, y0 + h + 44, 290, 346, null, { edge: true });
-    p.text(area.cx, area.t + 21, clusterName, { st: 'k', a: 'middle' });
-    const [r1, r2, r3] = [area.t + 34, area.t + 164, area.t + 264];
+    const under = (clusterName.length - 1) * 16; // Second line of the cluster name
+    const area = p.panel(left, y0 + h + 44, 290, 346 + under, null, { edge: true });
+    p.text(area.cx, area.t + 21, clusterName, { st: 'k', a: 'middle', lh: 16 });
+    const [r1, r2, r3] = [34, 164, 264].map((dy) => area.t + under + dy);
     node(p, pnr, 1, left, y0, half, h, names.pnr, trackD, { tone: 'blue' });
     [[left + 70, 'blue', '.def / .gds', 3.4], [right + 70, 'copper', '.oa / .cdl', 2.4]].forEach(([x, tone, files, sw], i) => {
       p.wire([[x, y0 + h + 1], [x, area.t - 1]], { tone, sw });
@@ -815,7 +823,7 @@
           { lv: 'basic', en: 'Pkg Only', zh: '單一封裝' },
           { lv: 'basic', en: '2.5D Opt', zh: '2.5D 選配' },
           { lv: 'triggered', en: 'CoWoS |Thermal', zh: 'CoWoS |熱應力' },
-          { lv: 'mandatory', en: '3D-IC + |SLM Gate', zh: '3D-IC + |SLM 門禁' },
+          { lv: 'stacked', en: '3D-IC + |SLM Gate', zh: '3D-IC + |SLM 門禁' },
         ],
       },
     };
@@ -824,11 +832,16 @@
       basic: { name: isEn ? 'Basic / Opt' : '基礎 / 選配', st: 'n' },
       triggered: { name: isEn ? 'Triggered' : '觸發導入', st: 'k' },
       mandatory: { name: isEn ? 'Mandatory Gate' : '強制簽核門禁', st: 'k' },
+      stacked: { name: isEn ? 'Mandatory with 3D stacking' : '採用 3D 堆疊時強制', st: 'k' },
     };
-    const cols = [isEn ? '28nm+ Mature' : '28nm+ 成熟製程', '16–7nm FinFET', '5–3nm EUV', '2nm GAA / A16 / 3D-IC'];
+    const cols = [isEn ? '28nm+ Mature' : '28nm+ 成熟製程', '16–10nm FinFET', '7–3nm EUV / FinFET', '2nm GAA / A16 / 3D-IC'];
     const cellLines = (cell) => (isEn ? cell.en : cell.zh).split('|');
     const cellText = (cell) => cellLines(cell).join('');
     const fallbackCell = { lv: 'basic', en: 'Opt', zh: '選配' };
+    /** A gate of a node: always, or only for a stacked design. */
+    const isGate = (cell) => cell.lv === 'mandatory' || cell.lv === 'stacked';
+    // Under the matrix: what the last column asks for only under a condition
+    const bspdnNote = isEn ? ['Row 3, BSPDN:', 'only on backside-power nodes (A16/18A)'] : ['第 3 列 BSPDN：', '背面供電製程（A16/18A）才需要'];
 
     const headerTitle = isEn
       ? 'Process-Node Signoff Escalation Matrix (Click Row to Jump)'
@@ -851,17 +864,20 @@
 
     const [rowTop, rowH, cellX, cellW, toolX] = [104, 38, 296, 140, 872];
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ w: 1040, h: rowTop + rows.length * rowH + 14, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    const g = kit.canvas({ w: 1040, h: rowTop + rows.length * rowH + 36, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
     const copper = kit.TONE.copper;
 
-    /** One hue in three steps, and three outlines: none, outlined, filled. */
-    const swatch = (x, y, w, h, lv, on = g) => on.rect(x, y, w, h, {
-      rx: 4,
-      fill: { basic: kit.SUBTLE, triggered: copper.soft, mandatory: copper.line }[lv],
-      stroke: lv === 'triggered' ? copper.line : undefined,
-    });
+    /** One hue in three steps, and three outlines: none, outlined, filled; a dashed line inside a filled one marks the condition. */
+    const swatch = (x, y, w, h, lv, on = g) => {
+      on.rect(x, y, w, h, {
+        rx: 4,
+        fill: { basic: kit.SUBTLE, triggered: copper.soft, mandatory: copper.line, stacked: copper.line }[lv],
+        stroke: lv === 'triggered' ? copper.line : undefined,
+      });
+      if (lv === 'stacked') on.path(`M${x + 2.5} ${y + 2.5}h${w - 5}v${h - 5}h${5 - w}z`, { stroke: kit.ON_ACCENT, sw: 1.3, dash: '4 2.5', cap: 'butt' });
+    };
 
-    const mandatory = cols.map((_, c) => rows.filter(({ meta }) => (meta.tiers[c] || fallbackCell).lv === 'mandatory').length);
+    const mandatory = cols.map((_, c) => rows.filter(({ meta }) => isGate(meta.tiers[c] || fallbackCell)).length);
 
     g.title(headerTitle);
     [['basic', 706], ['triggered', 808], ['mandatory', 900]].forEach(([lv, x]) => {
@@ -898,12 +914,17 @@
           const x = cellX + c * cellW;
           swatch(x, y + 3, cellW - 4, rowH - 10, cell.lv);
           g.text(x + cellW / 2 - 2, y + 21.5, cellText(cell), {
-            st: (levels[cell.lv] || levels.basic).st, b: cell.lv === 'mandatory' ? 700 : undefined, tone: 'copper', c: cell.lv === 'mandatory' ? kit.ON_ACCENT : undefined, a: 'middle',
+            st: (levels[cell.lv] || levels.basic).st, b: isGate(cell) ? 700 : undefined, tone: 'copper', c: isGate(cell) ? kit.ON_ACCENT : undefined, a: 'middle',
           });
         });
         g.text(toolX, y + 21.5, clampText(meta.tool, 22));
       }, 'tc-svg-row');
     });
+
+    const noteY = rowTop + rows.length * rowH + 8;
+    g.text(32, noteY + 11, bspdnNote.join(isEn ? ' ' : ''));
+    swatch(cellX + 3 * cellW, noteY, 24, 14, 'stacked');
+    g.text(cellX + 3 * cellW + 30, noteY + 11, levels.stacked.name, { st: levels.stacked.st, tone: 'copper' });
 
     // Phone: one block per gate, its four cells under the same four process nodes
     const p = phoneCanvas(isEn, headerTitle);
@@ -913,7 +934,7 @@
       p.text(x + 20, y0 + 37, levels[lv].name, { st: levels[lv].st, tone: lv === 'basic' ? 'ink' : 'copper' });
     });
     const [x0, pitch, blockH, cellTop] = [7, 77, 98, 46];
-    const colLines = [isEn ? ['28nm+', 'Mature'] : ['28nm+', '成熟製程'], ['16–7nm', 'FinFET'], ['5–3nm', 'EUV'], ['2nm GAA /', 'A16 / 3D-IC']];
+    const colLines = [isEn ? ['28nm+', 'Mature'] : ['28nm+', '成熟製程'], ['16–10nm', 'FinFET'], ['7–3nm EUV', '/ FinFET'], ['2nm GAA /', 'A16 / 3D-IC']];
     colLines.forEach((lines, c) => {
       const x = x0 + c * pitch;
       p.text(x + pitch / 2 - 2, y0 + 66, lines, { st: 'k', c: kit.TEXT, a: 'middle', lh: 16 });
@@ -932,12 +953,16 @@
           const x = x0 + c * pitch;
           swatch(x, y + cellTop, pitch - 3, 38, cell.lv, p);
           p.stack(x + pitch / 2 - 1.5, y + cellTop + 19, [[cellLines(cell).map((line) => line.trim()), (levels[cell.lv] || levels.basic).st, {
-            s: 11.5, b: cell.lv === 'mandatory' ? 700 : undefined, tone: 'copper', c: cell.lv === 'mandatory' ? kit.ON_ACCENT : undefined,
+            s: 11.5, b: isGate(cell) ? 700 : undefined, tone: 'copper', c: isGate(cell) ? kit.ON_ACCENT : undefined,
           }]]);
         });
       }, 'tc-svg-row');
     });
-    return bannerHtml('advanced', isEn, g.done(), p.finish(y0 + 138 + rows.length * blockH + 2));
+    const end = y0 + 138 + rows.length * blockH;
+    swatch(8, end, 24, 14, 'stacked', p);
+    p.text(38, end + 11, levels.stacked.name, { st: levels.stacked.st, tone: 'copper' });
+    p.text(8, end + 33, bspdnNote, { lh: 16 });
+    return bannerHtml('advanced', isEn, g.done(), p.finish(end + 58));
   }
 
   /** @const {!RegExp} Sites run by the EDA vendors themselves. */

@@ -124,7 +124,7 @@
             f.y += 20;
           };
           f.y += 8;
-          row('1', [[34, 'always_ff', 'green'], [92, '@(posedge clk or negedge rst_n)']]);
+          row('1', [[28, 'always_ff', 'green'], [94, '@(posedge clk or negedge rst_n)']]);
           row('2', [[42, 'if'], [54, '(!rst_n) begin']]);
           row('3', [[54, "m <= 16'd0; y <= 16'd0;"]]);
           row('4', [[42, 'end else begin']]);
@@ -333,7 +333,7 @@
             bit(X(6) - 24, rows.gnt[0] + 5, '0', 'red', 'solid');
           });
           f.y = end + 17;
-          f.g.step('4 5', () => f.stack([['SVA ASSERTION FAIL @ C6: assert property (req |-> ##[1:4] gnt);', 'k'], ['根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'n']], { tone: 'red' }));
+          f.g.step('4 5', () => f.stack([['SVA ASSERTION FAIL @ C6: assert property (@(posedge clk) req |-> ##[1:4] gnt);', 'k'], ['根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'n']], { tone: 'red' }));
         }, { tone: 'grey', fill: SURFACE });
         f.y += 10;
         f.g.step(6, () => f.panel('即時覆蓋率收斂進度', () => {
@@ -494,7 +494,7 @@
           f.g.path(clk, { tone: 'green', sw: 1.7, cap: 'butt' });
           f.g.path(`M${X(0.5)} ${y0 + 42}H${X(3.5)}V${y0 + 56}H${X(4.5)}V${y0 + 42}H${X(7.5)}`, { tone: 'copper', sw: 2.2, cap: 'butt' });
           [['CLK', y0 + 20, 'green'], ['Scan_En', y0 + 41, 'copper'], ['Scan_In', row(0) + 1, 'blue'], ['FF1', row(1) + 1, 'grey'], ['FF2', row(2) + 1, 'grey'], ['FF3 = Scan_Out', row(3) + 1, 'blue']]
-            .forEach(([name, ty, tone]) => f.text(62, ty, name, { st: 'k', tone, a: 'end', w: 62 }));
+            .forEach(([name, ty, tone]) => f.text(65, ty, name, { st: 'k', tone, a: 'end', w: 62 }));
           const bitCell = (i, from, bit, look) => {
             const ty = row(i);
             const tone = { error: 'red', vector: 'blue', answer: 'ink' }[look];
@@ -526,7 +526,7 @@
       // Blue is the assign statement and its gates; green the clock constraint, clock pin and timing result
       st05: (f) => {
         f.panel('邏輯合成輸入檔案', () => {
-          [['1. RTL (.sv)', 'assign y = (a & b) | ~c;', 'always_ff: q <= y;', 'blue'],
+          [['1. RTL (.sv)', 'assign y = (a & b) | ~c;', 'always_ff @(posedge clk) q <= y;', 'blue'],
             ['2. SDC (1 GHz Target)', 'create_clock -period 1 [get_ports clk]', 'set_max_transition .08 [current_design]', 'green'],
             ['3. Liberty (.lib)', 'NLDM Delay & Power LUTs', 'NAND2_X2 · INV_X1 · OR2_X2 · DFF']].forEach(([name, a, b, tone]) => {
             const y = f.y;
@@ -539,31 +539,39 @@
           f.y -= 8;
         }, { tone: 'grey' });
         f.down('合成');
+        const net = (pts, p) => f.g.wire(pts, Object.assign({ head: 'none', r: 0 }, p));
+        const pin = (x, py, name) => f.text(x, py - 8, name, { st: 'k', tone: 'grey', w: 20 });
+        /** The clocked statement: a flip-flop fed with y, clock pin at the lower left, output q. */
+        const register = (cy, h, name, from) => {
+          const ff = f.g.dff(242, cy - 21, 46, h, null, { ck: 'left', pin: 21 });
+          f.text(ff.cx, ff.t - 20, name, { st: 'k', tone: 'grey', w: 80 });
+          net([from, ff.d]);
+          pin(228, cy - 9, 'y');
+          f.text(221, ff.ck[1] - 8, 'CLK', { st: 'k', tone: 'green', a: 'end', w: 40 });
+          net([[225, ff.ck[1]], ff.ck], { tone: 'green', sw: 1.8 });
+          f.g.wire([ff.q, [302, cy]], { size: 6 });
+          pin(307, cy, 'q');
+        };
         // The inverter and the OR (copper) are what one NAND below stands for
-        f.panel('照 RTL 直譯：3 個通用閘', () => {
+        f.panel('照 RTL 直譯：3 個通用閘 + 1 個暫存器', () => {
           const y = f.y;
-          const net = (pts) => f.g.wire(pts, { head: 'none', r: 0 });
-          const pin = (x, py, name) => f.text(x, py - 8, name, { st: 'k', tone: 'grey', w: 20 });
           const name = (x, py, label, tone, a) => f.text(x, py, label, { st: 'k', tone, a, w: 60 });
-          [['a', y + 16], ['b', y + 34], ['c', y + 78]].forEach(([label, py]) => { pin(16, py, label); net([[23, py], [58, py]]); });
-          const and = f.g.gate('and', 56, y + 7, 50, 36, { tone: 'blue' });
-          const inv = f.g.gate('inv', 58, y + 64, 38, 28, { tone: 'copper' });
-          const or = f.g.gate('or', 186, y + 28, 56, 44, { tone: 'copper' });
-          net([and.out, [146, y + 25], [146, y + 41], [194, y + 41]]);
-          net([inv.out, [146, y + 78], [146, y + 59], [194, y + 59]]);
-          f.g.wire([or.out, [284, y + 50]], { size: 6 });
-          pin(292, y + 50, 'y');
-          name(112, y + 6, 'AND2', 'blue', 'start');
-          name(102, y + 82, 'INV', 'copper', 'start');
+          [['a', y + 16], ['b', y + 34], ['c', y + 78]].forEach(([label, py]) => { pin(16, py, label); net([[23, py], [42, py]]); });
+          const and = f.g.gate('and', 40, y + 7, 50, 36, { tone: 'blue' });
+          const inv = f.g.gate('inv', 42, y + 64, 38, 28, { tone: 'copper' });
+          const or = f.g.gate('or', 136, y + 28, 56, 44, { tone: 'copper' });
+          net([and.out, [112, y + 25], [112, y + 41], [144, y + 41]]);
+          net([inv.out, [112, y + 78], [112, y + 59], [144, y + 59]]);
+          register(y + 50, 72, 'DFF', or.out);
+          name(96, y + 6, 'AND2', 'blue', 'start');
+          name(86, y + 82, 'INV', 'copper', 'start');
           name(or.cx, y + 8, 'OR2', 'copper');
-          f.y = y + 100;
+          f.y = y + 104;
         }, { tone: 'grey' });
         f.down('反相器和 OR 併成一顆 NAND2', { tone: 'copper' });
         f.panel('映射後標準元件閘級網表 (.v)', () => {
           const y = f.y;
           const [row1, half, row2] = [y + 44, y + 88, y + 132];
-          const net = (pts, p) => f.g.wire(pts, Object.assign({ head: 'none', r: 0 }, p));
-          const pin = (x, py, name) => f.text(x, py - 8, name, { st: 'k', tone: 'grey', w: 20 });
           const label = (gate, name, expr) => {
             const cx = (gate.l + gate.r) / 2;
             f.text(cx, gate.t - 20, name, { st: 'k', tone: 'grey', w: 80 });
@@ -578,21 +586,14 @@
           label(nand1, 'NAND2_X2', '~(a & b)');
           label(nand2, 'NAND2_X2', '~(~(a&b) & c)');
           f.text((nand2.l + nand2.r) / 2, nand2.b + 20, '= (a&b)|~c', { st: 'm', w: 80 });
-          const ff = f.g.dff(242, half - 21, 46, 88, null, { ck: 'left', pin: 21 });
-          f.text(ff.cx, ff.t - 20, 'DFF_X1', { st: 'k', tone: 'grey', w: 80 });
-          net([nand2.out, ff.d]);
-          pin(228, half - 9, 'y');
-          f.text(221, ff.ck[1] - 8, 'CLK', { st: 'k', tone: 'green', a: 'end', w: 40 });
-          net([[225, ff.ck[1]], ff.ck], { tone: 'green', sw: 1.8 });
-          f.g.wire([ff.q, [302, half]], { size: 6 });
-          pin(307, half, 'q');
+          register(half, 88, 'DFF_X1', nand2.out);
           f.y = y + 176;
           const at = f.mark();
           const top = f.y;
           f.g.tag(272, top + 17, '1G MET', { tone: 'green', look: 'solid' });
           f.y += 10;
           f.y += f.text(20, f.y, '合成品質 (QoR) 摘要', { st: 'm', a: 'start', w: 200 }) + 6;
-          f.y += f.text(20, f.y, '元件：3 顆標準元件 (≈9.0 GE，Nangate 45nm)', { a: 'start', w: 276 }) + 4;
+          f.y += f.text(20, f.y, '元件：3 顆標準元件（2 NAND2 + 1 DFF，≈9.0 GE，Nangate 45nm）', { a: 'start', w: 276 }) + 4;
           f.y += f.text(20, f.y, '面積：依 PDK 決定 | WNS: +0.12 ns', { a: 'start', w: 276 }) + 8;
           f.behind(at, 10, top, 300, f.y - top, { fill: SUBTLE });
         }, { tone: 'grey', fill: SURFACE });
