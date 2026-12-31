@@ -477,7 +477,7 @@
         g.text(tx, y + 81, clampText(shortGoldenTool(st.goldenStandard, st.id), 19));
         if (p.picture) {
           if (p.below) g.text(tx, y + 98, meta.handoff, { st: 'k' });
-          else g.text(x + w - 11, y + 21, meta.handoff, { st: 'k', a: 'end' });
+          else g.text(x + w - 7, y + 21, meta.handoff, { st: 'k', b: 400, a: 'end' });
           if (pictures[st.id]) pictures[st.id](g, x + 10, y + (h - 66) / 2);
         } else {
           mainIcon(g, st, x + w - 33, y + 6, p.tone);

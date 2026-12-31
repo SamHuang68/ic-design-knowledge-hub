@@ -233,7 +233,7 @@
     station(2);
     main(x[2] + w, x[3], 'blue', ['Verified', 'RTL', '+ SDC', '+ DFT']);
     // The tool chain lists synthesis as its last front-end stage, so the map says that it is the handoff
-    g.text((x[2] + w + x[3]) / 2, rail + 23, text.handoff, { st: 'k', a: 'middle', lh: 16 });
+    g.text((x[2] + w + x[3]) / 2 + (isEn ? 2 : 0), rail + 23, text.handoff, { st: 'k', b: isEn ? 400 : 600, a: 'middle', lh: 16 });
     header('backend', x[3], 'BACK-END', '(P&R/Signoff/Silicon)', 'green');
     station(3);
     main(x[3] + w, x[4], 'green', ['Netlist']);

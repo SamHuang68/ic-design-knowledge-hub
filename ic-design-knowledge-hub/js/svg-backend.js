@@ -1422,7 +1422,7 @@
     const g = kit().canvas({ h: 648, isEn, aria: isEn ? '6T SRAM Bitcell and Common-Centroid Layout Matching' : '6T SRAM 位元胞與共質心對稱佈局圖' });
     const { tr } = g;
     const { SURFACE, SUBTLE, MUTED, ON_ACCENT, TONE } = kit();
-    const heading = (x1, x2, label) => { g.text(x1, 30, label, { st: 'title', s: 15 }); g.hair(x1, 44, x2, 44); };
+    const heading = (x1, x2, label, s = 15) => { g.text(x1, 30, label, { st: 'title', s }); g.hair(x1, 44, x2, 44); };
 
     /* ---- Bitcell ---- */
     heading(20, 488, tr('6T SRAM 位元胞電路結構', '6T SRAM BITCELL SCHEMATIC'));
@@ -1478,7 +1478,7 @@
     g.text(257, 402, 'Beta Ratio (PD/PG) → Read SNM | Gamma (PU/PG) → Write Margin', { a: 'middle' });
 
     /* ---- Matched pair: the bands are contours of a linear gradient, so both B sit on one contour ---- */
-    heading(516, 860, tr('共質心佈局 (ABBA) 與虛設元件環', 'COMMON-CENTROID (ABBA) + DUMMY RING'));
+    heading(516, 860, tr('共質心佈局 (ABBA) 與虛設元件環', 'COMMON-CENTROID (ABBA) + DUMMY RING'), isEn ? 13.5 : 15);
     const [size, pitch, cx, cy] = [52, 60, 664, 184];
     const [ax, ay] = [cx - 2 * pitch, cy - 2 * pitch];
     const contour = (s) => (s <= 4 ? [[s, 0], [0, s]] : [[4, s - 4], [s - 4, 4]]);
@@ -2016,7 +2016,7 @@
     { name: ['起點', 'Start'], by: [['目前的設計', 'Current design'], ['功耗、面積當 100%', 'Power, area = 100%']], wns: -40, p: 100, a: 100, fp: { mid: true, w: 80, n: 3 } },
     { name: ['第 1 輪', 'Turn 1'], by: [['巨集移到邊緣', 'Macros to the edge'], ['連線變短', 'Shorter wires']], wns: 8, p: 98, a: 100, from: 0, fp: { w: 80, n: 3, moved: true } },
     { name: ['第 2 輪', 'Turn 2'], by: [['利用率 67% → 70%', 'Utilization 67% → 70%'], ['面積變小', 'Smaller area']], wns: 6, p: 97, a: 96, from: 1, fp: { w: 70, n: 3, squeeze: true } },
-    { name: ['第 3 輪', 'Turn 3'], by: [['利用率再加到 74%', 'Utilization up to 74%'], ['太擠，繞線繞遠路', 'Too dense: wires detour']], wns: -60, p: 99, a: 91, from: 2, fp: { w: 58, n: 3, squeeze: true, hot: true } },
+    { name: ['第 3 輪', 'Turn 3'], by: [['利用率再加到 74%', 'Utilization to 74%'], ['太擠，繞線繞遠路', 'Too dense: wires detour']], wns: -60, p: 99, a: 91, from: 2, fp: { w: 58, n: 3, squeeze: true, hot: true } },
     { name: ['第 4 輪', 'Turn 4'], by: [['換低漏電元件', 'Low-leakage cells'], ['只換非關鍵路徑', 'Non-critical paths only']], wns: 0, p: 92, a: 96, from: 2, fp: { w: 70, n: 3, swap: true } },
   ].map((t) => Object.assign(t, { cost: 0.5 * t.p / 100 + 0.3 * t.a / 100 + 0.2 * Math.max(0, -t.wns) / 100 }));
   AI_TURNS.forEach((t) => {
@@ -2197,7 +2197,7 @@
       g.text(mid(i) + dx, level(t.cost) + dy, t.cost.toFixed(3), { st: 'sig', tone: t.bad ? 'red' : i === 4 ? 'green' : 'ink' });
       if (t.reward) g.tag(mid(i), winY, t.reward, { tone: t.bad ? 'red' : 'copper', look: t.bad ? 'solid' : undefined, mono: true, w: 66 });
     });
-    g.text(mid(3), level(0.7605) - 12, tr('第 4 輪接第 2 輪', 'Turn 4 goes on from turn 2'), { st: 'k', tone: 'blue', a: 'middle' });
+    g.text(mid(3), level(0.7605) - 12, tr('第 4 輪接第 2 輪', 'Turn 4 starts from turn 2'), { st: 'k', tone: 'blue', a: 'middle' });
     // Row names in the order of the loop, closed by the way back
     const names = [[actY, tr('動作', 'Action'), 'blue'], [repY, tr('報告', 'Report'), 'ink'], [costY, tr('成本', 'Cost'), 'ink'], [winY, tr('獎勵', 'Reward'), 'copper']];
     names.forEach(([y, name, tone], i) => {

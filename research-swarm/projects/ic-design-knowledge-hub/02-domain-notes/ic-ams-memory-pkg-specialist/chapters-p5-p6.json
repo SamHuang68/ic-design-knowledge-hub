@@ -457,7 +457,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC 轉換鏈與高速 SerDes 通道等化",
-        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；搜尋圖只畫出滿刻度的 0.42 到 0.83，鋸齒邊表示範圍超出圖外，完整比例看下方橫條。CDR 回復的時脈在眼圖中央取樣。",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；搜尋圖從 0 畫到滿刻度，色塊高度就是當次剩下的範圍。CDR 回復的時脈在眼圖中央取樣。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -1508,7 +1508,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA 最佳化閉環與 IC 工程師角色地圖",
-        "caption": "第一張圖為強化學習代理的最佳化閉環：動作交給 EDA 引擎執行，PPA 獎勵與圖特徵狀態再回到代理；第二張圖為前端、後端與類比把成果交到 SoC 投片，再由矽驗證量測並回饋的分工與交接介面。",
+        "caption": "第一張圖為強化學習代理的最佳化閉環：動作交給 EDA 引擎執行，PPA 獎勵與圖特徵狀態再回到代理；第二張圖為前端、後端與類比把成果交到 SoC 投片，再由矽驗證量測並回饋的分工與交接介面；第三張圖以示意數值把同一個迴圈跑四輪，列出每一輪的動作、WNS、功耗、面積、成本與獎勵，其中第 3 輪變差，第 4 輪改從第 2 輪接著試。成本權重與最後的 0.748 沿用本章例題。",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",

@@ -783,7 +783,7 @@
         f.y = bottom(d) + 14;
 
         // What a step takes from the one before it, and what breaks when the two are swapped
-        [['(2) 需要 (1)：電源列與巨集位置', '接上電源，避開巨集', '沒電源，還壓到巨集'],
+        [['(2) 需要 (1)：電源軌與巨集位置', '接上電源，避開巨集', '沒電源，還壓到巨集'],
           ['(3) 需要 (2)：正反器的定位', '每條分支等長', '正反器移位，偏斜變大'],
           ['(4) 需要 (3)：時脈先占軌道', '訊號走剩下的軌道', '時脈被擋，只能繞遠']].forEach(([need, ...effects], n) => {
           f.panel(need, () => {

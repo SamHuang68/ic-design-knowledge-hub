@@ -258,7 +258,7 @@
     });
 
     const pairs = [
-      [tr('(2) 需要 (1)：電源列與巨集位置', '(2) needs (1): rails, macros'),
+      [tr('(2) 需要 (1)：電源軌與巨集位置', '(2) needs (1): rails, macros'),
         tr('接上電源，避開巨集', ['On the rails,', 'clear of macros']), tr('沒電源，還壓到巨集', ['No rails, and a', 'macro on top'])],
       [tr('(3) 需要 (2)：正反器的定位', '(3) needs (2): placed flops'),
         tr('每條分支等長', ['Branches of', 'equal length']), tr('正反器移位，偏斜變大', ['Flop has moved:', 'skew grows'])],

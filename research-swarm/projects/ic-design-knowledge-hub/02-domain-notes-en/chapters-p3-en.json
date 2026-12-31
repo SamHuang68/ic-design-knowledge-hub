@@ -534,7 +534,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "SoC DFT Scan Chain and Test Integration Architecture",
-        "caption": "Top: the decompressor spreads one scan channel over many short chains of equal length, and the compactor gathers them again. Middle: three scan flip-flops of one chain enlarged, with their shift and capture paths. Bottom: the JTAG/IJTAG access port reaches the OCC (at-speed clocking and scan control) and MBIST (memory test and repair) over a shared bus.",
+        "caption": "Top: the decompressor spreads one scan channel over many short chains of equal length, and the compactor gathers them again; three scan flip-flops of one chain are enlarged below, with their shift and capture paths. Middle: one example test pattern, clock by clock. With SE=1 the bits 1, 1, 0 shift in, with SE=0 the result is captured in one clock, and then it shifts out and is compared with the expected bits. The second bit is wrong, and the red line leads back to the defective logic before SFF1. Bottom: the JTAG/IJTAG access port reaches MBIST (memory test and repair) and the OCC (at-speed clocking and scan control) over a shared bus.",
         "nodes": [
           "Emulation / FPGA SW-HW Bring-Up",
           "IEEE 1149.1 JTAG & 1687 IJTAG TAP",

@@ -1579,11 +1579,11 @@
       f.y += f.text(24, f.y, '一筆測試向量：移入、擷取、移出比對', { st: 'h', tone: 'grey', c: TEXT, a: 'start', w: 274 }) + 2;
       f.y += f.text(24, f.y, '示意：整條鏈只有這三個正反器', { st: 'm', a: 'start', w: 274 }) + 6;
       const p0 = f.y;
-      const P = [66, 97, 128, 192, 236, 264, 292];
+      const P = [66, 97, 128, 192, 236, 264, 290];
       const ff = [0, 1, 2].map((i) => p0 + 136 + i * 38);
       const y12 = { si: p0 + 98, so: p0 + 256, good: p0 + 282 };
       const step = global.IcScanArt.pattern(g, {
-        edges: P, from: 50, to: 304, pulse: 12, top: p0, end: p0 + 226, foot: p0 + 318,
+        edges: P, from: 50, to: 304, pulse: 10, top: p0, end: p0 + 226, foot: p0 + 318,
         se: [p0 + 41, p0 + 52], ck: [p0 + 62, p0 + 76], si: y12.si, ff, so: y12.so, good: y12.good,
         cell: 18, at: 14, out: [32, 21, 23], fall: 27, rise: 24, cloud: [28, 21, -18], mark: [0, 32, 15],
       });

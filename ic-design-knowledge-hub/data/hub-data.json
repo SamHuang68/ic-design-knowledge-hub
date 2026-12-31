@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.79.0",
+  "version": "2.80.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-31T10:50:59.861Z",
+  "generatedUtc": "2026-12-31T18:26:07.611Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 96,
@@ -3303,7 +3303,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "IEEE 1801 UPF 多電源域低功耗架構",
-        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序。",
+        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序，編號 1 到 6 對應控制線上的編號，先做的最後才解除。",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",
@@ -3464,7 +3464,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Multi-Domain Low-Power Architecture Guided by IEEE 1801 UPF",
-          "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order.",
+          "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order. Numbers 1 to 6 match those on the control wires: what is done first is undone last.",
           "nodes": [
             "Always-On Domain (PMU Sequencer)",
             "Power Switch Array (Staggered Daisy-Chain)",
@@ -4543,7 +4543,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "SoC DFT 掃描鏈與測試整合架構",
-        "caption": "上半部為解壓縮器把一個掃描通道展開成多條等長短鏈，再由回應壓縮器收回；中段放大其中三個掃描正反器的移位與擷取路徑；下半部為 JTAG/IJTAG 存取埠，經共用匯流排連到 OCC 全速時脈與掃描控制，以及 MBIST 記憶體自測與修復。",
+        "caption": "最上方為解壓縮器把一個掃描通道展開成多條等長短鏈，再由回應壓縮器收回；其下放大其中三個掃描正反器的移位與擷取路徑。中段逐拍示範一筆測試向量：SE=1 時移入 1、1、0，SE=0 時擷取一拍，再移出與預期值比對；第 2 個位元不符，循紅線可回到 SFF1 前有缺陷的組合邏輯。最下方為 JTAG/IJTAG 存取埠，經共用匯流排連到 MBIST 記憶體自測與修復，以及 OCC 全速時脈與掃描控制。",
         "nodes": [
           "Emulation / FPGA SW-HW Bring-Up",
           "IEEE 1149.1 JTAG & 1687 IJTAG TAP",
@@ -4763,7 +4763,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "SoC DFT Scan Chain and Test Integration Architecture",
-          "caption": "Top: the decompressor spreads one scan channel over many short chains of equal length, and the compactor gathers them again. Middle: three scan flip-flops of one chain enlarged, with their shift and capture paths. Bottom: the JTAG/IJTAG access port reaches the OCC (at-speed clocking and scan control) and MBIST (memory test and repair) over a shared bus.",
+          "caption": "Top: the decompressor spreads one scan channel over many short chains of equal length, and the compactor gathers them again; three scan flip-flops of one chain are enlarged below, with their shift and capture paths. Middle: one example test pattern, clock by clock. With SE=1 the bits 1, 1, 0 shift in, with SE=0 the result is captured in one clock, and then it shifts out and is compared with the expected bits. The second bit is wrong, and the red line leads back to the defective logic before SFF1. Bottom: the JTAG/IJTAG access port reaches MBIST (memory test and repair) and the OCC (at-speed clocking and scan control) over a shared bus.",
           "nodes": [
             "Emulation / FPGA SW-HW Bring-Up",
             "IEEE 1149.1 JTAG & 1687 IJTAG TAP",
@@ -5940,7 +5940,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "黃金簽核與設計定案收斂流程",
-        "caption": "呈現完成繞線的設計進入寄生萃取、STA/SI、DRC/LVS/PERC 與 IR Drop/EM 四類簽核引擎；寄生萃取要先完成，產生的 .spef 供 STA/SI 與 IR Drop/EM 讀入。未通過者經 ECO 迴圈修正，全數通過後才交付 GDSII/OASIS。",
+        "caption": "呈現完成繞線的設計進入寄生萃取、STA/SI、DRC/LVS/PERC 與 IR Drop/EM 四類簽核引擎；寄生萃取要先完成，產生的 .spef 供 STA/SI 與 IR Drop/EM 讀入。圖中以兩輪結果示意：第 1 輪 WNS 為 −35 ps，不能投片，經 ECO 換大元件後，從萃取起全部重跑；第 2 輪全數通過，才交付 GDSII/OASIS。",
         "nodes": [
           "Merged GDSII / OASIS",
           "DRC / LVS / Antenna",
@@ -6141,7 +6141,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "Golden Signoff and Tape-out Verification Convergence",
-          "caption": "Shows the routed design entering four kinds of signoff engine: parasitic extraction, STA/SI, DRC/LVS/PERC, and IR drop/EM. Extraction must finish first, because STA/SI and IR drop/EM read the .spef file it writes. Failures go back through the ECO loop, and GDSII/OASIS is released only when all of them pass.",
+          "caption": "Shows the routed design entering four kinds of signoff engine: parasitic extraction, STA/SI, DRC/LVS/PERC, and IR drop/EM. Extraction must finish first, because STA/SI and IR drop/EM read the .spef file it writes. Two example runs are shown: run 1 fails with a WNS of −35 ps, so an ECO swaps in a larger cell and everything is rerun from extraction; run 2 passes every check, and only then is GDSII/OASIS released.",
           "nodes": [
             "Merged GDSII / OASIS",
             "DRC / LVS / Antenna",
@@ -6904,7 +6904,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC 轉換鏈與高速 SerDes 通道等化",
-        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；搜尋圖只畫出滿刻度的 0.42 到 0.83，鋸齒邊表示範圍超出圖外，完整比例看下方橫條。CDR 回復的時脈在眼圖中央取樣。",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；搜尋圖從 0 畫到滿刻度，色塊高度就是當次剩下的範圍。CDR 回復的時脈在眼圖中央取樣。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -7081,7 +7081,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot shows only 0.42 to 0.83 of full scale; a jagged edge means the range runs beyond the plot, and the bars below show it at full scale. The clock recovered by the CDR samples at the center of the eye.",
+          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot runs from 0 to full scale, and the height of each tinted block is the range left at that trial. The clock recovered by the CDR samples at the center of the eye.",
           "nodes": [
             "TX Serializer & FFE",
             "Package & PCB Channel (.s4p)",
@@ -8673,7 +8673,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "AI-EDA 最佳化閉環與 IC 工程師角色地圖",
-        "caption": "第一張圖為強化學習代理的最佳化閉環：動作交給 EDA 引擎執行，PPA 獎勵與圖特徵狀態再回到代理；第二張圖為前端、後端與類比把成果交到 SoC 投片，再由矽驗證量測並回饋的分工與交接介面。",
+        "caption": "第一張圖為強化學習代理的最佳化閉環：動作交給 EDA 引擎執行，PPA 獎勵與圖特徵狀態再回到代理；第二張圖為前端、後端與類比把成果交到 SoC 投片，再由矽驗證量測並回饋的分工與交接介面；第三張圖以示意數值把同一個迴圈跑四輪，列出每一輪的動作、WNS、功耗、面積、成本與獎勵，其中第 3 輪變差，第 4 輪改從第 2 輪接著試。成本權重與最後的 0.748 沿用本章例題。",
         "nodes": [
           "Architect & RTL / DV Engineers",
           "Digital PD / STA / DFT Engineers",
@@ -8973,7 +8973,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "AI-EDA Optimization Loop and IC Engineer Role Map",
-          "caption": "First drawing: the reinforcement-learning loop, where actions drive the EDA engines and the PPA reward and graph-feature state return to the agent. Second drawing: how front-end, back-end, and analog work is handed over to SoC tape-out, then measured by the silicon team and fed back, with the handoff interfaces.",
+          "caption": "The first diagram is the optimization loop of the reinforcement-learning agent: actions go to the EDA engines, and the PPA reward and the graph-feature state return to the agent. The second shows how front-end, back-end and analog teams hand their work over to SoC tape-out, and how silicon validation measures the chip and feeds the results back. The third runs the same loop for four turns with example values, listing the action, WNS, power, area, cost and reward of each turn; turn 3 gets worse, so turn 4 goes on from turn 2. The cost weights and the final 0.748 come from the worked example in this chapter.",
           "nodes": [
             "Architect & RTL / DV Engineers",
             "Digital PD / STA / DFT Engineers",

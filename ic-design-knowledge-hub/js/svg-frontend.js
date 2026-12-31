@@ -129,7 +129,7 @@
     /** Metal lines: two of them so close that they short; then further apart. */
     dtco: (g, say, fixed) => {
       const { line, soft } = kit().TONE.blue;
-      [[-54, -27, 86], [-34, -10, 88], [-54, fixed ? 15 : 5, 74]].forEach(([x, y, w]) => g.rect(x, y, w, 10, { rx: 1, fill: soft, stroke: line, sw: 1.4 }));
+      [[-54, -32, 86], [-34, -10, 88], [-54, fixed ? 15 : 5, 74]].forEach(([x, y, w]) => g.rect(x, y, w, 10, { rx: 1, fill: soft, stroke: line, sw: 1.4 }));
       if (fixed) {
         g.wire([[-8, 1], [-8, 14]], { tone: 'green', head: 'both', sw: 1.8, size: 6 });
       } else {

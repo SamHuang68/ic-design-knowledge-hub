@@ -747,7 +747,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "黃金簽核與設計定案收斂流程",
-        "caption": "呈現完成繞線的設計進入寄生萃取、STA/SI、DRC/LVS/PERC 與 IR Drop/EM 四類簽核引擎；寄生萃取要先完成，產生的 .spef 供 STA/SI 與 IR Drop/EM 讀入。未通過者經 ECO 迴圈修正，全數通過後才交付 GDSII/OASIS。",
+        "caption": "呈現完成繞線的設計進入寄生萃取、STA/SI、DRC/LVS/PERC 與 IR Drop/EM 四類簽核引擎；寄生萃取要先完成，產生的 .spef 供 STA/SI 與 IR Drop/EM 讀入。圖中以兩輪結果示意：第 1 輪 WNS 為 −35 ps，不能投片，經 ECO 換大元件後，從萃取起全部重跑；第 2 輪全數通過，才交付 GDSII/OASIS。",
         "nodes": [
           "Merged GDSII / OASIS",
           "DRC / LVS / Antenna",

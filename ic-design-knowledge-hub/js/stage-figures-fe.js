@@ -303,7 +303,7 @@
     let d = '';
     for (let i = 0; i < 127; i += 1) d += `M${(x + (i % 32) * pitch).toFixed(1)} ${(y + Math.floor(i / 32) * pitch).toFixed(1)}h${size.toFixed(1)}v${size.toFixed(1)}h-${size.toFixed(1)}z`;
     g.path(d, { fill: TONE.ink.line, stroke: null });
-    const bad = { x: x + 31 * pitch + size / 2, y: y + 3 * pitch + size / 2 };
+    const bad = { x: x + 31 * pitch + 7, y: y + 3 * pitch + 7 }; // Grows away from the grid, so that all 127 others stay visible
     g.rect(bad.x - 7, bad.y - 7, 14, 14, { rx: 2, fill: TONE.red.line, stroke: SURFACE, sw: 1.5 });
     g.path(`M${(bad.x - 3).toFixed(1)} ${(bad.y - 3).toFixed(1)}l6 6m0 -6l-6 6`, { stroke: SURFACE, sw: 1.8 });
     return bad;
