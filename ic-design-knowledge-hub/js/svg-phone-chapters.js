@@ -2367,10 +2367,11 @@
       });
     },
 
-    // Green is the good die on its way to HB1; red are the bins that fail
+    // Green is the good die on its way to HB1; red are the bins that fail, most of them before packaging
     ch22: (f) => {
       f.head('ATE 量產測試流程、分級 (Binning) 與晶圓良率圖', 'STDF 數據紀錄 · 良裸晶篩選 (KGD) · DPPM < 50');
       const g = f.g;
+      const art = global.IcBackEndArt.test;
       const ink = TONE.grey[0];
       const good = { fill: TONE.green[0], stroke: TONE.green[0] };
       const part = (x, y, w, h, p) => g.rect(x, y, w, h, Object.assign({ rx: 1.5, stroke: ink, sw: 1.6 }, p));
@@ -2399,25 +2400,51 @@
           part(40, -26, 68, 14);
           part(6, -10, 136, 10, { fill: ink });
         },
-        () => [[0, 76, good, 13, 4], [88, 28, { fill: TONE.red[0], stroke: TONE.red[0] }, 1, 1], [128, 28, { fill: TONE.red[1], stroke: TONE.red[0] }, 1, 1]].forEach(([x, w, p, count, cols]) => { // Trays, filled the way the lot splits
-          range(count).forEach((i) => part(x + 8 + (i % cols) * 16, -14 - Math.floor(i / cols) * 14, 12, 10, p));
-          g.path(`M${x} -60V0H${x + w}V-60`, { sw: 2 });
-        }),
       ];
       const steps = []; // Height of each picture
+      let afterTest = 0;
       [['01 · WAFER SORT (CP)', '晶圓針測 (CP)', '探針卡 + ATE 機台', 'DC · Scan · MBIST · BISR'], ['02 · PACKAGING', '切割與先進封裝', '良裸晶挑選與接合', 'Flip-Chip / CoWoS'],
         ['03 · FINAL TEST (FT)', '成品最終測試 (FT)', '分類機 + 測試負載板', 'At-Speed · Tri-Temp · BI'], ['04 · BINNING', '硬分級與軟分級 (Bin)', 'HB1 良品 · 速度分檔', 'HB2-8 Fail → FA / Scrap']].forEach(([k, a, b, c], i) => {
         const lines = [[k, 'k', MUTED], [a, 'h', TEXT], [b, 'm'], [c, 'm']];
         const h = f.boxH(180, lines) - 14;
         words(f, 136, f.y + h / 2, 176, lines, { a: 'start' });
         steps.push(f.y + h / 2 + 5);
-        g.raw(`<g transform="translate(10 ${f.y + h / 2 + 27}) scale(0.74)">`);
-        pictures[i]();
-        g.raw('</g>');
+        if (pictures[i]) {
+          g.raw(`<g transform="translate(10 ${f.y + h / 2 + 27}) scale(0.74)">`);
+          pictures[i]();
+          g.raw('</g>');
+        }
         f.y += h + 4;
-        if (i < 3) { f.down('', { x: 65, tone: 'green', sw: 2, h: 22 }); f.y += 4; }
+        if (i === 0) { // Wafer sort splits the lot: the rejects leave here and are never packaged
+          const branch = f.y + 22;
+          g.wire([[65, branch], [134, branch]], { tone: 'red', sw: 2 });
+          art.rejects(g, 138, branch - 19);
+          at(f, 198, branch - 8, '14 顆', { tone: 'red', a: 'start' });
+          at(f, 198, branch + 8, '不封裝', { tone: 'red', a: 'start' });
+          at(f, 56, branch, '86 顆', { tone: 'green', a: 'end' });
+          f.down('', { x: 65, tone: 'green', sw: 2, h: 46 });
+          f.y += 4;
+        } else if (i === 1) {
+          f.down('', { x: 65, tone: 'green', sw: 2, h: 22 });
+          f.y += 4;
+        } else if (i === 2) {
+          afterTest = f.y;
+          f.y += 14;
+        }
       });
-      f.y += 10;
+      // Final test grades the packages; its own failures are few. The arrow from step 03 passes the words of step 04
+      const bus = f.y + 10;
+      [[226, 66, ['4'], 'FT 失效', 'red'], [119, 99, ['2222'], 'SB102 降頻檔', 'green'], [12, 99, ['111', '11111'], 'SB101 頂級頻率', 'green']].forEach(([x, w, load, label, tone]) => {
+        const cx = x + w / 2;
+        const floor = bus + 56;
+        if (x > 12) g.wire([[65, bus], [cx, bus], [cx, floor - 36]], { tone, sw: 2 });
+        const pad = (w - load[load.length - 1].length * 18) / 2;
+        load.forEach((bins, i) => art.packs(g, x + pad, floor - 3 - (load.length - 1 - i) * 14, 18, 12, bins));
+        art.tray(g, x, floor - 32, w, 32);
+        f.text(cx, floor + 3, label, { st: 'k', tone, w: w + 8 });
+      });
+      g.wire([[65, afterTest], [65, bus + 20]], { tone: 'green', sw: 2 });
+      f.y = bus + 56 + 32;
       // CP wafer map; the small wafers show what a systematic failure looks like against scattered ones
       const step2 = steps[1];
       f.panel('CP 晶圓良率圖與空間缺陷診斷', () => {
@@ -2437,39 +2464,63 @@
         f.note('空間特徵辨識：');
         f.y += 4;
         const top = f.y;
-        [['邊緣環', ['000', '01110', '0111110', '0111110', '0111110', '01110', '000']], ['刮痕', ['111', '10111', '1101111', '1110111', '1111001', '11110', '111']],
-          ['群聚失效', ['111', '11111', '1111001', '1110001', '1111001', '11111', '111']]].forEach(([label, rows], i) => {
+        f.text(163, top + 93, '下一步：', { st: 'm' });
+        [[26, 122], [198, 294]].forEach(([a, b]) => g.hair(a, top + 101, b, top + 101));
+        let causes = 0;
+        [['邊緣環', ['000', '01110', '0111110', '0111110', '0111110', '01110', '000'], '查微影焦距、CMP、蝕刻'], ['刮痕', ['111', '10111', '1101111', '1110111', '1111001', '11110', '111'], '查晶圓搬運'],
+          ['群聚失效', ['111', '11111', '1111001', '1110001', '1111001', '11111', '111'], '連鄰近晶粒一起剔除 (GDBN)']].forEach(([label, rows, next], i) => {
           const cx = 62 + i * 98;
           g.wafer(cx, top + 34, 34, rows, { 1: 'green', 0: 'red' }, { quiet: '1', pitch: 8 });
           f.text(cx, top + 72, label, { st: 'k', tone: 'grey' });
+          causes = Math.max(causes, f.text(cx, top + 112, next, { st: 'm', w: 92 }));
         });
-        // Part average test: limits come from the wafer's own spread, at six sigma, so a lone outlier stands out
-        const [mean, sigma, base] = [146, 13, top + 156];
+        // Part average test: limits come from the wafer's own spread, at six sigma, so an outlier stands out although it meets the spec
+        const [mean, sigma, base] = [152, 13, top + 112 + causes + 88];
         const [lo, hi] = [mean - 6 * sigma, mean + 6 * sigma];
-        [[24, lo], [hi, 296]].forEach(([a, b]) => g.rect(a, base - 52, b - a, 52, { rx: 0, fill: TONE.red[1] }));
+        const [specLo, specHi, seen] = [18, 286, mean + 8.4 * sigma];
+        [[specLo, lo], [hi, specHi]].forEach(([a, b]) => g.rect(a, base - 52, b - a, 52, { rx: 0, fill: TONE.red[1] }));
         let bell = '';
         for (let d = -48; d <= 48; d += 2) bell += `L${mean + d} ${(base - 46 * Math.exp(-0.5 * (d / sigma) ** 2)).toFixed(1)}`;
         g.path(`M${bell.slice(1)}Z`, { tone: 'green', fill: TONE.green[1], sw: 1.7 });
         [lo, hi].forEach((v) => g.line(v, base - 56, v, base, { dash: '4 3', sw: 1.3, cap: 'butt' }));
-        g.line(24, base, 296, base, { sw: 1.4 });
-        g.dot(mean + 8.6 * sigma, base - 6, { r: 4, tone: 'red' });
-        f.y = base + 6;
-        f.note('STDF 數據→ PAT 異常值剔除');
+        [specLo, specHi].forEach((v) => g.line(v, base - 56, v, base, { sw: 2, cap: 'butt' }));
+        g.line(14, base, 306, base, { sw: 1.4 });
+        g.line(seen, base - 6, seen, base + 7, { tone: 'red', sw: 1.3 });
+        g.dot(seen, base - 6, { r: 4, tone: 'red' });
+        f.text(306, base - 74, '規格上限', { st: 'm', a: 'end' });
+        f.text(306, base + 8, '規格內，但離群', { st: 'k', tone: 'red', a: 'end' });
+        f.y = base + 27;
+        f.note('STDF 數據 → PAT 異常值剔除');
       }, { fill: SURFACE });
       f.y += 10;
-      f.panel(null, () => {
-        f.y += f.text(160, f.y, '硬分級 (Hard Bin) 與軟分級 (Soft Bin) 良率分佈', { st: 'k', tone: 'grey', w: 306 }) + 6;
+      f.panel('CP 針測分級', () => {
+        f.y -= 4;
+        f.note('硬分級 (Hard Bin) 與軟分級 (Soft Bin) 良率分佈');
+        f.y += 6;
         const y = f.y;
         // Widths follow the shares 86 : 8 : 6; the two narrow bins carry their names below
-        const bar = f.box(12, y, 250, [['HB1: Pass (86%)', 'n']], { solid: true, tone: 'green', rx: 3 });
-        f.rect(264, y, 23.3, bar.h, { fill: TONE.red[0], stroke: TONE.red[0], rx: 3 });
-        f.rect(289.3, y, 17.4, bar.h, { fill: TONE.red[1], stroke: TONE.red[0], rx: 3 });
-        f.text(279, bottom(bar) + 3, 'HB4', { st: 'k', tone: 'red', a: 'end' });
-        f.text(308, bottom(bar) + 3, 'HB5', { st: 'k', tone: 'red', a: 'end' });
+        const [x, per] = [12, 2.96];
+        const [end4, end5] = [x + 94 * per, x + 100 * per];
+        const bar = f.box(x, y, 86 * per - 2, [['HB1: Pass (86%)', 'n']], { solid: true, tone: 'green', rx: 3 });
+        g.rect(x + 86 * per, y, 8 * per - 2, bar.h, { fill: TONE.red[0], stroke: TONE.red[0], rx: 3 });
+        g.rect(end4, y, 6 * per, bar.h, { fill: TONE.red[1], stroke: TONE.red[0], rx: 3 });
+        f.text(end4 - 10, bottom(bar) + 3, 'HB4', { st: 'k', tone: 'red', a: 'end' });
+        f.text(end5, bottom(bar) + 3, 'HB5', { st: 'k', tone: 'red', a: 'end' });
         f.y = bottom(bar) + 22;
-        f.note('SB101 頂級頻率 | SB102 降頻檔', { st: 'k', tone: 'green' });
-        f.y += 3;
         f.note('HB4: 掃描/邏輯失效 (8%) · HB5: IDDQ/漏電 (6%)', { st: 'k', tone: 'red' });
+        g.hair(12, f.y + 9, 308, f.y + 9);
+        // What the rejects would have cost: one package per die, on the scale of the bar above
+        f.y += 18;
+        f.note('封裝要做幾次（每片 100 顆）', { st: 'k', tone: 'grey', c: TEXT });
+        [['', '先針測：封裝 86 顆', '省下 14 次封裝', 'green'], ['44444444555555', '不針測：封裝 100 顆', '白做 14 次封裝', 'red']].forEach(([extra, label, effect, tone]) => {
+          const row = f.y + 7;
+          f.text(x, row, label, { a: 'start' });
+          f.text(end5, row, effect, { st: 'k', tone, a: 'end' });
+          const base = row + 34;
+          art.packs(g, x, base, per, 16, '1'.repeat(86) + extra);
+          if (!extra) g.rect(x + 86 * per + 1, base - 16, 14 * per - 1, 16, { rx: 2, fill: 'none', stroke: TONE.green[0], dash: '4 3' });
+          f.y = base + 3;
+        });
       }, { fill: SURFACE });
     },
 
