@@ -972,12 +972,12 @@
     during('4 5', () => {
       g.rect(462, 326, 228, 66, { stroke: kit().TONE.ink.edge, sw: 1 });
       [['011', '100', 338, 'red', tr('二進位：3 位元翻轉', 'Binary: 3 bits flip')], ['010', '110', 361, 'green', tr('格雷碼：1 位元翻轉', 'Gray: 1 bit flips')]].forEach(([from, to, cy, tone, label]) => {
-        g.text(470, cy + 9, label, { st: 'k', tone });
-        bitCells(582, cy + 4.5, from, tone, () => false);
-        bitCells(642, cy + 4.5, to, tone, (i) => from[i] !== to[i]);
-        g.wire([[626, cy + 4.5], [640, cy + 4.5]], { tone, size: 6 });
+        g.text(467, cy + 9, label, { st: 'k', tone });
+        bitCells(587, cy + 4.5, from, tone, () => false);
+        bitCells(645, cy + 4.5, to, tone, (i) => from[i] !== to[i]);
+        g.wire([[630, cy + 4.5], [644, cy + 4.5]], { tone, size: 6 });
       });
-      g.text(470, 385, tr('單一位元翻轉安全', '1-Bit Toggle Safe'));
+      g.text(467, 385, tr('單一位元翻轉安全', '1-Bit Toggle Safe'));
     });
 
     // Data goes straight across: the word is stable before the synchronized pointer reports it

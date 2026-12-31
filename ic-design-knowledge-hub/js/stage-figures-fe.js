@@ -654,9 +654,9 @@
     g.text(520, 163, 'INV', { st: 'k', tone: 'copper' });
     g.text(or.cx, 84, 'OR2', { st: 'k', tone: 'copper', a: 'middle' });
 
-    const mapX = tr(620, 690);
+    const mapX = tr(620, 722);
     g.wire([[mapX, 176], [mapX, 208]], { tone: 'blue', sw: 2.4 });
-    g.text(mapX + 14, 197, tr('反相器和 OR 併成一顆 NAND2', 'INV + OR2 → One NAND2'), { st: 'k', tone: 'copper' });
+    g.text(mapX + 14, tr(197, 190), tr('反相器和 OR 併成一顆 NAND2', ['INV + OR2 → ', 'One NAND2']), { st: 'k', tone: 'copper' });
     g.text(388, 197, tr('映射後標準元件閘級網表 (.v)', 'Mapped Standard-Cell Gate Netlist (.v)'), { st: 'h' });
     [['a', row1 - 12], ['b', row1 + 12]].forEach(([name, y]) => { pin(394, y, name); net([[404, y], [446, y]]); });
     pin(394, row2, 'c');
