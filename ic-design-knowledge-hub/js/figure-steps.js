@@ -9,6 +9,38 @@
 
   /** Figure id ('ch06', 'ch06b' for the extra figure, 'st02') -> [Chinese, English] per step. */
   const STEPS = {
+    ch01: [
+      ['設計公司向 IP 與 EDA 廠商取得現成的電路方塊和設計軟體。工具視窗裡的四個方塊，就是版圖最底層的那四塊；上面再疊金屬線，把它們接起來。',
+        'The design company licenses ready-made circuit blocks and design software. The four blocks in the tool window reappear at the bottom of the layout, with metal layers on top to connect them.'],
+      ['簽核通過後，版圖存成 GDSII 交給晶圓代工廠，這就是投片。代工廠照它製作光罩，把同一顆晶片重複做滿整片晶圓。從這裡開始，版圖有問題也只能等下一版再改。',
+        'Once signoff passes, the layout goes to the foundry as a GDSII file: that is tape-out. The foundry makes masks from it and repeats the same chip across the wafer. From here on, a problem in the layout has to wait for the next version.'],
+      ['跟著實心的那顆晶粒走。封測廠先做 CP 針測，淘汰打叉的壞晶粒；好的切下來封裝，再做 FT 測試。通過的晶片裝上系統的電路板，開始長期使用。',
+        'Follow the solid die. The OSAT probes the wafer (CP) and rejects the crossed dies; good ones are cut out, packaged and tested again (FT). Chips that pass go onto the system board and into daily use.'],
+      ['第一種資料來自晶圓代工廠：金屬線靠得這麼近，製造時容易短路。代工廠把這個經驗寫進新版 PDK，設計公司下一版就照新規則拉開間距。',
+        'The first data comes from the foundry: metal lines this close together tend to short. The foundry puts that lesson into a new PDK, and the next version follows its wider spacing.'],
+      ['第二種資料來自封測廠：把壞晶粒依失效的電路分類，多半敗在 SRAM。下一版替 SRAM 加上備援列，哪一列壞了就由它頂替，整顆晶粒不必報廢。',
+        'The second comes from the OSAT. Sorted by the circuit that failed, most bad dies fail in the SRAM. The next version adds spare rows: one takes over from a broken row, and the die no longer has to be scrapped.'],
+      ['第三種資料最晚到，晶片要在系統裡用上一段時間才看得出來：電晶體老化變慢，時序裕度用到 0 就會出錯。下一版簽核時先預留老化裕度，曲線從較高處開始，用久了仍在 0 以上。',
+        'The third takes longest, because it comes from chips in use: transistors age and slow down, and once the timing slack reaches 0, errors appear. Signoff of the next version leaves room for aging, so the curve starts higher and stays above 0.'],
+      ['設計公司把三項修改併進下一版，交出新版 GDSII。間距拉開了，SRAM 也有備援，晶圓上的壞晶粒跟著變少（圖上從 3 顆變 1 顆，示意）。少了這些回來的資料，下一版只會重複同樣的問題。',
+        'The design company puts all three changes into the next version and hands over a new GDSII. With wider spacing and spare rows, fewer dies fail (3 down to 1 here, as an example). Without the returned data, the next version would repeat the same problems.'],
+    ],
+    ch04: [
+      ['RTL 還沒寫完，軟體就能開工。程式編譯成 ELF，先在虛擬平台上執行：ISS / QEMU 跑得快，用來查功能；SystemC TLM-2.0 會估算花掉的週期，用來看效能。',
+        'The RTL is not finished, yet software can start. It is compiled to an ELF and runs on the virtual platform: ISS / QEMU is fast and checks function, while SystemC TLM-2.0 estimates cycles and shows performance.'],
+      ['RTL 寫好後轉成 Bitstream，把 FPGA 設定成同樣的電路（填滿的小格）。軟體改在真正的電路上執行，連作業系統也能開機；虛擬平台的模型沒照到的介面問題，會在這裡露出來。',
+        'Once the RTL exists, it becomes a bitstream that configures the FPGA as the same circuit (the filled cells). Software now runs on real logic and can boot the operating system, and interface problems that the models missed show up here.'],
+      ['虛擬平台和 FPGA 都會回報程式把時間花在哪裡。現在還沒到投片線，兩邊都能調整：最花時間的運算交給客製化指令，其餘留在軟體。',
+        'Both prototypes report where the program spends its time. Tape-out is still ahead, so both sides can change: the heaviest operations move into custom instructions, the rest stays in software.'],
+      ['硬體設計轉成 GDSII 送去製造，越過投片這條線。晶片照這份版圖做出來，電路從此定案；還沒發現的硬體問題，也會一起做進晶片裡。',
+        'The hardware design leaves as GDSII and crosses the tape-out line. The chip is built from that layout, so the circuit is now fixed, along with any hardware problem nobody has found yet.'],
+      ['晶片回來後點亮、開機，軟體第一次在實體晶片上執行。這時才發現的問題，只能沿虛線回到軟體，用改程式的方式補救；硬體要等下一版。',
+        'The chip comes back, powers up and boots the software for the first time. A problem found only now can only follow the dashed line back to the software and be worked around there. The hardware waits for the next revision.'],
+      ['再從時間來看。軟體若等晶片回來才開工，硬體設計和晶片製造期間都沒有進度；等軟體跑得起來、量得到效能，投片早就過了。',
+        'Now look at time. If software waits for the chip, it makes no progress during hardware design and chip fabrication. By the time it runs and its performance can be measured, tape-out is long past.'],
+      ['左移後，軟體在硬體設計期間就開工，比等晶片回來早了「提早的時間」那一段（示意）。緊貼軟體長條的細箭頭標出投片前的部分：這段時間量到的結果，硬體還來得及照著改。',
+        'With shift-left, software starts during hardware design, earlier by the length marked Time Gained (not to scale). The thin arrow along the software bar marks the part before tape-out: whatever is measured in that time can still change the hardware.'],
+    ],
     ch06: [
       ['週期 3：lw 在 EX 算位址，add 在 ID 等著讀 x1。危害偵測單元發現 add 要的正是 lw 還沒讀出的資料，拉起停頓訊號。',
         'Cycle 3: lw computes its address in EX while add, in ID, wants x1. The hazard unit sees that lw has not read it yet and raises the stall signals.'],
