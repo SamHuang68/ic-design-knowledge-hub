@@ -645,10 +645,10 @@
           const end = Math.min(920, 110 + o.comb);
           seg(110, end, TONE[o.bar][0], TONE[o.bar][1]);
           f.text((X(110) + X(end)) / 2, by + (o.guard ? 2 : 5), o.combText, { st: 'k', tone: o.bar, w: 236 });
-          global.IcPathCells(f.g, X, by + segH - 14, !late, 0.78);
           // Late part: solid, past the requirement. Slack: the empty stretch in front of it.
           if (late) seg(920, 920 - o.slack, TONE.red[0], TONE.red[0]);
           else seg(920 - o.slack, 920, TONE.green[0], SURFACE, '4 3');
+          global.IcPathCells(f.g, X, by + segH - 14, !late, 0.78);
           // The late part is too narrow for its number, which sits right on top of it, where the limit starts
           limits(late ? by - 1 : y, y + segH + 24, by);
           f.text(late ? X(942.5) : X(920) - 5, y + (late ? 4 : 1), o.slackText, { st: 'k', tone: o.tone, a: late ? 'middle' : 'end', w: 30 });

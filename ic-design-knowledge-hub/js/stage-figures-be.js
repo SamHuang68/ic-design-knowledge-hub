@@ -18,21 +18,23 @@
    * @return {!Array<number>} x of the swapped cells.
    */
   function pathCells(g, X, cy, fixed, k) {
-    const { TONE, SURFACE } = global.IcSvgKit;
+    const { TONE, SURFACE, ON_ACCENT } = global.IcSvgKit;
     const tone = fixed ? 'green' : 'copper';
     const [w, h] = [26 * k, 20 * k];
-    const end = X(fixed ? 885 : 920) - 30 * k; // FF2 is the last cell, at the arrival of the data
+    const end = X(fixed ? 885 : 965); // The data arrives here, at the input of FF2
+    const ffW = Math.min(18 * k, X(28) - X(0)); // FF2 has to fit in the 35 ps up to the next limit
     const at = [230, 360, 620, 750].map(X);
     const body = { tone, fill: fixed ? TONE.green.edge : SURFACE, sw: 1.6 };
     const n = (v) => v.toFixed(1);
-    const [start, gap1, gap2] = [X(55) + 9 * k, (at[1] + at[2]) / 2 - 22 * k, (at[1] + at[2]) / 2 + 22 * k];
+    const [start, gap1, gap2] = [X(55) + ffW / 2, (at[1] + at[2]) / 2 - 22 * k, (at[1] + at[2]) / 2 + 22 * k];
     g.path(`M${n(start)} ${cy}H${n(gap1)}M${n(gap2)} ${cy}H${n(end)}`, { tone, sw: 1.8, cap: 'butt' });
+    if (!fixed) g.line(X(920), cy, end, cy, { stroke: ON_ACCENT, sw: 1.8, cap: 'butt' }); // Across the solid late part
     [-9, 0, 9].forEach((d) => g.dot((at[1] + at[2]) / 2 + d * k, cy, { r: 2 * k, tone }));
     const ff = (x) => {
-      g.path(`M${n(x)} ${n(cy - h / 2 - 1)}h${n(18 * k)}v${n(h + 2)}h${n(-18 * k)}z`, { tone: 'ink', fill: SURFACE, sw: 1.6 });
+      g.path(`M${n(x)} ${n(cy - h / 2 - 1)}h${n(ffW)}v${n(h + 2)}h${n(-ffW)}z`, { tone: 'ink', fill: SURFACE, sw: 1.6 });
       g.path(`M${n(x)} ${n(cy + 2 * k)}l${n(5 * k)} ${n(3.5 * k)}l${n(-5 * k)} ${n(3.5 * k)}`, { tone: 'ink', sw: 1.3 });
     };
-    ff(X(55) - 9 * k);
+    ff(X(55) - ffW / 2);
     ff(end);
     g.gate('nand', at[0] - w / 2, cy - h / 2, w + 3, h, body);
     // AOI22: two ANDs into a NOR
@@ -76,12 +78,12 @@
       const end = Math.min(920, 110 + o.comb);
       g.rect(X(110), y, X(end) - X(110), barH, { rx: 0, stroke: kit.TONE[o.bar].line, sw: 1.6, fill: kit.TONE[o.bar].soft });
       g.stack((X(110) + X(end)) / 2, textY, [[o.combText, 'sig', { s: 13 }], [o.cells, 'n']], { tone: o.bar });
-      pathCells(g, X, y + barH - 21, o.slack >= 0, 1);
       // Late part: solid, past the requirement. Slack: the empty stretch in front of it.
       const late = o.slack < 0;
       const [from, to] = late ? [920, 920 - o.slack] : [920 - o.slack, 920];
       g.rect(X(from), y, X(to) - X(from), barH, { rx: 0, sw: 1.6, stroke: late ? red.line : green.line, fill: late ? red.line : kit.SURFACE, dash: late ? undefined : '4 3' });
       g.text(late ? X((from + to) / 2) : X(to) - 8, late ? cy + 4.5 : y - 7, o.slackText, { st: 'sig', s: 12, a: late ? 'middle' : 'end', tone: o.tone, c: late ? kit.ON_ACCENT : undefined });
+      pathCells(g, X, y + barH - 21, !late, 1);
       if (!late) g.wire([[X(from) + 1, cy], [X(to) - 1, cy]], { tone: 'green', head: 'both', size: 6 });
       g.box(808, y, 52, barH, [[`${o.slackText} ps`, 'k', { s: 13 }], [o.verdict, 'k', { s: 13 }]], { tone: o.tone });
     };
