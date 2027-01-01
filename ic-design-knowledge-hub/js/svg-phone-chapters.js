@@ -2246,10 +2246,10 @@
         // Bandgap over temperature: a falling and a rising voltage add up to a flat one, which leaves as V_REF
         const top = f.y;
         g.raw('<g data-step="1">');
-        const bgr = f.rect(34, top, 274, 158, { stroke: EDGE });
+        const bgr = f.rect(34, top, 274, 172, { stroke: EDGE });
         f.text(171, top + 6, '能隙參考電壓源 (BGR)', { st: 'h', c: TEXT });
-        const zero = top + 112;
-        const volt = (v) => zero - v * 74 / 1.2;
+        const zero = top + 126;
+        const volt = (v) => zero - v * 88 / 1.2;
         g.path(`M48 ${top + 28}V${zero}H284`, { sw: 1.2 });
         at(f, 294, zero, 'T');
         g.line(48, volt(0.82), 284, volt(0.46), { sw: 1.7 });
@@ -2305,8 +2305,9 @@
           const [x, be, pt] = [48 + 236 * k, 0.82 - 0.36 * k, 0.38 + 0.36 * k];
           g.line(x, volt(Math.max(be, pt)), x, zero, { tone: 'blue', sw: 1.2, dash: '3 3' });
           [be, pt, be + pt].forEach((v) => g.dot(x, volt(v), { tone: 'blue', r: 3.4 }));
-          g.rect(tx - 57, zero - 18, 114, 16, { rx: 0 });
-          at(f, tx, zero - 10, `${be.toFixed(2)} + ${pt.toFixed(2)} = 1.20 V`, { tone: 'blue', w: 130 });
+          // Narrow, so that it breaks before the sum: the two do not fit side by side on one line
+          g.rect(tx - 40, zero - 30, 80, 29, { rx: 0 });
+          at(f, tx, zero - 22.5, `${be.toFixed(2)} + ${pt.toFixed(2)} = 1.20 V`, { tone: 'blue', w: 74 });
         }));
         // Step 2: once around the loop after a load step
         g.only(2, () => [[283, out - 32, '1  V_DD ↓', 'copper'], [112, fb, '2  FB ↓', 'blue'], [121, y + 43, '3  V_G ↓', 'blue'], [140, out - 4, '4  I ↑', 'copper']]
@@ -2314,6 +2315,23 @@
         feed = [[283, bottom(vdd)], [283, y + 188], [309, y + 188]];
         f.y = y + 198;
         g.step(2, () => f.strip('V_DD = V_REF×(1 + R1/R2) | High PSRR', { x: 12, w: 286, stroke: 'none' }));
+        // The same VCO on the raw and on the regulated supply
+        g.step(3, () => [
+          ['red', 'cross', '沒有 LDO：V_IN 直接供電給 VCO', 'V_IN', '漣波 50 mV（示意）', '時脈緣偏離該在的位置（虛線）= 抖動'],
+          ['green', 'check', '有 LDO：V_DD 供電給 VCO', 'V_DD', '漣波 0.5 mV（示意，PSRR 40 dB）', '時脈緣準時落在虛線上'],
+        ].forEach(([tone, icon, head, supply, ripple, result], i) => {
+          f.y += 10;
+          const t = f.y;
+          f.rect(12, t, 286, 152, { stroke: TONE[tone][0] });
+          g.icon(icon, 19, t + 7, 15, { tone, sw: 2.2 });
+          f.text(38, t + 7, head, { st: 'k', tone, a: 'start', w: 256 });
+          f.text(290, t + 27, ripple, { st: 'k', tone: 'copper', a: 'end', w: 250 });
+          global.IcSupplyJitter(g, 58, 232, t + 63, t + 107, i ? 0.12 : 12);
+          at(f, 52, t + 63, supply, { tone: 'copper', a: 'end' });
+          at(f, 52, t + 107, 'F_out', { tone: 'green', a: 'end' });
+          f.text(155, t + 130, result, { st: 'k', tone, w: 280 });
+          f.y = t + 152;
+        }));
       }, { fill: SURFACE });
       f.y += 12;
 
@@ -2505,7 +2523,7 @@
         f.y += 4;
         f.y += f.text(15, f.y, 'Binary Search', { a: 'start' }) + 4;
         const [px, pw, pt, pb] = [15, 54, f.y, f.y + 210];
-        const [barY, waveB, axis] = [pb + 47, pb + 86, px + 5 * pw];
+        const [barY, waveB, axis] = [pb + 47, pb + 121, px + 5 * pw];
         const vy = (v) => pb - v * (pb - pt);
         const steps = [];
         for (let [lo, hi, i] = [0, 1, 0]; i < 5; i += 1) {
@@ -2518,7 +2536,8 @@
         const band = (s, [lo, hi], p) => g.rect(s.x, vy(hi), pw, vy(lo) - vy(hi), { rx: 0, ...p });
         [0, 1, 2, 3, 4, 5].forEach((i) => {
           g.hair(px + i * pw, pt, px + i * pw, pb);
-          g.hair(px + i * pw, barY - 9, px + i * pw, waveB + 4);
+          g.hair(px + i * pw, barY - 9, px + i * pw, barY + 9);
+          g.hair(px + i * pw, barY + 28, px + i * pw, waveB + 4);
         });
         steps.forEach((s) => band(s, [s.lo, s.hi], { fill: TONE.copper[1], stroke: KIT.TONE.copper.edge, sw: 1.1 }));
         const ticks = [0, 0.5, 0.6, 0.7, 0.8, 1];
@@ -2527,6 +2546,9 @@
         f.text(px, pb + 5, '每比一次，範圍減半', { c: TONE.copper[0], a: 'start' });
         f.text(px, pb + 21, '搜尋範圍（滿刻度 = 100%）', { st: 'k', tone: 'copper', a: 'start' });
         steps.forEach((s) => at(f, s.x + pw / 2, barY, `${100 * (s.hi - s.lo)}%`, { tone: 'copper' }));
+        // What each comparison says, right above the bit it gives
+        f.text(px, barY + 11, 'V_in 與 V_DAC 相比', { st: 'k', a: 'start' });
+        steps.forEach((s) => at(f, s.x + pw / 2, barY + 36, s.bit ? '較高' : '較低', { tone: 'blue' }));
         // What is left after each comparison
         steps.forEach((s, i) => g.only(i + 2, () => {
           const [lo, hi] = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
@@ -2546,8 +2568,8 @@
         // One comparison per step; the trials still to come are covered
         steps.forEach((s, i) => g.only(i + 2, () => {
           const rest = px + (i + 1) * pw;
-          // Two parts, so that the caption between plot and percentages stays readable
-          [[pt - 2, pb + 2], [barY - 10, waveB + 5]].forEach(([y1, y2]) => {
+          // In parts, so that the captions between the rows stay readable
+          [[pt - 2, pb + 2], [barY - 10, barY + 9], [barY + 27, waveB + 5]].forEach(([y1, y2]) => {
             if (i < 4) g.rect(rest + 1.5, y1, (4 - i) * pw - 1.5, y2 - y1, { rx: 0, fill: SURFACE, opacity: 0.86 });
             g.rect(s.x, y1, pw, y2 - y1, { rx: 3, fill: 'none', stroke: TONE.blue[0], sw: 2 });
           });
@@ -2629,8 +2651,14 @@
         g.dot(ex, ey, { tone: 'green', r: 4 });
         words(f, 196, mid(cdr), 112, [['CDR', 'n'], ['時脈資料回復', 'm']], { a: 'start' });
         g.raw('</g>');
-        g.step(7, () => f.pill(166, open, '眼圖張開'));
-        g.step('7 8', () => f.pill(166, shut, '眼圖閉合', { tone: 'copper' }));
+        g.step(7, () => {
+          f.pill(166, open - 11, '眼圖張開');
+          at(f, 133, open + 12, '0 和 1 分得開', { tone: 'blue', a: 'start' });
+        });
+        g.step('7 8', () => {
+          f.pill(166, shut - 11, '眼圖閉合', { tone: 'copper' });
+          at(f, 133, shut + 12, '0 和 1 糊在一起', { tone: 'copper', a: 'start' });
+        });
         remark(8, rx - 50, '補回高頻', 'blue');
         remark(8, rx + 40, '扣掉拖尾', 'blue');
         g.only(8, () => at(f, ex + 8, ey + 41, '在這裡取樣', { tone: 'green', a: 'start' }));
