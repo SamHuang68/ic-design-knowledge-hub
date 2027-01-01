@@ -155,13 +155,13 @@
    * @return {string} Inline SVG markup.
    */
   function buildSt02Svg(isEn) {
-    const g = kit().canvas({ h: 498, isEn, aria: isEn ? 'SystemVerilog RTL to Inferred Pipeline Hardware Schematic' : 'SystemVerilog RTL 推論兩級管線硬體電路示意圖' });
+    const g = kit().canvas({ h: 772, isEn, aria: isEn ? 'SystemVerilog RTL to Inferred Pipeline Hardware Schematic' : 'SystemVerilog RTL 推論兩級管線硬體電路示意圖' });
     const { tr } = g;
-    const { TONE, SURFACE, MUTED, TEXT } = kit();
+    const { TONE, SURFACE, MUTED, TEXT, ON_ACCENT } = kit();
 
-    g.rect(20, 20, 344, 458, { rx: 10, fill: TONE.ink.soft });
+    g.rect(20, 20, 344, 312, { rx: 10, fill: TONE.ink.soft });
     g.text(34, 44, 'mac_pipe.sv · SystemVerilog RTL', { st: 'h', s: 14 });
-    g.rect(30, 58, 324, 242, { fill: SURFACE });
+    g.rect(30, 58, 324, 206, { fill: SURFACE });
     [
       [[56, 'always_ff', TONE.green.line], [127, '@(posedge clk or negedge rst_n)']],
       [[70, 'if'], [91, '(!rst_n) begin']],
@@ -171,64 +171,60 @@
       [[84, 'y <= m + c;', TONE.blue.line], [188, '// Stage 2: ADD->DFF', MUTED]],
       [[70, 'end']],
     ].forEach((parts, i) => {
-      const y = 84 + i * 33;
+      const y = 82 + i * 28;
       const tone = { 4: 'copper', 5: 'blue' }[i];
       const draw = () => {
-        if (tone) g.rect(34, y - 18, 316, 28, { rx: 4, fill: TONE[tone].soft });
+        if (tone) g.rect(34, y - 17, 316, 25, { rx: 4, fill: TONE[tone].soft });
         g.text(46, y, String(i + 1), { st: 'code', s: 12, c: MUTED, a: 'end' });
         parts.forEach(([x, code, c]) => g.text(x, y, code, { st: 'code', c: c || TEXT, b: tone && c !== MUTED ? 700 : 400 }));
       };
       if (!tone) { draw(); return; }
-      g.step(i === 4 ? '1 2 4' : '2 3 4', draw);
-      g.only(i === 4 ? '1 2' : '2 3', () => g.rect(34, y - 18, 316, 28, { rx: 4, fill: 'none', stroke: TONE[tone].line, sw: 2 }));
+      g.step(i === 4 ? '1 2 4 5' : '2 3 4 5', draw);
+      g.only(i === 4 ? '1 2' : '2 3', () => g.rect(34, y - 17, 316, 25, { rx: 4, fill: 'none', stroke: TONE[tone].line, sw: 2 }));
     });
     [['* → MUL', tr('組合邏輯', 'Comb Logic'), 'copper'], ['+ → ADD', tr('組合邏輯', 'Comb Logic'), 'blue'], ['<= → DFF', tr('時脈暫存器', 'Clocked Reg'), 'green']]
-      .forEach(([rule, kind, tone], i) => g.step(['1', '2', '2 3 4'][i], () => {
-        const b = g.box(30, 314 + i * 51, 324, 42, null, { tone });
-        g.text(b.x + 54, b.cy + 5, rule, { st: 'sig', s: 13.5, tone });
-        g.text(b.x + 196, b.cy + 4.5, kind);
-      }));
+      .forEach(([rule, kind, tone], i) => g.step(['1 5', '2 5', '2 3 4 5'][i], () => g.box(30 + i * 110.5, 276, 103, 46, [[rule, 'sig', { s: 13.5 }], [kind, 'n']], { tone })));
 
-    g.wire([[368, 158], [406, 158]], { tone: 'blue', sw: 2.4 });
-    g.text(387, 144, tr('推論', 'Infer'), { st: 'k', tone: 'blue', a: 'middle' });
+    g.wire([[368, 174], [406, 174]], { tone: 'blue', sw: 2.4 });
+    g.text(387, 160, tr('推論', 'Infer'), { st: 'k', tone: 'blue', a: 'middle' });
 
-    const y = 158; // Data runs along this line
+    const y = 174; // Data runs along this line
     g.text(416, 44, tr('推論之兩級管線硬體電路圖', 'Inferred 2-Stage Pipeline Schematic'), { st: 'h' });
-    g.panel(470, 58, 154, 182, tr('第 1 級 (週期 T)', 'Stage 1 (Cycle T)'), { tone: 'copper', a: 'middle' });
-    g.panel(650, 58, 154, 182, tr('第 2 級 (週期 T+1)', 'Stage 2 (Cycle T+1)'), { tone: 'blue', a: 'middle' });
+    g.panel(470, 74, 154, 182, tr('第 1 級 (週期 T)', 'Stage 1 (Cycle T)'), { tone: 'copper', a: 'middle' });
+    g.panel(650, 74, 154, 182, tr('第 2 級 (週期 T+1)', 'Stage 2 (Cycle T+1)'), { tone: 'blue', a: 'middle' });
 
     const [mulX, addX, r] = [506, 686, 22];
     let ffM;
     let ffY;
-    g.step('1 2 4', () => { ffM = g.dff(558, y - 24, 56, 88, 'DFF m', { tone: 'green', ck: 'left', nameY: y + 27 }); });
-    g.step('2 3 4', () => { ffY = g.dff(738, y - 24, 56, 88, 'DFF y', { tone: 'green', ck: 'left', nameY: y + 27 }); });
-    g.step('1 4', () => [['a[7:0]', y - 12], ['b[7:0]', y + 12]].forEach(([name, py]) => {
+    g.step('1 2 4 5', () => { ffM = g.dff(558, y - 24, 56, 88, 'DFF m', { tone: 'green', ck: 'left', nameY: y + 27 }); });
+    g.step('2 3 4 5', () => { ffY = g.dff(738, y - 24, 56, 88, 'DFF y', { tone: 'green', ck: 'left', nameY: y + 27 }); });
+    g.step('1 4 5', () => [['a[7:0]', y - 12], ['b[7:0]', y + 12]].forEach(([name, py]) => {
       g.text(456, py + 4, name, { st: 'sig', c: TEXT, a: 'end' });
       g.wire([[460, py], [mulX - 18.5, py]], {});
     }));
     // c passes over the first register, which is why its latency is one cycle shorter
-    const cPath = [[460, 104], [addX, 104], [addX, y - r]];
-    g.step('2 4', () => {
-      g.text(456, 108, 'c[15:0]', { st: 'sig', c: TEXT, a: 'end' });
+    const cPath = [[460, y - 54], [addX, y - 54], [addX, y - r]];
+    g.step('2 4 5', () => {
+      g.text(456, y - 50, 'c[15:0]', { st: 'sig', c: TEXT, a: 'end' });
       g.wire(cPath, {});
     });
-    [[mulX, '*', 'MUL', 'copper', ffM, '1 4'], [addX, '+', 'ADD', 'blue', ffY, '2 4']].forEach(([cx, op, name, tone, ff, at]) => g.step(at, () => {
+    [[mulX, '*', 'MUL', 'copper', ffM, '1 4 5'], [addX, '+', 'ADD', 'blue', ffY, '2 4 5']].forEach(([cx, op, name, tone, ff, at]) => g.step(at, () => {
       g.wire([[cx + r, y], [ff.l, y]], {});
       g.dot(cx, y, { r, fill: SURFACE, stroke: TONE[tone].line, sw: 2 });
       g.text(cx, y + (op === '*' ? 14 : 8), op, { st: 'sig', s: op === '*' ? 28 : 24, tone, a: 'middle' });
       g.text(cx, y + r + 18, name, { st: 't', c: TONE[tone].line, a: 'middle' });
     }));
-    g.step('2 4', () => {
+    g.step('2 4 5', () => {
       g.wire([[ffM.r, y], [addX - r, y]], {});
       g.text(637, y - 8, 'm', { st: 'sig', c: TEXT, a: 'middle' });
     });
-    g.step('3 4', () => {
+    g.step('3 4 5', () => {
       g.wire([[ffY.r, y], [812, y]], {});
       g.text(815, y + 4, 'y[15:0]', { st: 'sig', c: TEXT, s: 12 });
     });
 
     // CLK to both clock pins; the active-low asynchronous reset enters through a bubble
-    const [clkY, rstY] = [256, 282];
+    const [clkY, rstY] = [272, 298];
     const ckY = ffM.ck[1];
     const clk = { tone: 'green', head: 'none', sw: 1.8 };
     g.text(414, clkY + 4, 'CLK', { st: 'sig', tone: 'green' });
@@ -250,7 +246,7 @@
     });
     g.only(2, () => {
       stored(ffM);
-      g.tag(436, 84, 'c = 4');
+      g.tag(436, y - 74, 'c = 4');
       g.tag(646, y - 32, 'm = 15', { tone: 'copper', w: 52 });
       g.tag(723, y - 38, '19', { tone: 'blue', w: 28 });
     });
@@ -265,31 +261,84 @@
       g.tag(ffY.cx, y - 38, 'a, b, c');
     });
 
-    // One sample through the pipeline; a cycle starts at the rising edge
-    const X = (cycle) => 470 + cycle * 124;
-    g.hair(414, 300, 860, 300);
-    g.text(414, 324, tr('延遲', 'Latency'), { st: 'h' });
-    ['T', 'T+1', 'T+2'].forEach((name, i) => g.text(X(i + 0.5), 324, name, { st: 'sig', c: MUTED, a: 'middle' }));
-    [0, 1, 2, 3].forEach((i) => g.hair(X(i), 332, X(i), i === 3 ? 446 : 482, { dash: '3 4' }));
-    g.text(456, 346, 'CLK', { st: 'sig', tone: 'green', a: 'end' });
-    g.wave(X(0), 334, 348, 62, '101010', { tone: 'green', sw: 1.8 });
-    [['a, b', 0, '3, 5', 'ink'], ['m', 1, '3 × 5 = 15', 'copper'], ['c', 1, '4', 'ink'], ['y', 2, '15 + 4 = 19', 'blue']].forEach(([name, cycle, value, tone], i) => {
-      const top = 358 + i * 23;
-      g.text(456, top + 13, name, { st: 'sig', c: TEXT, a: 'end' });
-      g.hair(X(0), top + 9, X(3), top + 9);
-      g.step(['1 2 3 4', '2 3 4', '3 4'][cycle], () => {
-        g.busCell(X(cycle), X(cycle + 1), top, top + 18, { tone, k: 6 });
-        g.text(X(cycle + 0.5), top + 13.3, value, { st: 'k', tone, a: 'middle' });
-      });
+    // Cycle T+2 with three inputs in flight: both stages compute, each on its own input
+    g.only(5, () => {
+      stored(ffM);
+      stored(ffY);
+      g.tag(436, y - 32, 'a = 7');
+      g.tag(436, y + 36, 'b = 4');
+      g.tag(543, y - 38, '28', { tone: 'copper', w: 28 });
+      g.tag(436, y - 74, 'c = 1');
+      g.tag(646, y - 32, 'm = 12', { tone: 'copper', w: 52 });
+      g.tag(723, y - 38, '13', { tone: 'blue', w: 28 });
+      g.tag(836, y - 22, 'y = 19', { tone: 'blue' });
+    });
+
+    // Three inputs back to back; a cycle starts at the rising edge. The number in a cell says which input it belongs to
+    const W = 144;
+    const X = (cycle) => 130 + cycle * W;
+    const cell = (cycle, top, n, value, tone) => {
+      g.busCell(X(cycle), X(cycle + 1), top, top + 24, { tone, k: 7 });
+      g.dot(X(cycle) + 22, top + 12, { r: 8.5 });
+      g.text(X(cycle) + 22, top + 16.2, String(n), { st: 'k', c: ON_ACCENT, a: 'middle' });
+      g.text(X(cycle + 0.5) + 10, top + 16.4, value, { st: 'k', s: 13, tone, a: 'middle' });
+    };
+    const signal = (name, top) => {
+      g.text(116, top + 16.5, name, { st: 'sig', s: 13, c: TEXT, a: 'end' });
+      g.hair(X(0), top + 12, X(5), top + 12);
+    };
+    const span = (from, to, dy, label, tone) => {
+      g.wire([[X(from) + 1, dy], [X(to) - 1, dy]], { head: 'both', sw: 1.4, tone });
+      g.tag((X(from) + X(to)) / 2, dy, label, { bare: true, h: 16, tone });
+    };
+    g.hair(20, 350, 860, 350);
+    g.text(20, 378, tr('連續送入三筆資料（示意值）', 'Three inputs in a row (example)'), { st: 'h' });
+    g.step(5, () => {
+      g.rect(X(2), 394, W, 182, { rx: 8, fill: TONE.ink.soft, stroke: TONE.ink.edge });
+      g.line(X(2.5), 384, X(2.5), 394, { sw: 1.25 });
+      g.tag(X(2.5), 373, tr('同一拍：第 3 筆在乘、第 2 筆在加、第 1 筆輸出', 'Same cycle: input 3 multiplies, 2 adds, 1 is out'));
+    });
+    ['T', 'T+1', 'T+2', 'T+3', 'T+4'].forEach((name, i) => g.text(X(i + 0.5), 412, name, { st: 'sig', c: MUTED, a: 'middle' }));
+    [0, 1, 2, 3, 4, 5].forEach((i) => g.hair(X(i), 420, X(i), [620, 620, 620, 576, 576, 598][i], { dash: '3 4' }));
+    g.text(116, 434, 'CLK', { st: 'sig', s: 13, tone: 'green', a: 'end' });
+    g.wave(X(0), 420, 437, W / 2, '1010101010', { tone: 'green', sw: 1.8 });
+    // c belongs to the a, b of one cycle earlier, because m has to pass its register first
+    [['a, b', 0, ['3, 5', '2, 6', '7, 4'], 'ink'], ['m', 1, ['3 × 5 = 15', '2 × 6 = 12', '7 × 4 = 28'], 'copper'],
+      ['c', 1, ['4', '1', '5'], 'ink'], ['y', 2, ['15 + 4 = 19', '12 + 1 = 13', '28 + 5 = 33'], 'blue']].forEach(([name, first, values, tone], row) => {
+      const top = 448 + row * 32;
+      signal(name, top);
+      values.forEach((value, n) => g.step(n ? '5' : ['1 2 3 4 5', '2 3 4 5', '3 4 5'][first], () => cell(first + n, top, n + 1, value, tone)));
     });
     [0, 1, 2].forEach((cycle) => g.only(cycle + 1, () => {
-      g.rect(X(cycle), 309, 124, 140, { rx: 8, fill: 'none', stroke: TONE.blue.line, sw: 2 });
-      if (cycle) g.line(X(cycle), 331, X(cycle), 350, { tone: 'green', sw: 5, cap: 'butt' }); // The edge that stored the new value
+      g.rect(X(cycle), 394, W, 182, { rx: 8, fill: 'none', stroke: TONE.blue.line, sw: 2 });
+      if (cycle) g.line(X(cycle), 417, X(cycle), 440, { tone: 'green', sw: 5, cap: 'butt' }); // The edge that stored the new value
     }));
-    g.step(4, () => [[0, 459, tr('a,b：2 週期', 'a,b: 2 cycles')], [1, 477, tr('c：1 週期', 'c: 1 cycle')]].forEach(([from, dy, label]) => {
-      g.wire([[X(from) + 1, dy], [X(2) - 1, dy]], { head: 'both', sw: 1.4 });
-      g.tag((X(from) + X(2)) / 2, dy, label, { bare: true, h: 16 });
-    }));
+    g.only(5, () => g.rect(X(2), 394, W, 182, { rx: 8, fill: 'none', stroke: TONE.blue.line, sw: 2 }));
+    g.step(4, () => {
+      g.text(116, 597, tr('延遲', 'Latency'), { st: 'h', a: 'end' });
+      span(0, 2, 592, tr('a,b：2 週期', 'a,b: 2 cycles'));
+      span(1, 2, 613, tr('c：1 週期', 'c: 1 cycle'));
+    });
+    // Contrast: the same two stages without overlap, so each stage idles every other cycle
+    g.step(5, () => {
+      span(2, 5, 592, tr('吞吐量：每週期 1 筆', 'Throughput: 1 result per cycle'), 'blue');
+      g.hair(20, 636, 860, 636);
+      g.text(20, 662, tr('對照：等前一筆算完，才送下一筆', 'For contrast: each input waits for the previous result'), { st: 'h' });
+      [0, 1, 2, 3, 4, 5].forEach((i) => g.hair(X(i), 676, X(i), i === 2 || i === 4 ? 756 : 736, { dash: '3 4' }));
+      const [inTop, outTop] = [676, 708];
+      signal('a, b', inTop);
+      signal('y', outTop);
+      const gap = (cycle, top, label) => {
+        g.busCell(X(cycle), X(cycle + 1), top, top + 24, { k: 7, dash: true, fill: SURFACE });
+        g.text(X(cycle + 0.5), top + 16.2, label, { a: 'middle' });
+      };
+      ['3, 5', '2, 6', '7, 4'].forEach((value, n) => cell(n * 2, inTop, n + 1, value, 'ink'));
+      [1, 3].forEach((cycle) => gap(cycle, inTop, tr('等待', 'Wait')));
+      cell(2, outTop, 1, '19', 'blue');
+      gap(3, outTop, tr('沒有新結果', 'No new result'));
+      cell(4, outTop, 2, '13', 'blue');
+      span(2, 4, 750, tr('吞吐量：每 2 週期 1 筆', 'Throughput: 1 result per 2 cycles'), 'blue');
+    });
     return g.done();
   }
 
@@ -312,118 +361,183 @@
   /**
    * Stage 03: REQ is first sampled high at the C2 edge, so ##[1:4] looks at the edges C3..C6 (marked on GNT).
    * GNT rises just after the C6 edge: too late. Red is the time-out, copper the late grant.
+   * Green is the passing case on the same clock: GNT is sampled high at C4, which ends the check. REQ drops right
+   * after that edge and GNT one cycle later, so the checks started by REQ at C3 and C4 pass as well.
+   * Below, how far back one looks from the cycle where the error shows, with and without the assertion.
    * @param {boolean} isEn True for English labels.
    * @return {string} Inline SVG markup.
    */
   function buildSt03Svg(isEn) {
-    const g = kit().canvas({ h: 506, isEn, aria: isEn ? 'Functional Verification Waveform with SVA Failure and Coverage Bars' : '功能驗證波形、SVA 斷言錯誤捕捉與覆蓋率儀表板示意圖' });
+    const g = kit().canvas({ h: 784, isEn, aria: isEn ? 'Functional Verification Waveform with SVA Failure and Coverage Bars' : '功能驗證波形、SVA 斷言錯誤捕捉與覆蓋率儀表板示意圖' });
     const { tr } = g;
     const { TONE, SURFACE, MUTED, TEXT } = kit();
     g.title(tr('UVM 模擬波形與 SVA 斷言抓錯', 'UVM Waveform & SVA Catch'));
 
     const step = 111;
     const X = (cycle) => 78 + cycle * step;
-    const bottom = 288;
-    g.step('2 3 4', () => {
-      g.rect(X(2), 76, X(6) - X(2), bottom - 76, { rx: 0, fill: TONE.red.soft });
-      g.text(X(4), 278, tr('檢查視窗：GNT 要在 4 週期內回應', 'Check window: GNT due within 4 cycles'), { st: 'k', s: 12.5, tone: 'red', a: 'middle' });
+    const [failTop, bottom] = [242, 428];
+    const ok = { req: [150, 172], gnt: [188, 210] };
+    const rows = { clk: [84, 108], req: [276, 300], gnt: [342, 366], data: [378, 402] };
+    g.step(3, () => g.rect(X(2), 124, X(4) - X(2), 98, { rx: 0, fill: TONE.green.soft }));
+    g.step('2 4 5', () => {
+      g.rect(X(2), failTop, X(6) - X(2), bottom - failTop, { rx: 0, fill: TONE.red.soft });
+      g.text(X(4), 420, tr('檢查視窗：GNT 要在 4 週期內回應', 'Check window: GNT due within 4 cycles'), { st: 'k', s: 12.5, tone: 'red', a: 'middle' });
     });
     for (let i = 0; i <= 7; i += 1) {
-      g.hair(X(i), 76, X(i), i > 2 && i < 6 ? 264 : bottom, { dash: '3 4' });
+      [[76, 116], [[148, 124, 124, 124, 124, 168, 168, 168][i], 222]].forEach(([y1, y2]) => g.hair(X(i), y1, X(i), y2, { dash: '3 4' }));
+      g.hair(X(i), i ? failTop : failTop + 28, X(i), i > 2 && i < 6 ? 406 : bottom, { dash: '3 4' });
       if (i < 7) g.text(X(i) + step / 2, 66, `C${i}`, { a: 'middle' });
     }
-    g.step('2 3 4', () => g.line(X(2), 76, X(2), bottom, { tone: 'red', dash: true }));
+    g.hair(20, 232, 860, 232);
+    g.step(3, () => g.line(X(2), 124, X(2), 222, { tone: 'green', dash: true }));
+    g.step('2 4 5', () => g.line(X(2), failTop, X(2), bottom, { tone: 'red', dash: true }));
 
-    const rows = { clk: [84, 108], req: [126, 150], gnt: [194, 218], data: [234, 258] };
-    [['CLK', 'clk', 'green'], ['REQ', 'req', 'blue'], ['GNT', 'gnt', 'copper'], ['DATA', 'data', 'ink']]
-      .forEach(([name, row, tone]) => g.text(66, (rows[row][0] + rows[row][1]) / 2 + 4, name, { st: 'sig', s: 13, tone, a: 'end' }));
-    g.step('1 2 3 4 5', () => {
-      g.wave(X(0), ...rows.clk, step / 2, '10101010101010', { tone: 'green', sw: 1.7 });
+    const names = (list) => list.forEach(([name, row, tone]) => g.text(66, (row[0] + row[1]) / 2 + 4, name, { st: 'sig', s: 13, tone, a: 'end' }));
+    names([['CLK', rows.clk, 'green'], ['REQ', ok.req, 'blue'], ['GNT', ok.gnt, 'copper'], ['REQ', rows.req, 'blue'], ['GNT', rows.gnt, 'copper'], ['DATA', rows.data, 'ink']]);
+    g.step('1 2 3 4 5 6', () => g.wave(X(0), ...rows.clk, step / 2, '10101010101010', { tone: 'green', sw: 1.7 }));
+    // The grant in time: sampled at C4, the second of the four chances
+    g.step('1 2 3', () => {
+      g.text(20, 139, tr('準時：通過', 'In time: pass'), { st: 'h', s: 14, c: TONE.green.line });
+      g.wave(X(0), ...ok.req, step, '0111000', { tone: 'blue', sw: 2.4 });
+      g.wave(X(0), ...ok.gnt, step, '0001100', { tone: 'copper', sw: 2.4 });
+    });
+    g.step('2 3', () => g.dot(X(2), ok.req[0], { r: 4.5, tone: 'blue' }));
+    g.step(3, () => {
+      g.line(X(4), 124, X(4), 222, { tone: 'green', sw: 2.4, cap: 'butt' });
+      g.dot(X(3), ok.gnt[1], { r: 4.5, fill: SURFACE, stroke: TONE.copper.line, sw: 1.8 });
+      g.text(X(3) - 9, ok.gnt[1] - 7, '1', { st: 'sig', s: 14, b: 700, tone: 'copper', a: 'end' });
+      g.text(X(4) - 14, ok.gnt[0] + 17, '2', { st: 'sig', s: 14, b: 700, tone: 'green', a: 'end' });
+      g.dot(X(4), ok.gnt[0], { r: 10, tone: 'green' });
+      g.icon('check', X(4) - 7, ok.gnt[0] - 7, 14, { stroke: SURFACE, sw: 2.2 });
+      g.text(X(4) + 16, 158, tr('第 2 次取樣等到 GNT，檢查結束', 'Sample 2 sees GNT: check ends'), { st: 't', c: TONE.green.line });
+    });
+
+    g.step('1 2 4 5 6', () => {
+      g.text(20, 260, tr('逾時：報錯', 'Timed out: fail'), { st: 'h', s: 14, c: TONE.red.line });
       g.wave(X(0), ...rows.req, step, '0111111', { tone: 'blue', sw: 2.4 });
       g.wave(X(0), ...rows.gnt, step, '0000001', { tone: 'copper', sw: 2.4 });
       g.busCell(X(0), X(6), ...rows.data, {});
-      g.text(X(3.5), 250.5, 'IDLE (0x00)', { st: 'code', s: 12, c: MUTED, a: 'middle' });
+      g.text(X(3.5), 394.5, 'IDLE (0x00)', { st: 'code', s: 12, c: MUTED, a: 'middle' });
     });
-    g.step(5, () => {
+    g.step(6, () => {
       g.busCell(X(6), X(7), ...rows.data, { tone: 'copper' });
-      g.text(X(6.5), 250.5, '0xA4', { st: 'sig', tone: 'copper', a: 'middle' });
-      g.text(X(6.5), 212, tr('過晚', 'Late'), { st: 't', c: TONE.copper.line, a: 'middle' });
+      g.text(X(6.5), 394.5, '0xA4', { st: 'sig', tone: 'copper', a: 'middle' });
+      g.text(X(6.5), 361, tr('過晚', 'Late'), { st: 't', c: TONE.copper.line, a: 'middle' });
     });
 
-    g.step(4, () => {
-      g.wire([[X(1) + 3, 172], [X(6) - 3, 172]], { tone: 'red', head: 'both' });
-      g.tag(X(3.5), 172, tr('REQ 持續拉高超過 4 週期 (無 GNT)', 'REQ held HIGH > 4 cycles (No GNT)'), { tone: 'red' });
+    g.step(5, () => {
+      g.wire([[X(1) + 3, 321], [X(6) - 3, 321]], { tone: 'red', head: 'both' });
+      g.tag(X(3.5), 321, tr('REQ 持續拉高超過 4 週期 (無 GNT)', 'REQ held HIGH > 4 cycles (No GNT)'), { tone: 'red' });
     });
     // Sampling points: REQ high at C2, GNT still low at C3, C4, C5 and, for the last time, C6
-    g.step('2 3 4', () => g.dot(X(2), rows.req[0], { r: 4.5, tone: 'blue' }));
-    g.step('3 4', () => [3, 4, 5].forEach((i) => g.dot(X(i), rows.gnt[1], { r: 4.5, fill: SURFACE, stroke: TONE.copper.line, sw: 1.8 })));
-    g.only(5, () => g.rect(X(6) + 1, 51, step - 2, bottom - 51, { rx: 8, fill: 'none', stroke: TONE.blue.line, sw: 2 }));
-    g.step('4 5', () => {
-      g.wire([[X(6), 76], [X(6), 306]], { tone: 'red', sw: 2.4 });
+    g.step('2 4 5', () => g.dot(X(2), rows.req[0], { r: 4.5, tone: 'blue' }));
+    g.step('4 5', () => [3, 4, 5].forEach((i) => g.dot(X(i), rows.gnt[1], { r: 4.5, fill: SURFACE, stroke: TONE.copper.line, sw: 1.8 })));
+    g.only(6, () => [[X(6.5) - 19, 51, 38, 21], [X(6) + 1, failTop, step - 2, bottom - failTop]].forEach((r) => g.rect(...r, { fill: 'none', stroke: TONE.blue.line, sw: 2 })));
+    g.step('5 6', () => {
+      g.wire([[X(6), failTop], [X(6), 446]], { tone: 'red', sw: 2.4 });
       g.dot(X(6), rows.gnt[1], { r: 10, tone: 'red' });
       g.icon('cross', X(6) - 7, rows.gnt[1] - 7, 14, { stroke: SURFACE, sw: 2.2 });
     });
     // Numbered like ##[1:4]
-    [1, 2, 3, 4].forEach((n) => g.step(n === 4 ? 4 : '3 4', () => g.text(X(n + 2) - 9, rows.gnt[1] - 8, String(n), { st: 'sig', s: 14, b: 700, tone: n === 4 ? 'red' : 'copper', a: 'end' })));
+    [1, 2, 3, 4].forEach((n) => g.step(n === 4 ? 5 : '4 5', () => g.text(X(n + 2) - 9, rows.gnt[1] - 8, String(n), { st: 'sig', s: 14, b: 700, tone: n === 4 ? 'red' : 'copper', a: 'end' })));
 
     // What the assertion samples in a step: values are read at the clock edge, just before anything changes
-    const cursor = (i, to) => {
+    const cursor = (i, to, from = 74) => {
       g.rect(X(i) + step / 2 - 19, 51, 38, 21, { rx: 6, fill: 'none', stroke: TONE.blue.line, sw: 2 });
-      g.line(X(i), 74, X(i), to, { tone: 'blue', sw: 2.4, cap: 'butt' });
+      g.line(X(i), from, X(i), to, { tone: 'blue', sw: 2.4, cap: 'butt' });
     };
+    const bit = (x, cy, value, tone, look) => g.tag(x, cy, value, { tone, look, w: 26, h: 20 });
     g.only(1, () => {
       cursor(1, rows.req[1]);
-      g.dot(X(1), rows.req[1], { r: 4.5, tone: 'blue' });
-      g.tag(X(1) - 26, 136, '0', { tone: 'blue', w: 26, h: 20 });
+      [ok.req, rows.req].forEach((req) => {
+        g.dot(X(1), req[1], { r: 4.5, tone: 'blue' });
+        bit(X(1) - 26, req[1] - 14, '0', 'blue');
+      });
     });
     g.only(2, () => {
       cursor(2, rows.req[0]);
-      g.dot(X(2), rows.req[0], { r: 5.5, tone: 'blue' });
-      g.tag(X(2) + 26, 141, '1', { tone: 'blue', w: 26, h: 20 });
+      [ok.req, rows.req].forEach((req) => {
+        g.dot(X(2), req[0], { r: 5.5, tone: 'blue' });
+        bit(X(2) + 26, req[0] + 15, '1', 'blue');
+      });
     });
-    g.only('3 4', () => [3, 4, 5].forEach((i) => g.tag(X(i) - 36, 204, '0', { tone: 'copper', w: 26, h: 20 })));
-    g.only(3, () => [3, 4, 5].forEach((i) => {
-      cursor(i, rows.gnt[1]);
+    g.only(3, () => {
+      cursor(3, ok.gnt[1]);
+      cursor(4, ok.gnt[0] - 10);
+      bit(X(3) - 36, ok.gnt[0] + 8, '0', 'copper');
+      bit(X(4) - 42, ok.gnt[0] + 12, '1', 'green', 'solid');
+    });
+    g.only('4 5', () => [3, 4, 5].forEach((i) => bit(X(i) - 36, rows.gnt[0] + 10, '0', 'copper')));
+    g.only(4, () => [3, 4, 5].forEach((i) => {
+      cursor(i, rows.gnt[1], failTop);
       g.dot(X(i), rows.gnt[1], { r: 5.5, fill: SURFACE, stroke: TONE.copper.line, sw: 2.4 });
     }));
     // The edges at which GNT may still come
-    g.only('2 3', () => {
-      g.wire([[X(3), 144], [X(6), 144]], { tone: 'copper', head: 'both', sw: 1.8 });
-      g.tag(X(4.5), 144, '##[1:4]', { tone: 'copper', h: 20 });
+    g.only('2 4', () => {
+      g.wire([[X(3), 294], [X(6), 294]], { tone: 'copper', head: 'both', sw: 1.8 });
+      g.tag(X(4.5), 294, '##[1:4]', { tone: 'copper', h: 20 });
     });
-    g.only(4, () => {
+    g.only(5, () => {
       g.rect(X(6.5) - 19, 51, 38, 21, { rx: 6, fill: 'none', stroke: TONE.red.line, sw: 2 });
-      g.tag(X(6) - 36, 204, '0', { tone: 'red', look: 'solid', w: 26, h: 20 });
+      bit(X(6) - 36, rows.gnt[0] + 10, '0', 'red', 'solid');
     });
 
-    g.step('4 5', () => {
-      g.rect(20, 308, 840, 58, { fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.6 });
-      g.text(36, 332, 'SVA ASSERTION FAIL @ C6: assert property (@(posedge clk) req |-> ##[1:4] gnt);', { st: 'sig', tone: 'red', s: 14, b: 700 });
-      g.text(36, 353, tr('根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'Root Cause: Arbiter priority mask starved master port for 5 cycles'), { c: TEXT, s: 13 });
+    g.step('5 6', () => {
+      g.rect(20, 448, 840, 58, { fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.6 });
+      g.text(36, 472, 'SVA ASSERTION FAIL @ C6: assert property (@(posedge clk) req |-> ##[1:4] gnt);', { st: 'sig', tone: 'red', s: 14, b: 700 });
+      g.text(36, 493, tr('根因定位：仲裁器優先權遮罩導致主控埠飢餓達 5 個週期', 'Root Cause: Arbiter priority mask starved master port for 5 cycles'), { c: TEXT, s: 13 });
+    });
+
+    // How far back one searches from where the error shows; same time axis as the waveforms, which the second case runs off
+    g.step('5 6', () => {
+      g.text(20, 540, tr('從發現錯誤的地方，往回查多遠？', 'How far back to search from where the error shows?'), { st: 'h', s: 14 });
+      g.hair(X(1), 552, X(1), 632, { dash: '3 4' });
+    });
+    const seen = (x, cy, tone, name) => {
+      g.dot(x, cy, { r: 9, tone });
+      g.icon(name, x - 6.5, cy - 6.5, 13, { stroke: SURFACE, sw: 2.2 });
+    };
+    g.step(5, () => {
+      g.text(20, 573, tr('有斷言', 'With assertion'), { st: 'k', s: 13, tone: 'green' });
+      g.rect(X(1), 562, X(6) - X(1), 14, { rx: 0, fill: TONE.green.soft });
+      g.wire([[X(6) - 9, 569], [X(1) + 1, 569]], { tone: 'green', sw: 2.4, size: 9 });
+      g.tag(X(3.5), 569, tr('5 個週期', '5 cycles'), { tone: 'green' });
+      seen(X(6), 569, 'green', 'check');
+      g.text(X(6) + 16, 573.5, tr('C6 當場發現', 'Seen at C6'), { st: 'k', tone: 'green' });
+    });
+    g.step(6, () => {
+      g.text(20, 619, tr('沒有斷言', 'No assertion'), { st: 'k', s: 13, tone: 'red' });
+      g.rect(X(1), 608, 824 - X(1), 14, { rx: 0, fill: TONE.red.soft });
+      g.wire([[823, 615], [X(1) + 1, 615]], { tone: 'red', sw: 2.4, size: 9 });
+      g.rect(X(6) + 20, 604, 10, 22, { rx: 0, fill: SURFACE });
+      [X(6) + 20, X(6) + 30].forEach((x) => g.line(x - 3, 624, x + 3, 606, { tone: 'red', sw: 1.4 }));
+      g.tag(X(3.5), 615, tr('0xA4 照樣送到，當下沒人發現', '0xA4 still arrives, so no one notices yet'), { tone: 'red' });
+      seen(833, 615, 'red', 'cross');
+      g.text(860, 644, tr('很久以後才發現', 'Noticed much later'), { st: 'k', tone: 'red', a: 'end' });
     });
 
     // Coverage: bars show the exact share, and one square stands for each of the 128 assertions
-    g.step(6, () => {
-      g.rect(20, 384, 840, 102, { rx: 10, fill: TONE.ink.soft });
-      g.text(36, 428, tr('即時覆蓋率收斂進度', 'Live Coverage Closure'), { st: 'h', s: 14 });
-      g.text(36, 450, 'UVM Regression · 10k Seeds');
+    g.step(7, () => {
+      g.rect(20, 662, 840, 102, { rx: 10, fill: TONE.ink.soft });
+      g.text(36, 706, tr('即時覆蓋率收斂進度', 'Live Coverage Closure'), { st: 'h', s: 14 });
+      g.text(36, 728, 'UVM Regression · 10k Seeds');
       [[tr('程式碼覆蓋率', 'Code Coverage'), '98%', 0.98], [tr('功能覆蓋率', 'Functional Coverage'), '96%', 0.96]].forEach(([name, value, share], i) => {
         const x = 212 + i * 142;
-        g.text(x, 412, name, { st: 'k', c: TEXT });
-        g.rect(x, 424, 122, 16, { rx: 0, fill: SURFACE });
-        g.rect(x, 424, 122 * share, 16, { rx: 0, fill: TONE.ink.line });
-        g.text(x, 463, value, { st: 'sig', s: 14, tone: 'ink' });
+        g.text(x, 690, name, { st: 'k', c: TEXT });
+        g.rect(x, 702, 122, 16, { rx: 0, fill: SURFACE });
+        g.rect(x, 702, 122 * share, 16, { rx: 0, fill: TONE.ink.line });
+        g.text(x, 741, value, { st: 'sig', s: 14, tone: 'ink' });
       });
-      g.text(496, 412, tr('SVA 斷言狀態', 'SVA Assertions'), { st: 'k', c: TEXT });
-      const [bad, end] = [assertionGrid(g, 496, 424, 4.4), 660];
-      g.text(496, 463, '127/128 (1 Fail)', { st: 'sig', s: 14, tone: 'red' });
+      g.text(496, 690, tr('SVA 斷言狀態', 'SVA Assertions'), { st: 'k', c: TEXT });
+      const [bad, end] = [assertionGrid(g, 496, 702, 4.4), 660];
+      g.text(496, 741, '127/128 (1 Fail)', { st: 'sig', s: 14, tone: 'red' });
       g.wire([[bad.x + 9, bad.y], [end - 1, bad.y]], { tone: 'red', sw: 2.4, size: 8 });
-      g.box(end, 398, 188, 74, [[tr('門檻：攔截 RTL 凍結', 'GATE: BLOCK RTL FREEZE'), 'k', { tone: 'red', s: 13 }], [tr('修復仲裁器 RTL 並重跑 UVM', 'Fix arbiter RTL & re-run UVM'), 'n']], { tone: 'red', look: 'line' });
+      g.box(end, 676, 188, 74, [[tr('門檻：攔截 RTL 凍結', 'GATE: BLOCK RTL FREEZE'), 'k', { tone: 'red', s: 13 }], [tr('修復仲裁器 RTL 並重跑 UVM', 'Fix arbiter RTL & re-run UVM'), 'n']], { tone: 'red', look: 'line' });
     });
     // The one failure holds the gate shut
-    g.only(6, () => {
-      g.rect(486, 396, 162, 78, { rx: 6, fill: 'none', stroke: TONE.red.line, sw: 2 });
-      g.rect(660, 398, 188, 74, { fill: 'none', stroke: TONE.red.line, sw: 3 });
+    g.only(7, () => {
+      g.rect(486, 674, 162, 78, { rx: 6, fill: 'none', stroke: TONE.red.line, sw: 2 });
+      g.rect(660, 676, 188, 74, { fill: 'none', stroke: TONE.red.line, sw: 3 });
     });
     return g.done();
   }
