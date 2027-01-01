@@ -267,36 +267,46 @@
       nets.forEach((net) => [net[0], net[net.length - 1]].forEach(([px, py]) => g.dot(x + px, y + py, { r: 2.8, tone: 'blue' })));
     };
 
+    /** Outline around the wires a step follows. The page scrolls to what a step adds, so an unseen rectangle takes in the whole die. */
+    const casing = (d, line, x) => {
+      g.path(d, { stroke: line, sw: 12 });
+      g.path(d, { stroke: kit.SURFACE, sw: 9.6 });
+      g.rect(x, 20, dieW, top + dieH + 30, { fill: 'none' });
+    };
+
     steps.forEach(([title, caption], n) => {
       const x = 20 + n * 220;
       const first = n === 0;
       const cx = x + dieW / 2;
-      g.text(x, 34, `(${n + 1})`, { st: 't' });
-      g.text(x + 22, 34, title, { st: 't' });
-      g.rect(x, top, dieW, dieH, { rx: 2, stroke: ink.line, sw: 1.5 });
-      [[6, 3], [12, 1.6]].forEach(([d, sw]) => g.rect(x + d, top + d, dieW - 2 * d, dieH - 2 * d, { rx: 0, fill: 'none', stroke: first ? copper.line : copper.edge, sw: first ? sw : 1.2 }));
-      if (n > 0) placeCells(x, top, n === 1);
-      if (n > 1) clockTree(x, top, n === 2);
-      if (n > 2) routes(x, top);
-      RAMS.forEach((dx, i) => {
-        if (first) g.rect(x + dx - 4, top + 17, 70, 53, { rx: 0, fill: 'none', stroke: copper.line, sw: 1, dash: '3 3' });
-        g.rect(x + dx, top + 21, 62, 45, { rx: 1, fill: first ? blue.soft : kit.SUBTLE, stroke: first ? blue.line : ink.edge, sw: 1.4 });
-        g.text(x + dx + 31, top + 47.5, `SRAM${i}`, { st: 'sig', s: 12, a: 'middle', tone: 'blue', c: first ? undefined : kit.MUTED });
-      });
-      if (first) {
-        g.rect(x + 18, top + 80, 144, 107, { rx: 0, fill: 'none', stroke: ink.edge, dash: true });
-        g.text(cx, top + 126, 'Core Area', { a: 'middle' });
-        // Below the die, each name on its own ring: VDD the outer, VSS the inner one
-        g.text(x + 6, top + 230, 'VDD / VSS Ring', { st: 'k', tone: 'copper' });
-        [[x + 18, 200], [x + 52, 194]].forEach(([lx, ring]) => {
-          g.line(lx, top + 219, lx, top + ring, { tone: 'copper', sw: 1.3 });
-          g.dot(lx, top + ring, { r: 3.4, tone: 'copper' });
+      if (n) g.step(`${2 * n} ${2 * n + 1}`, () => g.wire([[x - 32, top + dieH / 2], [x - 8, top + dieH / 2]], { tone: 'ink', sw: 2 }));
+      g.step(2 * n || 1, () => {
+        g.text(x, 34, `(${n + 1})`, { st: 't' });
+        g.text(x + 22, 34, title, { st: 't' });
+        g.rect(x, top, dieW, dieH, { rx: 2, stroke: ink.line, sw: 1.5 });
+        [[6, 3], [12, 1.6]].forEach(([d, sw]) => g.rect(x + d, top + d, dieW - 2 * d, dieH - 2 * d, { rx: 0, fill: 'none', stroke: first ? copper.line : copper.edge, sw: first ? sw : 1.2 }));
+        if (n > 0) placeCells(x, top, n === 1);
+        if (n === 2) g.only(4, () => casing(`M${cx - 67} ${top + 96}H${cx - 45}V${top + 128}H${cx + 45}V${top + 160}H${cx + 67}M${cx} ${top + 128}V${top + 168}`, green.line, x));
+        if (n === 3) g.only(6, () => casing(`M${x + 38} ${top + 66}V${top + 104}H${x + 74}V${top + 120}`, blue.line, x));
+        if (n > 1) clockTree(x, top, n === 2);
+        if (n > 2) routes(x, top);
+        RAMS.forEach((dx, i) => {
+          if (first) g.rect(x + dx - 4, top + 17, 70, 53, { rx: 0, fill: 'none', stroke: copper.line, sw: 1, dash: '3 3' });
+          g.rect(x + dx, top + 21, 62, 45, { rx: 1, fill: first ? blue.soft : kit.SUBTLE, stroke: first ? blue.line : ink.edge, sw: 1.4 });
+          g.text(x + dx + 31, top + 47.5, `SRAM${i}`, { st: 'sig', s: 12, a: 'middle', tone: 'blue', c: first ? undefined : kit.MUTED });
         });
-      } else {
-        g.wire([[x - 32, top + dieH / 2], [x - 8, top + dieH / 2]], { tone: 'ink', sw: 2 });
-      }
-      pll(cx, top, n);
-      g.text(cx, top + dieH + 44, caption, { a: 'middle' });
+        if (first) {
+          g.rect(x + 18, top + 80, 144, 107, { rx: 0, fill: 'none', stroke: ink.edge, dash: true });
+          g.text(cx, top + 126, 'Core Area', { a: 'middle' });
+          // Below the die, each name on its own ring: VDD the outer, VSS the inner one
+          g.text(x + 6, top + 230, 'VDD / VSS Ring', { st: 'k', tone: 'copper' });
+          [[x + 18, 200], [x + 52, 194]].forEach(([lx, ring]) => {
+            g.line(lx, top + 219, lx, top + ring, { tone: 'copper', sw: 1.3 });
+            g.dot(lx, top + ring, { r: 3.4, tone: 'copper' });
+          });
+        }
+        pll(cx, top, n);
+        g.text(cx, top + dieH + 44, caption, { a: 'middle' });
+      });
     });
 
     const pairs = [
@@ -311,16 +321,18 @@
     pairs.forEach(([need, good, bad], n) => {
       const x = 20 + n * 284;
       const gap = 220 + n * 220;
-      g.line(gap, top + dieH / 2 + 12, gap, py, { stroke: ink.edge, dash: '3 4' });
-      g.panel(x, py, 272, isEn ? 196 : 180, need, { a: 'middle' });
-      [good, bad].forEach((effect, i) => {
-        const [cx, tone] = [x + 70 + i * 132, i ? 'red' : 'green'];
-        const order = i ? [n + 2, n + 1] : [n + 1, n + 2];
-        g.rect(cx - 64, py + 34, 128, isEn ? 152 : 136, { rx: 6 });
-        g.icon(i ? 'cross' : 'check', cx - 42, py + 40, 15, { tone, sw: 2.4 });
-        g.text(cx + 8, py + 52, `(${order[0]}) → (${order[1]})`, { st: 'k', tone, a: 'middle' });
-        drawPnrPair(g, n, i === 1, cx - 60, py + 62);
-        g.text(cx, py + 163, effect, { st: 'k', tone, a: 'middle' });
+      g.step(3 + 2 * n, () => {
+        g.line(gap, top + dieH / 2 + 12, gap, py, { stroke: ink.edge, dash: '3 4' });
+        g.panel(x, py, 272, isEn ? 196 : 180, need, { a: 'middle' });
+        [good, bad].forEach((effect, i) => {
+          const [cx, tone] = [x + 70 + i * 132, i ? 'red' : 'green'];
+          const order = i ? [n + 2, n + 1] : [n + 1, n + 2];
+          g.rect(cx - 64, py + 34, 128, isEn ? 152 : 136, { rx: 6 });
+          g.icon(i ? 'cross' : 'check', cx - 42, py + 40, 15, { tone, sw: 2.4 });
+          g.text(cx + 8, py + 52, `(${order[0]}) → (${order[1]})`, { st: 'k', tone, a: 'middle' });
+          drawPnrPair(g, n, i === 1, cx - 60, py + 62);
+          g.text(cx, py + 163, effect, { st: 'k', tone, a: 'middle' });
+        });
       });
     });
     return g.done();
@@ -651,116 +663,158 @@
     const g = kit.canvas({ h: 610, isEn, aria: isEn ? 'ATE Wafer Map, 2.5D CoWoS Packaging, and Shmoo Plot Example' : 'ATE 晶圓圖、2.5D CoWoS 封裝與 Shmoo 測試範例' });
     const { tr } = g;
     const { ink, blue, copper, red, green } = kit.TONE;
-    g.text(20, 30, tr('ATE 晶圓測試圖 (300 mm)', 'ATE Wafer Map (300 mm)'), { st: 'h' });
-    g.text(248, 30, tr('2.5D CoWoS 先進封裝剖面', '2.5D CoWoS Cross-Section'), { st: 'h' });
-    g.text(862, 30, tr('V_DD 與頻率 Shmoo 測試圖', 'V_DD vs. Freq Shmoo Plot'), { st: 'h', a: 'end' });
+    g.step(1, () => g.text(20, 30, tr('ATE 晶圓測試圖 (300 mm)', 'ATE Wafer Map (300 mm)'), { st: 'h' }));
+    g.step('2 3', () => g.text(248, 30, tr('2.5D CoWoS 先進封裝剖面', '2.5D CoWoS Cross-Section'), { st: 'h' }));
+    g.step('4 5', () => g.text(862, 30, tr('V_DD 與頻率 Shmoo 測試圖', 'V_DD vs. Freq Shmoo Plot'), { st: 'h', a: 'end' }));
 
     // 69 dies, 6 fails (x, solid): 63 / 69 = 91.3%; slow-bin dies (s) still pass, so they are outlined, not solid
     const [wx, wy, pitch] = [105, 150, 15.6];
     const [die, half] = [pitch * 0.86, pitch * 0.43];
-    g.wafer(wx, wy, 85, ['  ..x..  ', ' x...... ', '..s....x.', '.........', '.........', '........x', '.......s.', ' .x..... ', '  ....x  '],
-      { '.': 'green', x: 'red' }, { pitch, quiet: '.' });
-    [[2, 2], [7, 6]].forEach(([i, j]) => g.rect(wx + (i - 4) * pitch - half, wy + (j - 4) * pitch - half, die, die, { rx: 1.5, fill: copper.soft, stroke: copper.line, sw: 1.8 }));
+    g.step(1, () => {
+      g.wafer(wx, wy, 85, ['  ..x..  ', ' x...... ', '..s....x.', '.........', '.........', '........ ', '.......s.', ' .x..... ', '  ....x  '],
+        { '.': 'green', x: 'red' }, { pitch, quiet: '.' });
+      [[2, 2], [7, 6]].forEach(([i, j]) => g.rect(wx + (i - 4) * pitch - half, wy + (j - 4) * pitch - half, die, die, { rx: 1.5, fill: copper.soft, stroke: copper.line, sw: 1.8 }));
+    });
+    // The failing die that the lower half follows
+    g.step('1 6 7', () => g.rect(wx + 4 * pitch - half, wy + pitch - half, die, die, { rx: 1.5, fill: red.line }));
     // One good die leaves the wafer and becomes the SoC of the package
     const [kx, ky] = [wx + 4 * pitch, wy - pitch];
-    g.rect(kx - half - 1, ky - half - 1, die + 2, die + 2, { rx: 1.5, fill: green.line });
-    g.wire([[kx + half + 1, ky], [256, ky]], { tone: 'green', sw: 2.4 });
-    g.text(223, ky - 9, tr('良裸晶', 'KGD'), { st: 'k', tone: 'green', a: 'middle' });
-    g.text(20, 266, tr('良率 91.3%', 'Yield 91.3%'), { st: 't', c: green.line });
+    g.step('1 2', () => g.rect(kx - half - 1, ky - half - 1, die + 2, die + 2, { rx: 1.5, fill: green.line }));
+    g.step(2, () => {
+      g.wire([[kx + half + 1, ky], [256, ky]], { tone: 'green', sw: 2.4 });
+      g.text(223, ky - 9, tr('良裸晶', 'KGD'), { st: 'k', tone: 'green', a: 'middle' });
+    });
+    g.step(1, () => g.text(20, 266, tr('良率 91.3%', 'Yield 91.3%'), { st: 't', c: green.line }));
+    // The page scrolls to what a step adds, so an unseen rectangle takes in the wafer
+    g.only(1, () => {
+      g.rect(20, 20, 190, 325, { fill: 'none' });
+      g.text(tr(105, 114), 266, tr('= 63 / 69 顆', '= 63 / 69 dies'), { st: 'k', tone: 'green' });
+    });
     const swatch = (x, y, tone, solid, label) => {
       g.rect(x, y - 11, 13, 13, { rx: 1.5, fill: solid ? kit.TONE[tone].line : kit.TONE[tone].soft, stroke: tone === 'green' ? green.edge : kit.TONE[tone].line, sw: 1.4 });
       g.text(x + 20, y, label, { st: 'k', tone });
     };
-    swatch(20, 292, 'green', false, tr('良裸晶', 'KGD'));
-    swatch(92, 292, 'red', true, tr('失效', 'Fail'));
-    swatch(20, 316, 'copper', false, tr('慢速分級（仍為良品）', 'Slow Bin (Pass)'));
-    swatch(20, 340, 'green', true, tr('送去封裝的這顆', 'Sent to Packaging'));
+    g.step(1, () => {
+      swatch(20, 292, 'green', false, tr('良裸晶', 'KGD'));
+      swatch(92, 292, 'red', true, tr('失效', 'Fail'));
+      swatch(20, 316, 'copper', false, tr('慢速分級（仍為良品）', 'Slow Bin (Pass)'));
+    });
+    g.step('1 2', () => swatch(20, 340, 'green', true, tr('送去封裝的這顆', 'Sent to Packaging')));
 
     // Cross-section, top to bottom; each joint is larger than the one above it
     const [l, r, top] = [248, 612, 72];
-    const balls = (from, n, step, y, radius) => { for (let i = 0; i < n; i += 1) g.dot(from + i * step, y, { r: radius, tone: 'copper' }); };
-    g.rect(256, top, 192, 100, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 2 });
-    g.stack(352, top + 34, [[tr('SoC 運算晶片', 'SoC Logic Die'), 'h'], ['N3 FinFET / N2 GAA', 'n']]);
-    g.box(380, top + 74, 66, 24, [['HBM PHY', 'k']], { tone: 'blue', look: 'solid', rx: 2 });
-    g.text(550, top - 9, 'HBM3E 8-Hi', { st: 't', a: 'middle' });
-    for (let i = 0; i < 8; i += 1) g.rect(496, top + i * 9, 108, 7.2, { rx: 1, fill: kit.SUBTLE, stroke: ink.line, sw: 1 });
-    // The stack has its own vias, from the top memory die down to the base die
-    for (let i = 0; i < 7; i += 1) g.line(514 + i * 12, top + 3.6, 514 + i * 12, top + 72, { tone: 'copper', sw: 1.5, cap: 'butt' });
-    g.box(496, top + 72, 108, 28, [['Base Logic Die', 'n', { c: kit.TEXT }]], { rx: 2, look: 'line' });
     const joint = top + 104;
-    balls(264, 17, 11, joint, 2.8);
-    balls(504, 9, 11.5, joint, 2.8);
-    // Interposer: wiring layer on top with the name in it, silicon with through-vias below it, one above every C4 bump
     const [rdl, si, base] = [joint + 4, joint + 46, joint + 86];
-    g.rect(l, rdl, r - l, base - rdl, { rx: 2, fill: kit.SUBTLE, stroke: ink.line, sw: 1.4 });
-    g.rect(l + 0.7, rdl + 0.7, r - l - 1.4, si - rdl - 0.7, { rx: 1.5, fill: blue.soft });
-    g.line(l, si, r, si, { stroke: blue.edge, sw: 1.5, cap: 'butt' });
-    g.wire([[418, joint], [418, rdl + 12], [515.5, rdl + 12], [515.5, joint]], { tone: 'blue', head: 'none', sw: 3, r: 3 });
-    g.text(472, joint - 4, 'RDL', { st: 'k', tone: 'blue', a: 'middle' });
-    const c4 = (i) => 264 + i * 22.13;
-    for (let i = 0; i < 16; i += 1) g.line(c4(i), si, c4(i), base + 5, { tone: 'copper', sw: 3, cap: 'butt' });
-    g.text(430, si - 11, tr('矽中介層 (RDL + TSV 矽穿孔)', 'Silicon Interposer (RDL + TSV)'), { st: 't', s: 12.5, a: 'middle' });
-    balls(c4(0), 16, 22.13, base + 6, 5.2);
     const abf = base + 12;
-    g.box(l, abf, r - l, 40, [[tr('ABF 基板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
-    balls(273, 8, 44.86, abf + 49.5, 9);
+    const balls = (from, n, step, y, radius) => { for (let i = 0; i < n; i += 1) g.dot(from + i * step, y, { r: radius, tone: 'copper' }); };
+    g.step('2 3', () => {
+      g.rect(256, top, 192, 100, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 2 });
+      g.stack(352, top + 34, [[tr('SoC 運算晶片', 'SoC Logic Die'), 'h'], ['N3 FinFET / N2 GAA', 'n']]);
+      g.box(380, top + 74, 66, 24, [['HBM PHY', 'k']], { tone: 'blue', look: 'solid', rx: 2 });
+    });
+    g.step(3, () => {
+      g.text(550, top - 9, 'HBM3E 8-Hi', { st: 't', a: 'middle' });
+      for (let i = 0; i < 8; i += 1) g.rect(496, top + i * 9, 108, 7.2, { rx: 1, fill: kit.SUBTLE, stroke: ink.line, sw: 1 });
+      // The stack has its own vias, from the top memory die down to the base die
+      for (let i = 0; i < 7; i += 1) g.line(514 + i * 12, top + 3.6, 514 + i * 12, top + 72, { tone: 'copper', sw: 1.5, cap: 'butt' });
+      g.box(496, top + 72, 108, 28, [['Base Logic Die', 'n', { c: kit.TEXT }]], { rx: 2, look: 'line' });
+      balls(264, 17, 11, joint, 2.8);
+      balls(504, 9, 11.5, joint, 2.8);
+      // Interposer: wiring layer on top with the name in it, silicon with through-vias below it, one above every C4 bump
+      g.rect(l, rdl, r - l, base - rdl, { rx: 2, fill: kit.SUBTLE, stroke: ink.line, sw: 1.4 });
+      g.rect(l + 0.7, rdl + 0.7, r - l - 1.4, si - rdl - 0.7, { rx: 1.5, fill: blue.soft });
+      g.line(l, si, r, si, { stroke: blue.edge, sw: 1.5, cap: 'butt' });
+      g.wire([[418, joint], [418, rdl + 12], [515.5, rdl + 12], [515.5, joint]], { tone: 'blue', head: 'none', sw: 3, r: 3 });
+      g.text(472, joint - 4, 'RDL', { st: 'k', tone: 'blue', a: 'middle' });
+      const c4 = (i) => 264 + i * 22.13;
+      for (let i = 0; i < 16; i += 1) g.line(c4(i), si, c4(i), base + 5, { tone: 'copper', sw: 3, cap: 'butt' });
+      g.text(430, si - 11, tr('矽中介層 (RDL + TSV 矽穿孔)', 'Silicon Interposer (RDL + TSV)'), { st: 't', s: 12.5, a: 'middle' });
+      balls(c4(0), 16, 22.13, base + 6, 5.2);
+      g.box(l, abf, r - l, 40, [[tr('ABF 基板 (Substrate)', 'ABF Organic Substrate'), 't', { s: 12.5 }]], { rx: 2, look: 'line' });
+      balls(273, 8, 44.86, abf + 49.5, 9);
+    });
     // The package ends at its balls; the board comes after final test, so it stands apart and dashed
     const pkg = abf + 58;
-    g.path(`M${r + 5} ${top}h7V${pkg}h-7`, { tone: 'ink', sw: 1.6 });
-    g.text(r + 20, 281, tr('封裝成品', ['Packaged', 'part']), { st: 'k' });
-    g.box(l, pkg + 12, r - l, 48, [[tr('系統主機板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }], [tr('測試通過後才上板', 'Mounted only after passing test'), 'n']], { rx: 2, dash: true, gap: 5 });
+    g.step('3 4', () => {
+      g.path(`M${r + 5} ${top}h7V${pkg}h-7`, { tone: 'ink', sw: 1.6 });
+      g.text(r + 20, 281, tr('封裝成品', ['Packaged', 'part']), { st: 'k' });
+    });
+    g.step(5, () => g.box(l, pkg + 12, r - l, 48, [[tr('系統主機板 PCB + BGA 錫球', 'System PCB + BGA Balls'), 't', { s: 12.5 }], [tr('測試通過後才上板', 'Mounted only after passing test'), 'n']], { rx: 2, dash: true, gap: 5 }));
 
     // Rows are V_DD, columns 1.6 to 3.1 GHz in 0.3 GHz steps; each step down in voltage costs one column
     const [gx, gy, cw, chh] = [712, 72, 25, 33];
-    g.wire([[r + 12, joint + 14], [668, joint + 14]], { tone: 'ink', sw: 2.4 });
-    g.text(646, joint - 16, tr(['成品', '測試'], ['Final', 'Test']), { st: 'k', a: 'middle' });
-    g.text(gx - 7, gy - 7, 'V', { a: 'end', st: 'sig', s: 12 });
-    let wall = `M${gx + 6 * cw} ${gy + chh}`;
-    ['0.90', '0.85', '0.80', '0.75', '0.70', '0.65'].forEach((volt, j) => {
-      g.text(gx - 7, gy + j * chh + 21, volt, { a: 'end', st: 'sig', s: 12, b: j === 2 ? 600 : 400, tone: j === 2 ? 'blue' : 'ink' });
-      for (let i = 0; i < 6; i += 1) {
-        const pass = i < 6 - j;
-        const tn = pass ? green : red;
-        g.rect(gx + i * cw, gy + j * chh, cw, chh, { rx: 0, fill: tn.soft, stroke: tn.edge, sw: 1 });
-        g.text(gx + (i + 0.5) * cw, gy + j * chh + 21, pass ? 'P' : 'F', { st: 'sig', a: 'middle', tone: pass ? 'green' : 'red' });
-      }
-      if (j) wall += `H${gx + (6 - j) * cw}V${gy + (j + 1) * chh}`;
+    g.step(4, () => {
+      g.wire([[r + 12, joint + 14], [668, joint + 14]], { tone: 'ink', sw: 2.4 });
+      g.text(646, joint - 16, tr(['成品', '測試'], ['Final', 'Test']), { st: 'k', a: 'middle' });
     });
-    g.path(wall, { tone: 'red', sw: 3, cap: 'butt' });
-    g.rect(gx + 2 * cw + 1.5, gy + 2 * chh + 1.5, cw - 3, chh - 3, { rx: 2, fill: 'none', stroke: blue.line, sw: 2.6 });
-    // Margin of the operating point: how far one axis can move, with the other fixed, before the wall
-    const [ox, oy] = [gx + 3 * cw, gy + 3 * chh];
-    g.wire([[ox, oy - 5.5], [ox + cw - 1.5, oy - 5.5]], { tone: 'blue', sw: 2, size: 6.5 });
-    g.wire([[ox - 5, oy], [ox - 5, oy + chh - 1.5]], { tone: 'blue', sw: 2, size: 6.5 });
-    [['1.6', 0], ['2.2', 2], ['2.5', 3], ['3.1G', 5]].forEach(([label, i]) => g.text(gx + (i + 0.5) * cw, gy + 6 * chh + 18, label, { a: 'middle', st: 'sig', s: 12, b: i === 2 ? 600 : 400, tone: i === 2 ? 'blue' : 'ink' }));
-    g.text(gx + 3 * cw, 316, tr('綠：通過 | 紅：時序極限牆', 'Green: Pass | Red: Setup Wall'), { a: 'middle' });
-    g.rect(656, 332, 15, 15, { rx: 2, fill: 'none', stroke: blue.line, sw: 2.6 });
-    g.text(682, 344, tr(['工作點（示意）', '0.80 V、2.2 GHz'], ['Operating Point (Example)', '0.80 V, 2.2 GHz']), { st: 'k', tone: 'blue' });
-    g.wire([[654, 375.5], [674, 375.5]], { tone: 'blue', sw: 2, size: 6.5 });
-    g.text(682, 380, tr(['裕度：頻率 +0.3 GHz ', '或電壓 −0.05 V 仍通過'], ['Margin: Still Passes at', '+0.3 GHz or −0.05 V']), { st: 'k', tone: 'blue' });
+    g.step('4 5', () => {
+      g.text(gx - 7, gy - 7, 'V', { a: 'end', st: 'sig', s: 12 });
+      let wall = `M${gx + 6 * cw} ${gy + chh}`;
+      ['0.90', '0.85', '0.80', '0.75', '0.70', '0.65'].forEach((volt, j) => {
+        g.text(gx - 7, gy + j * chh + 21, volt, { a: 'end', st: 'sig', s: 12, b: j === 2 ? 600 : 400, tone: j === 2 ? 'blue' : 'ink' });
+        for (let i = 0; i < 6; i += 1) {
+          const pass = i < 6 - j;
+          const tn = pass ? green : red;
+          g.rect(gx + i * cw, gy + j * chh, cw, chh, { rx: 0, fill: tn.soft, stroke: tn.edge, sw: 1 });
+          g.text(gx + (i + 0.5) * cw, gy + j * chh + 21, pass ? 'P' : 'F', { st: 'sig', a: 'middle', tone: pass ? 'green' : 'red' });
+        }
+        if (j) wall += `H${gx + (6 - j) * cw}V${gy + (j + 1) * chh}`;
+      });
+      g.path(wall, { tone: 'red', sw: 3, cap: 'butt' });
+      [['1.6', 0], ['2.2', 2], ['2.5', 3], ['3.1G', 5]].forEach(([label, i]) => g.text(gx + (i + 0.5) * cw, gy + 6 * chh + 18, label, { a: 'middle', st: 'sig', s: 12, b: i === 2 ? 600 : 400, tone: i === 2 ? 'blue' : 'ink' }));
+      g.text(gx + 3 * cw, 316, tr('綠：通過 | 紅：時序極限牆', 'Green: Pass | Red: Setup Wall'), { a: 'middle' });
+    });
+    // The two neighbours the margin reaches; the unseen rectangle takes in the plot, as above
+    g.only(5, () => {
+      g.rect(645, 20, 225, 372, { fill: 'none' });
+      [[3, 2], [2, 3]].forEach(([i, j]) => g.rect(gx + i * cw + 2.5, gy + j * chh + 2.5, cw - 5, chh - 5, { rx: 2, fill: 'none', stroke: blue.line, sw: 1.6, dash: '3 2.5' }));
+    });
+    g.step(5, () => {
+      g.rect(gx + 2 * cw + 1.5, gy + 2 * chh + 1.5, cw - 3, chh - 3, { rx: 2, fill: 'none', stroke: blue.line, sw: 2.6 });
+      // Margin of the operating point: how far one axis can move, with the other fixed, before the wall
+      const [ox, oy] = [gx + 3 * cw, gy + 3 * chh];
+      g.wire([[ox, oy - 5.5], [ox + cw - 1.5, oy - 5.5]], { tone: 'blue', sw: 2, size: 6.5 });
+      g.wire([[ox - 5, oy], [ox - 5, oy + chh - 1.5]], { tone: 'blue', sw: 2, size: 6.5 });
+      g.rect(656, 332, 15, 15, { rx: 2, fill: 'none', stroke: blue.line, sw: 2.6 });
+      g.text(682, 344, tr(['工作點（示意）', '0.80 V、2.2 GHz'], ['Operating Point (Example)', '0.80 V, 2.2 GHz']), { st: 'k', tone: 'blue' });
+      g.wire([[654, 375.5], [674, 375.5]], { tone: 'blue', sw: 2, size: 6.5 });
+      g.text(682, 380, tr(['裕度：頻率 +0.3 GHz ', '或電壓 −0.05 V 仍通過'], ['Margin: Still Passes at', '+0.3 GHz or −0.05 V']), { st: 'k', tone: 'blue' });
+    });
 
     // A failing die leaves the wafer: dropped alone (solid), or packaged and scrapped with its good neighbours (dashed)
     const fork = 412;
     const lane = 230;
     const floor = 556;
-    g.rect(20, 430, 380, 164, { rx: 10, stroke: green.edge });
-    g.rect(420, 430, 440, 164, { rx: 10, stroke: red.edge });
-    const alone = SCRAP_ART.dropped(g, 34, floor, 1, 162);
-    const whole = SCRAP_ART.packaged(g, 440, floor, 1);
-    g.wire([[wx + 4 * pitch + half + 1, wy + pitch], [lane, wy + pitch], [lane, fork], [alone.die.cx, fork], [alone.die.cx, alone.die.t - 3]], { tone: 'red', sw: 2.4 });
-    g.wire([[lane, fork], [whole.die.cx, fork], [whole.die.cx, whole.die.t - 3]], { tone: 'red', sw: 2.4, dash: true });
-    g.dot(lane, fork, { r: 4, tone: 'red' });
-    [alone, whole].forEach(({ die: bad }) => g.text(bad.cx, bad.cy + 4.5, tr('壞裸晶', 'Bad Die'), { st: 'k', c: kit.ON_ACCENT, a: 'middle' }));
-    g.text(alone.die.cx + 18, 455, tr('晶圓階段就挑掉：只丟 1 顆', 'Dropped at Sort: 1 Die Lost'), { st: 't', c: green.line });
-    g.icon('check', 162, floor + 9, 18, { tone: 'green', sw: 2.6 });
-    g.text(188, floor + 23, tr('HBM、中介層、基板都留著用', 'HBM, Interposer, Substrate Kept'), { st: 'k', tone: 'green' });
-    g.text(whole.die.cx + 18, 455, tr('沒挑出來就封裝：整顆一起報廢', 'Packaged Anyway: All of It Is Scrap'), { st: 't', c: red.line });
-    [[whole.hbm, '好的 HBM', 'Good HBM'], [whole.ip, '好的中介層', 'Good Interposer'], [whole.sub, '好的基板', 'Good Substrate']].forEach(([[x, y], zh, en]) => {
-      g.line(x + 4, y, 654, y, { stroke: green.edge, sw: 1.2 });
-      g.text(662, y + 4.5, tr(zh, en), { st: 'k', tone: 'green' });
+    const label = (bad) => g.text(bad.cx, bad.cy + 4.5, tr('壞裸晶', 'Bad Die'), { st: 'k', c: kit.ON_ACCENT, a: 'middle' });
+    const leaves = [[wx + 4 * pitch + half + 1, wy + pitch], [lane, wy + pitch], [lane, fork]];
+    g.step(6, () => {
+      g.rect(20, 430, 380, 164, { rx: 10, stroke: green.edge });
+      const alone = SCRAP_ART.dropped(g, 34, floor, 1, 162);
+      g.wire([...leaves, [alone.die.cx, fork], [alone.die.cx, alone.die.t - 3]], { tone: 'red', sw: 2.4 });
+      label(alone.die);
+      g.text(alone.die.cx + 18, 455, tr('晶圓階段就挑掉：只丟 1 顆', 'Dropped at Sort: 1 Die Lost'), { st: 't', c: green.line });
+      g.icon('check', 162, floor + 9, 18, { tone: 'green', sw: 2.6 });
+      g.text(188, floor + 23, tr('HBM、中介層、基板都留著用', 'HBM, Interposer, Substrate Kept'), { st: 'k', tone: 'green' });
     });
-    g.path(`M770 ${whole.hbm[1] - 8}h7V${whole.sub[1] + 8}h-7`, { tone: 'red', sw: 1.6 });
-    g.icon('cross', 794, (whole.hbm[1] + whole.sub[1]) / 2 - 16, 32, { tone: 'red', sw: 3 });
+    // Step 7 dims the wire of step 6 but shares its way to the fork; the unseen rectangle takes in the frame
+    g.only(7, () => {
+      g.wire(leaves, { tone: 'red', sw: 2.4, head: 'none' });
+      g.rect(420, 430, 440, 164, { fill: 'none' });
+    });
+    g.step(7, () => {
+      g.rect(420, 430, 440, 164, { rx: 10, stroke: red.edge });
+      const whole = SCRAP_ART.packaged(g, 440, floor, 1);
+      g.wire([[lane, fork], [whole.die.cx, fork], [whole.die.cx, whole.die.t - 3]], { tone: 'red', sw: 2.4, dash: true });
+      label(whole.die);
+      g.text(whole.die.cx + 18, 455, tr('沒挑出來就封裝：整顆一起報廢', 'Packaged Anyway: All of It Is Scrap'), { st: 't', c: red.line });
+      [[whole.hbm, '好的 HBM', 'Good HBM'], [whole.ip, '好的中介層', 'Good Interposer'], [whole.sub, '好的基板', 'Good Substrate']].forEach(([[x, y], zh, en]) => {
+        g.line(x + 4, y, 654, y, { stroke: green.edge, sw: 1.2 });
+        g.text(662, y + 4.5, tr(zh, en), { st: 'k', tone: 'green' });
+      });
+      g.path(`M770 ${whole.hbm[1] - 8}h7V${whole.sub[1] + 8}h-7`, { tone: 'red', sw: 1.6 });
+      g.icon('cross', 794, (whole.hbm[1] + whole.sub[1]) / 2 - 16, 32, { tone: 'red', sw: 3 });
+    });
+    g.step('6 7', () => g.dot(lane, fork, { r: 4, tone: 'red' }));
     return g.done();
   }
 
