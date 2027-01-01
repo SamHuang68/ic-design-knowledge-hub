@@ -712,6 +712,15 @@
     ['sub x6, x4, x7', 3, ['IF', 'IF*', 'ID', 'EX', 'MEM', 'WB']],
   ];
   global.IcLoadUseRows = LOAD_USE_ROWS;
+  /**
+   * The same program without forwarding. The register file writes in the first half of a cycle and reads in the
+   * second, so an instruction leaves ID in the cycle its operand is written back: two held cycles per dependency.
+   */
+  global.IcNoForwardRows = [
+    ['lw x1, 0(x2)', 1, ['IF', 'ID', 'EX', 'MEM', 'WB']],
+    ['add x4, x1, x5', 2, ['IF', 'ID', 'ID*', 'ID*', 'EX', 'MEM', 'WB']],
+    ['sub x6, x4, x7', 3, ['IF', 'IF*', 'IF*', 'ID', 'ID*', 'ID*', 'EX', 'MEM', 'WB']],
+  ];
   /** Cycle that each step of figure-steps.js shows, and the instruction (one word) in a stage during a cycle. */
   global.IcLoadUseCycles = [3, 4, 5, 6, 8];
   global.IcLoadUseAt = (stage, cycle) => {
@@ -721,10 +730,11 @@
 
   /**
    * Ch06: data runs along one axis. Forwarding (blue) returns above it, stall control (copper, dashed) comes from
-   * below. The chart under it shows both at work, cycle by cycle, in the same colours.
+   * below. The chart under it shows both at work, cycle by cycle, in the same colours; the last chart runs the same
+   * three instructions on the same time axis without forwarding, so the cycles it saves can be seen.
    */
   function renderCh06RtlPipelineHazard(isEn) {
-    const g = kit().canvas({ h: 588, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖' });
+    const g = kit().canvas({ h: 858, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic; the same three instructions take 8 cycles with forwarding and 11 without' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖；同樣三道指令，有前遞 8 個週期，沒有前遞 11 個週期' });
     const { tr } = g;
     g.title(tr('五級可合成 RTL 管線：資料前遞與危害停頓控制', '5-STAGE RTL PIPELINE: DATA FORWARDING & HAZARD STALL'));
     g.text(20, 66, tr('RAW 旁路前遞 + Load-Use 氣泡停頓', 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall'));
@@ -802,16 +812,29 @@
     control(3, r4.cx, r4.b, top - 2, 'MEM/WB.rd', 'blue');
 
     // One load-use stall, cycle by cycle
-    const [x0, pitch, y0, row, ch] = [142, 62, 442, 33, 24];
+    const [x0, pitch, y0, row, ch] = [142, 62, 454, 33, 24];
     const edge = (cycle) => x0 + (cycle - 1) * pitch;
     g.rect(edge(4), y0 - 26, pitch, 152, { rx: 8, fill: kit().TONE.copper.soft });
     cycles.forEach((cycle, n) => g.only(n + 1, () => g.rect(edge(cycle), y0 - 26, pitch, 152, { rx: 8, fill: 'none', stroke: kit().TONE.blue.line, sw: 2 })));
     /** Steps that have reached a cycle. */
     const reached = (cycle) => cycles.map((c, n) => (c >= cycle ? n + 1 : '')).join(' ').trim();
     g.step(reached(4), () => g.tag(edge(4) + pitch / 2, y0 - 37, tr('停一拍', '1-cycle stall'), { tone: 'copper', look: 'solid', h: 20 }));
-    g.text(20, y0 - 10, tr('週期', 'Cycle'), { st: 'k' });
-    for (let c = 1; c <= 8; c += 1) g.text(edge(c) + pitch / 2, y0 - 10, String(c), { st: 'sig', a: 'middle', tone: c === 4 ? 'copper' : 'ink' });
-    g.hair(20, y0, edge(9), y0);
+    /** Cycle numbers above a chart; the stalled cycles are copper. */
+    const axis = (y, last, stalled) => {
+      g.text(20, y - 10, tr('週期', 'Cycle'), { st: 'k' });
+      for (let c = 1; c <= last; c += 1) g.text(edge(c) + pitch / 2, y - 10, String(c), { st: 'sig', a: 'middle', tone: stalled.includes(c) ? 'copper' : 'ink' });
+      g.hair(20, y, edge(last + 1), y);
+    };
+    /** An instruction in one stage during one cycle. look: 'bubble', 'held' (the stall keeps it there) or 'hot' (a value moves here). */
+    const cell = (cycle, y, name, look) => {
+      const copper = look === 'bubble' || look === 'held';
+      const tone = copper ? 'copper' : look === 'hot' ? 'blue' : 'ink';
+      g.box(edge(cycle) + 7, y - ch / 2, pitch - 14, ch, [[name, 'k', look ? { tone } : undefined]], {
+        tone, look: copper ? 'line' : look ? 'soft' : 'plain', dash: look === 'bubble' ? '3 3' : undefined, rx: look === 'bubble' ? ch / 2 : 4, sw: look === 'held' || look === 'hot' ? 1.8 : 1.25,
+      });
+    };
+    g.text(20, y0 - 33, tr('有前遞：8 個週期', 'With forwarding: 8 cycles'), { st: 'h', c: kit().TONE.blue.line });
+    axis(y0, 8, [4]);
     const cy = LOAD_USE_ROWS.map((_, i) => y0 + 18 + i * row);
     LOAD_USE_ROWS.forEach(([label, first, stages], i) => {
       const bubble = label === 'NOP';
@@ -819,9 +842,7 @@
       stages.forEach((name, k) => {
         const held = name.endsWith('*');
         const hot = (i === 0 && name === 'MEM') || (i > 1 && name === 'EX');
-        g.step(reached(first + k), () => g.box(edge(first + k) + 7, cy[i] - ch / 2, pitch - 14, ch, [[name.replace('*', ''), 'k', bubble || held ? { tone: 'copper' } : hot ? { tone: 'blue' } : undefined]], {
-          tone: bubble || held ? 'copper' : hot ? 'blue' : 'ink', look: bubble || held ? 'line' : hot ? 'soft' : 'plain', dash: bubble ? '3 3' : undefined, rx: bubble ? ch / 2 : 4, sw: held || hot ? 1.8 : 1.25,
-        }));
+        g.step(reached(first + k), () => cell(first + k, cy[i], name.replace('*', ''), bubble ? 'bubble' : held ? 'held' : hot ? 'hot' : ''));
       });
     });
     // A value is forwarded at the clock edge that ends the stage producing it
@@ -837,13 +858,45 @@
       g.text(nx, y0 + 84, 'EX/MEM → EX Fwd', { st: 'k', tone: 'blue' });
       g.text(nx, y0 + 102, tr(['消除 ALU 至 ALU 相依停頓', '（零週期效能損失）'], ['Zero-Cycle Penalty for', 'ALU-to-ALU RAW Dependencies']), { lh: 16 });
     });
+
+    // The same instructions on the same axis without forwarding: every value takes the detour through the register file
+    g.hair(20, y0 + 146, 860, y0 + 146);
+    g.step(0, () => {
+      const [y2, gap2] = [y0 + 216, 40];
+      const at = global.IcNoForwardRows.map((_, i) => y2 + 20 + i * gap2);
+      g.text(20, y2 - 33, tr('沒有前遞：11 個週期', 'Without forwarding: 11 cycles'), { st: 'h', c: kit().TONE.copper.line });
+      [4, 7].forEach((c) => {
+        g.rect(edge(c), y2 - 26, pitch * 2, 144, { rx: 8, fill: kit().TONE.copper.soft });
+        g.tag(edge(c + 1), y2 - 37, tr('停兩拍', '2 stalls'), { tone: 'copper', look: 'solid', h: 20 });
+      });
+      axis(y2, 11, [4, 5, 7, 8]);
+      global.IcNoForwardRows.forEach(([label, first, stages], i) => {
+        g.text(20, at[i] + 4.5, label, { st: 'sig' });
+        stages.forEach((name, k) => cell(first + k, at[i], name.replace('*', ''), name.endsWith('*') ? 'held' : name === 'WB' && i < 2 ? 'hot' : ''));
+      });
+      [5, 8].forEach((c, i) => g.wire([[edge(c) + pitch / 2, at[i] + ch / 2], [edge(c) + pitch / 2, at[i + 1] - ch / 2]], { tone: 'blue', sw: 2.4, size: 8 }));
+      const by = y2 + 124;
+      g.path(`M${edge(9) + 5} ${by}v6H${edge(12) - 5}v-6M${edge(10) + pitch / 2} ${by + 6}v6`, { tone: 'copper' });
+      g.text(edge(10) + pitch / 2, by + 28, tr('多 3 個週期', '+3 cycles'), { st: 'k', tone: 'copper', s: 13, a: 'middle' });
+      g.text(20, by + 28, tr('資料要等寫回暫存器檔，下一道指令才讀得到。', 'The next instruction can read a value only once it is written back.'), { c: kit().TEXT });
+      g.text(20, by + 47, tr('假設：暫存器檔前半拍寫入、後半拍讀出，同一拍就能讀到剛寫回的值。', 'Assumption: the register file writes in the first half of a cycle and reads in the second, so the same cycle works.'));
+    });
     return g.done();
   }
 
-  /** Ch06b: copper marks the stall and the word it pushes into the skid slot; blue is data, green the ready path. */
+  /**
+   * Ch06b without the skid slot: [Chinese, English, Main, delivered, lost word]. Main can hold on to D1 or take D2;
+   * either way one word is gone and T+3, where the skid slot would have delivered D2, stays empty. Shared with the phone figure.
+   */
+  global.IcNoSkidCases = [
+    ['留住 D1：D2 遺失', 'Keep D1: D2 lost', ['D0', 'D1', 'D1', 'D1', '-', 'D3'], ['D0', '-', '-', 'D1', '-', 'D3'], 'D2'],
+    ['收下 D2：D1 遺失', 'Take D2: D1 lost', ['D0', 'D1', 'D2', 'D2', '-', 'D3'], ['D0', '-', '-', 'D2', '-', 'D3'], 'D1'],
+  ];
+
+  /** Ch06b: copper marks the stall and the word it pushes into the skid slot; blue is data, green the ready path, red the word lost without the slot. */
   function renderCh06SkidBuffer(isEn) {
     const { TONE, MUTED, TEXT } = kit();
-    const g = kit().canvas({ h: 562, isEn, aria: isEn ? 'Two-slot skid buffer structure and its contents cycle by cycle through a stall' : '雙槽 Skid Buffer 的結構，以及停頓期間各週期的內容' });
+    const g = kit().canvas({ h: 912, isEn, aria: isEn ? 'Two-slot skid buffer structure and its contents cycle by cycle through a stall, and the same stall without the skid slot, where a word is lost' : '雙槽 Skid Buffer 的結構，停頓期間各週期的內容，以及沒有 Skid 時同樣的停頓會遺失一筆' });
     const { tr } = g;
     g.title(tr('雙槽 Skid Buffer：valid、data 與 ready 全部經過正反器', 'TWO-SLOT SKID BUFFER: EVERY PATH IS REGISTERED'), tr('深度 = Ready 1 拍 + 1 = 2', 'Depth = 1 ready register + 1 = 2'), { st: 'k', tone: 'copper' });
 
@@ -890,13 +943,17 @@
     g.text((up.cx + ready.l) / 2, yReady - 9, 'in_ready', { st: 'sig', tone: 'green', a: 'middle' });
 
     // Timing: ready as waveforms, data as bus cells. The shaded columns are the two stalled cycles.
-    const [tx, cw, ty, rh] = [112, 124, 312, 28];
+    const [tx, cw, ty, rh] = [112, 124, 336, 28];
     const cx = (i) => tx + (i + 0.5) * cw;
     const ry = (r) => ty + (r + 0.5) * rh;
     g.rect(tx + cw, ty - 24, cw * 2, rh * 6 + 28, { rx: 6, fill: TONE.copper.soft });
-    g.text(20, ty - 7, tr('週期', 'Cycle'), { st: 'k' });
-    ['T-1', 'T', 'T+1', 'T+2', 'T+3', 'T+4'].forEach((c, i) => g.text(cx(i), ty - 7, c, { st: 'sig', a: 'middle', tone: i === 1 || i === 2 ? 'copper' : 'ink' }));
-    g.hair(20, ty, tx + cw * 6, ty);
+    const axis = (y) => {
+      g.text(20, y - 7, tr('週期', 'Cycle'), { st: 'k' });
+      ['T-1', 'T', 'T+1', 'T+2', 'T+3', 'T+4'].forEach((c, i) => g.text(cx(i), y - 7, c, { st: 'sig', a: 'middle', tone: i === 1 || i === 2 ? 'copper' : 'ink' }));
+      g.hair(20, y, tx + cw * 6, y);
+    };
+    g.text(20, ty - 37, tr('有 Skid FF：D1、D2、D3 都送到', 'With Skid FF: D1, D2 and D3 all arrive'), { st: 'h', c: TONE.green.line });
+    axis(ty);
     const flags = [['out_ready', '100111'], ['in_ready', '110011']];
     flags.forEach(([name, levels], r) => {
       const [hi, lo] = [ry(r) - 10, ry(r) + 10];
@@ -950,6 +1007,38 @@
     });
     note('2 3', 1, 3, 'copper', tr(['上游晚一拍才看到停頓，', '多送出的那一筆要有地方放。'], ['Upstream sees the stall one', 'cycle late, so one more word', 'needs a slot.']));
     note('4 5 6', 3, 6, 'blue', tr(['恢復後連續送出 D1、D2、D3，', '沒有遺失或空拍。'], ['After the stall: D1, D2, D3', 'back to back.']));
+
+    // The same stall with Main alone: upstream sends the same words, so D2 arrives while D1 still waits in the only slot
+    const y2 = ty + 320;
+    g.hair(20, y2 - 64, 860, y2 - 64);
+    g.step(0, () => {
+      g.text(20, y2 - 37, tr('沒有 Skid FF：Main 只有一格，D1、D2 只能留一筆', 'Without Skid FF: Main is the only slot, so D1 or D2 is lost'), { st: 'h', c: TONE.red.line });
+      g.rect(tx + cw, y2 - 24, cw * 2, 258, { rx: 6, fill: TONE.copper.soft });
+      axis(y2);
+      const stop = (x, y) => {
+        g.dot(x, y, { r: 8, fill: kit().SURFACE, stroke: TONE.red.line, sw: 1.5 });
+        g.icon('cross', x - 5.5, y - 5.5, 11, { tone: 'red', sw: 2.2 });
+      };
+      global.IcNoSkidCases.forEach(([zh, en, held, got, lost], n) => {
+        const top = y2 + n * 116;
+        g.text(20, top + 20, tr(zh, en), { st: 'k', s: 13, tone: 'red' });
+        const y = (r) => top + 42 + r * rh;
+        [['in_data', slots[0][1]], ['Main', held], [tr('下游收到', 'Delivered'), got]].forEach(([name, cells], r) => {
+          g.text(20, y(r) + 4.3, name, { st: 'sig', mono: r < 2 });
+          cells.forEach((v, i) => {
+            const [gone, taken] = [r === 2 && i === 4, r === 1 && n === 1 && i === 2];
+            const tone = gone || taken ? 'red' : r ? 'blue' : i === 1 ? 'copper' : 'ink';
+            const word = gone ? lost : v;
+            if (word !== dash) g.busCell(tx + i * cw + 4, tx + (i + 1) * cw - 4, y(r) - 10, y(r) + 10, { tone, fill: taken ? TONE.red.line : gone ? kit().SURFACE : undefined, dash: gone ? '4 3' : undefined });
+            g.text(cx(i), y(r) + 4.3, word, { st: 'sig', a: 'middle', c: word === dash ? MUTED : taken ? kit().ON_ACCENT : TONE[tone].line });
+          });
+        });
+        const way = [[edge - 26, y(0) + 10], [edge - 26, y(0) + 14], [edge, y(0) + 14], [edge, y(1)], [edge + 5, y(1)]];
+        g.wire(n ? way : way.slice(0, 4), { tone: 'red', sw: 2, r: 3, head: n ? 'end' : 'none' });
+        if (!n) stop(edge, y(1));
+        stop(tx + cw * 5 - 12, y(2));
+      });
+    });
     return g.done();
   }
 

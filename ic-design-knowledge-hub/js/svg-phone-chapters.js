@@ -648,6 +648,8 @@
 
       // One load-use stall, cycle by cycle
       f.y += 18;
+      const title = (label, tone) => { f.y += f.text(8, f.y, label, { st: 'h', tone, a: 'start' }) + 8; };
+      title('有前遞：8 個週期', 'blue');
       const [x0, pitch, ch] = [8, 38, 20];
       const edge = (cycle) => x0 + (cycle - 1) * pitch;
       const mark = f.mark();
@@ -660,6 +662,12 @@
       f.y += 23;
       f.g.hair(x0, f.y, edge(9), f.y);
       const rows = global.IcLoadUseRows;
+      const cell = (x, w, y, name, bubble, hot) => {
+        const held = name.endsWith('*');
+        const tone = bubble || held ? 'copper' : hot ? 'blue' : 'grey';
+        f.g.rect(x, y - ch / 2, w, ch, { rx: bubble ? 7 : 4, stroke: tone === 'grey' ? EDGE : TONE[tone][0], sw: held || hot ? 1.8 : 1.25, dash: bubble ? '3 3' : undefined, fill: hot ? TONE.blue[1] : SURFACE });
+        at(f, x + w / 2, y, name.replace('*', ''), { tone });
+      };
       const cy = [31, 60, 101, 142].map((dy) => f.y + dy);
       f.behind(mark, edge(4), shade, pitch, cy[3] + 16 - shade, { fill: TONE.copper[1], stroke: 'none' });
       cycles.forEach((cycle, n) => f.g.only(n + 1, () => f.g.rect(edge(cycle), shade, pitch, cy[3] + 16 - shade, { fill: 'none', stroke: TONE.blue[0], sw: 2 })));
@@ -667,13 +675,7 @@
         const bubble = label === 'NOP';
         if (i > 1) f.g.only(1, () => f.g.rect(edge(3) - 2, cy[i] - 27, 26, 16, { rx: 0, fill: SURFACE })); // The frame passes behind the instruction
         f.text(x0, cy[i] - (bubble ? 7.5 : 27), label, { st: 'k', tone: bubble ? 'copper' : 'grey', a: 'start' });
-        stages.forEach((name, n) => f.g.step(reached(first + n), () => {
-          const held = name.endsWith('*');
-          const hot = (i === 0 && name === 'MEM') || (i > 1 && name === 'EX');
-          const tone = bubble || held ? 'copper' : hot ? 'blue' : 'grey';
-          f.g.rect(edge(first + n) + 1.5, cy[i] - ch / 2, pitch - 3, ch, { rx: bubble ? 7 : 4, stroke: tone === 'grey' ? EDGE : TONE[tone][0], sw: held || hot ? 1.8 : 1.25, dash: bubble ? '3 3' : undefined, fill: hot ? TONE.blue[1] : SURFACE });
-          at(f, edge(first + n) + pitch / 2, cy[i], name.replace('*', ''), { tone });
-        }));
+        stages.forEach((name, n) => f.g.step(reached(first + n), () => cell(edge(first + n) + 1.5, pitch - 3, cy[i], name, bubble, (i === 0 && name === 'MEM') || (i > 1 && name === 'EX'))));
       });
       const pass = (cycle, from, to) => f.g.wire([[edge(cycle) - 1.5, cy[from]], [edge(cycle), cy[from]], [edge(cycle), cy[to] - 15], [edge(cycle) + 9, cy[to] - 15], [edge(cycle) + 9, cy[to] - ch / 2]], { tone: 'blue', sw: 2, r: 2, size: 6 });
       f.g.step('3 4 5', () => pass(5, 0, 2));
@@ -685,7 +687,37 @@
       });
       remark(3, 'MEM/WB → EX Fwd', 'lw 到週期 4 結束才取得資料，add 停一拍才接得到');
       remark(4, 'EX/MEM → EX Fwd', '消除 ALU 至 ALU 相依停頓（零週期效能損失）');
-      f.y -= 8;
+
+      // The same instructions without forwarding. Eleven cycles fit because only the cycles with a MEM are wide
+      f.y += 4;
+      f.g.hair(8, f.y, 312, f.y);
+      f.y += 12;
+      f.g.step(0, () => {
+        title('沒有前遞：11 個週期', 'copper');
+        const left = [6];
+        for (let c = 1; c <= 11; c += 1) left[c] = left[c - 1] + (c % 3 === 1 && c > 1 ? 36 : 25);
+        const [x, centre] = [(c) => left[c - 1], (c) => (left[c - 1] + left[c]) / 2];
+        const y0 = f.y + 39;
+        const cy2 = [31, 74, 117].map((dy) => y0 + dy);
+        [4, 7].forEach((c) => {
+          f.g.rect(x(c), f.y + 16, x(c + 2) - x(c), cy2[2] + 16 - f.y - 16, { fill: TONE.copper[1] });
+          f.pill((x(c) + x(c + 2)) / 2, f.y + 7, '停兩拍', { tone: 'copper' });
+        });
+        f.text(8, f.y, '週期', { st: 'k', tone: 'grey', a: 'start' });
+        for (let c = 1; c <= 11; c += 1) f.text(centre(c), f.y + 20, String(c), { st: 'k', tone: [4, 5, 7, 8].includes(c) ? 'copper' : 'grey' });
+        f.g.hair(x(1), y0, x(12), y0);
+        global.IcNoForwardRows.forEach(([label, first, stages], i) => {
+          f.text(8, cy2[i] - 27, label, { st: 'k', tone: 'grey', a: 'start' });
+          stages.forEach((name, n) => cell(x(first + n) + 1, x(first + n + 1) - x(first + n) - 2, cy2[i], name, false, name === 'WB' && i < 2));
+        });
+        [5, 8].forEach((c, i) => f.g.wire([[centre(c), cy2[i] + ch / 2], [centre(c), cy2[i + 1] - ch / 2]], { tone: 'blue', sw: 2, size: 7 }));
+        const by = cy2[2] + 22;
+        f.g.path(`M${x(9) + 2} ${by}v5H${x(12) - 2}v-5M${centre(10)} ${by + 5}v5`, { tone: 'copper' });
+        f.text(centre(10), by + 13, '多 3 個週期', { st: 'k', tone: 'copper' });
+        f.y = by + 38;
+        f.y += f.text(8, f.y, '資料要等寫回暫存器檔，下一道指令才讀得到。', { st: 'n', a: 'start', w: 300 }) + 4;
+        f.y += f.text(8, f.y, '假設：暫存器檔前半拍寫入、後半拍讀出，同一拍就能讀到剛寫回的值。', { st: 'm', a: 'start', w: 300 });
+      });
     },
 
     ch06b: (f) => {
@@ -731,16 +763,20 @@
       f.text(284, mid(dn) - 18, 'out_ready', { st: 'k', tone: 'green', a: 'end', w: 80 });
       f.y += 10;
       step('2 3', () => f.note('上游晚一拍才看到停頓，多送出的那一筆要有地方放。', { st: 'n' }));
-      f.y += 12;
+      f.y += 14;
+      f.y += f.text(8, f.y, '有 Skid FF：D1、D2、D3 都送到', { st: 'h', tone: 'green', a: 'start', w: 304 }) + 8;
       // Ready as waveforms, data as bus cells. The shaded columns are the two stalled cycles.
       const [tx, cw, rh] = [73, 40.4, 26];
       const colX = (i) => tx + (i + 0.5) * cw;
       const ty = f.y + 22;
       const ry = (r) => ty + (r + 0.5) * rh;
       f.g.rect(tx + cw, f.y, cw * 2, rh * 6 + 26, { rx: 5, fill: TONE.copper[1] });
-      f.text(8, f.y + 4, '週期', { st: 'k', tone: 'grey', a: 'start' });
-      ['T-1', 'T', 'T+1', 'T+2', 'T+3', 'T+4'].forEach((c, i) => f.text(colX(i), f.y + 4, c, { st: 'k', tone: i === 1 || i === 2 ? 'copper' : 'grey' }));
-      f.g.hair(8, ty, tx + cw * 6, ty);
+      const axis = () => {
+        f.text(8, f.y + 4, '週期', { st: 'k', tone: 'grey', a: 'start' });
+        ['T-1', 'T', 'T+1', 'T+2', 'T+3', 'T+4'].forEach((c, i) => f.text(colX(i), f.y + 4, c, { st: 'k', tone: i === 1 || i === 2 ? 'copper' : 'grey' }));
+        f.g.hair(8, f.y + 22, tx + cw * 6, f.y + 22);
+      };
+      axis();
       ['out_ready', 'in_ready', 'in_data', 'Main', 'Skid', '下游收到'].forEach((name, r) => at(f, 8, ry(r), name, { a: 'start', w: 66 }));
       const flags = ['100111', '110011'];
       flags.forEach((levels, r) => {
@@ -776,6 +812,40 @@
       step('2 3', () => f.g.wire([[edge - 13, ry(2) + 9], [edge - 13, ry(2) + 13], [edge, ry(2) + 13], [edge, ry(4)], [edge + 4, ry(4)]], { tone: 'copper', sw: 1.8, r: 2, size: 6 }));
       f.y = ty + rh * 6 + 10;
       step('4 5 6', () => f.note('恢復後連續送出 D1、D2、D3，沒有遺失或空拍。', { st: 'n' }));
+
+      // The same stall with Main alone
+      f.y += 12;
+      f.g.hair(8, f.y, 312, f.y);
+      f.y += 12;
+      step(0, () => {
+        f.y += f.text(8, f.y, '沒有 Skid FF：Main 只有一格，D1、D2 只能留一筆', { st: 'h', tone: 'red', a: 'start', w: 304 }) + 8;
+        f.g.rect(tx + cw, f.y, cw * 2, 234, { rx: 5, fill: TONE.copper[1] });
+        axis();
+        const stop = (x, cy) => {
+          f.g.dot(x, cy, { r: 6.5, fill: SURFACE, stroke: TONE.red[0], sw: 1.4 });
+          f.g.icon('cross', x - 4.5, cy - 4.5, 9, { tone: 'red', sw: 2 });
+        };
+        global.IcNoSkidCases.forEach(([label, , held, got, lost], n) => {
+          const top = f.y + 22 + n * 106;
+          f.text(8, top + 7, label, { st: 'k', tone: 'red', a: 'start', w: 140 });
+          const m = (r) => top + 39 + r * rh;
+          [['in_data', slots[0]], ['Main', held], ['下游收到', got]].forEach(([name, vals], r) => {
+            at(f, 8, m(r), name, { a: 'start', w: 66 });
+            vals.forEach((v, i) => {
+              const [gone, taken] = [r === 2 && i === 4, r === 1 && n === 1 && i === 2];
+              const tone = gone || taken ? 'red' : r ? 'blue' : i === 1 ? 'copper' : 'grey';
+              const word = gone ? lost : v;
+              if (word !== '-') f.g.busCell(tx + i * cw + 3, tx + (i + 1) * cw - 3, m(r) - 9, m(r) + 9, { tone: tone === 'grey' ? 'ink' : tone, k: 6, fill: taken ? TONE.red[0] : gone ? SURFACE : undefined, dash: gone ? '3 2' : undefined });
+              at(f, colX(i), m(r), word, { tone, c: word === '-' ? MUTED : taken ? KIT.ON_ACCENT : undefined });
+            });
+          });
+          const way = [[edge - 13, m(0) + 9], [edge - 13, m(0) + 13], [edge, m(0) + 13], [edge, m(1)], [edge + 4, m(1)]];
+          f.g.wire(n ? way : way.slice(0, 4), { tone: 'red', sw: 1.8, r: 2, size: 6, head: n ? 'end' : 'none' });
+          if (!n) stop(edge, m(1));
+          stop(tx + cw * 5 - 3, m(2));
+        });
+        f.y += 234;
+      });
     },
 
     ch07: (f) => {
