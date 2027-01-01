@@ -978,11 +978,41 @@
   }
 
   /**
-   * Ch18: the reference sets the LDO, the LDO feeds the VCO. Below, each PLL block sits beside its own signal on
+   * What a supply does to the clock of a VCO: the supply over the clock on one time axis, from x, w wide. amp is the
+   * ripple in units. The supply shifts the frequency, so each edge is off by the integral of the ripple so far; the
+   * dashed lines mark where the rising edges belong, and the red slivers show how far off they are.
+   */
+  function supplyJitter(g, x, w, ySupply, yClock, amp) {
+    const { TONE } = kit();
+    const [period, long, short, push] = [28, 124, 46, 0.03];
+    const wave = (t) => amp * (Math.sin(2 * Math.PI * t / long) + 0.35 * Math.sin(2 * Math.PI * t / short + 1));
+    const early = (t) => push * amp * (-Math.cos(2 * Math.PI * t / long) * long - 0.35 * Math.cos(2 * Math.PI * t / short + 1) * short) / 2 / Math.PI;
+    const n1 = (v) => Math.round(v * 10) / 10;
+    g.hair(x, ySupply, x + w, ySupply);
+    let d = '';
+    for (let t = 0; t <= w; t += 4) d += `${t ? 'L' : 'M'}${n1(x + t)} ${n1(ySupply - wave(t))}`;
+    g.path(d, { tone: 'copper', sw: 2.2 });
+    let [clock, t, rising] = [`M${x} ${yClock + 9}`, 0, true];
+    for (let ideal = 14; ideal < w - 4; ideal += period / 2) {
+      while (t + early(t) < ideal) t += 0.05;
+      clock += `H${n1(x + t)}V${yClock + (rising ? -9 : 9)}`;
+      if (rising) {
+        if (Math.abs(t - ideal) > 0.5) g.rect(x + Math.min(t, ideal), yClock - 9, Math.abs(t - ideal), 18, { rx: 0, fill: TONE.red.line, opacity: 0.55 });
+        g.line(x + ideal, yClock - 15, x + ideal, yClock + 15, { stroke: TONE.ink.line, sw: 1.1, dash: '3 2.5', cap: 'butt' });
+      }
+      rising = !rising;
+    }
+    g.path(`${clock}H${x + w}`, { tone: 'green', sw: 1.9, cap: 'butt' });
+  }
+  global.IcSupplyJitter = supplyJitter;
+
+  /**
+   * Ch18: the reference sets the LDO, the LDO feeds the VCO; the two cards compare that VCO without and with the LDO. Below, each PLL block sits beside its own signal on
    * one time axis: the late feedback edge sets the pulse width, the pulse lifts V_ctrl, V_ctrl speeds up F_out.
    */
   function renderCh18Ldo(isEn) {
-    const g = kit().canvas({ h: 604, isEn, aria: isEn ? 'Bandgap Reference LDO Regulator and Charge-Pump PLL Clocking Schematic' : '能隙參考電壓、LDO 穩壓器與電荷幫浦鎖相迴路架構圖' });
+    const down = 172; // How far the cards push the PLL down
+    const g = kit().canvas({ h: 604 + down, isEn, aria: isEn ? 'Bandgap Reference LDO Regulator and Charge-Pump PLL Clocking Schematic' : '能隙參考電壓、LDO 穩壓器與電荷幫浦鎖相迴路架構圖' });
     const { tr } = g;
     const { TONE, SUBTLE } = kit();
     g.title(tr('能隙參考電壓與低壓降穩壓器 (LDO)', 'BANDGAP REF & LDO REGULATOR'));
@@ -1059,7 +1089,24 @@
     g.only(2, () => [[738, 138, '1  V_DD ↓', 'copper'], [500, fb, '2  FB ↓', 'blue'], [508, 95, '3  V_G ↓', 'blue'], [xp + 38, out, '4  I ↑', 'copper']]
       .forEach(([x, y, label, tone]) => g.tag(x, y, label, { tone, look: 'solid' })));
 
+    /* ---- Why the LDO is there: the same VCO on the raw and on the regulated supply ---- */
+    g.step(3, () => [
+      [20, 'red', 'cross', tr('沒有 LDO：V_IN 直接供電給 VCO', 'Without the LDO: V_IN feeds the VCO'), 'V_IN', tr('漣波 50 mV（示意）', 'Ripple 50 mV (example)'), tr('時脈緣偏離該在的位置（虛線）= 抖動', 'Edges miss their places (dashed) = jitter')],
+      [420, 'green', 'check', tr('有 LDO：V_DD 供電給 VCO', 'With the LDO: V_DD feeds the VCO'), 'V_DD', tr('漣波 0.5 mV（示意，PSRR 40 dB）', 'Ripple 0.5 mV (example, PSRR 40 dB)'), tr('時脈緣準時落在虛線上', 'Edges land on the dashed lines, on time')],
+    ].forEach(([x, tone, icon, head, supply, ripple, result], i) => {
+      const top = 240;
+      g.rect(x, top, 388, 152, { rx: 8, stroke: TONE[tone].line });
+      g.icon(icon, x + 11, top + 9, 17, { tone, sw: 2.4 });
+      g.text(x + 34, top + 22, head, { st: 'k', s: 13, tone });
+      supplyJitter(g, x + 64, 310, top + 64, top + 108, i ? 0.12 : 12);
+      g.text(x + 374, top + 42, ripple, { st: 'k', tone: 'copper', a: 'end' });
+      g.text(x + 56, top + 68.3, supply, { st: 'sig', tone: 'copper', a: 'end' });
+      g.text(x + 56, top + 112.3, 'F_out', { st: 'sig', tone: 'green', a: 'end' });
+      g.text(x + 64, top + 141, result, { st: 'k', tone });
+    }));
+
     /* ---- PLL ---- */
+    g.raw(`<g transform="translate(0 ${down})">`);
     const end = 808;
     g.text(20, 258, tr('電荷幫浦鎖相迴路時脈 (PLL)', 'CHARGE-PUMP PLL CLOCKING'), { st: 'title' });
     g.step(7, () => g.text(end - 236, 258, 'F_out = N × F_ref', { st: 'sig', a: 'end' }));
@@ -1158,7 +1205,7 @@
 
     // Clean supply, around the outside of the loop
     g.step(3, () => {
-      g.wire([[vdd.cx, vdd.b], [vdd.cx, 582], [vco.cx, 582], [vco.cx, vco.b + 2]], { tone: 'copper', sw: 2.4, r: 8 });
+      g.wire([[vdd.cx, vdd.b - down], [vdd.cx, 582], [vco.cx, 582], [vco.cx, vco.b + 2]], { tone: 'copper', sw: 2.4, r: 8 });
       g.tag(560, 582, tr('低雜訊 V_DD → VCO', 'Clean V_DD → VCO'), { tone: 'copper' });
     });
     g.only(3, () => {
@@ -1193,6 +1240,7 @@
       cursor(last, last + 1, 525, 553);
       g.text(px(last) + 5, 518, 'N = 4', { st: 'k', tone: 'green' });
     });
+    g.raw('</g>');
     return g.done();
   }
 
@@ -1234,7 +1282,7 @@
    * green the recovered clock.
    */
   function renderCh19MixedSignal(isEn) {
-    const g = kit().canvas({ h: 693, isEn, aria: isEn ? 'Mixed-Signal ADC and High-Speed SerDes Channel Schematic' : '混合訊號 ADC 與高速 SerDes 通道架構圖' });
+    const g = kit().canvas({ h: 713, isEn, aria: isEn ? 'Mixed-Signal ADC and High-Speed SerDes Channel Schematic' : '混合訊號 ADC 與高速 SerDes 通道架構圖' });
     const { tr } = g;
     const { SURFACE, TONE } = kit();
     const cx = 89; // The ADC chain runs down the left side, words to its right
@@ -1257,14 +1305,14 @@
     const vin = value(0.9);
     const yOf = (cy) => (t) => cy + 32 - 64 * value(t);
     const [hx, sw, tx0] = [cx - 46, 92, 174];
-    const [yIn, ySh, yHeld, yq] = [90, 184, 278, 379];
+    const [yIn, ySh, yHeld, yq] = [90, 189, 290, 399];
     const said = (cy, rows) => g.stack(tx0, cy, rows, { a: 'start' });
     const sar = '2 3 4 5 6';
     g.raw('<g data-step="1">');
     g.hair(hx, yIn, hx + sw, yIn);
     g.path(plot(48, (t) => hx + t * sw, yOf(yIn)), { tone: 'blue', sw: 2.2 });
     said(yIn, [['Analog In', 't']]);
-    drop(125, 146);
+    drop(126, 150);
 
     // Sample and hold, holding: open switch, hold capacitor, buffer
     const sh = g.rect(cx - 48, ySh - 34, 96, 68, { stroke: TONE.ink.edge });
@@ -1277,7 +1325,7 @@
     g.gate('buf', cx + 16, ys0 - 11, 20, 22);
     g.line(cx + 36, ys0, sh.r, ys0, { sw: 1.6 });
     said(ySh, [['S/H', 't'], [tr('取樣保持 · kT/C 雜訊', 'Fs ≥ 2×Fin · kT/C'), 'n']]);
-    drop(222, 243);
+    drop(228, 253);
     g.raw(`</g><g data-step="1 ${sar}">`);
 
     const n = 10;
@@ -1287,7 +1335,7 @@
     g.path(plot(48, (t) => hx + t * sw, yh), { stroke: TONE.blue.edge, sw: 1.4, dash: '3 3' });
     g.path(Array.from({ length: n }, (_, i) => `${i ? 'V' : `M${hx} `}${f1(yh(i / n))}H${f1(hx + (i + 1) * sw / n)}`).join(''), { tone: 'blue', sw: 2.2, cap: 'butt' });
     said(yHeld, [[`V_in = ${vin.toFixed(3)}`, 'k', TONE.blue.line], [tr('示意值，滿刻度 = 1', 'Example, full scale = 1'), 'n']]);
-    drop(315, 337);
+    drop(328, 356);
     g.raw(`</g><g data-step="${sar}">`);
 
     // SAR quantizer: comparator against a binary-weighted capacitor DAC, steered by its own result
@@ -1312,7 +1360,7 @@
 
     // The search, drawn to scale from 0 to full scale: every trial halves the interval that still holds V_in (tinted);
     // the comparison is the bit
-    const [px, pw, pt, pb, waveB] = [372, 91, 80, 330, 384];
+    const [px, pw, pt, pb, waveB] = [372, 91, 80, 330, 404];
     const vy = (v) => pb - v * (pb - pt);
     const steps = [];
     for (let [lo, hi, i] = [0, 1, 0]; i < 5; i += 1) {
@@ -1330,6 +1378,9 @@
     g.path(ticks.map((v) => `M${axis} ${f1(vy(v))}h5`).join(''), { sw: 1.3, cap: 'butt' });
     ticks.forEach((v) => g.text(axis + 9, vy(v) + 4.3, String(v)));
     steps.forEach((s) => g.text(s.x + pw / 2, pb + 18, `${100 * (s.hi - s.lo)}%`, { st: 'k', tone: 'copper', a: 'middle' }));
+    // What each comparison says, right above the bit it gives
+    g.text(px - 8, pb + 38, tr('V_in 與 V_DAC 相比', 'V_in against V_DAC'), { st: 'k', tone: 'blue', a: 'end' });
+    steps.forEach((s) => g.text(s.x + pw / 2, pb + 38, s.bit ? tr('較高', 'higher') : tr('較低', 'lower'), { st: 'k', tone: 'blue', a: 'middle' }));
     // What is left after each comparison
     steps.forEach((s, i) => g.only(i + 2, () => {
       const [lo, hi] = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
@@ -1362,6 +1413,7 @@
     }));
 
     /* ---- SerDes: the eye is open at the transmitter, shut after the channel, open again after EQ ---- */
+    g.raw('<g transform="translate(0 20)">');
     g.text(20, 456, tr('高速 SerDes 通道均衡架構（PAM4 / NRZ）', 'HIGH-SPEED SERDES CHANNEL (PAM4 / NRZ)'), { st: 'title' });
     g.hair(20, 470, 860, 470);
     const [ys, ls, state] = [542, 606, 488];
@@ -1382,6 +1434,7 @@
     arrow(120, 134, ys);
     drawEye(g, 180, ys, 82, 62, { taps, tau: 0.09, span: 1.5, tone: 'blue' });
     eye(180, tr('眼圖張開', 'Eye open'), 'blue');
+    g.text(180, 592, tr('0 和 1 分得開', '0 and 1 apart'), { st: 'k', tone: 'blue', a: 'middle' });
     arrow(226, 240, ys);
 
     // Channel and equalizer share one frequency axis: what the first loses, the second boosts
@@ -1400,6 +1453,7 @@
     g.raw('</g><g data-step="7 8">');
     drawEye(g, 402, ys, 80, 100, { taps, tau: 1.3, span: 1.5, tone: 'copper', sw: 0.9 });
     eye(402, tr('眼圖閉合', 'Eye shut'), 'copper');
+    g.text(402, 592, tr('0 和 1 糊在一起', '0 and 1 blurred'), { st: 'k', tone: 'copper', a: 'middle' });
     g.raw('</g><g data-step="8">');
     arrow(446, 460, ys, 'copper');
 
@@ -1440,6 +1494,7 @@
       g.tag(610, state, tr('扣掉拖尾', 'Cancel tail'), { tone: 'blue', look: 'solid' });
       g.text(ex + 9, 595, tr('在這裡取樣', 'Sample here'), { st: 'k', tone: 'green' });
     });
+    g.raw('</g>');
     return g.done();
   }
 
