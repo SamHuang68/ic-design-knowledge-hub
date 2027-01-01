@@ -208,7 +208,7 @@
     /** Small label with a border, centred on (cx, cy) and kept inside the canvas. */
     f.pill = (cx0, cy, label, o = {}) => {
       const tone = o.tone || 'blue';
-      const w = measure(tr(label), 11.5, true) + 14;
+      const w = measure(tr(label), 11.5, true) + (o.pad || 14);
       const cx = Math.max(w / 2 + 4, Math.min(cx0, W - 4 - w / 2));
       f.rect(cx - w / 2, cy - 10, w, 20, { fill: o.fill || TONE[tone][1], stroke: TONE[tone][0], rx: 5, sw: 1.1 });
       f.text(cx, cy - 7, label, { st: 'k', tone, w: W });

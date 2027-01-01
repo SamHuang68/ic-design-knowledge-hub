@@ -882,8 +882,8 @@
 
     // Step 1: balance, the same current in both branches. Step 3: the gate voltage that M3 sets and M4 follows
     g.only(1, () => [[xl, 1, 'start'], [xr, -1, 'end']].forEach(([x, dir, a]) => {
-      flow(x + dir * 17, 218, 280, 4);
-      g.text(x + dir * 31, 253, 'I_SS/2', { st: 'sig', s: 13, tone: 'blue', a });
+      flow(x + dir * 17, 225, 284, 4);
+      g.text(x + dir * 31, 259, 'I_SS/2', { st: 'sig', s: 13, tone: 'blue', a });
     }));
     g.only(3, () => {
       g.path(`M${xl + 27.6 * k} ${m3.cy}H${xr - 27.6 * k}M${mid} ${m3.cy}V${diode}H${xl}`, { tone: 'blue', sw: 3.2, cap: 'butt' });
@@ -918,7 +918,7 @@
     g.text(860, pfd.cy - 10, 'F_fb = F_out / N', { st: 'sig', s: 12, tone: 'green', a: 'end' });
     g.raw('</g>');
     // Once around the loop, in order
-    g.only(6, () => [pfd, cp, lpf, vco, div].forEach((b, i) => g.tag(b.l + 7, b.t, String(i + 1), { tone: 'blue', look: 'solid', w: 22 })));
+    g.only(6, () => [pfd, cp, lpf, vco, div].forEach((b, i) => g.tag(b.l + 7, b.t - 4, String(i + 1), { tone: 'blue', look: 'solid', w: 22 })));
 
     g.step(amp, () => g.rect(20, 442, endL - 20, 46, { fill: SUBTLE }));
     g.step('2 5', () => g.text(38, 469.5, 'Δi = gm × (Vin+ − Vin−) / 2', { st: 'sig', c: TEXT }));
@@ -2029,7 +2029,7 @@
 
   /** Ch23: the shmoo plot. Green passes, red is the setup wall, copper the hold row that no frequency rescues and the way back. */
   function renderCh23Shmoo(isEn) {
-    const g = kit().canvas({ h: 566, isEn, aria: isEn ? 'Silicon Bring-Up ATE Shmoo Plot and Wafer Map' : '矽驗證 ATE Shmoo Plot 與晶圓良率分析圖' });
+    const g = kit().canvas({ h: 592, isEn, aria: isEn ? 'Silicon Bring-Up ATE Shmoo Plot and Wafer Map' : '矽驗證 ATE Shmoo Plot 與晶圓良率分析圖' });
     const { tr } = g;
     const { SURFACE, MUTED, TONE } = kit();
     const tones = { P: 'green', F: 'red', H: 'copper' };
@@ -2086,13 +2086,14 @@
     [[1, -2], [-2, -1], [0, 1]].forEach(([c, r]) => g.rect(wx + (c - 0.43) * dp + 0.6, wy + (r - 0.43) * dp + 0.6, dp * 0.86 - 1.2, dp * 0.86 - 1.2, { rx: 1.5, fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.4 }));
     [
       ['Yield: 85.7% (Good)', 'k', 'green'],
+      [tr('21 顆裡有 18 顆通過', '18 of 21 dies pass'), 'n'],
       [tr('Bin 1: 通過 · Bin 5: 漏電', 'Bin 1: Pass · Bin 5: Leak'), 'n'],
       [tr('ATPG 掃描鏈失效定位', 'ATPG / Scan Diagnosis'), 'n'],
       ['HTOL · ESD · DPPM < 50', 'n'],
     ].forEach(([label, st, tone], i) => g.text(wx, 216 + i * 23, label, { st, tone, a: 'middle' }));
 
     // The loop runs along the bottom, below everything that is measured
-    const [top, y1, nh, nw, pitch] = [430, 466, 62, 250, 295];
+    const [top, y1, nh, nw, pitch] = [430, 466, 84, 262, 289];
     g.text(20, top, tr('矽驗證與 AI-EDA 閉環最佳化', 'SILICON-TO-EDA / AI-EDA LOOP'), { st: 'h' });
     const cy = y1 + nh / 2;
     [
@@ -2103,10 +2104,10 @@
       const x = 20 + i * pitch;
       const own = i === 1;
       g.rect(x, y1, nw, nh, { fill: own ? TONE.blue.soft : SURFACE, stroke: own ? TONE.blue.line : TONE.ink.edge });
-      art(x + 13, y1 + 7);
-      const rows = [[name, 't'], [note, 'n']];
+      g.group(`transform="translate(${x + 13} ${y1 + 12}) scale(1.25)"`, () => art(0, 0));
+      const rows = [[name, 'h'], [note, 'n']];
       if (i === 2) rows.push([tr('示意：通過區外推', 'Sketch: wider pass'), 'k', TONE.green.line]);
-      g.stack(x + 108, cy, rows, { a: 'start', gap: i === 2 ? 5 : 8 });
+      g.stack(x + 126, cy, rows, { a: 'start', gap: 8 });
       if (i < 2) g.wire([[x + nw, cy], [x + pitch - 2, cy]], { tone: 'blue', sw: 2 });
     });
     // Both measurements enter the loop: the shmoo from its last row and the wafer map from its side
@@ -2116,7 +2117,8 @@
     g.dot(trunk, outY, { tone: 'blue', r: 3.4 });
     // The next silicon is measured again
     const end = 20 + 2 * pitch + nw / 2;
-    g.wire([[end, y1 + nh], [end, y1 + nh + 18], [145, y1 + nh + 18], [145, y1 + nh + 3]], { tone: 'copper', dash: true, r: 10 });
+    g.wire([[end, y1 + nh], [end, y1 + nh + 22], [145, y1 + nh + 22], [145, y1 + nh + 3]], { tone: 'copper', dash: true, r: 10 });
+    g.tag(440, y1 + nh + 22, tr('新版晶片再上機台量一次', 'New silicon is measured again'), { tone: 'copper', bare: true });
     return g.done();
   }
 

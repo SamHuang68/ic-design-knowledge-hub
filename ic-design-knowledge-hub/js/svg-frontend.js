@@ -262,9 +262,36 @@
   const PPA_KNOBS = { dvfs: [0.92, 0.2, 0.52], pipeline: [0.92, 0.34, 0.2], leakage: [0.52, 0.92, 0.2] };
 
   /** Ch02: copper is the bandwidth limit, blue the compute limit and the chosen operating point; green gains, red pays. */
+  /**
+   * The roofline of Ch02 with one limit doubled: copper lifts the bandwidth slope, blue the compute roof. dec is the
+   * length of a decade, so doubling moves a line by 0.3 dec; the kernels sit at the intensities of the big plot.
+   * The old limit is dashed. Returns where the kernels end up. Shared with the phone figure.
+   */
+  function roofDoubled(g, x0, y0, dec, tone) {
+    const { TONE, SURFACE } = kit();
+    const [up, ridge, end] = [Math.log10(2) * dec, 1.58 * dec, 3.1 * dec];
+    const roof = y0 - ridge;
+    const [xv, xm] = [x0 + 0.57 * dec, x0 + 2.57 * dec];
+    const wide = tone === 'copper';
+    g.path(wide ? `M${x0} ${y0}L${x0 + ridge} ${roof}H${x0 + ridge - up}L${x0} ${y0 - up}Z` : `M${x0 + ridge} ${roof}L${x0 + ridge + up} ${roof - up}H${x0 + end}V${roof}Z`, { stroke: null, fill: TONE.green.soft });
+    g.path(`M${x0} ${roof - up - 6}V${y0}H${x0 + end + 6}`, { sw: 1.5, cap: 'butt' });
+    g.path(wide ? `M${x0} ${y0}L${x0 + ridge} ${roof}` : `M${x0 + ridge} ${roof}H${x0 + end}`, { stroke: TONE.ink.line, sw: 1.5, dash: '4 3', cap: 'butt' });
+    const slope = wide ? [y0 - up, ridge - up, roof] : [y0, ridge + up, roof - up];
+    g.path(`M${x0} ${slope[0]}L${x0 + slope[1]} ${slope[2]}`, { tone: 'copper', sw: 3, cap: 'butt' });
+    g.path(`M${x0 + slope[1]} ${slope[2]}H${x0 + end}`, { tone: 'blue', sw: 3, cap: 'butt' });
+    const [gemv, gemm] = [[xv, y0 - 0.57 * dec], [xm, roof]];
+    const [moves, stays] = wide ? [gemv, gemm] : [gemm, gemv];
+    const r = dec / 11;
+    g.line(moves[0], moves[1], moves[0], moves[1] - up, { tone: 'green', sw: 2.4 });
+    g.dot(moves[0], moves[1], { r: r - 0.8, fill: SURFACE, stroke: TONE.green.line, sw: 1.6 });
+    g.dot(moves[0], moves[1] - up, { r, tone: 'green' });
+    g.dot(stays[0], stays[1], { r, tone: 'red' });
+    return { gemv, gemm };
+  }
+
   function renderCh02PpaRoofline(isEn) {
     const { TONE, SURFACE, HAIR } = kit();
-    const g = kit().canvas({ h: 424, isEn, aria: isEn ? 'PPA Trade-Off Triangle and Roofline Model Plot' : 'PPA 權衡三角與 Roofline 模型圖' });
+    const g = kit().canvas({ h: 612, isEn, aria: isEn ? 'PPA Trade-Off Triangle and Roofline Model Plot' : 'PPA 權衡三角與 Roofline 模型圖' });
     const { tr } = g;
 
     // Left: three goals pull on one operating point, and each knob below pulls one corner out and another in
@@ -341,6 +368,25 @@
       g.dot(x, y, { r: 5.5, tone });
       g.rect(x + 10, y - 10, 44, 20, { rx: 4, fill: TONE[tone].soft });
       g.text(x + 13, y + 4.5, name, { st: 'k', tone });
+    });
+
+    // Below: the same doubling, spent on either limit. Only the kernel under that limit moves
+    g.text(20, 452, tr('同樣加倍，加在瓶頸上才有用（示意）', 'Doubling helps only where it was the bottleneck (sketch)'), { st: 'h' });
+    [
+      ['copper', tr('頻寬加倍', '2× bandwidth'), tr('記憶體更寬或更快', 'Faster, wider memory'), tr('GEMV 快一倍', 'GEMV: 2× speed'), tr('GEMM 沒變快', 'GEMM: no gain')],
+      ['blue', tr('算力加倍', '2× compute'), tr('運算單元多一倍', 'Twice as many MACs'), tr('GEMM 快一倍', 'GEMM: 2× speed'), tr('GEMV 沒變快', 'GEMV: no gain')],
+    ].forEach(([tone, name, how, gain, none], i) => {
+      const x = 20 + i * 430;
+      g.rect(x, 466, 410, 130, { rx: 8, stroke: TONE[tone].edge });
+      const at = roofDoubled(g, x + 18, 584, 52, tone);
+      g.text(at.gemv[0] + 9, at.gemv[1] + 17, 'GEMV', { st: 'k', tone: 'copper' });
+      g.text(at.gemm[0], at.gemm[1] + 22, 'GEMM', { st: 'k', tone: 'blue', a: 'middle' });
+      g.text(x + 212, 498, name, { st: 'h', c: TONE[tone].line });
+      g.text(x + 212, 517, how);
+      [[547, gain, 'check', 'green'], [573, none, 'cross', 'red']].forEach(([y, label, mark, ink]) => {
+        g.icon(mark, x + 210, y - 13, 17, { tone: ink, sw: 2.6 });
+        g.text(x + 234, y, label, { st: 't', c: TONE[ink].line });
+      });
     });
     return g.done();
   }
@@ -1163,7 +1209,7 @@
       g.text(576, addr - 8, 'RAddr', { st: 'sig', tone: 'green', a: 'middle' });
     });
     const out = during('6 7', () => {
-      const ff2 = g.box(696, 486, 148, 44, [[tr('讀出暫存器 (CLK_B)', 'RData FF (CLK_B)'), 't']], { tone: 'green', look: 'line', sw: 1.6, rx: 3, dy: -3 });
+      const ff2 = g.box(696, 486, 148, 44, [[tr('讀出暫存器 (CLK_B)', 'RData FF (CLK_B)'), 't']], { tone: 'green', look: 'line', sw: 1.6, rx: 3, dy: -6 });
       g.path(`M${ff2.cx - 7} ${ff2.b}l7 -9l7 9`, { tone: 'green' });
       return ff2;
     });
@@ -1230,6 +1276,7 @@
     val(6, mid, data, 'D3', 'ink');
     val(7, rd.cx, rp, 'RdPtr 3→4', 'green');
     val(7, 655, rp - 4, '110', 'green', bits);
+    val(7, out.l + 17, out.b - 10, 'D3', 'green', { w: 24, h: 15 });
     val(7, mid, rp, '110', 'green');
     [329, 279].forEach((x) => val(7, x, rp - 4, '110', 'blue', bits));
     val(7, wr.cx, rp, 'RdPtr = 4', 'blue');
@@ -2177,11 +2224,11 @@
       render: renderCh06SkidBuffer,
       zh: {
         title: 'Skid Buffer 結構與停頓時的逐週期內容',
-        caption: '下游在週期 T 停頓時，上游仍看到 Ready 為 1，多送出的 D2 存入 Skid；下游恢復後先送出 Main，再送出 Skid。',
+        caption: '下游在週期 T 停頓時，上游仍看到 Ready 為 1，多送出的 D2 存入 Skid；下游恢復後先送出 Main，再送出 Skid。沒有 Skid 時，同樣的停頓會遺失 D1 或 D2。',
       },
       en: {
         title: 'Skid Buffer Structure and Cycle-by-Cycle Contents',
-        caption: 'When the downstream block stalls in cycle T, upstream still sees Ready = 1, so its extra word D2 goes into Skid. After the stall, Main is delivered first, then Skid.',
+        caption: 'When the downstream block stalls in cycle T, upstream still sees Ready = 1, so its extra word D2 goes into Skid. After the stall, Main is delivered first, then Skid. Without Skid, the same stall loses either D1 or D2.',
       },
     },
   };
@@ -2230,7 +2277,7 @@
   }
 
   global.IcScanArt = { pattern: scanPattern, bit: scanBit };
-  global.IcPpaArt = { radar: ppaRadar, BASE: PPA_BASE, KNOBS: PPA_KNOBS };
+  global.IcPpaArt = { radar: ppaRadar, roofDoubled, BASE: PPA_BASE, KNOBS: PPA_KNOBS };
   global.IcWrongOrderArt = wrongOrder;
   global.IcStateSpaceArt = { draw: stateSpace, SIZE: SPACE_SIZE };
   global.IcSvgFrontEnd = {
