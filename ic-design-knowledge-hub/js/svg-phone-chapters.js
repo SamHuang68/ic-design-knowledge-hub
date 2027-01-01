@@ -856,7 +856,7 @@
         const y = f.y;
         p.ram = during('4 5 6', () => {
           const ram = f.rect(12, y, 134, 66, { stroke: TONE.blue[0], sw: 1.6, rx: 3 });
-          f.g.path(`M12 ${y + 46}h134M12 ${y + 56}h134${[1, 2, 3, 4, 5, 6].map((i) => `M${12 + i * 19} ${y + 46}v20`).join('')}`, { stroke: KIT.TONE.blue.edge, sw: 1, cap: 'butt' });
+          f.g.path(`M12 ${y + 46}h134M12 ${y + 56}h134${[1, 2, 3, 4, 5, 6, 7].map((i) => `M${12 + i * 16.75} ${y + 46}v20`).join('')}`, { stroke: KIT.TONE.blue.edge, sw: 1, cap: 'butt' });
           words(f, 79, y + 23, 124, [['Dual-Port RAM', 'n'], ['WData[N:0] / WAddr', 'm']]);
           return ram;
         });
@@ -933,8 +933,8 @@
       // One word through the FIFO: D3 goes into slot 3, the write pointer steps from 3 to 4 (Gray 010 to 110), the read pointer follows
       const bits = { w: 22, h: 16, rx: 2 };
       f.g.only('4 5 6', () => {
-        f.g.rect(69, p.ram.y + 46, 19, 20, { rx: 0, fill: TONE.blue[0] });
-        f.g.text(78.5, p.ram.y + 60.3, 'D3', { st: 'k', a: 'middle', c: KIT.ON_ACCENT });
+        f.g.rect(62.25, p.ram.y + 46, 16.75, 20, { rx: 0, fill: TONE.blue[0] });
+        f.g.text(70.6, p.ram.y + 60.3, 'D3', { st: 'k', a: 'middle', c: KIT.ON_ACCENT });
       });
       const inWr = p.wr.y + 56.5;
       val(4, 237, inWr, 'WrPtr 3→4', 'blue', { h: 16 });
