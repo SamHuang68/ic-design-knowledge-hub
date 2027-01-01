@@ -2055,15 +2055,17 @@
     ch15: (f) => {
       const g = f.g;
       const [copper, blue, ink] = [KIT.TONE.copper, KIT.TONE.blue, KIT.TONE.ink];
-      f.note('晶片邊界與 I/O 焊墊環', { st: 'n' });
+      g.step(0, () => f.note('晶片邊界與 I/O 焊墊環', { st: 'n' }));
       // VDD and VSS get a line of their own below the heading
       const y = f.y + 22;
       g.rect(6, y, 308, 306, { rx: 3, fill: SUBTLE, stroke: ink.line, sw: 1.6 });
       const pad = (x, py) => g.rect(x, py, 10, 10, { rx: 1.5, stroke: ink.line, sw: 1 });
-      for (let i = 0; i < 12; i += 1) {
-        [y + 5, y + 291].forEach((py) => pad(34 + i * 22, py));
-        [11, 299].forEach((x) => pad(x, y + 27 + i * 22));
-      }
+      g.step(0, () => {
+        for (let i = 0; i < 12; i += 1) {
+          [y + 5, y + 291].forEach((py) => pad(34 + i * 22, py));
+          [11, 299].forEach((x) => pad(x, y + 27 + i * 22));
+        }
+      });
       const core = { x: 27, y: y + 21, w: 266, h: 264 };
       g.rect(core.x, core.y, core.w, core.h, { rx: 0 });
       // Cell rows, filled to about the target utilisation so that routing space is visible
@@ -2081,14 +2083,17 @@
         g.path(d, { fill: ink.soft, stroke: ink.edge, sw: 0.8 });
       };
       const rows = { x: 42, y: core.y + 114, w: 236, h: 136 };
-      cells(rows.x, rows.y, rows.w, 8, 17);
-      g.rect(rows.x, rows.y, rows.w, rows.h, { rx: 0, fill: 'none', stroke: ink.line, sw: 1.2 });
+      g.step(3, () => {
+        cells(rows.x, rows.y, rows.w, 8, 17);
+        g.rect(rows.x, rows.y, rows.w, rows.h, { rx: 0, fill: 'none', stroke: ink.line, sw: 1.2 });
+      });
       // Power straps run in pairs: VDD (copper) ends on the outer ring, VSS (grey) on the inner one
       const strap = (vdd, vss, fade = 1) => {
         g.path(vdd, { stroke: copper.edge, sw: 1.7, cap: 'butt', opacity: fade });
         g.path(vss, { stroke: MUTED, sw: 1.1, cap: 'butt', opacity: 0.6 * fade });
       };
       const cols = [60, 100, 140, 180, 220, 260];
+      g.raw('<g data-step="2">');
       cols.forEach((x) => strap(`M${x - 2} ${core.y}v${core.h}`, `M${x + 2} ${core.y + 7}v${core.h - 14}`));
       [27, 121, 181, 233].forEach((d) => strap(`M${core.x} ${core.y + d - 2}h${core.w}`, `M${core.x + 7} ${core.y + d + 2}h${core.w - 14}`));
       g.rect(core.x, core.y, core.w, core.h, { rx: 0, fill: 'none', stroke: copper.line, sw: 4 });
@@ -2099,6 +2104,7 @@
         f.dot(x, ry, { tone, r: 3 });
         at(f, x, y - 12, name, { tone, w: 40 });
       });
+      g.raw('</g>');
       // Hard macros keep their halo free of cells; the upper-metal straps run on over it, except over the analog block
       const halo = (x, hy, w, h, fill = 'none') => g.rect(x, hy, w, h, { rx: 2, fill, stroke: blue.line, sw: 1.2, dash: '4 3' });
       const via = (x, vy, stroke) => g.rect(x - 1.9, vy - 1.9, 3.8, 3.8, { rx: 0, stroke, sw: 1.2 });
@@ -2106,6 +2112,8 @@
       const keepH = f.boxH(80, [[keepout, 'm']]) - 5;
       const macro = (x, w, h, label) => {
         const sram = label.startsWith('SRAM');
+        const seen = sram ? '1 2' : '1 2 4';
+        g.raw(`<g data-step="${seen}">`);
         halo(x, core.y + 14, w, h + (sram ? keepH : 10), sram ? 'none' : SURFACE);
         const b = g.rect(x + 5, core.y + 19, w - 10, h, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 1.7 });
         if (sram) {
@@ -2115,31 +2123,35 @@
           g.path(d, { stroke: blue.edge, sw: 0.7, cap: 'butt' });
           // The mesh passes over the macro and drops to its supply pins where the straps cross
           const by = core.y + 27;
+          g.raw('</g><g data-step="2">');
           strap(`M${b.l} ${by - 2}H${b.r}`, `M${b.l} ${by + 2}H${b.r}`, 0.8);
           cols.filter((sx) => sx > b.l && sx < b.r).forEach((sx) => {
             strap(`M${sx - 2} ${b.t}V${b.b}`, `M${sx + 2} ${b.t}V${b.b}`, 0.8);
             via(sx - 2, by - 2, copper.line);
             via(sx + 2, by + 2, ink.line);
           });
+          g.raw(`</g><g data-step="${seen}">`);
           g.rect(b.cx - 30, b.cy - 15, 60, 32, { rx: 2 });
           f.text(b.cx, b.b + 2, keepout, { st: 'm', w: 70, halo: true });
         }
         words(f, b.cx, b.cy, 60, [[label, 'k']], { tone: 'blue' });
+        g.raw('</g>');
         return b;
       };
       macro(42, 76, 58, 'SRAM MACRO A');
       macro(202, 76, 58, 'SRAM MACRO B');
       const pll = macro(124, 72, 52, 'PLL / ANALOG IP');
       // Its own pads feed it, crossing the rings on another layer
-      [[149, copper], [171, ink]].forEach(([x, tone]) => {
+      g.step(2, () => [[149, copper], [171, ink]].forEach(([x, tone]) => {
         g.path(`M${x} ${y + 16}V${pll.t - 3}`, { stroke: SURFACE, sw: 5, cap: 'butt' });
         g.rect(x - 5, y + 5, 10, 10, { rx: 1.5, fill: tone.soft, stroke: tone.line, sw: 1.4 });
         g.path(`M${x} ${y + 15}V${pll.t}`, { stroke: tone.line, sw: 1.8, cap: 'butt' });
         via(x, pll.t, tone.line);
-      });
+      }));
       // H-tree: every leaf is the same wire length away from the centre
       const [cx, cy] = [160, rows.y + 54];
       const tree = (d, sw) => g.path(d, { tone: 'green', sw });
+      g.raw('<g data-step="4">');
       tree(`M${cx} ${pll.b}V${cy}`, 3);
       tree(`M${cx - 58} ${cy}h116`, 2.6);
       [-58, 58].forEach((dx) => {
@@ -2152,26 +2164,52 @@
           });
         });
       });
+      g.raw('</g>');
       // Two of the paths, as an example for the strip below: A is near the centre, B far, both 126.4 units of tree away
       const arms = [58, 27, 30, 11.4];
+      const ends = {};
       [[-1, 1, 'A'], [1, -1, 'B']].forEach(([ex, ey, name]) => {
         const [x, ly] = [cx + arms[0] + ex * arms[2], cy - arms[1] + ey * arms[3]];
-        tree(`M${cx} ${cy}h${arms[0]}`, 4.1);
-        tree(`M${cx + arms[0]} ${cy}v${-arms[1]}`, 3.7);
-        tree(`M${cx + arms[0]} ${cy - arms[1]}h${ex * arms[2]}`, 3.3);
-        tree(`M${x} ${cy - arms[1]}v${ey * arms[3]}`, 3);
-        g.dot(x, ly, { r: 8, fill: SURFACE, stroke: TONE.green[0], sw: 1.8 });
-        at(f, x, ly, name, { tone: 'green', w: 20 });
+        ends[name] = [x, ly];
+        g.step('4 7', () => {
+          tree(`M${cx} ${cy}h${arms[0]}`, 4.1);
+          tree(`M${cx + arms[0]} ${cy}v${-arms[1]}`, 3.7);
+          tree(`M${cx + arms[0]} ${cy - arms[1]}h${ex * arms[2]}`, 3.3);
+          tree(`M${x} ${cy - arms[1]}v${ey * arms[3]}`, 3);
+        });
+        g.step('4 6 7', () => {
+          g.dot(x, ly, { r: 8, fill: SURFACE, stroke: TONE.green[0], sw: 1.8 });
+          at(f, x, ly, name, { tone: 'green', w: 20 });
+        });
       });
-      g.dot(cx, cy, { tone: 'green', r: 8 });
-      at(f, cx, cy, 'S', { c: KIT.ON_ACCENT, w: 20 });
-      f.pill(cx, core.y + 97, 'CLK_ROOT', { tone: 'green', fill: SURFACE });
-      f.pill(cx, rows.y + 118, '標準元件擺放區（Std-Cell）', { tone: 'grey', fill: SURFACE });
+      g.step('4 6 7', () => {
+        g.dot(cx, cy, { tone: 'green', r: 8 });
+        at(f, cx, cy, 'S', { c: KIT.ON_ACCENT, w: 20 });
+      });
+      g.step(4, () => f.pill(cx, core.y + 97, 'CLK_ROOT', { tone: 'green', fill: SURFACE }));
+      g.step(3, () => f.pill(cx, rows.y + 118, '標準元件擺放區（Std-Cell）', { tone: 'grey', fill: SURFACE }));
+      // Step 5: signal nets, which the whole figure leaves out: the band is the global route, the line the detailed one
+      const [pin, r0] = [core.y + 77, rows.y];
+      g.only(5, () => [[[110, pin], [110, r0 + 7], [147, r0 + 7], [147, r0 + 69]], [[209, pin], [209, r0 + 62], [169, r0 + 62]], [[269, r0 + 30], [269, r0 + 87], [232, r0 + 87]], [[50, r0 + 20], [50, r0 + 75], [88, r0 + 75]]].forEach((net) => {
+        const d = (pts) => `M${pts.map((pt) => pt.join(' ')).join('L')}`;
+        g.path(d([[net[0][0], Math.max(net[0][1], r0)]].concat(net.slice(1))), { stroke: ink.edge, sw: 9, opacity: 0.55, cap: 'butt' });
+        g.path(d(net), { tone: 'ink', sw: 2, cap: 'butt' });
+        net.forEach(([x, ny], i) => (i % (net.length - 1) ? via(x, ny, ink.line) : f.dot(x, ny, { tone: 'grey' })));
+      }));
+      // Step 6: both straight wires where they would run. Step 7: the four arms on the way to A and to B
+      g.only(6, () => {
+        g.wire([[cx, cy - 8], [cx, ends.A[1]], [ends.A[0] - 9, ends.A[1]]], { tone: 'red', sw: 2.4, r: 3, size: 7 });
+        g.wire([[cx + 9, cy], [ends.B[0], cy], [ends.B[0], ends.B[1] + 9]], { tone: 'red', sw: 2.4, size: 7 });
+      });
+      g.only(7, () => [[191, cy + 11, '1'], [226, cy - 11, '2'], [204, cy - 36, '3'], [232, cy - 36, '3'], [175, cy - 25, '4'], [259, cy - 24, '4']]
+        .forEach(([x, ny, n]) => at(f, x, ny, n, { tone: 'green', w: 20 })));
       f.y = y + 316;
 
       // Both wirings on one scale, 1000 um = 200 px; delays from 0.5·r·c·L² with 2 ohm/um, 0.2 fF/um
       f.panel('', () => {
+        g.raw('<g data-step="6 7">');
         f.y += f.text(160, f.y, '從 S 到 A、B 的走線長度（設 S 到 B 為 1000 µm）', { st: 'k', tone: 'grey', w: 240 }) + 6;
+        g.raw('</g>');
         const [x0, near, far, th] = [64, 69, 200, 15];
         const pair = (head, tone, draw) => {
           f.y += f.text(16, f.y, head, { st: 'k', tone, a: 'start', w: 288 }) + 5;
@@ -2180,7 +2218,8 @@
           draw(aY, bY, (aY + th + bY) / 2, (by, w) => g.rect(x0, by, w, th, { rx: 0, fill: TONE[tone][0] }));
           f.y = bY + th;
         };
-        pair('直接拉線', 'red', (aY, bY, m, bar) => {
+        let skew;
+        g.step(6, () => pair('直接拉線', 'red', (aY, bY, m, bar) => {
           bar(aY, near);
           bar(bY, far);
           at(f, x0 + near + 7, aY + th / 2, '345 µm，24 ps', { st: 'n', a: 'start', w: 160 });
@@ -2190,9 +2229,16 @@
           g.wire([[mx - 40, m], [x0 + near, m]], { tone: 'red' });
           g.wire([[mx + 40, m], [x0 + far, m]], { tone: 'red' });
           at(f, mx, m, '偏斜 176 ps', { tone: 'red', w: 100 });
+          skew = [mx, m];
+        }));
+        g.only(6, () => {
+          g.rect(skew[0] - 39, skew[1] - 9, 78, 18, { rx: 9, fill: TONE.red[0] });
+          at(f, skew[0], skew[1], '偏斜 176 ps', { c: KIT.ON_ACCENT, w: 100 });
         });
         f.y += 14;
-        pair('H-Tree：每條路一樣長', 'green', (aY, bY, m, bar) => {
+        let bars;
+        g.step(7, () => pair('H-Tree：每條路一樣長', 'green', (aY, bY, m, bar) => {
+          bars = [aY, bY];
           [aY, bY].forEach((by) => {
             bar(by, far);
             // One tick where the path turns: the same four tree arms on both ways
@@ -2201,29 +2247,42 @@
           });
           g.line(x0 + far, aY - 6, x0 + far, bY + th + 6, { tone: 'green', sw: 2.6, cap: 'butt' });
           at(f, x0 + far - 9, m, '長度相同，偏斜 ≈ 0', { tone: 'green', a: 'end', w: 190 });
-        });
+        }));
+        g.only(7, () => bars.forEach((by) => {
+          let from = x0;
+          arms.forEach((len, i) => {
+            const w = len * far / 126.4;
+            at(f, +(from + w / 2).toFixed(1), by + th / 2, String(i + 1), { c: KIT.ON_ACCENT, w: 20 });
+            from += w;
+          });
+        }));
         f.y += 12;
-        f.note('只算導線延遲 0.5·r·c·L²，未加緩衝器');
+        g.step('6 7', () => f.note('只算導線延遲 0.5·r·c·L²，未加緩衝器'));
       });
       f.y += 14;
 
       // The numbers are the order in which the parts are made
       const badge = (x, by, n) => { f.dot(x, by, { tone: 'grey', r: 8.5 }); at(f, x, by, n, { c: KIT.ON_ACCENT, w: 20 }); };
-      f.note('實體規劃與時脈樹圖例', { st: 'n' });
-      f.note('編號 = 實作順序');
+      g.step('1 2 3 4 5', () => {
+        f.note('實體規劃與時脈樹圖例', { st: 'n' });
+        f.note('編號 = 實作順序');
+      });
       f.y += 6;
       // The swatches are pieces of the drawing
       [['VDD/VSS 電源環與網格', (sy) => { g.rect(14, sy + 2, 30, 18, { rx: 0, stroke: copper.line, sw: 3.5 }); g.rect(19, sy + 7, 20, 8, { rx: 0, stroke: ink.line, sw: 1.6 }); }],
         ['硬體巨集與禁佈區', (sy) => { halo(12, sy, 34, 22); g.rect(17, sy + 5, 24, 12, { rx: 2, fill: blue.soft, stroke: blue.line, sw: 1.7 }); }],
         ['標準元件核心列', (sy) => { cells(12, sy, 34, 2, 11); g.rect(12, sy, 34, 22, { rx: 0, fill: 'none', stroke: ink.line, sw: 1.2 }); }],
         ['平衡時脈樹 (H-Tree)', (sy) => { tree(`M19 ${sy + 11}h20M19 ${sy + 3}v16M39 ${sy + 3}v16`, 1.8); [19, 39].forEach((x) => [3, 19].forEach((d) => g.dot(x, sy + d, { tone: 'green', r: 2.8 }))); g.dot(29, sy + 11, { tone: 'green', r: 3.4 }); }],
-      ].forEach(([label, draw], i) => { draw(f.y); badge(62, f.y + 11, '2134'[i]); at(f, 78, f.y + 11, label, { st: 'n', a: 'start', w: 230 }); f.y += 30; });
-      f.panel('KEY P&R TARGETS', () => [['使用率：68-75%（規則模組）', 1], ['高互連模組 60-65%（防繞線壅塞）'], ['時脈偏斜：平衡葉端延遲', 1], ['繞線：全域 → 軌道 → 細節', 5]].forEach(([label, mark], i) => {
-        if (i > 1) f.y += 5;
-        if (mark === 5) badge(26, f.y + 8, '5');
-        else if (mark) f.dot(26, f.y + 8, { tone: 'grey', r: 2.4 });
-        f.y += f.text(42, f.y, label, { st: 'm', a: 'start', w: 264 }) + 2;
-      }), { labelX: 18 });
+      ].forEach(([label, draw], i) => g.step('2134'[i], () => { draw(f.y); badge(62, f.y + 11, '2134'[i]); at(f, 78, f.y + 11, label, { st: 'n', a: 'start', w: 230 }); f.y += 30; }));
+      f.panel('', () => {
+        g.step('3 4 5', () => { f.y += f.text(18, f.y, 'KEY P&R TARGETS', { st: 'k', tone: 'grey', a: 'start', w: 280 }) + 6; });
+        [['使用率：68-75%（規則模組）', 1], ['高互連模組 60-65%（防繞線壅塞）'], ['時脈偏斜：平衡葉端延遲', 1], ['繞線：全域 → 軌道 → 細節', 5]].forEach(([label, mark], i) => g.step([3, 3, 4, 5][i], () => {
+          if (i > 1) f.y += 5;
+          if (mark === 5) badge(26, f.y + 8, '5');
+          else if (mark) f.dot(26, f.y + 8, { tone: 'grey', r: 2.4 });
+          f.y += f.text(42, f.y, label, { st: 'm', a: 'start', w: 264 }) + 2;
+        }));
+      });
     },
 
     // Each engine shows what it looks for. Extraction comes first (blue); timing and IR/EM wait for its .spef
@@ -2231,6 +2290,7 @@
       const g = f.g;
       const INKL = TONE.grey[0];
       const y = f.y - 4;
+      g.raw('<g data-step="1 2 5">');
       const db = f.rect(8, y, 280, 112, { fill: SUBTLE, stroke: 'none', rx: 8 });
       // Routed database: a piece of the layout beside the files it is made of
       const [lx, ly] = [18, y + 10];
@@ -2241,6 +2301,12 @@
       g.path(`M${lx + 8} ${ly + 19}H${lx + 64}V${ly + 58}H${lx + 91}M${lx + 20} ${ly + 32}H${lx + 78}V${ly + 84}M${lx + 34} ${ly + 32}V${ly + 7}H${lx + 91}M${lx + 24} ${ly + 52}V${ly + 45}H${lx + 50}V${ly + 71}H${lx + 91}`, { sw: 2, cap: 'butt' });
       [[64, 19], [64, 58], [78, 32], [50, 45], [50, 71], [34, 32], [34, 7]].forEach(([dx, dy]) => g.rect(lx + dx - 2.7, ly + dy - 2.7, 5.4, 5.4, { rx: 0.5, stroke: INKL, sw: 1.2 }));
       words(f, 203, mid(db), 156, [['P&R 實體資料庫', 'h', TEXT], ['DEF / GDS / .v', 'n'], ['SDC / UPF / LEF', 'n'], ['完成繞線設計', 'm']]);
+      g.raw('</g>');
+      // The resized cell is in the layout that run 2 starts from
+      g.only(5, () => {
+        g.rect(lx + 47, ly + 76, 27, 14, { rx: 1, fill: TONE.copper[1], stroke: TONE.copper[0], sw: 1.4 });
+        at(f, lx + 60.5, ly + 83, 'X4', { tone: 'copper', w: 30 });
+      });
 
       /** Engine: picture around (cx, cy) on the left, text on the right. */
       const engine = (top, h, draw, lines, o) => {
@@ -2250,6 +2316,7 @@
         return r;
       };
       // PEX: a resistance along each wire and a capacitance between neighbours
+      g.raw('<g data-step="1 5">');
       const pex = engine(bottom(db) + 22, 72, (cx, cy) => {
         [-15, 15].forEach((dy) => {
           g.rect(cx - 41, cy + dy - 5, 82, 10, { rx: 1, stroke: TONE.blue[0], sw: 1.4 });
@@ -2260,7 +2327,9 @@
 
       // STA: the data has to settle before the setup line in front of the clock edge
       f.text(30, bottom(db) + 4, '1 先萃取', { st: 'k', a: 'start', w: 120 });
+      g.raw('</g>');
       const at0 = f.mark();
+      g.raw('<g data-step="2 5">');
       f.text(30, bottom(pex) + 19, '2 再檢查', { st: 'k', tone: 'grey', a: 'start', w: 120 });
       const sta = engine(bottom(pex) + 46, 88, (cx, cy) => {
         const [x0, x1, cross, setup, edge] = [cx - 40, cx + 40, cx - 12, cx + 6, cx + 22];
@@ -2295,59 +2364,80 @@
       [-16, 16].forEach((dy) => g.path(`M244.5 ${c + dy + 6}h15l-7.5 -12ZM244.5 ${c + dy - 6}h15`, { fill: SURFACE }));
       g.dot(252, c, { r: 2.6 });
       words(f, 155, drc.y + 104, 240, [['Calibre DRC / LVS / PERC', 'n'], ['實體規則 · 電路比對 · ESD', 'm']]);
+      g.raw('</g>');
       const panelB = bottom(drc) + 8;
       f.behind(at0, 22, sta.y - 8, 266, panelB - sta.y + 8, { fill: SUBTLE, stroke: 'none', rx: 8 });
 
       // The design goes to every engine
-      g.path(`M14 ${bottom(db)}V${mid(drc)}`, { cap: 'butt' });
-      [pex, sta, ir, drc].forEach((r) => f.line([[14, mid(r)], [30, mid(r)]], { tone: 'grey' }));
+      const toEngines = (list) => list.forEach((r) => f.line([[14, mid(r)], [30, mid(r)]], { tone: 'grey' }));
+      g.only(1, () => g.path(`M14 ${bottom(db)}V${mid(pex)}`, { cap: 'butt' }));
+      g.step('2 5', () => g.path(`M14 ${bottom(db)}V${mid(drc)}`, { cap: 'butt' }));
+      g.step('1 5', () => toEngines([pex]));
+      g.step('2 5', () => toEngines([sta, ir, drc]));
       // The .spef file: written by extraction, read by the two engines behind it
       const split = bottom(pex) + 29;
+      g.only(1, () => g.wire([[204, bottom(pex)], [204, bottom(pex) + 6]], { tone: 'blue', sw: 2.2, head: 'none' }));
+      g.raw('<g data-step="2 5">');
       g.wire([[204, split], [204, sta.y - 1]], { tone: 'blue', sw: 2.2 });
       g.wire([[204, bottom(pex)], [204, split], [296, split], [296, mid(ir)], [281, mid(ir)]], { tone: 'blue', sw: 2.2 });
+      g.raw('</g><g data-step="1 2 5">');
       g.path(`M195.5 ${bottom(pex) + 5}h11l6 6v13h-17zM206.5 ${bottom(pex) + 5}v6h6M199.5 ${bottom(pex) + 15}h9M199.5 ${bottom(pex) + 19.5}h9`, { tone: 'blue', fill: SURFACE, sw: 1.3 });
       at(f, 219, bottom(pex) + 15, '.spef', { a: 'start', tone: 'blue' });
+      g.raw('</g>');
 
       // Gate: a row of results per engine above, a column for each run (example values)
-      g.wire([[155, panelB], [155, panelB + 22]], { sw: 2 });
+      const seen = ['3', '6 7'];
+      g.step('3 6', () => g.wire([[155, panelB], [155, panelB + 22]], { sw: 2 }));
+      g.raw('<g data-step="3 6 7">');
       const gate = f.rect(8, panelB + 23, 280, 236, { stroke: TONE.green[0], sw: 1.8 });
       const [left, cw] = [36, 116];
       const runs = [[left, 'red', '第 1 輪', '1 項不過'], [left + cw + 8, 'green', '第 2 輪', '3 項全過']];
       f.text(left, gate.y + 8, '簽核門禁', { st: 'h', tone: 'green', a: 'start', w: 150 });
       f.text(276, gate.y + 9, '示意', { st: 'm', a: 'end', w: 80 });
+      g.raw('</g>');
       const failY = gate.y + 86;
       [['WNS ≥ 0', ['−35 ps', '+8 ps']], ['IR/EM Clean', ['壓降 6%', '壓降 6%']], ['0 DRC / LVS / PERC', ['0 / 0 / 0', '0 / 0 / 0']]].forEach(([label, results], j) => {
         const cy = failY + j * 54;
-        if (j) g.hair(left, cy - 35, 276, cy - 35);
-        f.text(left, cy - 29, label, { a: 'start' });
+        if (j) g.step('3 6 7', () => g.hair(left, cy - 35, 276, cy - 35));
+        g.step(j ? '3 6 7' : '3 4 6 7', () => f.text(left, cy - 29, label, { a: 'start' }));
         results.forEach((result, i) => {
           const fail = i + j === 0;
           const [x, color] = [runs[i][0], fail ? KIT.ON_ACCENT : TONE.green[0]];
+          g.raw(`<g data-step="${fail ? '3 4' : seen[i]}">`);
           g.rect(x, cy - 11, cw, 22, { rx: 5, fill: TONE[fail ? 'red' : 'green'][fail ? 0 : 1], stroke: fail ? TONE.red[0] : KIT.TONE.green.edge });
           g.path(fail ? `M${x + 12} ${cy - 4}l8 8m0 -8l-8 8` : `M${x + 11} ${cy}l4 4.5l7 -9`, { stroke: color, sw: 2.2 });
           at(f, x + 32, cy, result, { c: color, a: 'start', w: 84 });
+          g.raw('</g>');
         });
       });
-      runs.forEach(([x, tone, run, verdict]) => {
-        f.text(x + cw / 2, gate.y + 30, run, { st: 'k', tone, w: cw });
-        g.line(x, gate.y + 48, x + cw, gate.y + 48, { tone, sw: 2, cap: 'butt' });
-        f.text(x + cw / 2, gate.y + 213, verdict, { st: 'k', tone, w: cw });
+      runs.forEach(([x, tone, run, verdict], i) => {
+        g.step(['3 4', '6 7'][i], () => {
+          f.text(x + cw / 2, gate.y + 30, run, { st: 'k', tone, w: cw });
+          g.line(x, gate.y + 48, x + cw, gate.y + 48, { tone, sw: 2, cap: 'butt' });
+        });
+        g.step(seen[i], () => f.text(x + cw / 2, gate.y + 213, verdict, { st: 'k', tone, w: cw }));
       });
       f.y = bottom(gate);
       // Only the run that passes everything leaves for the foundry
+      g.raw('<g data-step="7">');
       f.down('', { x: runs[1][0] + cw / 2, tone: 'green', sw: 2.4 });
       f.stack([['FOUNDRY HANDOFF', 'k'], ['黃金投片交付', 'h'], ['GDSII / OASIS', 'n'], ['OPC · Mask Shop', 'm']], { x: left, w: 252, solid: true, tone: 'green' });
+      g.raw('</g>');
       f.y += 20;
       // The failed cell starts the ECO; the repaired design starts the next run from the database
+      g.raw('<g data-step="4">');
       const eco = f.rect(8, f.y, 280, 122, { fill: TONE.copper[1], stroke: TONE.copper[0], sw: 1.6 });
       g.wire([[left, failY], [21, failY], [21, eco.y - 1]], { tone: 'copper', sw: 2.2, r: 8 });
       f.text(148, eco.y + 9, '簽核 ECO 修正迴圈（Metal / Cell ECO）', { st: 'k', tone: 'copper', w: 268 });
       global.IcBackEndArt.ecoCell(g, 18, eco.y + 62);
       f.text(180, eco.y + 38, 'X1 → X4', { st: 'k', tone: 'copper', a: 'start', w: 100 });
       f.text(180, eco.y + 54, '換大元件（示意）', { a: 'start', w: 104 });
-      f.text(148, eco.y + 97, '修完從萃取起全部重跑', { w: 268 });
+      g.raw('</g>');
+      g.step('4 5', () => f.text(148, eco.y + 97, '修完從萃取起全部重跑', { w: 268 }));
+      g.raw('<g data-step="5">');
       g.wire([[288, mid(eco)], [309, mid(eco)], [309, y + 88], [290, y + 88]], { tone: 'copper', sw: 2.2 });
       f.text(302, bottom(db) + 4, '第 2 輪', { st: 'k', tone: 'copper', a: 'end', w: 100 });
+      g.raw('</g>');
       f.y = bottom(eco);
     },
 
