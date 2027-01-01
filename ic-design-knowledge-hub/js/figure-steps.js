@@ -184,8 +184,8 @@
         'Edge 6, shift out: the 1 captured in FF1 comes out last and matches. Only the bit from FF2 is wrong, so the fault is in the logic in front of it. Without a scan chain that 0 would stay inside the chip, unseen.'],
     ],
     st07: [
-      ['平面規劃：沿晶片邊緣圍好 VDD / VSS 電源環，再定下 SRAM0、SRAM1 和 PLL 的位置。這些巨集又大又難挪，所以最先擺；虛線框內要淨空，中間的 Core Area 才留給標準元件。',
-        'Floorplan: the VDD and VSS rings go around the edge, and SRAM0, SRAM1 and the PLL get their places. These macros are big and hard to move, so they go first. The dashed frames around them stay clear; Core Area is left for the cells.'],
+      ['平面規劃：沿晶片邊緣圍好 VDD / VSS 電源環，再定下 SRAM0、SRAM1 和 PLL 的位置。這些巨集又大又難挪，所以最先擺；巨集外圍的銅色虛線框要淨空，中間的 Core Area 才留給標準元件。',
+        'Floorplan: the VDD and VSS rings go around the edge, and SRAM0, SRAM1 and the PLL get their places. These macros are big and hard to move, so they go first. The copper dashed frames around them stay clear; Core Area is left for the cells.'],
       ['擺放：標準元件一列一列排進 Core Area，對齊元件列、互不重疊，也避開 PLL。正反器也在這些元件裡，到這一步才有確定的位置。',
         'Placement: the standard cells fill Core Area row by row, aligned, without overlap and clear of the PLL. The flip-flops are among them, and only now do they have fixed positions.'],
       ['為什麼要先做 (1)？左邊的電源軌和巨集都已就位，元件一擺就接得上 VDD、VSS，也避得開 SRAM。右邊先擺元件：沒有電源可接，後來的 SRAM 又壓在紅色元件上，這幾個只能重擺。',
