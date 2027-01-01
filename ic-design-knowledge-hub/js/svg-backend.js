@@ -2431,7 +2431,8 @@
     g.only(1, () => g.text(graph.l + 10, graph.t + 22, ['WNS', start.report[0][0]], { st: 'sig', s: 12, tone: 'red' }));
     g.only(2, () => g.tag(agent.cx, 294, tr(...first.by[0]), { tone: 'blue', look: 'solid', w: tr(96, 136), h: 20 }));
     g.only(3, () => {
-      first.report.forEach(([value], i) => g.text(272 + [0, 46, 80][i], ppa.t - 5, value, { st: 'sig', s: 12, tone: 'blue' }));
+      // Each value under its own word of the line above
+      first.report.forEach(([value], i) => g.text(tr([319, 355, 391], [339, 381, 422])[i], ppa.t - 5, value, { st: 'sig', s: 12, tone: 'blue', a: 'middle' }));
       g.text(205, ppa.cy + 20, first.reward, { st: 'sig', s: 12, tone: 'copper', a: 'middle' });
     });
 
@@ -2502,7 +2503,8 @@
       g.step(i === 2 ? 4 : seenIn[i], () => g.wire([[mid(t.from), level(was.cost)], [x, level(t.cost)]], { tone: t.bad ? 'red' : 'blue', sw: 2.2, head: 'none', dash: t.bad }));
     });
     AI_TURNS.forEach((t, i) => {
-      g.raw(`<g data-step="${seenIn[i]}">`);
+      // Turn 3 ends above the start, so its step needs that cost too
+      g.raw(`<g data-step="${i ? seenIn[i] : '4 5'}">`);
       g.dot(mid(i), level(t.cost), { r: 5, tone: t.bad ? 'red' : i === 4 ? 'green' : 'blue' });
       // Beside the dot on the side that no line uses
       const [dx, dy] = [[10, -6], [10, -6], [-20, 21], [10, 4], [10, 16]][i];

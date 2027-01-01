@@ -2948,7 +2948,8 @@
           });
         });
         global.IcSramStates(g, { bit: [bl, blb], pg: [44, 276], x: [x1, x2], wl, mid: node, pu, pd, vdd, vss, off: 21, dy: 17, pgY: node + 30, wlX: 226, bitY: y + 236, tip: 9.5 },
-          (x, cy, n) => f.pill(x + Math.sign(x - 160) * 3, cy, ['最弱', '居中', '最強'][n], { tone: 'copper', pad: 7, fill: n === 2 ? undefined : SURFACE }));
+          // PD sits further out: its word is the widest in English and must clear the lead to VSS
+          (x, cy, n) => f.pill(x + Math.sign(x - 160) * (n === 2 ? 9 : 3), cy, ['最弱', '居中', '最強'][n], { tone: 'copper', pad: 7, fill: n === 2 ? undefined : SURFACE }));
         f.y = y + 276;
         g.step(6, () => f.note('Beta Ratio (PD/PG) → Read SNM | Gamma (PU/PG) → Write Margin'));
       }, { fill: SURFACE });
@@ -3616,7 +3617,8 @@
           const [x, y] = [lane(t.cost), rows[i].y + 46];
           const tone = t.bad ? 'red' : i === 4 ? 'green' : 'blue';
           const high = t.cost > 0.85;
-          g.step(seenIn[i], () => {
+          // Turn 3 ends above the start, so its step needs that cost too
+          g.step(i ? seenIn[i] : '4 5', () => {
             f.dot(x, y, { r: 5, tone });
             at(f, x + (high ? -11 : 11), y, t.cost.toFixed(3), { a: high ? 'end' : 'start', tone: tone === 'blue' ? 'grey' : tone });
           });
