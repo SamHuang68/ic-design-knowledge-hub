@@ -76,7 +76,7 @@
    * Its lengths follow D = (g·h + p)·tau at 11.4 units per tau: in step 3 the first NAND drives an X4 instead of an X1 and
    * gets slower although it is LVT (5.13 tau); the X4 drives only the buffer (2.33 tau), and that gains more than is lost.
    * Circuit and bar light up in different steps of figure-steps.js; there the bar also shows how far it misses the
-   * clock, and how far it did before it was tuned.
+   * clock, and how much delay the tuning saved.
    */
   function synthesisStep(g, step, x, y, put) {
     const { TONE, SURFACE, MUTED } = kit();
