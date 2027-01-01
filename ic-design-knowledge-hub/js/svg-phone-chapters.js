@@ -1946,7 +1946,84 @@
         g.only(6, () => strip([['(T_cq + T_comb)', 'blue'], [limit, 'copper'], [l1.split(' =')[0], 'green']]));
         f.y += 46;
       });
-      f.y -= 6;
+
+      // What goes wrong otherwise, on the same time axis. Not part of any step
+      g.step(0, () => {
+        const [early, late, longer] = [leave + 2, suStart + 20, 36];
+        const windows = (extra, t, b) => [[holdEdge, holdEnd, holdEnd], [suStart + extra, capEdge + extra, suStart + extra]].forEach(([x1, x2, side]) => {
+          g.rect(x1, t, x2 - x1, b - t, { rx: 0, fill: T.copper.soft });
+          g.line(side, t, side, b, { stroke: T.copper.edge, sw: 1 });
+        });
+        const edges = (extra, t, b) => [holdEdge, capEdge + extra].forEach((x) => g.line(x, t, x, b, { tone: 'green', sw: 1.4, dash: '4 3' }));
+        // Where the setup window stood before the clock slowed down
+        const ghost = (extra, t, b) => extra && g.path(`M${suStart + extra} ${t}H${suStart}V${b}H${suStart + extra}`, { stroke: TONE.copper[0], sw: 1.1, dash: '4 3' });
+        const axis = (extra, period) => {
+          const [cap, t] = [capEdge + extra, f.y];
+          const [dimY, hiC, loC] = [t + 8, t + 40, t + 62];
+          const fall = (holdEdge + cap) / 2;
+          ghost(extra, hiC - 5, loC + 5);
+          windows(extra, hiC - 5, loC + 5);
+          edges(extra, dimY - 5, dimY + 5);
+          edges(extra, hiC - 5, loC + 5);
+          g.wire([[holdEdge + 1, dimY], [cap - 1, dimY]], grey);
+          const w = extra ? 74 : 40;
+          g.rect(fall - w / 2, dimY - 9, w, 18, { rx: 0 });
+          at(f, fall, dimY, period, { w: 100 });
+          [[holdEdge + holdEnd, '保持時間'], [suStart + cap + extra, '建立時間']].forEach(([sum, label]) => f.text(sum / 2, t + 18, label, { st: 'k', tone: 'copper', w: 70 }));
+          g.path(`M${x0} ${loC}H${holdEdge}V${hiC}H${fall}V${loC}H${cap}V${hiC}H${xEnd}`, { tone: 'green', sw: 2, cap: 'butt' });
+          [holdEdge, cap].forEach((x) => edgeArrow(x, [hiC, loC], 'green'));
+          at(f, (holdEnd + suStart) / 2, t + 25, 'CLK_CAPTURE', { tone: 'green', w: 110 });
+          f.y = loC + 18;
+        };
+        const lane = (extra, x, name, red, verdict, got) => {
+          const tone = red ? 'red' : 'green';
+          at(f, 8, f.y + 7, 'D_cap', { tone: 'blue', a: 'start', w: 40 });
+          at(f, 48, f.y + 7, name, { a: 'start', w: 130 });
+          f.text(292, f.y, verdict, { st: 'k', tone, a: 'end', w: 130 });
+          g.icon(red ? 'cross' : 'check', 297, f.y - 1, 16, { tone, sw: 2.2 });
+          f.y += 23;
+          const [t, b] = [f.y, f.y + 34];
+          const shapes = [eye(x, [t, b], false, 1.6), eye(x, [t, b], true, 2)];
+          ghost(extra, t - 5, b + 5);
+          windows(extra, t - 5, b + 5);
+          if (red) g.rect(red[0], t, red[1] - red[0], b - t, { rx: 0, fill: T.red.edge });
+          shapes.forEach((outline) => outline());
+          const isEarly = x < holdEnd;
+          const cap = capEdge + extra;
+          // A clock edge leaves room for the label it would strike out
+          [[holdEdge, isEarly], [cap, !red]].forEach(([e, open]) => (open ? [[t - 5, t], [b, b + 5]] : [[t - 5, b + 5]]).forEach(([y1, y2]) => g.line(e, y1, e, y2, { tone: 'green', sw: 1.4, dash: '4 3' })));
+          if (red) g.rect(red[0], t - 3, red[1] - red[0], b - t + 6, { rx: 0, fill: 'none', stroke: TONE.red[0], sw: 1.8 });
+          at(f, isEarly ? 34 : 147, (t + b) / 2, 'Data(n−1)', { st: 'm', w: 80 });
+          at(f, isEarly ? 147 : red ? (cap + xEnd) / 2 : cap - tSu / 2, (t + b) / 2, 'Data(n)', { st: 'm', w: 80, c: TONE.blue[0] });
+          f.y = b + 10;
+          return { t, b, got };
+        };
+        /** The remedy is a move: the change slides from x to where it does no harm. */
+        const move = ({ t, b, got }, x, to, label) => {
+          g.path(`M${to - 5} ${t}L${to + 5} ${b}M${to + 5} ${t}L${to - 5} ${b}`, { tone: 'green', sw: 1.4, dash: '4 3' });
+          g.wire([[x, b + 16], [to, b + 16]], { tone: 'green', sw: 2.2, size: 8 });
+          f.y = b + 13 + at(f, to + (to > x ? 8 : -8), b + 16, label, { tone: 'green', a: to > x ? 'start' : 'end', w: 184 });
+          f.y += f.text(x < 160 ? 8 : 312, f.y, got, { st: 'm', a: x < 160 ? 'start' : 'end', w: 290 }) + 12;
+        };
+
+        f.y += 4;
+        g.hair(10, f.y, 310, f.y);
+        f.y += 12;
+        f.head('換值太早或太晚，擷取緣就可能收錯資料');
+        axis(0, 'T_clk');
+        move(lane(0, early, '資料太快', [early, holdEnd], '保持違規', '應收 n−1，可能收到 n'), early, early + 44, '插入延遲：晚一點換值');
+        move(lane(0, late, '資料太慢', [suStart, late], '建立違規', '應收 n，可能收到 n−1'), late, late - 44, '加快路徑：早一點換值');
+        g.hair(10, f.y, 310, f.y);
+        f.y += 12;
+        f.head('降低時脈頻率：救得了建立，救不了保持');
+        axis(longer, 'T_clk 變長');
+        lane(longer, early, '資料太快', [early, holdEnd], '仍然違規');
+        f.y += f.text(8, f.y, '保持時間的位置和 T_clk 無關，原地不動', { st: 'k', tone: 'copper', a: 'start', w: 300 }) + 12;
+        const { b } = lane(longer, late, '資料太慢', null, '通過');
+        g.wire([[suStart, b + 14], [suStart + longer, b + 14]], { tone: 'copper', sw: 2.2, size: 8 });
+        f.y = b + 11 + at(f, suStart - 8, b + 14, '建立時間跟著擷取緣往後移', { tone: 'copper', a: 'end', w: 200 });
+      });
+      f.y -= 4;
     },
 
     // The die seen from above, then what the H-tree is for. Copper is power, blue the macros, green the clock; cells stay grey
@@ -2948,6 +3025,60 @@
         item(5, 'blue', 'UCIe / BoW D2D', ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)']);
         item(0, 'copper', 'Thermal & Warpage', []);
         f.y -= 6;
+      });
+
+      // The same link between two separate packages: out through the balls, along the board and in again
+      f.y += 16;
+      f.head('兩顆晶片各自封裝，連線就得繞出封裝、走主機板');
+      const top = f.y + 4;
+      const [c4Top, subTop, ballTop, pcbTop, pcbEnd] = [top + 46, top + 60, top + 96, top + 118, top + 166];
+      slab(3, 317, pcbTop, pcbEnd, { fill: ink });
+      [[6, 118, '晶片 A'], [202, 314, '晶片 B']].forEach(([l, r, label]) => {
+        const cx = (l + r) / 2;
+        joints(cx - 40, 40, 3, ballTop, pcbTop, 20);
+        joints(cx - 32, 16, 5, c4Top, subTop, 11);
+        slab(l, r, subTop, ballTop, { fill: SUBTLE });
+        slab(cx - 42, cx + 42, top, c4Top);
+        at(f, cx, top + 15, label);
+        at(f, cx < 160 ? 38 : 282, subTop + 18, '封裝基板', { st: 'n', w: 62 });
+      });
+      const detour = [[78, c4Top - 12], [78, subTop + 18], [102, subTop + 18], [102, pcbTop + 13], [218, pcbTop + 13], [218, subTop + 18], [242, subTop + 18], [242, c4Top - 12]];
+      g.wire(detour, { stroke: SURFACE, sw: 6, r: 3, head: 'none' }); // Keeps the line readable on the dark balls and board
+      g.wire(detour, { tone: 'copper', sw: 2.6, r: 3, head: 'both', size: 8 });
+      at(f, 160, pcbEnd - 15, '系統主機板 (PCB)', { c: KIT.ON_ACCENT });
+      ['往下出封裝', '沿主機板走', '往上進封裝'].forEach((label, i) => f.text(160, top - 2 + i * 21, label, { st: 'k', tone: 'copper', w: 108 }));
+      f.y = pcbEnd + 6;
+      f.note('剖面未按比例');
+      f.y += 8;
+      // What the detour costs; each pair of bars has one scale
+      f.panel('典型值，比的是數量級', () => {
+        const x0 = 16;
+        [[70, 'blue', '走中介層'], [190, 'copper', '走主機板']].forEach(([x, tone, label]) => {
+          g.rect(x, f.y + 3, 16, 9, { rx: 2, fill: TONE[tone][0] });
+          f.text(x + 22, f.y, label, { st: 'k', tone, a: 'start', w: 90 });
+        });
+        f.y += 26;
+        // Bars run to the low end of a range in full colour and to its high end in the tint
+        const bar = (tone, low, high, label) => {
+          g.rect(x0, f.y, high, 10, { rx: 2, fill: TONE[tone][1], stroke: TONE[tone][0], sw: 1 });
+          g.rect(x0, f.y, low, 10, { rx: 2, fill: TONE[tone][0] });
+          at(f, x0 + high + 8, f.y + 5, label, { st: 'm', a: 'start', w: 130 });
+          f.y += 18;
+        };
+        [['走線長度', [16, 16, '幾 mm'], [160, 160, '幾十 mm 以上']], ['每位元能耗', [8, 16, '0.25 - 0.5 pJ'], [96, 160, '> 3 - 5 pJ']]].forEach(([label, a, b]) => {
+          f.y += f.text(x0, f.y, label, { a: 'start' }) + 4;
+          bar('blue', ...a);
+          bar('copper', ...b);
+          f.y += 8;
+        });
+        // 100 units per mm: 35 µm between micro-bumps, 0.9 mm between balls
+        f.y += f.text(x0, f.y, '接點間距（同比例）', { a: 'start' }) + 6;
+        for (let i = 0; i < 41; i += 1) g.rect(x0 + i * 3.5, f.y + 3, 1.9, 4.5, { rx: 0.9, fill: TONE.blue[0] });
+        at(f, 176, f.y + 5, '≈ 25 - 45 µm', { st: 'm', a: 'start', w: 130 });
+        f.y += 18;
+        [0, 1].forEach((i) => g.dot(x0 + 26 + i * 90, f.y + 26, { r: 26, tone: 'copper' }));
+        words(f, 176, f.y + 26, 130, [['BGA 焊球 ≈ 0.8 - 1 mm', 'm']], { a: 'start' });
+        f.y += 54;
       });
     },
 
