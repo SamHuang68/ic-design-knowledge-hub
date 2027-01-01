@@ -885,12 +885,13 @@
   }
 
   /**
-   * Ch06b without the skid slot: [Chinese, English, Main, delivered, lost word]. Main can hold on to D1 or take D2;
-   * either way one word is gone and T+3, where the skid slot would have delivered D2, stays empty. Shared with the phone figure.
+   * Ch06b without the skid slot: [Chinese, English, Main, delivered, word missing at T+3]. Main can hold on to D1 or take D2;
+   * either way one word is gone at the T to T+1 edge and T+3 stays empty. Only D2 was due at T+3, so only the first case
+   * names a missing word there; D1 is overwritten in Main. Shared with the phone figure.
    */
   global.IcNoSkidCases = [
     ['留住 D1：D2 遺失', 'Keep D1: D2 lost', ['D0', 'D1', 'D1', 'D1', '-', 'D3'], ['D0', '-', '-', 'D1', '-', 'D3'], 'D2'],
-    ['收下 D2：D1 遺失', 'Take D2: D1 lost', ['D0', 'D1', 'D2', 'D2', '-', 'D3'], ['D0', '-', '-', 'D2', '-', 'D3'], 'D1'],
+    ['收下 D2：D1 遺失', 'Take D2: D1 lost', ['D0', 'D1', 'D2', 'D2', '-', 'D3'], ['D0', '-', '-', 'D2', '-', 'D3']],
   ];
 
   /** Ch06b: copper marks the stall and the word it pushes into the skid slot; blue is data, green the ready path, red the word lost without the slot. */
@@ -1026,17 +1027,18 @@
         [['in_data', slots[0][1]], ['Main', held], [tr('下游收到', 'Delivered'), got]].forEach(([name, cells], r) => {
           g.text(20, y(r) + 4.3, name, { st: 'sig', mono: r < 2 });
           cells.forEach((v, i) => {
-            const [gone, taken] = [r === 2 && i === 4, r === 1 && n === 1 && i === 2];
-            const tone = gone || taken ? 'red' : r ? 'blue' : i === 1 ? 'copper' : 'ink';
+            const gone = lost && r === 2 && i === 4;
+            const tone = gone ? 'red' : r ? 'blue' : i === 1 ? 'copper' : 'ink';
             const word = gone ? lost : v;
-            if (word !== dash) g.busCell(tx + i * cw + 4, tx + (i + 1) * cw - 4, y(r) - 10, y(r) + 10, { tone, fill: taken ? TONE.red.line : gone ? kit().SURFACE : undefined, dash: gone ? '4 3' : undefined });
-            g.text(cx(i), y(r) + 4.3, word, { st: 'sig', a: 'middle', c: word === dash ? MUTED : taken ? kit().ON_ACCENT : TONE[tone].line });
+            if (word !== dash) g.busCell(tx + i * cw + 4, tx + (i + 1) * cw - 4, y(r) - 10, y(r) + 10, { tone, fill: gone ? kit().SURFACE : undefined, dash: gone ? '4 3' : undefined });
+            g.text(cx(i), y(r) + 4.3, word, { st: 'sig', a: 'middle', c: word === dash ? MUTED : TONE[tone].line });
           });
         });
+        // Case 1 stops D2 at the edge; case 2 lets it in, and the cross sits on the D1 it overwrites
         const way = [[edge - 26, y(0) + 10], [edge - 26, y(0) + 14], [edge, y(0) + 14], [edge, y(1)], [edge + 5, y(1)]];
-        g.wire(n ? way : way.slice(0, 4), { tone: 'red', sw: 2, r: 3, head: n ? 'end' : 'none' });
-        if (!n) stop(edge, y(1));
-        stop(tx + cw * 5 - 12, y(2));
+        g.wire(n ? way : way.slice(0, 4), { tone: n ? 'copper' : 'red', sw: 2, r: 3, head: n ? 'end' : 'none' });
+        stop(n ? edge - 14 : edge, y(1));
+        if (lost) stop(tx + cw * 5 - 12, y(2));
       });
     });
     return g.done();

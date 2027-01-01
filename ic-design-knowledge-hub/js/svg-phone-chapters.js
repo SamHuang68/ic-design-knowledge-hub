@@ -832,17 +832,18 @@
           [['in_data', slots[0]], ['Main', held], ['下游收到', got]].forEach(([name, vals], r) => {
             at(f, 8, m(r), name, { a: 'start', w: 66 });
             vals.forEach((v, i) => {
-              const [gone, taken] = [r === 2 && i === 4, r === 1 && n === 1 && i === 2];
-              const tone = gone || taken ? 'red' : r ? 'blue' : i === 1 ? 'copper' : 'grey';
+              const gone = lost && r === 2 && i === 4;
+              const tone = gone ? 'red' : r ? 'blue' : i === 1 ? 'copper' : 'grey';
               const word = gone ? lost : v;
-              if (word !== '-') f.g.busCell(tx + i * cw + 3, tx + (i + 1) * cw - 3, m(r) - 9, m(r) + 9, { tone: tone === 'grey' ? 'ink' : tone, k: 6, fill: taken ? TONE.red[0] : gone ? SURFACE : undefined, dash: gone ? '3 2' : undefined });
-              at(f, colX(i), m(r), word, { tone, c: word === '-' ? MUTED : taken ? KIT.ON_ACCENT : undefined });
+              if (word !== '-') f.g.busCell(tx + i * cw + 3, tx + (i + 1) * cw - 3, m(r) - 9, m(r) + 9, { tone: tone === 'grey' ? 'ink' : tone, k: 6, fill: gone ? SURFACE : undefined, dash: gone ? '3 2' : undefined });
+              at(f, colX(i), m(r), word, { tone, c: word === '-' ? MUTED : undefined });
             });
           });
+          // Case 1 stops D2 at the edge; case 2 lets it in, and the cross sits on the D1 it overwrites
           const way = [[edge - 13, m(0) + 9], [edge - 13, m(0) + 13], [edge, m(0) + 13], [edge, m(1)], [edge + 4, m(1)]];
-          f.g.wire(n ? way : way.slice(0, 4), { tone: 'red', sw: 1.8, r: 2, size: 6, head: n ? 'end' : 'none' });
-          if (!n) stop(edge, m(1));
-          stop(tx + cw * 5 - 3, m(2));
+          f.g.wire(n ? way : way.slice(0, 4), { tone: n ? 'copper' : 'red', sw: 1.8, r: 2, size: 6, head: n ? 'end' : 'none' });
+          if (n) stop(edge - 7, m(1) + 9); else stop(edge, m(1));
+          if (lost) stop(tx + cw * 5 - 3, m(2));
         });
         f.y += 234;
       });
