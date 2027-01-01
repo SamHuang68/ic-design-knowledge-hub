@@ -759,9 +759,18 @@
       ['copper', 254, [['Tcq', 38], ['Tcomb,max', 174, 'solid'], ['Tsu', 34], ['Tjitter', 60]]],
       ['green', 283, [['Tclk', 254], ['+Tskew', 52, 'line']]],
     ].forEach(([tone, y, parts]) => parts.reduce((x, [name, bw, look]) => {
-      g.step({ Tcq: '2 3 4', 'Tcomb,max': '3 4' }[name] || 4, () => g.box(x, y, bw, 24, [[name, 'sig', { s: 12 }]], { tone, look: look || 'soft', dash: look === 'line', rx: 0 }));
+      g.step({ Tcq: '2 3', 'Tcomb,max': 3 }[name] || 0, () => g.box(x, y, bw, 24, [[name, 'sig', { s: 12 }]], { tone, look: look || 'soft', dash: look === 'line', rx: 0 }));
       return x + bw;
     }, 288));
+    // The same check with the chapter's numbers: its skew is adverse, so it comes out of the period and both bars end together
+    g.only(4, () => {
+      g.rect(286, 250, 310, 60, { rx: 0 });
+      [['Tcq', '45', 38], ['Tcomb,max', '370', 140, 'solid'], ['Tsu', '30', 34], [tr('不利偏斜', 'Adverse skew'), tr('＋抖動 55', '+ jitter 55'), 94]].reduce((x, [name, value, bw, look], i) => {
+        g.box(x, 251, bw, 36, i < 3 ? [[name, 'sig', { s: 12 }], [value, 'k']] : [[name, 'k'], [value, 'k']], { tone: 'copper', look: look || 'soft', rx: 0, gap: 3 });
+        return x + bw;
+      }, 288);
+      g.box(288, 290, 306, 20, [['Tclk 500 ps', 'sig', { s: 12 }]], { tone: 'green', look: 'soft', rx: 0 });
+    });
 
     // The chapter's 2 GHz example, one unit per ps: every path races to the same deadline
     const { TONE } = kit();

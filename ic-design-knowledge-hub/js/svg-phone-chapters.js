@@ -599,13 +599,25 @@
         ['green', [['Tclk', 246], ['+Tskew', 54, 'line']]],
       ].forEach(([tone, parts]) => {
         parts.reduce((x, [name, bw, look]) => {
-          step({ Tcq: '2 3 4', 'Tcomb,max': '3 4' }[name] || 4, () => {
+          step({ Tcq: '2 3', 'Tcomb,max': 3 }[name] || 0, () => {
             const r = f.rect(x, f.y, bw, 26, { rx: 0, stroke: TONE[tone][0], dash: look === 'line', fill: look === 'solid' ? TONE[tone][0] : look ? SURFACE : TONE[tone][1] });
             at(f, x + bw / 2, mid(r), name, { tone, c: look === 'solid' ? KIT.ON_ACCENT : undefined });
           });
           return x + bw;
         }, 10);
         f.y += 31;
+      });
+      // The same check with the chapter's numbers: its skew is adverse, so it comes out of the period and both bars end together
+      only(4, () => {
+        const top = f.y - 62;
+        f.g.rect(8, top - 2, 304, 62, { rx: 0 });
+        [['Tcq', '45', 38], ['Tcomb,max', '370', 134, 'solid'], ['Tsu', '30', 36], ['不利偏斜', '＋抖動 55', 92]].reduce((x, [name, value, bw, solid]) => {
+          f.rect(x, top, bw, 35, { rx: 0, stroke: TONE.copper[0], fill: TONE.copper[solid ? 0 : 1] });
+          [[name, 10], [value, 25]].forEach(([label, dy]) => at(f, x + bw / 2, top + dy, label, { tone: 'copper', c: solid ? KIT.ON_ACCENT : undefined }));
+          return x + bw;
+        }, 10);
+        f.rect(10, top + 38, 300, 20, { rx: 0, stroke: TONE.green[0], fill: TONE.green[1] });
+        at(f, 160, top + 48, 'Tclk 500 ps', { tone: 'green' });
       });
       scene(4, split - 4, f.y);
       // The chapter's 2 GHz example: every path races to the same deadline
