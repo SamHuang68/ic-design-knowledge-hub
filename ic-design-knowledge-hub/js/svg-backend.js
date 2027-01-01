@@ -75,6 +75,8 @@
    * bar is the delay of the path from a, the late input, to y, cell by cell, against T_clk: an example, not a real library.
    * Its lengths follow D = (g·h + p)·tau at 11.4 units per tau: in step 3 the first NAND drives an X4 instead of an X1 and
    * gets slower although it is LVT (5.13 tau); the X4 drives only the buffer (2.33 tau), and that gains more than is lost.
+   * Circuit and bar light up in different steps of figure-steps.js; there the bar also shows how far it misses the
+   * clock, and how much delay the tuning saved.
    */
   function synthesisStep(g, step, x, y, put) {
     const { TONE, SURFACE, MUTED } = kit();
@@ -94,52 +96,60 @@
     };
     const drawGate = (kind, left, cy, w, h, tone) => g.gate(kind, left, cy - h / 2, w, h, { tone });
     const changed = tuned ? 'copper' : undefined;
-    [[top, changed], [low]].forEach(([cy, tone]) => {
-      cell(x + 23, cy, 36, tone);
-      drawGate(mapped ? 'nand' : 'and', x + 29, cy, mapped ? 26 : 25, 20, tone);
-    });
-    cell(outL, out, wide, changed);
-    drawGate(mapped ? 'nand' : 'or', outL + 6, out, wide - (mapped ? 10 : 8), tuned ? 31 : mapped ? 20 : 24, changed);
-    // Wires run over the cells to the gate pins; the back of an OR gate curves inwards
-    const pinX = outL + (mapped ? 6 : 9);
-    g.path(`M${x + 15} ${top - 6}h14M${x + 55} ${top}H${x + 63}V${out - 6}H${pinX}M${outL + wide - 4} ${out}H${x + 135}`, path);
-    g.path(`M${x + 15} ${top + 6}h14M${x + 15} ${low - 6}h14M${x + 15} ${low + 6}h14M${x + 55} ${low}H${x + 63}V${out + 6}H${pinX}`, thin);
-    [['a', top - 6], ['b', top + 6], ['c', low - 6], ['d', low + 6]].forEach(([pin, py]) => g.text(x + 11, py + 4, pin, { st: 'sig', a: 'end' }));
-    g.text(x + 138, out + 4, 'y', { st: 'sig' });
-    if (mapped) {
-      // Everything else that reads y: the output cell drives it itself, until a buffer takes it over
-      const load = tuned ? y + 113 : y + 100;
-      g.dot(net, out, { r: 2.8, tone: path.tone });
-      g.path(`M${net} ${out}V${load}M${net - 9} ${load}h18M${net - 9} ${load + 5}h18M${net} ${load + 5}v7M${net - 8} ${load + 12}h16M${net - 4} ${load + 16}h8`, thin);
-      if (tuned) {
-        g.rect(net - 13, y + 80, 26, 27, { rx: 0, stroke: TONE.copper.line, sw: 1.2, fill: TONE.copper.soft });
-        [-13, 13].forEach((dx) => g.path(`M${net + dx} ${y + 80}v27`, { sw: 2.8, cap: 'butt' }));
-        g.path(`M${net - 7} ${y + 86}h14l-7 14Z`, { tone: 'copper', fill: SURFACE, sw: 1.6 });
+    const drawCircuit = () => {
+      [[top, changed], [low]].forEach(([cy, tone]) => {
+        cell(x + 23, cy, 36, tone);
+        drawGate(mapped ? 'nand' : 'and', x + 29, cy, mapped ? 26 : 25, 20, tone);
+      });
+      cell(outL, out, wide, changed);
+      drawGate(mapped ? 'nand' : 'or', outL + 6, out, wide - (mapped ? 10 : 8), tuned ? 31 : mapped ? 20 : 24, changed);
+      // Wires run over the cells to the gate pins; the back of an OR gate curves inwards
+      const pinX = outL + (mapped ? 6 : 9);
+      g.path(`M${x + 15} ${top - 6}h14M${x + 55} ${top}H${x + 63}V${out - 6}H${pinX}M${outL + wide - 4} ${out}H${x + 135}`, path);
+      g.path(`M${x + 15} ${top + 6}h14M${x + 15} ${low - 6}h14M${x + 15} ${low + 6}h14M${x + 55} ${low}H${x + 63}V${out + 6}H${pinX}`, thin);
+      [['a', top - 6], ['b', top + 6], ['c', low - 6], ['d', low + 6]].forEach(([pin, py]) => g.text(x + 11, py + 4, pin, { st: 'sig', a: 'end' }));
+      g.text(x + 138, out + 4, 'y', { st: 'sig' });
+      if (mapped) {
+        // Everything else that reads y: the output cell drives it itself, until a buffer takes it over
+        const load = tuned ? y + 113 : y + 100;
+        g.dot(net, out, { r: 2.8, tone: path.tone });
+        g.path(`M${net} ${out}V${load}M${net - 9} ${load}h18M${net - 9} ${load + 5}h18M${net} ${load + 5}v7M${net - 8} ${load + 12}h16M${net - 4} ${load + 16}h8`, thin);
+        if (tuned) {
+          g.rect(net - 13, y + 80, 26, 27, { rx: 0, stroke: TONE.copper.line, sw: 1.2, fill: TONE.copper.soft });
+          [-13, 13].forEach((dx) => g.path(`M${net + dx} ${y + 80}v27`, { sw: 2.8, cap: 'butt' }));
+          g.path(`M${net - 7} ${y + 86}h14l-7 14Z`, { tone: 'copper', fill: SURFACE, sw: 1.6 });
+        }
+        const tag = (label, cx, cy, tone) => g.text(cx, cy, label, { st: 'k', tone, c: tone ? undefined : MUTED, a: 'middle' });
+        tag(tuned ? 'X1 LVT' : 'X1', x + (tuned ? 36 : 41), y + 53, changed);
+        tag('X1', x + 41, y + 123);
+        // The size sits above its cell, so that it does not read as part of the buffer's name
+        tag(tuned ? 'X4' : 'X1', x + 92, y + 29, changed);
+        if (tuned) tag('BUF', x + 95, y + 98, changed);
+        put('load', net - 14, load + 9, 'end');
       }
-      const tag = (label, cx, cy, tone) => g.text(cx, cy, label, { st: 'k', tone, c: tone ? undefined : MUTED, a: 'middle' });
-      tag(tuned ? 'X1 LVT' : 'X1', x + (tuned ? 36 : 41), y + 53, changed);
-      tag('X1', x + 41, y + 123);
-      // The size sits above its cell, so that it does not read as part of the buffer's name
-      tag(tuned ? 'X4' : 'X1', x + 92, y + 29, changed);
-      if (tuned) tag('BUF', x + 95, y + 98, changed);
-      put('load', net - 14, load + 9, 'end');
-    }
+    };
     // Delay of the path from a to y against the clock period
     const [bx, by, clk] = [x + 10, y + 140, 92];
     const delays = tuned ? [58, 27] : [38, 82];
-    g.line(bx, by + 13, bx + 128, by + 13, { stroke: TONE.ink.edge, sw: 1.2 });
-    if (mapped) {
-      let left = bx;
-      delays.forEach((d) => { g.rect(left, by, d - 1.5, 13, { rx: 0, fill: TONE[path.tone].line }); left += d; });
-      g.text(bx, by + 30, tuned ? 'WNS ≥ 0' : 'WNS < 0', { st: 'k', tone: path.tone });
-    } else {
-      g.rect(bx, by, clk, 13, { rx: 0, stroke: TONE.ink.edge, sw: 1.2, dash: '3 3' });
-      put('nodelay', x + 74.5, by + 30, 'middle');
-    }
-    if (mapped) {
-      g.line(bx + clk, by - 6, bx + clk, by + 18, { sw: 1.8, cap: 'butt' });
-      g.text(bx + clk, by + 30, 'T_clk', { st: 'k', a: 'middle' });
-    }
+    const drawBar = () => {
+      g.line(bx, by + 13, bx + 128, by + 13, { stroke: TONE.ink.edge, sw: 1.2 });
+      if (mapped) {
+        let left = bx;
+        delays.forEach((d) => { g.rect(left, by, d - 1.5, 13, { rx: 0, fill: TONE[path.tone].line }); left += d; });
+        g.text(bx, by + 30, tuned ? 'WNS ≥ 0' : 'WNS < 0', { st: 'k', tone: path.tone });
+      } else {
+        g.rect(bx, by, clk, 13, { rx: 0, stroke: TONE.ink.edge, sw: 1.2, dash: '3 3' });
+        put('nodelay', x + 74.5, by + 30, 'middle');
+      }
+      if (mapped) {
+        g.line(bx + clk, by - 6, bx + clk, by + 18, { sw: 1.8, cap: 'butt' });
+        g.text(bx + clk, by + 30, 'T_clk', { st: 'k', a: 'middle' });
+      }
+    };
+    g.step(['1', '2 3', '4 5 6'][step - 1], drawCircuit);
+    g.step(['1', '3 5', '4 5 6'][step - 1], drawBar);
+    if (step === 2) g.only('3 5', () => g.wire([[bx + clk + 1, by - 10], [bx + 120, by - 10]], { tone: 'red', head: 'both', size: 6 }));
+    if (step === 3) g.only('4 5', () => g.rect(bx + 86, by + 0.7, 34, 11.6, { rx: 0, fill: 'none', stroke: TONE.red.line, sw: 1.4, dash: '3 2' }));
   }
 
   /**
@@ -153,12 +163,14 @@
     const x = (i) => 193 + i * (w + 22);
     const engine = g.panel(180, 20, 520, 366);
 
-    g.text(20 + side / 2, 66, tr('合成輸入檔案', 'SYNTHESIS INPUTS'), { st: 'k', a: 'middle', c: kit().MUTED });
+    g.step('1 2 3', () => g.text(20 + side / 2, 66, tr('合成輸入檔案', 'SYNTHESIS INPUTS'), { st: 'k', a: 'middle', c: kit().MUTED }));
     [['RTL (.sv)', tr('可合成邏輯', 'Synthesizable Logic'), 'blue'], ['SDC (.sdc)', tr('時脈與時序約束', 'Clocks & Constraints')], ['Liberty (.lib)', tr('延遲與功耗模型', 'NLDM / CCS Models')]].forEach(([name, sub, tone], i) => {
       const [y, fh] = tone ? [top, 104] : [top + 122 + (i - 1) * 88, 74];
-      file(g, 20, y, side, fh, [[name, 't'], [sub, 'n'], tone && ['y = a&b | c&d', 'sig']], { tone });
-      // RTL is what gets transformed; constraints and libraries serve the whole engine
-      g.wire([[side + 22, y + fh / 2], [tone ? x(0) - 2 : engine.l - 2, y + fh / 2]], { tone, sw: tone ? 2.2 : 1.6 });
+      g.step([1, 3, 2][i], () => {
+        file(g, 20, y, side, fh, [[name, 't'], [sub, 'n'], tone && ['y = a&b | c&d', 'sig']], { tone });
+        // RTL is what gets transformed; constraints and libraries serve the whole engine
+        g.wire([[side + 22, y + fh / 2], [tone ? x(0) - 2 : engine.l - 2, y + fh / 2]], { tone, sw: tone ? 2.2 : 1.6 });
+      });
     });
 
     const stages = [
@@ -168,31 +180,40 @@
     ];
     const words = { load: tr('負載', 'Load'), nodelay: tr('還沒有延遲可算', 'No delay data yet') };
     stages.forEach(([name, sub, how], i) => {
-      const cx = g.box(x(i), top, w, h).cx;
-      g.text(cx, top + 21, `STAGE ${i + 1}`, { st: 'k', a: 'middle', c: kit().MUTED });
+      const [cx, at] = [x(i) + w / 2, ['1', '2 3 5', '4 5 6'][i]];
+      g.step(at, () => {
+        g.box(x(i), top, w, h);
+        g.text(cx, top + 21, `STAGE ${i + 1}`, { st: 'k', a: 'middle', c: kit().MUTED });
+      });
       synthesisStep(g, i + 1, x(i), top + 34, (key, tx, ty, a) => g.text(tx, ty, words[key], { a }));
-      g.text(cx, top + 229, name, { st: 'h', s: 13.5, a: 'middle' });
-      g.text(cx, top + 250, sub, { a: 'middle' });
-      g.text(cx, top + 270, how, { st: 'sig', s: 12, tone: 'blue', a: 'middle' });
-      if (i) g.wire([[x(i) - 21, top + 89], [x(i) - 1, top + 89]], { tone: 'blue', sw: 2.2 });
+      g.step(at, () => {
+        g.text(cx, top + 229, name, { st: 'h', s: 13.5, a: 'middle' });
+        g.text(cx, top + 250, sub, { a: 'middle' });
+        g.text(cx, top + 270, how, { st: 'sig', s: 12, tone: 'blue', a: 'middle' });
+      });
+      if (i) g.step(i * 2, () => g.wire([[x(i) - 21, top + 89], [x(i) - 1, top + 89]], { tone: 'blue', sw: 2.2 }));
     });
 
     // Closure loop: results of step 3 send the design back to mapping
     const mid = (x(1) + x(2) + w) / 2;
-    g.wire([[x(2) + w / 2, top], [x(2) + w / 2, 66], [x(1) + w / 2, 66], [x(1) + w / 2, top - 2]], { tone: 'copper', dash: true, r: 8 });
-    g.text(mid, 40, tr(['時序 / 面積 / 功耗收斂迴圈', '（WNS · TNS · DRV · 漏電流）'], ['Timing / Area / Power Closure Loop', '(WNS, TNS, DRV, Leakage)']), { st: 'k', tone: 'copper', a: 'middle' });
+    g.step(5, () => {
+      g.wire([[x(2) + w / 2, top], [x(2) + w / 2, 66], [x(1) + w / 2, 66], [x(1) + w / 2, top - 2]], { tone: 'copper', dash: true, r: 8 });
+      g.text(mid, 40, tr(['時序 / 面積 / 功耗收斂迴圈', '（WNS · TNS · DRV · 漏電流）'], ['Timing / Area / Power Closure Loop', '(WNS, TNS, DRV, Leakage)']), { st: 'k', tone: 'copper', a: 'middle' });
+    });
 
     // The netlist leaves beside the circuit, the report beside the delay bar it is about
     const ox = 860 - side;
-    g.text(ox + side / 2, 66, tr('合成輸出產物', 'SYNTHESIS OUTPUTS'), { st: 'k', a: 'middle', c: kit().MUTED });
-    file(g, ox, top + 37, side, 104, [[tr('閘級網表 (.v)', 'Gate Netlist (.v)'), 't'], ['Mapped + UPF', 'n']], { tone: 'blue' });
-    file(g, ox, top + 159, side, 74, [[tr('QoR / 時序報告', 'QoR / Timing Rpt'), 't'], ['Area · WNS · Pwr', 'n']]);
-    g.wire([[x(2) + w + 1, top + 89], [ox - 2, top + 89]], { tone: 'blue', sw: 2.2 });
-    g.wire([[engine.r + 1, top + 196], [ox - 2, top + 196]], {});
+    g.step(6, () => {
+      g.text(ox + side / 2, 66, tr('合成輸出產物', 'SYNTHESIS OUTPUTS'), { st: 'k', a: 'middle', c: kit().MUTED });
+      file(g, ox, top + 37, side, 104, [[tr('閘級網表 (.v)', 'Gate Netlist (.v)'), 't'], ['Mapped + UPF', 'n']], { tone: 'blue' });
+      file(g, ox, top + 159, side, 74, [[tr('QoR / 時序報告', 'QoR / Timing Rpt'), 't'], ['Area · WNS · Pwr', 'n']]);
+      g.wire([[x(2) + w + 1, top + 89], [ox - 2, top + 89]], { tone: 'blue', sw: 2.2 });
+      g.wire([[engine.r + 1, top + 196], [ox - 2, top + 196]], {});
 
-    // Physical data is an optional extra input, so it enters from below and dashed
-    g.wire([[440, 418], [440, engine.b + 2]], { dash: true });
-    g.text(440, 437, tr('實體感知合成：匯入 DEF 平面規劃與寄生估算 → 提升與 P&R 之時序一致性', 'Physical-Aware Synthesis: DEF Floorplan + Parasitic Estimate → High Correlation to P&R'), { s: 12.5, a: 'middle', c: kit().TEXT2 });
+      // Physical data is an optional extra input, so it enters from below and dashed
+      g.wire([[440, 418], [440, engine.b + 2]], { dash: true });
+      g.text(440, 437, tr('實體感知合成：匯入 DEF 平面規劃與寄生估算 → 提升與 P&R 之時序一致性', 'Physical-Aware Synthesis: DEF Floorplan + Parasitic Estimate → High Correlation to P&R'), { s: 12.5, a: 'middle', c: kit().TEXT2 });
+    });
     return g.done();
   }
 
