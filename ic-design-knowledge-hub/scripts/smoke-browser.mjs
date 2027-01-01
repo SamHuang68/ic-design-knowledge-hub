@@ -539,9 +539,9 @@ async function runSmokeTest() {
         box.style.cssText = 'position:absolute;left:0;top:0;width:' + w + 'px';
         box.innerHTML = svg;
         box.querySelector('svg').style.minWidth = '0';
-        // A step view (v2.81.0) shows extra parts; text under one of their opaque patches is out of sight
+        // A step view (v2.81.0) shows extra parts; text under one of their opaque rectangles is out of sight
         if (at) box.querySelectorAll('[data-only]').forEach((el) => { if (el.dataset.only.split(' ').includes(at)) el.removeAttribute('display'); });
-        const patches = at ? [...box.querySelectorAll('[data-only] :is(rect, path, polygon, circle)')].filter((e) => { const c = getComputedStyle(e); return c.fill !== 'none' && Number(c.fillOpacity) === 1 && Number(c.opacity) === 1; }).map((e) => [e, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0) : [];
+        const patches = at ? [...box.querySelectorAll('[data-only] rect')].filter((e) => { const c = getComputedStyle(e); return /^rgb\\(/.test(c.fill) && Number(c.fillOpacity) === 1 && Number(c.opacity) === 1; }).map((e) => [e, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0) : [];
         const covered = (t) => { const a = t.getBoundingClientRect(); return patches.some(([e, b]) => (t.compareDocumentPosition(e) & 4) && b.left <= a.left + 2 && b.right >= a.right - 2 && b.top <= a.top + 5 && b.bottom >= a.bottom - 5); };
         const texts = [...box.querySelectorAll('text')].filter((t) => !covered(t)).flatMap((t, n) => lines(t).map(([s, b]) => [s, b, n])).filter(([s, b]) => s.trim() && b.width > 0);
         texts.forEach(([s, a, n], i) => texts.slice(i + 1).forEach(([t, b, m]) => {

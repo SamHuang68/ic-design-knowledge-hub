@@ -1092,7 +1092,7 @@
     /* ---- Why the LDO is there: the same VCO on the raw and on the regulated supply ---- */
     g.step(3, () => [
       [20, 'red', 'cross', tr('沒有 LDO：V_IN 直接供電給 VCO', 'Without the LDO: V_IN feeds the VCO'), 'V_IN', tr('漣波 50 mV（示意）', 'Ripple 50 mV (example)'), tr('時脈緣偏離該在的位置（虛線）= 抖動', 'Edges miss their places (dashed) = jitter')],
-      [420, 'green', 'check', tr('有 LDO：V_DD 供電給 VCO', 'With the LDO: V_DD feeds the VCO'), 'V_DD', tr('漣波 0.5 mV（示意，PSRR 40 dB）', 'Ripple 0.5 mV (example, PSRR 40 dB)'), tr('時脈緣準時落在虛線上', 'Edges land on the dashed lines, on time')],
+      [420, 'green', 'check', tr('有 LDO：V_DD 供電給 VCO', 'With the LDO: V_DD feeds the VCO'), 'V_DD', tr('漣波 0.5 mV（示意，PSRR 40 dB）', 'Ripple 0.5 mV (example, PSRR 40 dB)'), tr('時脈緣貼近虛線，抖動小得多', 'Edges close to the lines: less jitter')],
     ].forEach(([x, tone, icon, head, supply, ripple, result], i) => {
       const top = 240;
       g.rect(x, top, 388, 152, { rx: 8, stroke: TONE[tone].line });

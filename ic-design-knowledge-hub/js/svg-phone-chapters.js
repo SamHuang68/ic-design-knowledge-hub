@@ -2539,7 +2539,7 @@
         // The same VCO on the raw and on the regulated supply
         g.step(3, () => [
           ['red', 'cross', '沒有 LDO：V_IN 直接供電給 VCO', 'V_IN', '漣波 50 mV（示意）', '時脈緣偏離該在的位置（虛線）= 抖動'],
-          ['green', 'check', '有 LDO：V_DD 供電給 VCO', 'V_DD', '漣波 0.5 mV（示意，PSRR 40 dB）', '時脈緣準時落在虛線上'],
+          ['green', 'check', '有 LDO：V_DD 供電給 VCO', 'V_DD', '漣波 0.5 mV（示意，PSRR 40 dB）', '時脈緣貼近虛線，抖動小得多'],
         ].forEach(([tone, icon, head, supply, ripple, result], i) => {
           f.y += 10;
           const t = f.y;
