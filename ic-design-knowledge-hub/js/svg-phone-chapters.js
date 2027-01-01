@@ -236,6 +236,30 @@
         f.y = base + 8;
         f.note('運算密度 Arithmetic Intensity (Ops / Byte)', { st: 'n' });
       }, { fill: SURFACE });
+      f.y += 10;
+      // The same doubling, spent on either limit: only the kernel under that limit moves
+      f.panel('同樣加倍，加在瓶頸上才有用（示意）', () => {
+        const top = f.y + 2;
+        let end = top;
+        [
+          ['copper', '頻寬加倍', '記憶體更寬或更快', 'GEMV 快一倍', 'GEMM 沒變快'],
+          ['blue', '算力加倍', '運算單元多一倍', 'GEMM 快一倍', 'GEMV 沒變快'],
+        ].forEach(([tone, name, how, gain, none], i) => {
+          const x = 11 + i * 151;
+          const card = f.rect(x, top, 147, 186, { stroke: KIT.TONE[tone].edge });
+          const spot = global.IcPpaArt.roofDoubled(f.g, x + 11, top + 92, 40, tone);
+          at(f, spot.gemv[0] + 8, spot.gemv[1] + 10, 'GEMV', { tone: 'copper', a: 'start', w: 60 });
+          at(f, spot.gemm[0], spot.gemm[1] + 15, 'GEMM', { tone: 'blue', w: 60 });
+          f.text(x + 73.5, top + 99, name, { st: 'h', tone, w: 143 });
+          f.text(x + 73.5, top + 117, how, { st: 'm', w: 143 });
+          [[146, gain, 'check', 'green'], [168, none, 'cross', 'red']].forEach(([dy, label, mark, ink]) => {
+            f.g.icon(mark, x + 15, top + dy - 7.5, 15, { tone: ink, sw: 2.6 });
+            at(f, x + 35, top + dy, label, { tone: ink, a: 'start', w: 108 });
+          });
+          end = bottom(card);
+        });
+        f.y = end;
+      }, { fill: SURFACE });
     },
 
     // A real crossbar: masters come in from above, one row each; slaves hang below, one column each
@@ -854,7 +878,7 @@
         during(6, () => f.text(48, p.sync - 6, 'RData[N:0]：EMPTY 解除前已穩定', { st: 'k', c: TEXT, a: 'start', w: 112 }));
         f.y = p.sync + 30 + h;
       }, { tone: 'blue', fill: TONE.blue[1] });
-      border(f.y + 22, 114);
+      border(f.y + 22, 107);
       p.border = f.y + 22;
       during('4 5', () => f.text(184, f.y + 34, 'Gray WrPtr', { st: 'k', a: 'end', w: 90 }));
       f.y += 54;
@@ -926,6 +950,7 @@
       val(6, 24, p.border, 'D3', 'ink', { w: 26 });
       val(7, 214, p.pin + 66, 'RdPtr 3→4', 'green', { h: 16, w: 74 });
       val(7, 290, p.back + 12, '110', 'green', bits);
+      val(7, 123, mid(p.out), 'D3', 'green', { h: 16, w: 22 });
       val(7, 286, p.border, '110', 'green', { w: 32 });
       [46, 12].forEach((d) => val(7, 290, p.sync + d, '110', 'blue', bits));
       val(7, 237, inWr, 'RdPtr = 4', 'blue', { h: 16 });
@@ -1200,7 +1225,7 @@
           f.line([[189, mid(drv)], [202, mid(drv)]], { sw: 2 });
         });
         f.y += h;
-        badge(1, 158, f.y + 9.5, '交易', 'blue');
+        f.g.only(1, () => f.pill(158, mid(p.seq) + 27, '交易', { pad: 6 }));
         during(2, () => f.line([[245, f.y], [245, f.y + 20]], { sw: 2 }));
         f.y += 20;
         // Interface: the signals themselves, with the DUT plugged in between inputs and outputs
@@ -2196,13 +2221,13 @@
         }));
         g.only(3, () => {
           g.path(`M${xl + 27.6} ${m3.cy}H${xr - 27.6}M${m} ${m3.cy}V${diode}H${xl}`, { tone: 'blue', sw: 3, cap: 'butt' });
-          f.pill(m, rail + 12, 'V_SG 相同');
+          f.text(m, rail + 9, 'V_SG 相同', { st: 'k', halo: true, w: 90 });
         });
         // Steps 4 and 5: the sum at the output node, and what it becomes
         const work = (n, rows) => g.only(n, () => {
           f.dot(xr, out, { r: 6 });
-          f.rect(m - 53, out - 14, 106, 66, { fill: TONE.blue[1], stroke: TONE.blue[0] });
-          words(f, m, out + 19, 116, rows, { tone: 'blue' });
+          f.rect(m - 53, out - 8, 106, 66, { fill: TONE.blue[1], stroke: TONE.blue[0] });
+          words(f, m, out + 25, 116, rows, { tone: 'blue' });
         });
         work(4, [['流入 I_SS/2 + Δi', 'n'], ['流出 I_SS/2 − Δi', 'n'], ['多出 2Δi', 'k']]);
         work(5, [['2Δi = gm × (Vin+ − Vin−)', 'n'], ['ΔVout = 2Δi × (ro2 || ro4)', 'k']]);
@@ -3039,6 +3064,7 @@
         [[1, -2], [-2, -1], [0, 1]].forEach(([c, r]) => f.g.rect(160.5 + (c - 0.43) * 13.76, f.y + 40.5 + (r - 0.43) * 13.76, 10.8, 10.8, { rx: 1.5, fill: TONE.red[1], stroke: TONE.red[0], sw: 1.3 }));
         f.y += 88;
         f.note('Yield: 85.7% (Good)', { st: 'k', tone: 'green' });
+        f.note('21 顆裡有 18 顆通過');
         f.note('Bin 1: 通過 · Bin 5: 漏電');
         f.note('ATPG 掃描鏈失效定位');
         f.note('HTOL · ESD · DPPM < 50');
@@ -3048,7 +3074,7 @@
       f.panel('矽驗證與 AI-EDA 閉環最佳化', () => {
         const art = global.IcBackEndArt.loop;
         const top = f.y;
-        const [x, w, h, pitch] = [38, 244, 62, 80];
+        const [x, w, h, pitch] = [38, 244, 76, 94];
         first = top + h / 2;
         [
           [(ax, ay) => art.shmoo(f.g, ax, ay), ['ATE / Lab', 'n'], ['量測數據回傳', 'm']],
@@ -3056,13 +3082,15 @@
           [(ax, ay) => art.shmoo(f.g, ax, ay, true), ['Next Rev', 'n'], ['改版簽核', 'm'], ['示意：通過區外推', 'k', TONE.green[0]]],
         ].forEach(([draw, ...lines], i) => {
           const r = f.rect(x, top + i * pitch, w, h, i === 1 ? { fill: TONE.blue[1], stroke: TONE.blue[0] } : { stroke: EDGE });
-          draw(x + 10, r.y + 7);
-          words(f, x + 99, mid(r), 141, lines, { a: 'start' });
+          f.g.group(`transform="translate(${x + 10} ${r.y + 9}) scale(1.2)"`, () => draw(0, 0));
+          words(f, x + 116, mid(r), 126, lines, { a: 'start' });
           if (i < 2) f.g.wire([[x + 50, bottom(r)], [x + 50, r.y + pitch - 2]], { tone: 'blue', sw: 2 });
         });
         f.y = top + 2 * pitch + h;
         // The next silicon is measured again
-        f.g.wire([[x + w, first + 2 * pitch], [301, first + 2 * pitch], [301, first], [x + w + 2, first]], { tone: 'copper', dash: true });
+        f.g.wire([[240, f.y], [240, f.y + 16], [301, f.y + 16], [301, first], [x + w + 2, first]], { tone: 'copper', dash: true });
+        at(f, 232, f.y + 16, '新版晶片再上機台量一次', { tone: 'copper', a: 'end', w: 226 });
+        f.y += 24;
       }, { fill: SURFACE });
       // Both measurements enter the loop: the shmoo from its corner and the wafer map from its side
       f.g.wire([[47, feed], [20, feed], [20, first], [36, first]], { tone: 'blue', sw: 2 });
@@ -3270,7 +3298,7 @@
       f.g.wire([[lane, div.y], [lane, mid(pfd)], [x + w, mid(pfd)]], loop);
       f.text(lane - 5, mid(pfd) + 7, 'F_fb = F_out / N', { st: 'k', tone: 'green', a: 'end', w: 64 });
       // Once around the loop, in order
-      f.g.only(6, () => [pfd, cp, lpf, vco, div].forEach((b, i) => f.pill(b.x, b.y + 2, String(i + 1))));
+      f.g.only(6, () => [pfd, cp, lpf, vco, div].forEach((b, i) => f.pill(b.x - 4, b.y - 1, String(i + 1))));
     }, { fill: SURFACE });
   }
 

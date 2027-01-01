@@ -529,8 +529,13 @@
     g.step(4, () => {
       g.line(and.r, dY, bad, dY, { dash: true, cap: 'butt' });
       g.wire([[bad, dY], [c2.mux.l, dY]], { tone: 'red', sw: 2.8, dash: '7 4' });
+    });
+    // Lit again in step 6, which traces the wrong bit back to this spot
+    g.step('4 6', () => {
       g.icon('cross', bad - 9, dY - 9, 18, { tone: 'red', sw: 3 });
       g.tag(bad + 18, dY + 26, 'SA0 Fault', { tone: 'red', look: 'solid', h: 20 });
+    });
+    g.step(4, () => {
       g.text(444, dY - 11, '1', { st: 'sig', s: 15, c: MUTED, a: 'middle' });
       g.line(437, dY - 10, 451, dY - 22, { sw: 1.6 });
       g.wire([[457, dY - 16], [473, dY - 16]], { tone: 'red', sw: 1.4 });

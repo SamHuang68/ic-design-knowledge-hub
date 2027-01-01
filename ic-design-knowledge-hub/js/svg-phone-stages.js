@@ -453,8 +453,12 @@
           });
           f.g.step(4, () => {
             f.g.wire([[D, win + 78], [D, win + 126]], { tone: 'red', sw: 2.8, dash: '6 4' });
+          });
+          f.g.step('4 6', () => {
             f.g.icon('cross', D - 8, win + 70, 16, { tone: 'red', sw: 3 });
             f.g.tag(89, win + 78, 'SA0 Fault', { tone: 'red', look: 'solid', h: 20 });
+          });
+          f.g.step(4, () => {
             f.g.text(84, win + 104, '1', { st: 'sig', s: 14, c: MUTED, a: 'middle' });
             f.g.line(77, win + 105, 91, win + 93, { sw: 1.6 });
             f.g.wire([[96, win + 99], [110, win + 99]], { tone: 'red', sw: 1.4 });
@@ -487,7 +491,7 @@
             f.g.tag(cx + (i === 2 ? 26 : 19), cy, bit, Object.assign({ w: 20, h: 20, rx: 6, mono: true }, look));
           })));
           // The tester's verdict on the bit now at Scan_Out
-          const verdict = cells[2][0] + 49;
+          const verdict = cells[2][0] + 46;
           f.g.only('4 6', () => f.g.icon('check', cx + 34, verdict, 16, { tone: 'green', sw: 2.6 }));
           f.g.only(5, () => f.g.icon('cross', cx + 34, verdict, 15, { tone: 'red', sw: 2.8 }));
 
