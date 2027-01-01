@@ -386,7 +386,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "Formal Property Verification (FPV) and Logic Equivalence Checking (LEC)",
-        "caption": "Top: RTL and SVA properties enter the proof engine. If the reachable set closes without touching a bad state, the property is proven; if a path reaches one, that path becomes a cycle-by-cycle counterexample waveform. Bottom: the golden RTL and the revised gate netlist are compared cone by cone on the same inputs. A different structure with the same function is equivalent; one wrong gate is enough for the miter to find a mismatch.",
+        "caption": "Top: the same reachable states. Simulation walks a few paths and misses the violation; formal covers all of them within the assumptions and the proof depth, and returns the path to the violation. Part 1: RTL and SVA properties enter the proof engine. If the reachable set closes without touching a bad state, the property is proven; if a path reaches one, that path becomes a cycle-by-cycle counterexample waveform. Part 2: the golden RTL and the revised gate netlist are compared cone by cone on the same inputs. A different structure with the same function is equivalent; one wrong gate is enough for the miter to find a mismatch.",
         "nodes": [
           "RTL (.sv) & Constraints (.sdc / UPF)",
           "Static Lint & CDC / RDC Signoff",

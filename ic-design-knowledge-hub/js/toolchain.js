@@ -383,6 +383,96 @@
     return y + 12;
   }
 
+  /* Pictures of the banners use paths and circles only: the hover style recolours each rect of a clickable node. */
+
+  /** White cross on red: the place where something goes wrong. */
+  function faultMark(g, x, y) {
+    g.dot(x, y, { r: 7.5, tone: 'red' });
+    g.path(`M${x - 3} ${y - 3}l6 6M${x + 3} ${y - 3}l-6 6`, { stroke: global.IcSvgKit.ON_ACCENT, sw: 2 });
+  }
+
+  /** White tick on green: the same thing done right. */
+  function passMark(g, x, y) {
+    g.dot(x, y, { r: 7.5, tone: 'green' });
+    g.path(`M${x - 3.6} ${y + 0.3}l2.6 2.7l4.8 -5.6`, { stroke: global.IcSvgKit.ON_ACCENT, sw: 2 });
+  }
+
+  /** Supply, w by 46: it sags below its limit (dashed) while the cells switch. */
+  function supplyDip(g, x, y, w) {
+    const { TONE } = global.IcSvgKit;
+    const [level, limit, centre] = [y + 4, y + 21, x + w / 2];
+    const sag = (v) => level + 36 * Math.exp(-(((v - centre) / 15) ** 2));
+    const curve = (from, to) => Array.from({ length: 29 }, (_, i) => from + (to - from) * i / 28).map((v) => `${v.toFixed(1)} ${sag(v).toFixed(1)}`).join('L');
+    const half = 15 * Math.sqrt(Math.log(36 / 17));
+    g.path(`M${curve(centre - half, centre + half)}Z`, { fill: TONE.red.soft, tone: 'red', sw: 1 });
+    g.path(`M${curve(x, x + w)}`, { tone: 'blue', sw: 2.2 });
+    g.path(`M${curve(centre - half, centre + half)}`, { tone: 'red', sw: 2.4 });
+    g.path(`M${x} ${limit}h${w}`, { tone: 'ink', sw: 1.3, dash: '5 3', cap: 'butt' });
+    faultMark(g, centre, y + 30);
+  }
+
+  /**
+   * What each advanced-node gate guards against, by gate id, 96 by 46. Every picture shows the failure of a chip that
+   * skipped the gate; the cross marks the place.
+   */
+  const RISK_PICTURES = {
+    /** Two neighbouring lines on one mask (blue) print as one; lines on two masks (blue, grey) stay apart. */
+    'adv-litho-dpt': (g, x, y) => {
+      const { TONE } = global.IcSvgKit;
+      const wire = (dx) => `M${x + dx} ${y}h14v46h-14z`;
+      g.path(`M${x + 18} ${y + 10}q8 4 16 0v26q-8 -4 -16 0z`, { fill: TONE.red.soft, tone: 'red', sw: 1.2 });
+      g.path(wire(4) + wire(34) + wire(82), { fill: TONE.blue.line, tone: 'blue', sw: 1 });
+      g.path(wire(58), { fill: TONE.ink.edge, tone: 'ink', sw: 1.2 });
+      faultMark(g, x + 26, y + 23);
+    },
+    /** The path delay: narrow on paper (blue); with variation and ageing it is wide and late, and its tail misses the limit. */
+    'adv-pocv-aging-she': (g, x, y) => {
+      const { TONE } = global.IcSvgKit;
+      const [base, limit] = [y + 44, x + 68];
+      const bell = (centre, sigma, height, from, to) => Array.from({ length: 33 }, (_, i) => from + (to - from) * i / 32)
+        .map((v) => `${v.toFixed(1)} ${(base - height * Math.exp(-0.5 * ((v - centre) / sigma) ** 2)).toFixed(1)}`).join('L');
+      const wide = [x + 54, 15, 25];
+      g.path(`M${limit} ${base}L${bell(...wide, limit, x + 96)}V${base}Z`, { fill: TONE.red.line, stroke: null });
+      g.path(`M${bell(x + 22, 5, 42, x + 4, x + 40)}`, { tone: 'blue', fill: TONE.blue.soft, sw: 2 });
+      g.path(`M${bell(...wide, x + 14, x + 96)}`, { tone: 'red', sw: 2 });
+      g.path(`M${limit} ${y}V${base + 2}`, { tone: 'ink', sw: 1.4, dash: '5 3', cap: 'butt' });
+      g.path(`M${x} ${base}h96`, { tone: 'ink', sw: 1.3, cap: 'butt' });
+      faultMark(g, x + 82, y + 27);
+    },
+    'adv-ir-em-bspdn': (g, x, y) => supplyDip(g, x, y, 96),
+    /** A discharge at the pad finds no clamp (dashed) on its way and breaks through the gate oxide. */
+    'adv-esd-latchup-perc': (g, x, y) => {
+      const { TONE } = global.IcSvgKit;
+      g.path(`M${x + 11} ${y}l-9 13h7l-3 11l11 -15h-7l4 -9z`, { fill: TONE.red.line, tone: 'red', sw: 1 });
+      g.path(`M${x + 20} ${y + 15}h14v14h-14z`, { fill: TONE.ink.edge, tone: 'ink', sw: 1.3 });
+      g.path(`M${x + 46} ${y + 22}v5M${x + 39} ${y + 27}h14v9h-14zM${x + 46} ${y + 36}v5M${x + 40} ${y + 41.5}h12M${x + 43} ${y + 45}h6`, { tone: 'ink', sw: 1.3, dash: '3 2', cap: 'butt' });
+      g.mos('n', x + 92, y + 22, { h: 22, lead: 4 });
+      g.wire([[x + 35, y + 22], [x + 68, y + 22]], { tone: 'red', sw: 2.6, head: 'none' });
+      faultMark(g, x + 75, y + 22);
+    },
+    /** A domain that is off (dashed) drives a wire into one that is on, with no isolation or level shifter in between. */
+    'adv-upf-formal-lp': (g, x, y) => {
+      const { TONE, SURFACE } = global.IcSvgKit;
+      g.path(`M${x + 1} ${y + 1}h36v44h-36z`, { fill: TONE.ink.soft, tone: 'ink', sw: 1.3, dash: '4 3' });
+      g.path(`M${x + 59} ${y + 1}h36v44h-36z`, { fill: TONE.blue.soft, tone: 'blue', sw: 1.6 });
+      g.path(`M${x + 31} ${y + 23}q3 -8 6 0t6 0t6 0t6 0t6 0t6 0`, { tone: 'red', sw: 2 });
+      g.gate('inv', x + 8, y + 14, 23, 18, { fill: SURFACE });
+      g.gate('inv', x + 67, y + 14, 23, 18, { tone: 'blue', fill: SURFACE });
+      faultMark(g, x + 48, y + 23);
+    },
+    /** Four stacked dies: the heat of the inner ones has nowhere to go. */
+    'adv-3dic-multiphysics-slm': (g, x, y) => {
+      const { TONE, SURFACE } = global.IcSvgKit;
+      const die = (j) => `M${x + 14} ${y + 1 + j * 9}h68v9h-68z`;
+      g.path([0, 1, 2, 3].map(die).join(''), { fill: SURFACE, tone: 'ink', sw: 1.3 });
+      g.path(`M${x + 20} ${y + 10}h56v18h-56z`, { fill: TONE.red.soft, stroke: null });
+      g.path(`M${x + 32} ${y + 10}h32v18h-32z`, { fill: TONE.red.edge, stroke: null });
+      g.path(`M${x + 14} ${y + 19}h68M${x + 14} ${y + 10}h68M${x + 14} ${y + 28}h68`, { tone: 'ink', sw: 1.3, cap: 'butt' });
+      g.path(`M${x + 4} ${y + 37}h88v8h-88z`, { fill: TONE.ink.edge, tone: 'ink', sw: 1.3 });
+      faultMark(g, x + 48, y + 19);
+    },
+  };
+
   /**
    * Renders the RTL-to-Gate Front-End flow: one main line, and three checks that all start from the
    * same RTL. Failures go back to the RTL; the netlist comes back for LEC.
@@ -393,12 +483,12 @@
   function renderFrontendBanner(fe, isEn) {
     const tr = (zh, en) => (isEn ? en : zh);
     const stageMeta = {
-      'fe-esl-vp': { name: tr(['ESL 系統架構', '虛擬原型探索'], ['ESL / Virtual', 'Prototyping']), handoff: 'TLM / IP-XACT', icon: 'chip' },
-      'fe-lint-cdc': { name: tr(['RTL Lint / CDC', '與 UPF 低功耗'], ['RTL Lint, CDC', '& UPF Intent']), handoff: '.sv / .upf', icon: 'code' },
+      'fe-esl-vp': { name: tr(['ESL 系統架構', '虛擬原型探索'], ['ESL / Virtual', 'Prototyping']), handoff: 'TLM / IP-XACT' },
+      'fe-lint-cdc': { name: tr(['RTL Lint / CDC', '與 UPF 低功耗'], ['RTL Lint, CDC', '& UPF Intent']), handoff: '.sv / .upf' },
       'fe-sim-debug': { name: tr(['功能模擬與', '波形除錯'], ['Simulation &', 'Wave Debug']), handoff: '.fsdb / UVM' },
       'fe-formal-lec': { name: tr(['形式驗證與', 'LEC（合成後）'], ['Formal Verif.', '& Post-Syn LEC']), handoff: '.sva / CEX' },
       'fe-emulation-fpga': { name: tr(['硬體加速與', 'FPGA 原型'], ['Emulation &', 'FPGA Proto']), handoff: 'SAIF / Boot' },
-      'fe-dft': { name: tr(['可測性設計', 'DFT / ATPG'], ['DFT / ATPG', 'MBIST / IJTAG']), handoff: 'DFT RTL', icon: 'probe' },
+      'fe-dft': { name: tr(['可測性設計', 'DFT / ATPG'], ['DFT / ATPG', 'MBIST / IJTAG']), handoff: 'DFT RTL' },
       'fe-synthesis': { name: tr(['邏輯合成', 'RTL-to-Gate'], ['Logic Synth.', 'RTL-to-Gate']), handoff: 'Gate .v/.sdc' },
     };
     const byId = {};
@@ -416,8 +506,64 @@
     const kit = global.IcSvgKit;
     const { TONE, SURFACE, ON_ACCENT } = kit;
 
-    // What each check looks at, 100 by 66. Paths and circles only: the hover style recolours rects
+    /** Flip-flop of the pictures, 16 by 20, with its clock triangle. */
+    const ff = (g, x, y, tone, fill) => {
+      g.path(`M${x} ${y}h16v20h-16z`, { tone, fill: fill || SURFACE, sw: 1.6 });
+      g.path(`M${x} ${y + 10}l5 3.5l-5 3.5`, { tone, sw: 1.3 });
+    };
+    // What each stage does: 112 by 64 on the main line, 100 by 66 for the three checks
     const pictures = {
+      /** ESL: two blocks share one memory and jam; the same blocks with a second memory do not. Tried before any RTL exists. */
+      'fe-esl-vp': (g, x, y) => {
+        const block = (bx, by) => `M${bx} ${by}h20v17h-20z`;
+        const r = x + 64;
+        g.path(`M${x + 10} ${y + 17}v15h28v-15M${x + 24} ${y + 32}v15`, { tone: 'red', sw: 3, cap: 'butt' });
+        g.path(`M${r + 10} ${y + 17}v30M${r + 38} ${y + 17}v30M${r + 10} ${y + 32}h28`, { tone: 'green', sw: 2, cap: 'butt' });
+        g.path([x, x + 28, r, r + 28].map((bx) => block(bx, y)).join(''), { tone: 'blue', fill: TONE.blue.soft, sw: 1.5 });
+        g.path([x + 14, r, r + 28].map((bx) => block(bx, y + 47)).join(''), { tone: 'ink', fill: TONE.ink.edge, sw: 1.5 });
+        faultMark(g, x + 24, y + 32);
+        passMark(g, r + 24, y + 32);
+      },
+      /** CDC: into the other clock domain without a synchroniser the value does not settle; through two flip-flops it does. */
+      'fe-lint-cdc': (g, x, y) => {
+        g.path(`M${x + 16} ${y + 11}h27`, { tone: 'red', sw: 2, cap: 'butt' });
+        g.path(`M${x + 59} ${y + 11}h7q3 -14 6 0t6 0t6 0t6 0t6 0t6 0h6`, { tone: 'red', sw: 1.8 });
+        g.path(`M${x + 16} ${y + 53}h27M${x + 59} ${y + 53}h8M${x + 83} ${y + 53}h13`, { tone: 'blue', sw: 2, cap: 'butt' });
+        g.path(`M${x + 29.5} ${y - 1}v66`, { tone: 'ink', sw: 1.3, dash: '4 3', cap: 'butt' });
+        ff(g, x, y + 1, 'blue');
+        ff(g, x + 43, y + 1, 'red', TONE.red.soft);
+        ff(g, x, y + 43, 'blue');
+        ff(g, x + 43, y + 43, 'ink');
+        ff(g, x + 67, y + 43, 'ink');
+        faultMark(g, x + 29.5, y + 11);
+        passMark(g, x + 103, y + 53);
+      },
+      /** DFT: the flip-flops on one chain, so that a fault inside the chip comes out at a pin. */
+      'fe-dft': (g, x, y) => {
+        g.path(`M${x + 25} ${y}h87v64h-87z`, { stroke: TONE.ink.line, fill: TONE.ink.soft, sw: 1.4 });
+        g.wire([[x, y + 17], [x + 35, y + 17]], { tone: 'blue', sw: 2, size: 7 });
+        g.path(`M${x + 51} ${y + 17}h8M${x + 75} ${y + 17}h8M${x + 99} ${y + 17}h6v30h-6M${x + 83} ${y + 47}h-8M${x + 59} ${y + 47}h-8`, { tone: 'blue', sw: 2, cap: 'butt' });
+        g.wire([[x + 35, y + 47], [x - 1, y + 47]], { tone: 'blue', sw: 2, size: 7 });
+        [35, 59, 83].forEach((dx) => {
+          ff(g, x + dx, y + 7, 'blue');
+          ff(g, x + dx, y + 37, dx === 59 ? 'red' : 'blue', dx === 59 ? TONE.red.edge : undefined);
+        });
+        faultMark(g, x + 15, y + 47);
+      },
+      /** Synthesis: lines of RTL (blue) become gates and flip-flops (green). */
+      'fe-synthesis': (g, x, y) => {
+        const bars = [[0, 14, 1], [18, 20], [6, 10, 1], [20, 16], [6, 24], [6, 10, 1], [20, 12], [6, 18], [0, 12, 1]];
+        const rows = [0, 0, 1, 1, 2, 3, 3, 4, 5];
+        const text = (keyword) => bars.map(([dx, w, key], i) => ((key || 0) === keyword ? `M${x + dx} ${y + 4 + rows[i] * 10.5}h${w}v4.5h-${w}z` : '')).join('');
+        g.path(text(0), { fill: TONE.ink.edge, stroke: null });
+        g.path(text(1), { fill: TONE.blue.line, stroke: null });
+        g.wire([[x + 42, y + 32], [x + 55, y + 32]], { tone: 'ink', sw: 2, size: 8 });
+        [['and', 3], ['or', 39]].forEach(([kind, dy]) => {
+          g.path(`M${x + 60} ${y + dy + 6}h8M${x + 60} ${y + dy + 16}h8M${x + 86} ${y + dy + 11}h10`, { tone: 'green', sw: 1.6, cap: 'butt' });
+          g.gate(kind, x + 66, y + dy + 1, 20, 20, { tone: 'green' });
+          ff(g, x + 96, y + dy + 1, 'green', TONE.green.soft);
+        });
+      },
       /** Simulation: the observed bus leaves the expected value in one cycle. */
       'fe-sim-debug': (g, x, y) => {
         g.wave(x, y + 3, y + 15, 12.5, '01010101', { tone: 'green', sw: 1.6 });
@@ -456,16 +602,7 @@
         g.path(used.map(([i, j]) => cell(i, j)).join(''), { tone: 'blue', fill: TONE.blue.line, sw: 1.2 });
       },
     };
-    const mainIcon = (g, st, x, y, tone) => {
-      const meta = stageMeta[st.id];
-      if (meta && meta.icon) {
-        g.icon(meta.icon, x, y, 22, { tone });
-      } else {
-        g.path(`M${x - 2} ${y + 6}h6M${x - 2} ${y + 16}h6M${x + 20} ${y + 11}h4`, { tone, sw: 1.7 });
-        g.gate('and', x + 3, y + 2, 17, 18, { tone, fill: SURFACE });
-      }
-    };
-    /** A stage: code, name, tool, and either an icon or the picture of a check. */
+    /** A stage: code, name, tool and its picture, at p.at on the main line and at the left edge for a check. */
     const node = (g, st, x, y, w, h, p) => {
       const code = `FE-0${st.order}`;
       const meta = stageMeta[st.id] || { name: [clampText(tr(st.stageZh, st.stageEn), tr(10, 15))] };
@@ -480,29 +617,30 @@
           else g.text(x + w - 7, y + 21, meta.handoff, { st: 'k', b: 400, a: 'end' });
           if (pictures[st.id]) pictures[st.id](g, x + 10, y + (h - 66) / 2);
         } else {
-          mainIcon(g, st, x + w - 33, y + 6, p.tone);
+          if (pictures[st.id]) pictures[st.id](g, x + p.at[0], y + p.at[1]);
         }
       });
     };
 
-    const g = kit.canvas({ w: 1040, h: 390, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
+    const g = kit.canvas({ w: 1040, h: 466, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
     g.title(headerTitle, note, { st: 'k', tone: 'blue' });
-    const [top, h, w] = [86, 94, 136];
+    const [top, h, w] = [86, 170, 136];
+    const at = [12, 94];
     const axis = top + h / 2;
     const x = { esl: 20, rtl: 270, dft: 574, syn: 788 };
     const main = (from, to, label, tone) => {
       g.wire([[from, axis], [to - 1, axis]], { tone, sw: 3.4, size: 11 });
       g.text((from + to) / 2 - 3, axis - 12, label, { st: 'k', tone, a: 'middle' });
     };
-    const area = { x: 122, y: 238, w: 776, h: 114 };
-    const cellW = 246;
+    const area = { x: 122, y: 314, w: 776, h: 114 };
+    const [cellW, cellH] = [246, 94];
     const cellX = [0, 1, 2].map((i) => area.x + 9 + i * (cellW + 10));
     const drop = cellX.map((v) => v + 170); // Right of the way back to the RTL
-    const bus = 216;
+    const bus = 292;
 
-    node(g, esl, x.esl, top, w, h, { tone: 'blue' });
+    node(g, esl, x.esl, top, w, h, { tone: 'blue', at });
     main(x.esl + w, x.rtl, handoff(esl), 'blue');
-    node(g, rtl, x.rtl, top, w, h, { tone: 'blue' });
+    node(g, rtl, x.rtl, top, w, h, { tone: 'blue', at });
     main(x.rtl + w, x.dft, handoff(rtl), 'blue');
 
     // The three checks hang below the stretch that carries the finished RTL
@@ -513,16 +651,16 @@
     g.line(drop[0], bus, drop[2], bus, { tone: 'blue', sw: 2.2 });
     drop.forEach((v) => g.wire([[v, bus], [v, area.y + 9]], { tone: 'blue', sw: 2.2, size: 9 }));
     g.text(fork + 12, bus - 11, parallel, { st: 'k', s: 12.5, tone: 'blue' });
-    [sim, formal, emu].forEach((st, i) => node(g, st, cellX[i], area.y + 10, cellW, h, { tone: 'blue', textX: 119, picture: true }));
+    [sim, formal, emu].forEach((st, i) => node(g, st, cellX[i], area.y + 10, cellW, cellH, { tone: 'blue', textX: 119, picture: true }));
     // An error in any of the three goes back, so the way back starts at the whole panel
     const [backX, backY] = [30, area.y + area.h / 2];
-    g.wire([[area.x - 1, backY], [backX, backY], [backX, 201], [x.rtl + 14, 201], [x.rtl + 14, top + h + 2]], { dash: true });
+    g.wire([[area.x - 1, backY], [backX, backY], [backX, 277], [x.rtl + 14, 277], [x.rtl + 14, top + h + 2]], { dash: true });
     g.text((backX + area.x) / 2, backY - (isEn ? 25 : 10), anyFail, { st: 'k', a: 'middle', lh: 15 });
     g.text((backX + area.x) / 2, backY + 20, fixRtl, { st: 'k', a: 'middle' });
 
-    node(g, dft, x.dft, top, w, h, { tone: 'blue' });
+    node(g, dft, x.dft, top, w, h, { tone: 'blue', at });
     main(x.dft + w, x.syn, handoff(dft), 'blue');
-    node(g, syn, x.syn, top, w, h, { tone: 'green' });
+    node(g, syn, x.syn, top, w, h, { tone: 'green', at });
     main(x.syn + w, 1024, handoff(syn), 'green');
     g.text(1020, axis + 22, '→ BE', { st: 'k', tone: 'green', a: 'end' });
     // DFT logic goes in before synthesis, but the test patterns are made from the netlist with its scan chains
@@ -532,50 +670,50 @@
     // The netlist returns to be compared with the RTL
     const lane = area.y + area.h + 14;
     const lecX = cellX[1] + cellW / 2;
-    g.wire([[x.syn + w - 9, top + h + 1], [x.syn + w - 9, lane], [lecX, lane], [lecX, area.y + h + 12]], { dash: true, tone: 'green' });
+    g.wire([[x.syn + w - 9, top + h + 1], [x.syn + w - 9, lane], [lecX, lane], [lecX, area.y + cellH + 12]], { dash: true, tone: 'green' });
     g.tag((lecX + x.syn + w) / 2, lane, 'LEC', { tone: 'green' });
 
     // Phone: the main line runs down the left edge, past the panel with the three checks
     const p = phoneCanvas(isEn, headerTitle);
     const y0 = phoneTitle(p, tr(['Front-End RTL-to-Gate 流程管線', '（點擊節點跳至對應卡片）'], ['RTL-to-Gate Front-End Pipeline', '(Click Stage to Jump)']), note, 'blue') + 14;
     const [rail, cardX, cardW, right] = [24, 8, 280, 304];
-    const y = { esl: y0, rtl: y0 + h + 32 };
-    const cellH = 108;
-    const areaTop = y.rtl + h + 54;
-    const cellY = [0, 1, 2].map((i) => areaTop + 32 + i * (cellH + 10));
-    const areaEnd = cellY[2] + cellH + 10;
+    const [cardH, checkH, side] = [94, 108, [156, 15]];
+    const y = { esl: y0, rtl: y0 + cardH + 32 };
+    const areaTop = y.rtl + cardH + 54;
+    const cellY = [0, 1, 2].map((i) => areaTop + 32 + i * (checkH + 10));
+    const areaEnd = cellY[2] + checkH + 10;
     y.dft = areaEnd + 32;
-    y.syn = y.dft + h + 32;
+    y.syn = y.dft + cardH + 32;
     const down = (from, to, label, tone) => {
       p.wire([[rail, from], [rail, to - 1]], { tone, sw: 3.4, size: 11 });
       if (label) p.text(rail + 12, (from + to) / 2 + 3, label, { st: 'k', tone });
     };
     p.panel(42, areaTop, 250, areaEnd - areaTop, null, { tone: 'blue' });
-    node(p, esl, cardX, y.esl, cardW, h, { tone: 'blue' });
-    down(y.esl + h, y.rtl, handoff(esl), 'blue');
-    node(p, rtl, cardX, y.rtl, cardW, h, { tone: 'blue' });
-    down(y.rtl + h, y.dft, null, 'blue');
-    p.text(rail + 12, y.rtl + h + 24, handoff(rtl), { st: 'k', tone: 'blue' });
+    node(p, esl, cardX, y.esl, cardW, cardH, { tone: 'blue', at: side });
+    down(y.esl + cardH, y.rtl, handoff(esl), 'blue');
+    node(p, rtl, cardX, y.rtl, cardW, cardH, { tone: 'blue', at: side });
+    down(y.rtl + cardH, y.dft, null, 'blue');
+    p.text(rail + 12, y.rtl + cardH + 24, handoff(rtl), { st: 'k', tone: 'blue' });
     p.text(54, areaTop + 21, parallel, { st: 'k', s: 12.5, tone: 'blue' });
     [sim, formal, emu].forEach((st, i) => {
-      p.dot(rail, cellY[i] + cellH / 2, { r: 4, tone: 'blue' });
-      p.wire([[rail, cellY[i] + cellH / 2], [51, cellY[i] + cellH / 2]], { tone: 'blue', sw: 2.2, size: 9 });
-      node(p, st, 52, cellY[i], 230, cellH, { tone: 'blue', textX: 118, picture: true, below: true });
+      p.dot(rail, cellY[i] + checkH / 2, { r: 4, tone: 'blue' });
+      p.wire([[rail, cellY[i] + checkH / 2], [51, cellY[i] + checkH / 2]], { tone: 'blue', sw: 2.2, size: 9 });
+      node(p, st, 52, cellY[i], 230, checkH, { tone: 'blue', textX: 118, picture: true, below: true });
     });
-    node(p, dft, cardX, y.dft, cardW, h, { tone: 'blue' });
-    down(y.dft + h, y.syn, handoff(dft), 'blue');
-    node(p, syn, cardX, y.syn, cardW, h, { tone: 'green' });
-    down(y.syn + h, y.syn + h + 34, null, 'green');
-    p.text(rail + 12, y.syn + h + 21, handoff(syn), { st: 'k', tone: 'green' });
-    p.text(rail + 106, y.syn + h + 21, '→ BE', { st: 'k', tone: 'green' });
-    p.wire([[250, y.syn - 1], [250, y.dft + h + 2]], { dash: true, tone: 'green' });
-    p.text(241, y.dft + h + 20, scanNet, { st: 'k', tone: 'green', a: 'end' });
-    p.wire([[250, areaTop - 1], [250, y.rtl + h + 2]], { dash: true });
-    p.text(241, y.rtl + h + 23, [].concat(anyFail).join(' '), { st: 'k', a: 'end' });
-    p.text(241, y.rtl + h + 40, fixRtl, { st: 'k', a: 'end' });
-    p.wire([[cardX + cardW + 1, y.syn + h / 2], [right, y.syn + h / 2], [right, cellY[1] + cellH / 2], [284, cellY[1] + cellH / 2]], { dash: true, tone: 'green' });
+    node(p, dft, cardX, y.dft, cardW, cardH, { tone: 'blue', at: side });
+    down(y.dft + cardH, y.syn, handoff(dft), 'blue');
+    node(p, syn, cardX, y.syn, cardW, cardH, { tone: 'green', at: side });
+    down(y.syn + cardH, y.syn + cardH + 34, null, 'green');
+    p.text(rail + 12, y.syn + cardH + 21, handoff(syn), { st: 'k', tone: 'green' });
+    p.text(rail + 106, y.syn + cardH + 21, '→ BE', { st: 'k', tone: 'green' });
+    p.wire([[250, y.syn - 1], [250, y.dft + cardH + 2]], { dash: true, tone: 'green' });
+    p.text(241, y.dft + cardH + 20, scanNet, { st: 'k', tone: 'green', a: 'end' });
+    p.wire([[250, areaTop - 1], [250, y.rtl + cardH + 2]], { dash: true });
+    p.text(241, y.rtl + cardH + 23, [].concat(anyFail).join(' '), { st: 'k', a: 'end' });
+    p.text(241, y.rtl + cardH + 40, fixRtl, { st: 'k', a: 'end' });
+    p.wire([[cardX + cardW + 1, y.syn + cardH / 2], [right, y.syn + cardH / 2], [right, cellY[1] + checkH / 2], [284, cellY[1] + checkH / 2]], { dash: true, tone: 'green' });
     p.tag(right - 3, areaEnd + 16, 'LEC', { tone: 'green', w: 34 });
-    return bannerHtml('frontend', isEn, g.done(), p.finish(y.syn + h + 40));
+    return bannerHtml('frontend', isEn, g.done(), p.finish(y.syn + cardH + 40));
   }
 
   /**
@@ -612,7 +750,7 @@
     const layoutFiles = '.gds / .cdl';
     const direct = `BE-0${pv.order || 4} ${tr('不需 .spef', 'needs no .spef')}`;
     const kit = global.IcSvgKit;
-    const { TONE, SURFACE, ON_ACCENT } = kit;
+    const { TONE, SURFACE } = kit;
 
     const orderMark = (g, i, x, y) => {
       g.tag(x + 10, y, String(i + 1), { look: 'solid', w: 20, h: 20, tone: i === 2 ? 'green' : 'ink' });
@@ -641,10 +779,7 @@
       g.path([91, 121].map((dx) => `M${x + dx} ${y + 10}v11M${x + dx - 7} ${y + 21}h14M${x + dx - 7} ${y + 26}h14M${x + dx} ${y + 26}v8M${x + dx - 6} ${y + 34}h12`).join(''), Object.assign({}, c, { tone: 'blue' }));
     };
     // Each check is shown by the error it catches; the white cross on red marks the place
-    const fault = (g, x, y) => {
-      g.dot(x, y, { r: 7.5, tone: 'red' });
-      g.path(`M${x - 3} ${y - 3}l6 6M${x + 3} ${y - 3}l-6 6`, { stroke: ON_ACCENT, sw: 2 });
-    };
+    const fault = faultMark;
     /** Timing, 112 by 46: the data still changes inside the setup window before the clock edge. */
     const staPicture = (g, x, y) => {
       g.path(`M${x + 50} ${y - 2}h26v48h-26z`, { fill: TONE.red.soft, stroke: null });
@@ -654,18 +789,7 @@
       g.busCell(x + 63, x + 112, y + 25, y + 43, { k: 6, tone: 'blue' });
       fault(g, x + 63, y + 34);
     };
-    /** Power, 112 by 46: the supply sags below its limit (dashed) while the cells switch. */
-    const irPicture = (g, x, y) => {
-      const [level, limit, centre] = [y + 4, y + 21, x + 56];
-      const sag = (v) => level + 36 * Math.exp(-(((v - centre) / 15) ** 2));
-      const curve = (from, to) => Array.from({ length: 29 }, (_, i) => from + (to - from) * i / 28).map((v) => `${v.toFixed(1)} ${sag(v).toFixed(1)}`).join('L');
-      const half = 15 * Math.sqrt(Math.log(36 / 17));
-      g.path(`M${curve(centre - half, centre + half)}Z`, { fill: TONE.red.soft, tone: 'red', sw: 1 });
-      g.path(`M${curve(x, x + 112)}`, { tone: 'blue', sw: 2.2 });
-      g.path(`M${curve(centre - half, centre + half)}`, { tone: 'red', sw: 2.4 });
-      g.path(`M${x} ${limit}h112`, { tone: 'ink', sw: 1.3, dash: '5 3', cap: 'butt' });
-      fault(g, centre, y + 30);
-    };
+    const irPicture = (g, x, y) => supplyDip(g, x, y, 112);
     /** Physical verification: two wires too close together, and a layout whose two nets touch where the schematic keeps them apart. */
     const pvPicture = (g, l, r, y) => {
       const metal = { fill: TONE.ink.edge, stroke: TONE.ink.line, sw: 1.2 };
@@ -871,11 +995,13 @@
    * @return {string} SVG banner markup.
    */
   function renderAdvancedBanner(adv, isEn) {
-    // A bar in a cell label marks where the narrow cells of the phone drawing break the line
+    const kit = global.IcSvgKit;
+    // A bar in a cell label marks where it breaks the line; risk is what happens to a chip that skips the gate
     const matrixMeta = {
       'adv-litho-dpt': {
         en: '1. Multi-Patterning / EUV / SmartFill',
         zh: '1. 多重曝光 / EUV OPC / CMP 填金屬',
+        risk: { en: 'Same mask: lines bridge', zh: '同色太近，印出來會黏在一起' },
         tool: 'Calibre MP / LFD',
         tiers: [
           { lv: 'basic', en: 'Basic DRC', zh: '基礎 DRC' },
@@ -887,6 +1013,7 @@
       'adv-pocv-aging-she': {
         en: '2. POCV / SOCV + LVF & Aging / SHE',
         zh: '2. POCV/SOCV + LVF 與老化自熱',
+        risk: { en: 'Delay spreads past the limit', zh: '延遲變寬又變慢，超過時限' },
         tool: 'PrimeTime POCV/LVF',
         tiers: [
           { lv: 'basic', en: 'Flat OCV', zh: '固定 OCV' },
@@ -898,6 +1025,7 @@
       'adv-ir-em-bspdn': {
         en: '3. Dynamic IR-STA, Fin-EM & BSPDN',
         zh: '3. 動態 IR 時序、Fin-EM 與 BSPDN',
+        risk: { en: 'Supply dips below its limit', zh: '供電瞬間跌破下限' },
         tool: 'RedHawk-SC',
         tiers: [
           { lv: 'basic', en: 'Static IR', zh: '靜態 IR' },
@@ -909,6 +1037,7 @@
       'adv-esd-latchup-perc': {
         en: '4. Whole-Chip ESD, Latch-Up & PERC',
         zh: '4. 全晶片 ESD、閂鎖與多域 PERC',
+        risk: { en: 'ESD breaks the gate oxide', zh: '靜電打穿閘極氧化層' },
         tool: 'Calibre PERC',
         tiers: [
           { lv: 'basic', en: 'Rule DRC', zh: '幾何|規則檢查' },
@@ -920,6 +1049,7 @@
       'adv-upf-formal-lp': {
         en: '5. Multi-Voltage UPF & Formal LP',
         zh: '5. 多電壓 UPF 形式驗證與低功耗',
+        risk: { en: 'Floating signal gets in', zh: '斷電區的浮接訊號漏進來' },
         tool: 'VC LP / Conformal LP',
         tiers: [
           { lv: 'triggered', en: 'UPF Sim / |Lint', zh: 'UPF |模擬檢查' },
@@ -931,6 +1061,7 @@
       'adv-3dic-multiphysics-slm': {
         en: '6. 2.5D/3D-IC Multi-Physics & SLM',
         zh: '6. 2.5D/3D-IC 多物理場與 SLM',
+        risk: { en: 'Heat trapped in the stack', zh: '熱悶在堆疊裡散不掉' },
         tool: '3DIC Compiler / SLM',
         tiers: [
           { lv: 'basic', en: 'Pkg Only', zh: '單一封裝' },
@@ -950,11 +1081,17 @@
     const cols = [isEn ? '28nm+ Mature' : '28nm+ 成熟製程', '16–10nm FinFET', '7–3nm EUV / FinFET', '2nm GAA / A16 / 3D-IC'];
     const cellLines = (cell) => (isEn ? cell.en : cell.zh).split('|');
     const cellText = (cell) => cellLines(cell).join('');
+    /** A cell label in the middle of its swatch. */
+    const cellLabel = (on, x, cy, cell, s) => on.stack(x, cy, [[cellLines(cell).map((line) => line.trim()), (levels[cell.lv] || levels.basic).st, {
+      s, b: isGate(cell) ? 700 : undefined, tone: 'copper', c: isGate(cell) ? kit.ON_ACCENT : undefined,
+    }]]);
     const fallbackCell = { lv: 'basic', en: 'Opt', zh: '選配' };
     /** A gate of a node: always, or only for a stacked design. */
     const isGate = (cell) => cell.lv === 'mandatory' || cell.lv === 'stacked';
     // Under the matrix: what the last column asks for only under a condition
     const bspdnNote = isEn ? ['Row 3, BSPDN:', 'only on backside-power nodes (A16/18A)'] : ['第 3 列 BSPDN：', '背面供電製程（A16/18A）才需要'];
+
+    const riskNote = isEn ? 'Picture and red text: if skipped' : '圖和紅字：漏跑的後果';
 
     const headerTitle = isEn
       ? 'Process-Node Signoff Escalation Matrix (Click Row to Jump)'
@@ -975,9 +1112,8 @@
       },
     }));
 
-    const [rowTop, rowH, cellX, cellW, toolX] = [120, 38, 292, 145, 884];
+    const [rowTop, rowH, cellX, cellW, toolX] = [120, 64, 404, 120, 888];
     const colLines = [isEn ? ['28nm+', 'Mature'] : ['28nm+', '成熟製程'], ['16–10nm', 'FinFET'], ['7–3nm EUV', '/ FinFET'], ['2nm GAA /', 'A16 / 3D-IC']];
-    const kit = global.IcSvgKit;
     const g = kit.canvas({ w: 1040, h: rowTop + rows.length * rowH + 36, minWidth: 740, role: 'group', bg: false, isEn, aria: headerTitle });
     const copper = kit.TONE.copper;
 
@@ -1000,6 +1136,7 @@
     });
 
     g.text(32, 88, isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目', { st: 'k' });
+    g.text(32, 107, riskNote, { st: 'k', tone: 'red' });
     g.text(toolX, 88, isEn ? 'PRIMARY TOOL' : '主要簽核工具', { st: 'k' });
     colLines.forEach((label, c) => {
       const x = cellX + c * cellW;
@@ -1023,15 +1160,15 @@
       const y = rowTop + idx * rowH;
       bannerNode(g, ck.id, tip, () => {
         g.rect(20, y, 1000, rowH - 4, { stroke: kit.HAIR, sw: 1 });
-        g.text(32, y + 22, isEn ? meta.en : meta.zh, { st: 't' });
+        if (RISK_PICTURES[ck.id]) RISK_PICTURES[ck.id](g, 32, y + 7);
+        g.text(142, y + 26, isEn ? meta.en : meta.zh, { st: 't' });
+        if (meta.risk) g.text(142, y + 46, isEn ? meta.risk.en : meta.risk.zh, { st: 'k', tone: 'red' });
         cells.forEach((cell, c) => {
           const x = cellX + c * cellW;
-          swatch(x, y + 3, cellW - 4, rowH - 10, cell.lv);
-          g.text(x + cellW / 2 - 2, y + 21.5, cellText(cell), {
-            st: (levels[cell.lv] || levels.basic).st, b: isGate(cell) ? 700 : undefined, tone: 'copper', c: isGate(cell) ? kit.ON_ACCENT : undefined, a: 'middle',
-          });
+          swatch(x, y + 5, cellW - 4, rowH - 14, cell.lv);
+          cellLabel(g, x + cellW / 2 - 2, y + 30, cell, 12);
         });
-        g.text(toolX, y + 21.5, clampText(meta.tool, 22));
+        g.text(toolX, y + 34, clampText(meta.tool, 22));
       }, 'tc-svg-row');
     });
 
@@ -1047,7 +1184,7 @@
       swatch(x, y0 + 26, 13, 13, lv, p);
       p.text(x + 17, y0 + 37, levels[lv].name, { st: levels[lv].st, tone: lv === 'basic' ? 'ink' : 'copper' });
     });
-    const [x0, pitch, blockH, cellTop] = [7, 77, 98, 46];
+    const [x0, pitch, blockH, cellTop] = [7, 77, 138, 86];
     colLines.forEach((lines, c) => {
       const x = x0 + c * pitch;
       p.text(x + pitch / 2 - 2, y0 + 66, lines, { st: 'k', c: kit.TEXT, a: 'middle', lh: 16 });
@@ -1055,23 +1192,24 @@
       p.text(x + pitch - 6, y0 + 100.5, `${mandatory[c]}/${rows.length}`, { st: 'k', tone: mandatory[c] ? 'copper' : 'ink', a: 'end' });
     });
     p.text(10, y0 + 128, isEn ? 'ADVANCED-NODE GATE' : '先進製程門禁項目', { st: 'k' });
+    p.text(10, y0 + 146, riskNote, { st: 'k', tone: 'red' });
     p.text(310, y0 + 128, isEn ? 'PRIMARY TOOL' : '主要簽核工具', { st: 'k', a: 'end' });
     rows.map(rowParts).forEach(({ ck, meta, cells, tip }, idx) => {
-      const y = y0 + 138 + idx * blockH;
+      const y = y0 + 158 + idx * blockH;
       bannerNode(p, ck.id, tip, () => {
         p.rect(4, y, 312, blockH - 8, { stroke: copper.edge, sw: 1 });
         p.text(12, y + 19, isEn ? meta.en : meta.zh, { st: 't' });
-        p.text(308, y + 37, clampText(meta.tool, 22), { a: 'end' });
+        if (RISK_PICTURES[ck.id]) RISK_PICTURES[ck.id](p, 14, y + 31);
+        if (meta.risk) p.text(122, y + 47, isEn ? meta.risk.en : meta.risk.zh, { st: 'k', tone: 'red' });
+        p.text(308, y + 67, clampText(meta.tool, 22), { a: 'end' });
         cells.forEach((cell, c) => {
           const x = x0 + c * pitch;
           swatch(x, y + cellTop, pitch - 3, 38, cell.lv, p);
-          p.stack(x + pitch / 2 - 1.5, y + cellTop + 19, [[cellLines(cell).map((line) => line.trim()), (levels[cell.lv] || levels.basic).st, {
-            s: 11.5, b: isGate(cell) ? 700 : undefined, tone: 'copper', c: isGate(cell) ? kit.ON_ACCENT : undefined,
-          }]]);
+          cellLabel(p, x + pitch / 2 - 1.5, y + cellTop + 19, cell, 11.5);
         });
       }, 'tc-svg-row');
     });
-    const end = y0 + 138 + rows.length * blockH;
+    const end = y0 + 158 + rows.length * blockH;
     swatch(8, end, 24, 14, 'stacked', p);
     p.text(38, end + 11, levels.stacked.name, { st: levels.stacked.st, tone: 'copper' });
     p.text(8, end + 33, bspdnNote, { lh: 16 });

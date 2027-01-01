@@ -38,7 +38,7 @@
   const CJK = /[\u2E80-\u9FFF\uFF00-\uFFEF\u3000-\u303F]/;
   const NO_LINE_START = /[，、。）：；！·/]/;
   /** Chinese words that must stay on one line. A fixed list, so every browser breaks labels alike. */
-  const WORDS = /共用|收斂|程式碼|證明|屬性|迭代|漏電流|時序|面積|電路|分數|除頻|未切斷|週期|[保建][持立]裕度|> 0/g;
+  const WORDS = /共用|收斂|程式碼|證明|屬性|迭代|漏電流|時序|面積|電路|分數|除頻|未切斷|週期|第 \d 筆|[保建][持立]裕度|> 0/g;
 
   function esc(value) {
     return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -208,7 +208,7 @@
     /** Small label with a border, centred on (cx, cy) and kept inside the canvas. */
     f.pill = (cx0, cy, label, o = {}) => {
       const tone = o.tone || 'blue';
-      const w = measure(tr(label), 11.5, true) + 14;
+      const w = measure(tr(label), 11.5, true) + (o.pad || 14);
       const cx = Math.max(w / 2 + 4, Math.min(cx0, W - 4 - w / 2));
       f.rect(cx - w / 2, cy - 10, w, 20, { fill: o.fill || TONE[tone][1], stroke: TONE[tone][0], rx: 5, sw: 1.1 });
       f.text(cx, cy - 7, label, { st: 'k', tone, w: W });

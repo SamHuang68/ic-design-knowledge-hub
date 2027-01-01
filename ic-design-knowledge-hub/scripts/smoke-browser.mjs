@@ -532,19 +532,26 @@ async function runSmokeTest() {
       let count = 0;
       // A label set in lines counts line by line
       const lines = (t) => { const spans = [...t.querySelectorAll('tspan')]; return (spans.length > 1 ? spans : [t]).map((e) => [e.textContent, e.getBoundingClientRect()]); };
-      const check = (id, lang, w, svg) => {
+      let steps = 0;
+      const check = (id, lang, w, svg, at) => {
         const box = host.appendChild(document.createElement('div'));
         box.className = 'label-probe';
         box.style.cssText = 'position:absolute;left:0;top:0;width:' + w + 'px';
         box.innerHTML = svg;
         box.querySelector('svg').style.minWidth = '0';
-        const texts = [...box.querySelectorAll('text')].flatMap((t, n) => lines(t).map(([s, b]) => [s, b, n])).filter(([s, b]) => s.trim() && b.width > 0);
+        // A step view (v2.81.0) shows extra parts; text under one of their opaque rectangles is out of sight
+        if (at) box.querySelectorAll('[data-only]').forEach((el) => { if (el.dataset.only.split(' ').includes(at)) el.removeAttribute('display'); });
+        const patches = at ? [...box.querySelectorAll('[data-only] rect')].filter((e) => { const c = getComputedStyle(e); return /^rgb\\(/.test(c.fill) && Number(c.fillOpacity) === 1 && Number(c.opacity) === 1; }).map((e) => [e, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0) : [];
+        const covered = (t) => { const a = t.getBoundingClientRect(); return patches.some(([e, b]) => (t.compareDocumentPosition(e) & 4) && b.left <= a.left + 2 && b.right >= a.right - 2 && b.top <= a.top + 5 && b.bottom >= a.bottom - 5); };
+        const texts = [...box.querySelectorAll('text')].filter((t) => !covered(t)).flatMap((t, n) => lines(t).map(([s, b]) => [s, b, n])).filter(([s, b]) => s.trim() && b.width > 0);
         texts.forEach(([s, a, n], i) => texts.slice(i + 1).forEach(([t, b, m]) => {
           if (n === m) return;
-          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5) hits.push(id + ' ' + lang + ' ' + w + ': ' + s + ' / ' + t);
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5) hits.push(id + (at ? ' step ' + at : '') + ' ' + lang + ' ' + w + ': ' + s + ' / ' + t);
         }));
-        count += 1;
+        const own = at ? [] : [...new Set([...box.querySelectorAll('[data-only]')].flatMap((el) => el.dataset.only.split(' ')))].filter((n) => n !== '0');
+        if (at) steps += 1; else count += 1;
         box.remove();
+        own.forEach((n) => check(id, lang, w, svg, n));
       };
       [['zh', zh], ['en', en]].forEach(([lang, set]) => {
         Object.keys(set).forEach((id) => {
@@ -568,9 +575,9 @@ async function runSmokeTest() {
         });
       });
       host.remove();
-      return { count, hits };
+      return { count, steps, hits };
     })()`);
-    assert(labelClash.count === 156 && labelClash.hits.length === 0, `Figure labels overlap: ${JSON.stringify(labelClash)}`);
+    assert(labelClash.count === 156 && labelClash.steps > 0 && labelClash.hits.length === 0, `Figure labels overlap: ${JSON.stringify(labelClash)}`);
 
     // v2.77.0 Step-by-step reading: forward by button and arrow key, then back to the untouched figure
     await cdp.evaluate(`window.location.hash = '#ch06'; true;`);

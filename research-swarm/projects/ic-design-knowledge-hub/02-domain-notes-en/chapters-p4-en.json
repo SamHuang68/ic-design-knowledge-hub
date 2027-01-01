@@ -258,7 +258,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "Setup and Hold Windows Between Launch and Capture Clocks",
-        "caption": "Aligns the launch clock, Q, D_cap, and a skewed capture clock on one time axis. The data transition at D_cap must fall after the hold window and before the setup window; the room on each side is the hold slack and the setup slack. The formulas shown exclude OCV derating and CPPR credit.",
+        "caption": "Aligns the launch clock, Q, D_cap, and a skewed capture clock on one time axis. The data transition at D_cap must fall after the hold window and before the setup window; the room on each side is the hold slack and the setup slack. The formulas shown exclude OCV derating and CPPR credit. Below, the same axis shows the two violations: data that is too fast breaks hold and needs added delay; data that is too slow breaks setup and needs a faster path or a lower clock frequency. With a slower clock the setup window moves later with the capture edge, but the hold window stays where it is, so lowering the frequency cannot fix hold.",
         "nodes": [
           "Common Clock Path (CPPR)",
           "Launch Clock & T_cq + T_comb",

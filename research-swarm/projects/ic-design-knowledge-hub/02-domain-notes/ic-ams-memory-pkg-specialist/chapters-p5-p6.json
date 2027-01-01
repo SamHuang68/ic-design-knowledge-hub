@@ -295,7 +295,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "能隙參考電壓、LDO 與電荷幫浦 PLL 架構",
-        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。波形為鎖定過程示意（除頻比 N = 4）：F_fb 落後 F_ref 多久，UP 脈衝就有多寬；脈衝抬高 V_ctrl，使 F_out 加快，直到兩個時脈緣對齊。",
+        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；中間兩格比較同一顆 VCO 直接接 V_IN 與改接 V_DD 的結果：電源漣波會讓時脈緣偏離虛線，也就是抖動（漣波與 PSRR 為示意值）。第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。波形為鎖定過程示意（除頻比 N = 4）：F_fb 落後 F_ref 多久，UP 脈衝就有多寬；脈衝抬高 V_ctrl，使 F_out 加快，直到兩個時脈緣對齊。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -457,7 +457,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC 轉換鏈與高速 SerDes 通道等化",
-        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；搜尋圖從 0 畫到滿刻度，色塊高度就是當次剩下的範圍。CDR 回復的時脈在眼圖中央取樣。",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半：V_in 比 V_DAC 高，這一位留 1，較低就清為 0，五次得到 10110；搜尋圖從 0 畫到滿刻度，色塊高度就是當次剩下的範圍。CDR 回復的時脈在眼圖中央取樣。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -832,7 +832,7 @@
       "diagramSpec": {
         "type": "cross-section",
         "title": "2.5D 矽中介層異質整合封裝剖面結構",
-        "caption": "呈現邏輯與 I/O 小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級；右側對照各層接點間距的相對大小。",
+        "caption": "呈現邏輯與 I/O 小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級；右側對照各層接點間距的相對大小。下方是對照：兩顆晶片各自封裝時，連線要往下穿過基板與焊球、沿主機板走，再往上進入另一個封裝。走線長度、每位元能耗與接點間距都是典型值，用來比較數量級；剖面未按比例。",
         "nodes": [
           "Logic Chiplet & HBM Stack",
           "Micro-Bumps (uBump) / Hybrid Bond",

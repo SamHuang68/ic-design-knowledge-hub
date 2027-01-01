@@ -262,9 +262,36 @@
   const PPA_KNOBS = { dvfs: [0.92, 0.2, 0.52], pipeline: [0.92, 0.34, 0.2], leakage: [0.52, 0.92, 0.2] };
 
   /** Ch02: copper is the bandwidth limit, blue the compute limit and the chosen operating point; green gains, red pays. */
+  /**
+   * The roofline of Ch02 with one limit doubled: copper lifts the bandwidth slope, blue the compute roof. dec is the
+   * length of a decade, so doubling moves a line by 0.3 dec; the kernels sit at the intensities of the big plot.
+   * The old limit is dashed. Returns where the kernels end up. Shared with the phone figure.
+   */
+  function roofDoubled(g, x0, y0, dec, tone) {
+    const { TONE, SURFACE } = kit();
+    const [up, ridge, end] = [Math.log10(2) * dec, 1.58 * dec, 3.1 * dec];
+    const roof = y0 - ridge;
+    const [xv, xm] = [x0 + 0.57 * dec, x0 + 2.57 * dec];
+    const wide = tone === 'copper';
+    g.path(wide ? `M${x0} ${y0}L${x0 + ridge} ${roof}H${x0 + ridge - up}L${x0} ${y0 - up}Z` : `M${x0 + ridge} ${roof}L${x0 + ridge + up} ${roof - up}H${x0 + end}V${roof}Z`, { stroke: null, fill: TONE.green.soft });
+    g.path(`M${x0} ${roof - up - 6}V${y0}H${x0 + end + 6}`, { sw: 1.5, cap: 'butt' });
+    g.path(wide ? `M${x0} ${y0}L${x0 + ridge} ${roof}` : `M${x0 + ridge} ${roof}H${x0 + end}`, { stroke: TONE.ink.line, sw: 1.5, dash: '4 3', cap: 'butt' });
+    const slope = wide ? [y0 - up, ridge - up, roof] : [y0, ridge + up, roof - up];
+    g.path(`M${x0} ${slope[0]}L${x0 + slope[1]} ${slope[2]}`, { tone: 'copper', sw: 3, cap: 'butt' });
+    g.path(`M${x0 + slope[1]} ${slope[2]}H${x0 + end}`, { tone: 'blue', sw: 3, cap: 'butt' });
+    const [gemv, gemm] = [[xv, y0 - 0.57 * dec], [xm, roof]];
+    const [moves, stays] = wide ? [gemv, gemm] : [gemm, gemv];
+    const r = dec / 11;
+    g.line(moves[0], moves[1], moves[0], moves[1] - up, { tone: 'green', sw: 2.4 });
+    g.dot(moves[0], moves[1], { r: r - 0.8, fill: SURFACE, stroke: TONE.green.line, sw: 1.6 });
+    g.dot(moves[0], moves[1] - up, { r, tone: 'green' });
+    g.dot(stays[0], stays[1], { r, tone: 'red' });
+    return { gemv, gemm };
+  }
+
   function renderCh02PpaRoofline(isEn) {
     const { TONE, SURFACE, HAIR } = kit();
-    const g = kit().canvas({ h: 424, isEn, aria: isEn ? 'PPA Trade-Off Triangle and Roofline Model Plot' : 'PPA 權衡三角與 Roofline 模型圖' });
+    const g = kit().canvas({ h: 612, isEn, aria: isEn ? 'PPA Trade-Off Triangle and Roofline Model Plot' : 'PPA 權衡三角與 Roofline 模型圖' });
     const { tr } = g;
 
     // Left: three goals pull on one operating point, and each knob below pulls one corner out and another in
@@ -341,6 +368,25 @@
       g.dot(x, y, { r: 5.5, tone });
       g.rect(x + 10, y - 10, 44, 20, { rx: 4, fill: TONE[tone].soft });
       g.text(x + 13, y + 4.5, name, { st: 'k', tone });
+    });
+
+    // Below: the same doubling, spent on either limit. Only the kernel under that limit moves
+    g.text(20, 452, tr('同樣加倍，加在瓶頸上才有用（示意）', 'Doubling helps only where it was the bottleneck (sketch)'), { st: 'h' });
+    [
+      ['copper', tr('頻寬加倍', '2× bandwidth'), tr('記憶體更寬或更快', 'Faster, wider memory'), tr('GEMV 快一倍', 'GEMV: 2× speed'), tr('GEMM 沒變快', 'GEMM: no gain')],
+      ['blue', tr('算力加倍', '2× compute'), tr('運算單元多一倍', 'Twice as many MACs'), tr('GEMM 快一倍', 'GEMM: 2× speed'), tr('GEMV 沒變快', 'GEMV: no gain')],
+    ].forEach(([tone, name, how, gain, none], i) => {
+      const x = 20 + i * 430;
+      g.rect(x, 466, 410, 130, { rx: 8, stroke: TONE[tone].edge });
+      const at = roofDoubled(g, x + 18, 584, 52, tone);
+      g.text(at.gemv[0] + 9, at.gemv[1] + 17, 'GEMV', { st: 'k', tone: 'copper' });
+      g.text(at.gemm[0], at.gemm[1] + 22, 'GEMM', { st: 'k', tone: 'blue', a: 'middle' });
+      g.text(x + 212, 498, name, { st: 'h', c: TONE[tone].line });
+      g.text(x + 212, 517, how);
+      [[547, gain, 'check', 'green'], [573, none, 'cross', 'red']].forEach(([y, label, mark, ink]) => {
+        g.icon(mark, x + 210, y - 13, 17, { tone: ink, sw: 2.6 });
+        g.text(x + 234, y, label, { st: 't', c: TONE[ink].line });
+      });
     });
     return g.done();
   }
@@ -712,6 +758,15 @@
     ['sub x6, x4, x7', 3, ['IF', 'IF*', 'ID', 'EX', 'MEM', 'WB']],
   ];
   global.IcLoadUseRows = LOAD_USE_ROWS;
+  /**
+   * The same program without forwarding. The register file writes in the first half of a cycle and reads in the
+   * second, so an instruction leaves ID in the cycle its operand is written back: two held cycles per dependency.
+   */
+  global.IcNoForwardRows = [
+    ['lw x1, 0(x2)', 1, ['IF', 'ID', 'EX', 'MEM', 'WB']],
+    ['add x4, x1, x5', 2, ['IF', 'ID', 'ID*', 'ID*', 'EX', 'MEM', 'WB']],
+    ['sub x6, x4, x7', 3, ['IF', 'IF*', 'IF*', 'ID', 'ID*', 'ID*', 'EX', 'MEM', 'WB']],
+  ];
   /** Cycle that each step of figure-steps.js shows, and the instruction (one word) in a stage during a cycle. */
   global.IcLoadUseCycles = [3, 4, 5, 6, 8];
   global.IcLoadUseAt = (stage, cycle) => {
@@ -721,10 +776,11 @@
 
   /**
    * Ch06: data runs along one axis. Forwarding (blue) returns above it, stall control (copper, dashed) comes from
-   * below. The chart under it shows both at work, cycle by cycle, in the same colours.
+   * below. The chart under it shows both at work, cycle by cycle, in the same colours; the last chart runs the same
+   * three instructions on the same time axis without forwarding, so the cycles it saves can be seen.
    */
   function renderCh06RtlPipelineHazard(isEn) {
-    const g = kit().canvas({ h: 588, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖' });
+    const g = kit().canvas({ h: 858, isEn, aria: isEn ? 'Synthesizable 5-Stage RTL Pipeline with Data Forwarding and Hazard Stall Unit Schematic; the same three instructions take 8 cycles with forwarding and 11 without' : '五級可合成 RTL 管線資料前遞與危害停頓控制架構圖；同樣三道指令，有前遞 8 個週期，沒有前遞 11 個週期' });
     const { tr } = g;
     g.title(tr('五級可合成 RTL 管線：資料前遞與危害停頓控制', '5-STAGE RTL PIPELINE: DATA FORWARDING & HAZARD STALL'));
     g.text(20, 66, tr('RAW 旁路前遞 + Load-Use 氣泡停頓', 'RAW Bypass (EX/MEM, MEM/WB) + Load-Use Stall'));
@@ -802,16 +858,29 @@
     control(3, r4.cx, r4.b, top - 2, 'MEM/WB.rd', 'blue');
 
     // One load-use stall, cycle by cycle
-    const [x0, pitch, y0, row, ch] = [142, 62, 442, 33, 24];
+    const [x0, pitch, y0, row, ch] = [142, 62, 454, 33, 24];
     const edge = (cycle) => x0 + (cycle - 1) * pitch;
     g.rect(edge(4), y0 - 26, pitch, 152, { rx: 8, fill: kit().TONE.copper.soft });
     cycles.forEach((cycle, n) => g.only(n + 1, () => g.rect(edge(cycle), y0 - 26, pitch, 152, { rx: 8, fill: 'none', stroke: kit().TONE.blue.line, sw: 2 })));
     /** Steps that have reached a cycle. */
     const reached = (cycle) => cycles.map((c, n) => (c >= cycle ? n + 1 : '')).join(' ').trim();
     g.step(reached(4), () => g.tag(edge(4) + pitch / 2, y0 - 37, tr('停一拍', '1-cycle stall'), { tone: 'copper', look: 'solid', h: 20 }));
-    g.text(20, y0 - 10, tr('週期', 'Cycle'), { st: 'k' });
-    for (let c = 1; c <= 8; c += 1) g.text(edge(c) + pitch / 2, y0 - 10, String(c), { st: 'sig', a: 'middle', tone: c === 4 ? 'copper' : 'ink' });
-    g.hair(20, y0, edge(9), y0);
+    /** Cycle numbers above a chart; the stalled cycles are copper. */
+    const axis = (y, last, stalled) => {
+      g.text(20, y - 10, tr('週期', 'Cycle'), { st: 'k' });
+      for (let c = 1; c <= last; c += 1) g.text(edge(c) + pitch / 2, y - 10, String(c), { st: 'sig', a: 'middle', tone: stalled.includes(c) ? 'copper' : 'ink' });
+      g.hair(20, y, edge(last + 1), y);
+    };
+    /** An instruction in one stage during one cycle. look: 'bubble', 'held' (the stall keeps it there) or 'hot' (a value moves here). */
+    const cell = (cycle, y, name, look) => {
+      const copper = look === 'bubble' || look === 'held';
+      const tone = copper ? 'copper' : look === 'hot' ? 'blue' : 'ink';
+      g.box(edge(cycle) + 7, y - ch / 2, pitch - 14, ch, [[name, 'k', look ? { tone } : undefined]], {
+        tone, look: copper ? 'line' : look ? 'soft' : 'plain', dash: look === 'bubble' ? '3 3' : undefined, rx: look === 'bubble' ? ch / 2 : 4, sw: look === 'held' || look === 'hot' ? 1.8 : 1.25,
+      });
+    };
+    g.text(20, y0 - 33, tr('有前遞：8 個週期', 'With forwarding: 8 cycles'), { st: 'h', c: kit().TONE.blue.line });
+    axis(y0, 8, [4]);
     const cy = LOAD_USE_ROWS.map((_, i) => y0 + 18 + i * row);
     LOAD_USE_ROWS.forEach(([label, first, stages], i) => {
       const bubble = label === 'NOP';
@@ -819,9 +888,7 @@
       stages.forEach((name, k) => {
         const held = name.endsWith('*');
         const hot = (i === 0 && name === 'MEM') || (i > 1 && name === 'EX');
-        g.step(reached(first + k), () => g.box(edge(first + k) + 7, cy[i] - ch / 2, pitch - 14, ch, [[name.replace('*', ''), 'k', bubble || held ? { tone: 'copper' } : hot ? { tone: 'blue' } : undefined]], {
-          tone: bubble || held ? 'copper' : hot ? 'blue' : 'ink', look: bubble || held ? 'line' : hot ? 'soft' : 'plain', dash: bubble ? '3 3' : undefined, rx: bubble ? ch / 2 : 4, sw: held || hot ? 1.8 : 1.25,
-        }));
+        g.step(reached(first + k), () => cell(first + k, cy[i], name.replace('*', ''), bubble ? 'bubble' : held ? 'held' : hot ? 'hot' : ''));
       });
     });
     // A value is forwarded at the clock edge that ends the stage producing it
@@ -837,13 +904,46 @@
       g.text(nx, y0 + 84, 'EX/MEM → EX Fwd', { st: 'k', tone: 'blue' });
       g.text(nx, y0 + 102, tr(['消除 ALU 至 ALU 相依停頓', '（零週期效能損失）'], ['Zero-Cycle Penalty for', 'ALU-to-ALU RAW Dependencies']), { lh: 16 });
     });
+
+    // The same instructions on the same axis without forwarding: every value takes the detour through the register file
+    g.hair(20, y0 + 146, 860, y0 + 146);
+    g.step(0, () => {
+      const [y2, gap2] = [y0 + 216, 40];
+      const at = global.IcNoForwardRows.map((_, i) => y2 + 20 + i * gap2);
+      g.text(20, y2 - 33, tr('沒有前遞：11 個週期', 'Without forwarding: 11 cycles'), { st: 'h', c: kit().TONE.copper.line });
+      [4, 7].forEach((c) => {
+        g.rect(edge(c), y2 - 26, pitch * 2, 144, { rx: 8, fill: kit().TONE.copper.soft });
+        g.tag(edge(c + 1), y2 - 37, tr('停兩拍', '2 stalls'), { tone: 'copper', look: 'solid', h: 20 });
+      });
+      axis(y2, 11, [4, 5, 7, 8]);
+      global.IcNoForwardRows.forEach(([label, first, stages], i) => {
+        g.text(20, at[i] + 4.5, label, { st: 'sig' });
+        stages.forEach((name, k) => cell(first + k, at[i], name.replace('*', ''), name.endsWith('*') ? 'held' : name === 'WB' && i < 2 ? 'hot' : ''));
+      });
+      [5, 8].forEach((c, i) => g.wire([[edge(c) + pitch / 2, at[i] + ch / 2], [edge(c) + pitch / 2, at[i + 1] - ch / 2]], { tone: 'blue', sw: 2.4, size: 8 }));
+      const by = y2 + 124;
+      g.path(`M${edge(9) + 5} ${by}v6H${edge(12) - 5}v-6M${edge(10) + pitch / 2} ${by + 6}v6`, { tone: 'copper' });
+      g.text(edge(10) + pitch / 2, by + 28, tr('多 3 個週期', '+3 cycles'), { st: 'k', tone: 'copper', s: 13, a: 'middle' });
+      g.text(20, by + 28, tr('資料要等寫回暫存器檔，下一道指令才讀得到。', 'The next instruction can read a value only once it is written back.'), { c: kit().TEXT });
+      g.text(20, by + 47, tr('假設：暫存器檔前半拍寫入、後半拍讀出，同一拍就能讀到剛寫回的值。', 'Assumption: the register file writes in the first half of a cycle and reads in the second, so the same cycle works.'));
+    });
     return g.done();
   }
 
-  /** Ch06b: copper marks the stall and the word it pushes into the skid slot; blue is data, green the ready path. */
+  /**
+   * Ch06b without the skid slot: [Chinese, English, Main, delivered, word missing at T+3]. Main can hold on to D1 or take D2;
+   * either way one word is gone at the T to T+1 edge and T+3 stays empty. Only D2 was due at T+3, so only the first case
+   * names a missing word there; D1 is overwritten in Main. Shared with the phone figure.
+   */
+  global.IcNoSkidCases = [
+    ['留住 D1：D2 遺失', 'Keep D1: D2 lost', ['D0', 'D1', 'D1', 'D1', '-', 'D3'], ['D0', '-', '-', 'D1', '-', 'D3'], 'D2'],
+    ['收下 D2：D1 遺失', 'Take D2: D1 lost', ['D0', 'D1', 'D2', 'D2', '-', 'D3'], ['D0', '-', '-', 'D2', '-', 'D3']],
+  ];
+
+  /** Ch06b: copper marks the stall and the word it pushes into the skid slot; blue is data, green the ready path, red the word lost without the slot. */
   function renderCh06SkidBuffer(isEn) {
     const { TONE, MUTED, TEXT } = kit();
-    const g = kit().canvas({ h: 562, isEn, aria: isEn ? 'Two-slot skid buffer structure and its contents cycle by cycle through a stall' : '雙槽 Skid Buffer 的結構，以及停頓期間各週期的內容' });
+    const g = kit().canvas({ h: 912, isEn, aria: isEn ? 'Two-slot skid buffer structure and its contents cycle by cycle through a stall, and the same stall without the skid slot, where a word is lost' : '雙槽 Skid Buffer 的結構，停頓期間各週期的內容，以及沒有 Skid 時同樣的停頓會遺失一筆' });
     const { tr } = g;
     g.title(tr('雙槽 Skid Buffer：valid、data 與 ready 全部經過正反器', 'TWO-SLOT SKID BUFFER: EVERY PATH IS REGISTERED'), tr('深度 = Ready 1 拍 + 1 = 2', 'Depth = 1 ready register + 1 = 2'), { st: 'k', tone: 'copper' });
 
@@ -890,13 +990,17 @@
     g.text((up.cx + ready.l) / 2, yReady - 9, 'in_ready', { st: 'sig', tone: 'green', a: 'middle' });
 
     // Timing: ready as waveforms, data as bus cells. The shaded columns are the two stalled cycles.
-    const [tx, cw, ty, rh] = [112, 124, 312, 28];
+    const [tx, cw, ty, rh] = [112, 124, 336, 28];
     const cx = (i) => tx + (i + 0.5) * cw;
     const ry = (r) => ty + (r + 0.5) * rh;
     g.rect(tx + cw, ty - 24, cw * 2, rh * 6 + 28, { rx: 6, fill: TONE.copper.soft });
-    g.text(20, ty - 7, tr('週期', 'Cycle'), { st: 'k' });
-    ['T-1', 'T', 'T+1', 'T+2', 'T+3', 'T+4'].forEach((c, i) => g.text(cx(i), ty - 7, c, { st: 'sig', a: 'middle', tone: i === 1 || i === 2 ? 'copper' : 'ink' }));
-    g.hair(20, ty, tx + cw * 6, ty);
+    const axis = (y) => {
+      g.text(20, y - 7, tr('週期', 'Cycle'), { st: 'k' });
+      ['T-1', 'T', 'T+1', 'T+2', 'T+3', 'T+4'].forEach((c, i) => g.text(cx(i), y - 7, c, { st: 'sig', a: 'middle', tone: i === 1 || i === 2 ? 'copper' : 'ink' }));
+      g.hair(20, y, tx + cw * 6, y);
+    };
+    g.text(20, ty - 37, tr('有 Skid FF：D1、D2、D3 都送到', 'With Skid FF: D1, D2 and D3 all arrive'), { st: 'h', c: TONE.green.line });
+    axis(ty);
     const flags = [['out_ready', '100111'], ['in_ready', '110011']];
     flags.forEach(([name, levels], r) => {
       const [hi, lo] = [ry(r) - 10, ry(r) + 10];
@@ -950,6 +1054,39 @@
     });
     note('2 3', 1, 3, 'copper', tr(['上游晚一拍才看到停頓，', '多送出的那一筆要有地方放。'], ['Upstream sees the stall one', 'cycle late, so one more word', 'needs a slot.']));
     note('4 5 6', 3, 6, 'blue', tr(['恢復後連續送出 D1、D2、D3，', '沒有遺失或空拍。'], ['After the stall: D1, D2, D3', 'back to back.']));
+
+    // The same stall with Main alone: upstream sends the same words, so D2 arrives while D1 still waits in the only slot
+    const y2 = ty + 320;
+    g.hair(20, y2 - 64, 860, y2 - 64);
+    g.step(0, () => {
+      g.text(20, y2 - 37, tr('沒有 Skid FF：Main 只有一格，D1、D2 只能留一筆', 'Without Skid FF: Main is the only slot, so D1 or D2 is lost'), { st: 'h', c: TONE.red.line });
+      g.rect(tx + cw, y2 - 24, cw * 2, 258, { rx: 6, fill: TONE.copper.soft });
+      axis(y2);
+      const stop = (x, y) => {
+        g.dot(x, y, { r: 8, fill: kit().SURFACE, stroke: TONE.red.line, sw: 1.5 });
+        g.icon('cross', x - 5.5, y - 5.5, 11, { tone: 'red', sw: 2.2 });
+      };
+      global.IcNoSkidCases.forEach(([zh, en, held, got, lost], n) => {
+        const top = y2 + n * 116;
+        g.text(20, top + 20, tr(zh, en), { st: 'k', s: 13, tone: 'red' });
+        const y = (r) => top + 42 + r * rh;
+        [['in_data', slots[0][1]], ['Main', held], [tr('下游收到', 'Delivered'), got]].forEach(([name, cells], r) => {
+          g.text(20, y(r) + 4.3, name, { st: 'sig', mono: r < 2 });
+          cells.forEach((v, i) => {
+            const gone = lost && r === 2 && i === 4;
+            const tone = gone ? 'red' : r ? 'blue' : i === 1 ? 'copper' : 'ink';
+            const word = gone ? lost : v;
+            if (word !== dash) g.busCell(tx + i * cw + 4, tx + (i + 1) * cw - 4, y(r) - 10, y(r) + 10, { tone, fill: gone ? kit().SURFACE : undefined, dash: gone ? '4 3' : undefined });
+            g.text(cx(i), y(r) + 4.3, word, { st: 'sig', a: 'middle', c: word === dash ? MUTED : TONE[tone].line });
+          });
+        });
+        // Case 1 stops D2 at the edge; case 2 lets it in, and the cross sits on the D1 it overwrites
+        const way = [[edge - 26, y(0) + 10], [edge - 26, y(0) + 14], [edge, y(0) + 14], [edge, y(1)], [edge + 5, y(1)]];
+        g.wire(n ? way : way.slice(0, 4), { tone: n ? 'copper' : 'red', sw: 2, r: 3, head: n ? 'end' : 'none' });
+        stop(n ? edge - 14 : edge, y(1));
+        if (lost) stop(tx + cw * 5 - 12, y(2));
+      });
+    });
     return g.done();
   }
 
@@ -1072,7 +1209,7 @@
       g.text(576, addr - 8, 'RAddr', { st: 'sig', tone: 'green', a: 'middle' });
     });
     const out = during('6 7', () => {
-      const ff2 = g.box(696, 486, 148, 44, [[tr('讀出暫存器 (CLK_B)', 'RData FF (CLK_B)'), 't']], { tone: 'green', look: 'line', sw: 1.6, rx: 3, dy: -3 });
+      const ff2 = g.box(696, 486, 148, 44, [[tr('讀出暫存器 (CLK_B)', 'RData FF (CLK_B)'), 't']], { tone: 'green', look: 'line', sw: 1.6, rx: 3, dy: -6 });
       g.path(`M${ff2.cx - 7} ${ff2.b}l7 -9l7 9`, { tone: 'green' });
       return ff2;
     });
@@ -1139,15 +1276,89 @@
     val(6, mid, data, 'D3', 'ink');
     val(7, rd.cx, rp, 'RdPtr 3→4', 'green');
     val(7, 655, rp - 4, '110', 'green', bits);
+    val(7, out.l + 17, out.b - 10, 'D3', 'green', { w: 24, h: 15 });
     val(7, mid, rp, '110', 'green');
     [329, 279].forEach((x) => val(7, x, rp - 4, '110', 'blue', bits));
     val(7, wr.cx, rp, 'RdPtr = 4', 'blue');
     return g.done();
   }
 
+  /**
+   * Ch08: three swaps in the order of the sequence. early and late are the two moments (numbered as in the
+   * sequence) that changed places; each row is a signal with its first level, and toggles at one of them.
+   */
+  const WRONG_ORDER = [
+    { supply: '0V', rows: [['ISO_EN', 0, 'late', 1, 'blue'], ['PWR_EN', 1, 'early', 3, 'copper']] },
+    { supply: '0V', lost: true, rows: [['SAVE', 0, 'late', 2, 'ink'], ['PWR_EN', 1, 'early', 3, 'copper']] },
+    { supply: '0.75V', rows: [['ISO_EN', 1, 'early', 6, 'blue'], ['RESTORE', 0, 'late', 5, 'ink']] },
+  ];
+
+  /**
+   * One wrong order, without words, for the wide and the phone figure: the two signals with the span left
+   * unprotected in red, and below it the circuit during that span. Drawn from (x, y), w wide and 174 high.
+   * Returns where the label of the latch goes, if there is one.
+   */
+  function wrongOrder(g, n, x, y, w) {
+    const { TONE, SURFACE, ON_ACCENT } = kit();
+    const { supply, lost, rows } = WRONG_ORDER[n];
+    const x0 = x + 66;
+    const t = { early: x0 + (w - 66) * 0.28, late: x0 + (w - 66) * 0.68 };
+    const row = (i) => y + 36 + i * 27;
+    const [foot, top, end] = [y + 75, y + 88, y + 174];
+    const left = lost ? x + 84 : x;
+    g.path(`M${t.early} ${y + 9}H${t.late}V${foot}L${x + w} ${top}V${end}H${left}V${top}L${t.early} ${foot}Z`, { fill: TONE.red.soft, stroke: TONE.red.edge, sw: 1 });
+    rows.forEach(([name, first, when, num, tone], i) => {
+      const [hi, lo, at] = [row(i) - 8, row(i) + 7, t[when]];
+      const pulse = /SAVE|RESTORE/.test(name) ? `H${at + 15}V${lo}` : '';
+      g.line(at, y + 9, at, foot, { stroke: TONE.ink.edge, sw: 1, dash: '3 3', cap: 'butt' });
+      g.text(x, row(i) + 4, name, { st: 'sig', s: 12, tone: 'blue' });
+      g.path(`M${x0} ${first ? hi : lo}H${at}V${first ? lo : hi}${pulse}H${x + w}`, { tone: 'blue', sw: 2.2, cap: 'butt' });
+      g.tag(at, y + 9, String(num), { tone, look: 'solid', w: 16, h: 16 });
+    });
+
+    const value = (cx, cy, label, tone, p) => g.tag(cx, cy, label, Object.assign({ tone, look: 'solid', mono: true, rx: 4, h: 18, w: label.length > 1 ? undefined : 22 }, p));
+    const data = top + 54;
+    const flop = (fx, bit, volts) => {
+      const on = volts !== '0V';
+      g.line(fx + 18, top + 24, fx + 18, data - 17, { tone: on ? 'copper' : 'red', sw: 3, dash: on ? undefined : '3 2', cap: 'butt' });
+      value(fx + 18, top + 16, volts, on ? 'copper' : 'red');
+      const ff = g.dff(fx, data - 17, 36, 38, null, { pins: false });
+      value(ff.cx, data - 2, bit, bit === 'X' ? 'red' : 'ink');
+      return ff;
+    };
+    const hot = { tone: 'red', sw: 2.4 };
+    if (lost) {
+      // One flip-flop before and after moment 3: its bit goes with the power, and nothing was copied into the latch
+      const was = flop(x + 8, '1', '0.75V');
+      const ff = flop(left + 16, 'X', supply);
+      g.wire([[was.r + 5, data], [ff.l - 2, data]], { tone: 'copper', sw: 1.8 });
+      g.tag((was.r + left) / 2 + 1, data, '3', { tone: 'copper', look: 'solid', w: 16, h: 16 });
+      const latch = g.rect(x + w - 44, data - 14, 32, 28, { rx: 3, fill: TONE.copper.line });
+      g.text(latch.cx, data + 4.6, '?', { st: 'sig', s: 13, a: 'middle', c: ON_ACCENT });
+      g.wire([[ff.r, data], [latch.l, data]], { tone: 'red', sw: 1.8, dash: true });
+      const mid = (ff.r + latch.l) / 2 - 3;
+      g.dot(mid, data, { r: 9, fill: TONE.red.soft });
+      g.icon('cross', mid - 9, data - 9, 18, { tone: 'red', sw: 2.4 });
+      return { x: latch.cx, y: data - 23 };
+    }
+    // The clamp is open, so the unknown value walks through it
+    const ff = flop(x + 12, 'X', supply);
+    const gate = { l: x + w * 0.42, y: data - 25 };
+    const open = value(gate.l + 2, top + 16, 'ISO_EN = 0', 'ink');
+    g.path(`M${gate.l - 14} ${open.b}V${gate.y + 8}H${gate.l - 8}`, { tone: 'blue', sw: 1.6 });
+    g.wire([[ff.r, data], [gate.l, data]], Object.assign({ head: 'none' }, hot));
+    const iso = g.gate('and', gate.l, gate.y, 36, 34);
+    g.dot(iso.l - 4, gate.y + 8, { r: 4, fill: SURFACE, stroke: TONE.ink.line, sw: 1.6 });
+    const ao = g.rect(x + w - 74, top + 16, 66, 58, { fill: TONE.blue.soft, stroke: TONE.blue.line, sw: 1.6 });
+    g.text(ao.cx, top + 34, 'PD_AO', { st: 'sig', s: 12, tone: 'blue', a: 'middle' });
+    g.wire([[iso.r, iso.cy], [ao.l, iso.cy]], hot);
+    value(ao.cx, iso.cy + 9, 'X', 'red');
+    return null;
+  }
+
   /** Ch08: copper is power (solid rail = never cut, broken rail = switched), blue dashes are PMU control, ink is data. */
   function renderCh08UpfPowerDomain(isEn) {
-    const g = kit().canvas({ h: 630, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
+    const g = kit().canvas({ h: 946, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
     const { tr } = g;
     g.title(tr('UPF 多電源域低功耗架構（IEEE 1801）', 'UPF MULTI-POWER DOMAIN ARCHITECTURE (IEEE 1801)'), 'VDD_AO (Always-On) vs. VVDD (Switched)');
     const [top, h, y] = [58, 306, 290]; // y: data line through all domains
@@ -1297,6 +1508,25 @@
       g.rect(x, 403, x1 - x + 2, 214, { rx: 0, fill: kit().SURFACE, opacity: 0.75 });
       g.line(x, 404, x, 616, { tone: 'blue', sw: 2, cap: 'butt' });
       Array.from(levels).forEach((lv, i) => g.dot(x, lv === '1' ? hi(i) : lv === '0' ? lo(i) : lo(i) - 5, { tone: i === 3 ? 'copper' : 'blue', r: 4.2, stroke: kit().SURFACE }));
+    }));
+
+    // Why this order: the same circuit when two of the moments change places. Each belongs to the step that prevents it
+    g.hair(20, 640, 860, 640);
+    g.step('1 2 6', () => {
+      g.text(20, 667, tr('順序顛倒會怎樣', 'If the Order Is Wrong'), { st: 'h' });
+      g.text(860, 667, tr('紅色區間：這段時間沒有保護', 'Red span: nothing protects the data'), { st: 'k', tone: 'red', a: 'end' });
+    });
+    [
+      [1, tr('先斷電，後隔離', 'Power cut before isolation'), tr('X 傳進常開域', 'X enters the always-on domain')],
+      [2, tr('先斷電，後存資料', 'Power cut before SAVE'), tr('1 沒存到，RESTORE 也救不回', 'The 1 is gone; nothing to restore')],
+      [6, tr('先解除隔離，後還原', 'Isolation off before RESTORE'), tr('X 或錯值傳進常開域', 'X or a wrong value gets in')],
+    ].forEach(([at, name, effect], i) => g.step(at, () => {
+      const box = g.rect(20 + i * 286, 682, 268, 250, { rx: 10, stroke: kit().TONE.red.edge, sw: 1.4 });
+      g.icon('cross', box.l + 10, box.t + 10, 20, { tone: 'red', sw: 2.6 });
+      g.text(box.l + 36, box.t + 25, name, { st: 't', s: 13.5 });
+      const latch = wrongOrder(g, i, box.l + 12, box.t + 40, box.w - 24);
+      if (latch) g.text(latch.x, latch.y, tr('鎖存器', 'Latch'), { st: 'k', tone: 'copper', a: 'middle' });
+      g.text(box.cx, box.b - 13, effect, { st: 'k', tone: 'red', a: 'middle' });
     }));
     return g.done();
   }
@@ -1551,12 +1781,72 @@
     return g.done();
   }
 
-  /** Ch11: what each engine decides, drawn twice: once with the verdict that passes (green), once with the one that fails (red). */
+  /**
+   * Ch11: a small state space, state by state: [clock cycle, offset from the middle]. The last one breaks
+   * the property and is reached along one chain only. RUNS are three simulations, TRACE is the way to the violation.
+   */
+  const SPACE_STATES = [[0, 0], [1, -26], [1, 26], [2, -46], [2, -14], [2, 18], [2, 48], [3, -54], [3, -27], [3, 2], [3, 29], [3, 55],
+    [4, -46], [4, -14], [4, 20], [4, 50], [5, -50], [5, -18], [5, 14], [5, 46]];
+  const SPACE_EDGES = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [3, 7], [3, 8], [4, 8], [4, 9], [5, 9], [5, 10], [6, 10], [6, 11],
+    [7, 12], [8, 12], [8, 13], [9, 13], [10, 14], [11, 14], [11, 15], [12, 16], [13, 17], [13, 16], [14, 17], [14, 18], [15, 18], [15, 19]];
+  const SPACE_RUNS = [[0, 1, 3, 7, 12, 16], [0, 1, 4, 8, 13, 16], [0, 2, 5, 9, 13, 17]];
+  const SPACE_TRACE = [0, 2, 6, 11, 15, 19];
+  /** How many states there are, and how many of them the simulations visit. */
+  const SPACE_SIZE = { all: SPACE_STATES.length, seen: new Set(SPACE_RUNS.flat()).size };
+
+  /** Draws that state space from x, w wide, about cy: as the simulations see it, or as formal does. Without words; returns the end points. */
+  function stateSpace(g, x, cy, w, formal) {
+    const { TONE, SURFACE } = kit();
+    const at = SPACE_STATES.map(([k, dy]) => [x + k * w / 5, cy + dy]);
+    const last = at.length - 1;
+    const trail = (ids) => ids.map((i, n) => `${n ? 'L' : 'M'}${at[i].join(' ')}`).join('');
+    if (formal) {
+      // Everything reachable lies inside one outline
+      const hull = `${trail([0, 1, 3, 7, 16])}L${at[last].join(' ')}L${at[11].join(' ')}L${at[6].join(' ')}L${at[2].join(' ')}Z`;
+      g.path(hull, { tone: 'blue', sw: 33, fill: TONE.blue.line });
+      g.path(hull, { stroke: TONE.blue.soft, sw: 30, fill: TONE.blue.soft });
+    }
+    SPACE_EDGES.forEach(([i, j]) => g.line(...at[i], ...at[j], { stroke: formal ? TONE.blue.line : TONE.ink.edge, sw: 1.1, opacity: formal ? 0.55 : undefined }));
+    if (formal) g.path(trail(SPACE_TRACE), { tone: 'red', sw: 3 });
+    else SPACE_RUNS.forEach((run) => g.path(trail(run), { tone: 'blue', sw: 3 }));
+    const seen = new Set(SPACE_RUNS.flat());
+    at.slice(0, last).forEach(([px, py], i) => {
+      const tone = formal && SPACE_TRACE.includes(i) ? 'red' : 'blue';
+      if (formal || seen.has(i)) g.dot(px, py, { r: 5.4, tone });
+      else g.dot(px, py, { r: 4.8, fill: SURFACE, stroke: TONE.ink.edge, sw: 1.5 });
+    });
+    const [bx, by] = at[last];
+    g.rect(bx - 10, by - 10, 20, 20, { rx: 4, fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.6, dash: formal ? undefined : '3 2' });
+    g.icon('cross', bx - 8, by - 8, 16, { tone: 'red', sw: 2.2 });
+    return { start: at[0], bad: at[last] };
+  }
+
+  /** Ch11: one state space sampled and searched, then what each engine decides, drawn twice: once with the verdict that passes (green), once with the one that fails (red). */
   function renderCh11FormalLec(isEn) {
-    const g = kit().canvas({ h: 582, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
+    const g = kit().canvas({ h: 882, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
     const { tr } = g;
     const { TONE, SURFACE } = kit();
     g.title(tr('形式驗證（FPV / SVA 屬性證明）與邏輯等價性檢查（LEC）', 'FORMAL VERIFICATION (FPV / SVA) & LOGIC EQUIVALENCE CHECKING (LEC)'));
+
+    /* ---- The same reachable states twice: simulation walks a few paths, formal has all of them in scope ---- */
+    g.panel(20, 52, 840, 290, tr('同一組可達狀態：模擬抽樣走，形式全部查', 'SAME STATES: SIMULATION SAMPLES, FORMAL CHECKS ALL'));
+    g.text(846, 75, tr('狀態數為示意', 'State count is an example'), { a: 'end' });
+    [
+      [false, tr('模擬', 'Simulation'), tr(`3 次模擬走過 ${SPACE_SIZE.seen} / ${SPACE_SIZE.all} 個狀態`, `3 runs visit ${SPACE_SIZE.seen} of ${SPACE_SIZE.all} states`), tr('漏掉的違規', 'Missed violation'), tr('沒碰到違規，不代表沒有違規', 'No violation seen, but none ruled out')],
+      [true, tr('形式驗證', 'Formal'), tr(`查核範圍：全部 ${SPACE_SIZE.all} 個狀態`, `In scope: all ${SPACE_SIZE.all} states`), tr('走得到的違規', 'Reachable violation'), tr('找到違規，並交出整條路徑', 'Violation found, with the path to it')],
+    ].forEach(([formal, name, scope, badName, result]) => {
+      const card = g.rect(formal ? 446 : 34, 86, 400, 224, { rx: 8, stroke: formal ? TONE.blue.line : TONE.ink.edge, sw: formal ? 1.8 : 1.3 });
+      g.text(card.l + 14, card.t + 22, name, { st: 'h', s: 13.5 });
+      g.text(card.r - 14, card.t + 22, scope, { st: 'k', tone: 'blue', a: 'end' });
+      const { start, bad: miss } = stateSpace(g, card.l + 36, card.t + 97, 318, formal);
+      g.text(start[0], start[1] + 40, tr('重置', 'Reset'), { a: 'middle' });
+      g.text(card.r - 14, miss[1] + 39, badName, { st: 'k', tone: 'red', a: 'end' });
+      const tone = formal ? 'red' : 'copper';
+      g.rect(card.l + 8, card.b - 35, card.w - 16, 27, { rx: 5, fill: TONE[tone].soft });
+      g.text(card.cx, card.b - 17, result, { st: 'k', s: 12.5, tone, a: 'middle' });
+    });
+    g.text(846, 330, tr('範圍：assume 允許的輸入；有界證明只到設定深度', 'Scope: inputs allowed by assume; a bounded proof only to its depth'), { a: 'end' });
+    g.raw('<g transform="translate(0 300)">');
 
     /** Tinted lane with the engine frame in the middle; its method stands beside the engine name, or below it when both are long. */
     const lane = (y, h, name, note, engine, method, below) => {
@@ -1691,6 +1981,7 @@
       verdict(593, y, !i, i ? tr(['不等價', '(Non-Eq · 差異邏輯錐除錯)'], ['Non-Equivalent', '(Mismatch Cone Debug)']) : tr(['完全等價', '(Equivalent · 簽核通過)'], ['Equivalent', '(Signoff Pass)']));
     });
     rows.forEach((y, i) => g.dot(tap, y, { r: 3, tone: i === 1 ? 'blue' : 'ink' }));
+    g.raw('</g>');
     return g.done();
   }
 
@@ -1933,11 +2224,11 @@
       render: renderCh06SkidBuffer,
       zh: {
         title: 'Skid Buffer 結構與停頓時的逐週期內容',
-        caption: '下游在週期 T 停頓時，上游仍看到 Ready 為 1，多送出的 D2 存入 Skid；下游恢復後先送出 Main，再送出 Skid。',
+        caption: '下游在週期 T 停頓時，上游仍看到 Ready 為 1，多送出的 D2 存入 Skid；下游恢復後先送出 Main，再送出 Skid。沒有 Skid 時，同樣的停頓會遺失 D1 或 D2。',
       },
       en: {
         title: 'Skid Buffer Structure and Cycle-by-Cycle Contents',
-        caption: 'When the downstream block stalls in cycle T, upstream still sees Ready = 1, so its extra word D2 goes into Skid. After the stall, Main is delivered first, then Skid.',
+        caption: 'When the downstream block stalls in cycle T, upstream still sees Ready = 1, so its extra word D2 goes into Skid. After the stall, Main is delivered first, then Skid. Without Skid, the same stall loses either D1 or D2.',
       },
     },
   };
@@ -1986,7 +2277,9 @@
   }
 
   global.IcScanArt = { pattern: scanPattern, bit: scanBit };
-  global.IcPpaArt = { radar: ppaRadar, BASE: PPA_BASE, KNOBS: PPA_KNOBS };
+  global.IcPpaArt = { radar: ppaRadar, roofDoubled, BASE: PPA_BASE, KNOBS: PPA_KNOBS };
+  global.IcWrongOrderArt = wrongOrder;
+  global.IcStateSpaceArt = { draw: stateSpace, SIZE: SPACE_SIZE };
   global.IcSvgFrontEnd = {
     getDiagram: getDiagram,
     getExtraDiagram: getExtraDiagram,

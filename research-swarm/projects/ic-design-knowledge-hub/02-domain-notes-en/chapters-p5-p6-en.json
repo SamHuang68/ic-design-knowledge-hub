@@ -242,7 +242,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "Bandgap Reference, LDO, and Charge-Pump PLL Architecture",
-        "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider. The waveforms sketch the lock transient (divider ratio N = 4): UP lasts as long as F_fb lags F_ref, each pulse lifts V_ctrl, and F_out speeds up until the edges align.",
+        "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. The two cards compare the same VCO fed straight from V_IN and from V_DD: supply ripple moves the clock edges off the dashed lines, which is jitter (ripple and PSRR are example values). Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider. The waveforms sketch the lock transient (divider ratio N = 4): UP lasts as long as F_fb lags F_ref, each pulse lifts V_ctrl, and F_out speeds up until the edges align.",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -368,7 +368,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot runs from 0 to full scale, and the height of each tinted block is the range left at that trial. The clock recovered by the CDR samples at the center of the eye.",
+        "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range: the bit stays 1 if V_in is higher than V_DAC and is cleared to 0 if it is lower, giving 10110 after five trials. The search plot runs from 0 to full scale, and the height of each tinted block is the range left at that trial. The clock recovered by the CDR samples at the center of the eye.",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -639,7 +639,7 @@
       "diagramSpec": {
         "type": "cross-section",
         "title": "2.5D Silicon Interposer Heterogeneous Integration Cross-Section",
-        "caption": "Illustrates the vertical interconnect hierarchy from logic and I/O chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls. The panel on the right compares the relative pitch of each joint.",
+        "caption": "Illustrates the vertical interconnect hierarchy from logic and I/O chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls. The panel on the right compares the relative pitch of each joint. The lower drawing is the contrast: with each die in its own package, the link runs down through the substrate and balls, along the board, and up into the other package. Link length, energy per bit, and joint pitch are typical values for comparing orders of magnitude; the section is not to scale.",
         "nodes": [
           "Logic Chiplet & HBM Stack",
           "Micro-Bumps (uBump) / Hybrid Bond",

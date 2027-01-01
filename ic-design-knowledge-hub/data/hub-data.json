@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": "2.80.0",
+  "version": "2.81.0",
   "projectName": "IC Design Knowledge Hub",
-  "generatedUtc": "2026-12-31T18:57:04.717Z",
+  "generatedUtc": "2027-01-01T10:29:57.436Z",
   "chapterCount": 24,
   "enChapterCount": 24,
   "glossaryCount": 96,
@@ -1397,7 +1397,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "PPA 取捨三角與 Roofline 效能瓶頸模型",
-        "caption": "第一張圖呈現效能、功耗與面積的相互牽制及目標工作點；第二張圖以 Roofline 模型區分記憶體頻寬受限與算力受限區，轉折點 I* 為兩者交界。",
+        "caption": "第一張圖呈現效能、功耗與面積的相互牽制及目標工作點；第二張圖以 Roofline 模型區分記憶體頻寬受限與算力受限區，轉折點 I* 為兩者交界。下方把頻寬或算力各加倍一次：頻寬加倍只有 GEMV 變快，算力加倍只有 GEMM 變快；虛線是加倍前的上限，圖為示意。",
         "nodes": [
           "Product KPI & TDP Constraints",
           "Top-Down Subsystem PPA Budget",
@@ -1566,7 +1566,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "PPA Trade-Off Triangle and Roofline Bottleneck Model",
-          "caption": "First drawing: performance, power, and area pull against each other around a target operating point. Second drawing: the Roofline model separates the memory-bound and compute-bound regions, which meet at the ridge point I*.",
+          "caption": "First drawing: performance, power, and area pull against each other around a target operating point. Second drawing: the Roofline model separates the memory-bound and compute-bound regions, which meet at the ridge point I*. Below, bandwidth and compute are each doubled once: more bandwidth speeds up only GEMV, more compute only GEMM. Dashed lines show the limit before doubling; the plots are sketches.",
           "nodes": [
             "Product KPI & TDP Constraints",
             "Top-Down Subsystem PPA Budget",
@@ -2707,7 +2707,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "五級 RTL 管線的資料前遞與危害停頓控制",
-        "caption": "呈現 IF、ID、EX、MEM、WB 五級管線，EX/MEM 與 MEM/WB 的資料前遞路徑，以及 Load-Use 危害時凍結 PC 與 IF/ID 並插入氣泡的停頓控制。下方逐週期呈現 lw 之後的 add 停一拍，再由 MEM/WB 前遞取得資料。",
+        "caption": "呈現 IF、ID、EX、MEM、WB 五級管線，EX/MEM 與 MEM/WB 的資料前遞路徑，以及 Load-Use 危害時凍結 PC 與 IF/ID 並插入氣泡的停頓控制。下方逐週期呈現 lw 之後的 add 停一拍，再由 MEM/WB 前遞取得資料；最下方是同樣三道指令沒有前遞的情形，每次相依都要停兩拍，8 個週期變成 11 個。",
         "nodes": [
           "Upstream Producer (Valid / Data)",
           "Skid Buffer (Main + Skid Reg)",
@@ -2870,7 +2870,7 @@
         "diagramSpec": {
           "type": "timing",
           "title": "Five-Stage RTL Pipeline with Data Forwarding and Hazard Stall Control",
-          "caption": "Shows the IF, ID, EX, MEM, and WB stages, the EX/MEM and MEM/WB forwarding paths, and the stall control that holds the PC and IF/ID and inserts a bubble on a load-use hazard. The chart below shows, cycle by cycle, an add after an lw waiting one cycle and then receiving its data from MEM/WB.",
+          "caption": "Shows the IF, ID, EX, MEM, and WB stages, the EX/MEM and MEM/WB forwarding paths, and the stall control that holds the PC and IF/ID and inserts a bubble on a load-use hazard. The chart below shows, cycle by cycle, an add after an lw waiting one cycle and then receiving its data from MEM/WB. The last chart runs the same three instructions without forwarding: each dependency costs two cycles, so 8 cycles become 11.",
           "nodes": [
             "Upstream Producer (Valid / Data)",
             "Skid Buffer (Main + Skid Reg)",
@@ -3303,7 +3303,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "IEEE 1801 UPF 多電源域低功耗架構",
-        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序，編號 1 到 6 對應控制線上的編號，先做的最後才解除。",
+        "caption": "呈現電源開關、位於電源域交界的隔離單元與電位轉換器、位於可斷電運算域內的資料保留正反器，以及 PMU 的控制訊號；下方波形為斷電與復電的先後順序，編號 1 到 6 對應控制線上的編號，先做的最後才解除。最下方三格是順序顛倒的後果：先斷電後隔離，X 會傳進常開域；先斷電後存資料，資料就遺失；先解除隔離後還原，X 或錯值會傳進常開域。",
         "nodes": [
           "Always-On Domain (PMU Sequencer)",
           "Power Switch Array (Staggered Daisy-Chain)",
@@ -3464,7 +3464,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Multi-Domain Low-Power Architecture Guided by IEEE 1801 UPF",
-          "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order. Numbers 1 to 6 match those on the control wires: what is done first is undone last.",
+          "caption": "Shows the power switch, the isolation cell and level shifter on the domain crossing, and the retention flip-flop inside the power-gated domain, plus the PMU control signals; the waveforms below show the power-down and power-up order. Numbers 1 to 6 match those on the control wires: what is done first is undone last. The three panels at the bottom show what a wrong order does: power off before isolating and X reaches the always-on domain; power off before saving and the data is lost; release isolation before restoring and X or a wrong value reaches the always-on domain.",
           "nodes": [
             "Always-On Domain (PMU Sequencer)",
             "Power Switch Array (Staggered Daisy-Chain)",
@@ -4216,7 +4216,7 @@
       "diagramSpec": {
         "type": "flow",
         "title": "形式屬性驗證（FPV）與邏輯等價性檢查（LEC）",
-        "caption": "上半部以 RTL 與 SVA 屬性輸入證明引擎：可達狀態範圍封閉且不碰違規狀態即證明通過，若有路徑走進違規狀態，就輸出逐週期對應的反例波形。下半部以同一組輸入比對黃金 RTL 與修訂後閘級網表的邏輯錐：結構不同但功能相同者判定等價；只要一個閘改錯，Miter 就會找出差異。",
+        "caption": "最上面是同一組可達狀態：模擬只走過其中幾條路徑，漏掉違規；形式驗證在 assume 與證明深度的範圍內全部查到，並交出走到違規的路徑。第 1 部分以 RTL 與 SVA 屬性輸入證明引擎：可達狀態範圍封閉且不碰違規狀態即證明通過，若有路徑走進違規狀態，就輸出逐週期對應的反例波形。第 2 部分以同一組輸入比對黃金 RTL 與修訂後閘級網表的邏輯錐：結構不同但功能相同者判定等價；只要一個閘改錯，Miter 就會找出差異。",
         "nodes": [
           "RTL (.sv) & Constraints (.sdc / UPF)",
           "Static Lint & CDC / RDC Sign-Off",
@@ -4390,7 +4390,7 @@
         "diagramSpec": {
           "type": "flow",
           "title": "Formal Property Verification (FPV) and Logic Equivalence Checking (LEC)",
-          "caption": "Top: RTL and SVA properties enter the proof engine. If the reachable set closes without touching a bad state, the property is proven; if a path reaches one, that path becomes a cycle-by-cycle counterexample waveform. Bottom: the golden RTL and the revised gate netlist are compared cone by cone on the same inputs. A different structure with the same function is equivalent; one wrong gate is enough for the miter to find a mismatch.",
+          "caption": "Top: the same reachable states. Simulation walks a few paths and misses the violation; formal covers all of them within the assumptions and the proof depth, and returns the path to the violation. Part 1: RTL and SVA properties enter the proof engine. If the reachable set closes without touching a bad state, the property is proven; if a path reaches one, that path becomes a cycle-by-cycle counterexample waveform. Part 2: the golden RTL and the revised gate netlist are compared cone by cone on the same inputs. A different structure with the same function is equivalent; one wrong gate is enough for the miter to find a mismatch.",
           "nodes": [
             "RTL (.sv) & Constraints (.sdc / UPF)",
             "Static Lint & CDC / RDC Signoff",
@@ -5229,7 +5229,7 @@
       "diagramSpec": {
         "type": "timing",
         "title": "發射與擷取時脈的建立／保持時間窗",
-        "caption": "以同一時間軸對照發射時脈、Q、D_cap 與帶有偏斜的擷取時脈：D_cap 的資料轉換必須落在保持時間窗之後、建立時間窗之前，兩側餘量即為保持裕度與建立裕度；圖中公式未含 OCV 降額與 CPPR 修正。",
+        "caption": "以同一時間軸對照發射時脈、Q、D_cap 與帶有偏斜的擷取時脈：D_cap 的資料轉換必須落在保持時間窗之後、建立時間窗之前，兩側餘量即為保持裕度與建立裕度；圖中公式未含 OCV 降額與 CPPR 修正。下方用同一時間軸畫出兩種違規：資料太快會違反保持時間，要插入延遲；資料太慢會違反建立時間，可以加快路徑或降低時脈頻率。時脈放慢後，建立時間窗跟著擷取緣往後移，保持時間窗則留在原處，所以降頻救不了保持違規。",
         "nodes": [
           "Common Clock Path (CPPR)",
           "Launch Clock & T_cq + T_comb",
@@ -5406,7 +5406,7 @@
         "diagramSpec": {
           "type": "timing",
           "title": "Setup and Hold Windows Between Launch and Capture Clocks",
-          "caption": "Aligns the launch clock, Q, D_cap, and a skewed capture clock on one time axis. The data transition at D_cap must fall after the hold window and before the setup window; the room on each side is the hold slack and the setup slack. The formulas shown exclude OCV derating and CPPR credit.",
+          "caption": "Aligns the launch clock, Q, D_cap, and a skewed capture clock on one time axis. The data transition at D_cap must fall after the hold window and before the setup window; the room on each side is the hold slack and the setup slack. The formulas shown exclude OCV derating and CPPR credit. Below, the same axis shows the two violations: data that is too fast breaks hold and needs added delay; data that is too slow breaks setup and needs a faster path or a lower clock frequency. With a slower clock the setup window moves later with the capture edge, but the hold window stays where it is, so lowering the frequency cannot fix hold.",
           "nodes": [
             "Common Clock Path (CPPR)",
             "Launch Clock & T_cq + T_comb",
@@ -6599,7 +6599,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "能隙參考電壓、LDO 與電荷幫浦 PLL 架構",
-        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。波形為鎖定過程示意（除頻比 N = 4）：F_fb 落後 F_ref 多久，UP 脈衝就有多寬；脈衝抬高 V_ctrl，使 F_out 加快，直到兩個時脈緣對齊。",
+        "caption": "第一張圖為能隙參考電壓驅動 LDO 誤差放大器與導通電晶體，產生低雜訊電源；中間兩格比較同一顆 VCO 直接接 V_IN 與改接 V_DD 的結果：電源漣波會讓時脈緣偏離虛線，也就是抖動（漣波與 PSRR 為示意值）。第二張圖為由該電源供電的 PLL，包含 PFD、電荷幫浦、迴路濾波器、VCO 與除頻器回授路徑。波形為鎖定過程示意（除頻比 N = 4）：F_fb 落後 F_ref 多久，UP 脈衝就有多寬；脈衝抬高 V_ctrl，使 F_out 加快，直到兩個時脈緣對齊。",
         "nodes": [
           "Reference Clock (f_ref)",
           "PFD (Phase-Freq Detector)",
@@ -6765,7 +6765,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "Bandgap Reference, LDO, and Charge-Pump PLL Architecture",
-          "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider. The waveforms sketch the lock transient (divider ratio N = 4): UP lasts as long as F_fb lags F_ref, each pulse lifts V_ctrl, and F_out speeds up until the edges align.",
+          "caption": "First drawing: the bandgap reference drives the LDO error amplifier and pass transistor to produce a low-noise supply. The two cards compare the same VCO fed straight from V_IN and from V_DD: supply ripple moves the clock edges off the dashed lines, which is jitter (ripple and PSRR are example values). Second drawing: the PLL powered by that supply, with its PFD, charge pump, loop filter, VCO, and feedback divider. The waveforms sketch the lock transient (divider ratio N = 4): UP lasts as long as F_fb lags F_ref, each pulse lifts V_ctrl, and F_out speeds up until the edges align.",
           "nodes": [
             "Reference Clock (f_ref)",
             "PFD (Phase-Freq Detector)",
@@ -6904,7 +6904,7 @@
       "diagramSpec": {
         "type": "architecture",
         "title": "ADC 轉換鏈與高速 SerDes 通道等化",
-        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半，五次得到 10110；搜尋圖從 0 畫到滿刻度，色塊高度就是當次剩下的範圍。CDR 回復的時脈在眼圖中央取樣。",
+        "caption": "上半部為取樣保持、量化器到數位輸出的 ADC 轉換鏈；下半部為發射端 FFE、高損耗通道、接收端 CTLE 與 DFE，到 CDR 與眼圖的 SerDes 訊號流。SAR 每次比較都把搜尋範圍減半：V_in 比 V_DAC 高，這一位留 1，較低就清為 0，五次得到 10110；搜尋圖從 0 畫到滿刻度，色塊高度就是當次剩下的範圍。CDR 回復的時脈在眼圖中央取樣。",
         "nodes": [
           "TX Serializer & FFE",
           "Package & PCB Channel (.s4p)",
@@ -7081,7 +7081,7 @@
         "diagramSpec": {
           "type": "architecture",
           "title": "ADC Conversion Chain and High-Speed SerDes Channel Equalization",
-          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range, giving 10110 after five trials. The search plot runs from 0 to full scale, and the height of each tinted block is the range left at that trial. The clock recovered by the CDR samples at the center of the eye.",
+          "caption": "Top: the ADC chain from sample-and-hold through the quantizer to the digital output. Bottom: the SerDes signal flow from TX FFE through the lossy channel and RX CTLE and DFE to the CDR and eye diagram. Each SAR comparison halves the search range: the bit stays 1 if V_in is higher than V_DAC and is cleared to 0 if it is lower, giving 10110 after five trials. The search plot runs from 0 to full scale, and the height of each tinted block is the range left at that trial. The clock recovered by the CDR samples at the center of the eye.",
           "nodes": [
             "TX Serializer & FFE",
             "Package & PCB Channel (.s4p)",
@@ -7568,7 +7568,7 @@
       "diagramSpec": {
         "type": "cross-section",
         "title": "2.5D 矽中介層異質整合封裝剖面結構",
-        "caption": "呈現邏輯與 I/O 小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級；右側對照各層接點間距的相對大小。",
+        "caption": "呈現邏輯與 I/O 小晶片、HBM 堆疊記憶體、微凸塊、矽中介層 RDL/TSV、C4 凸塊、有機封裝基板與 BGA 焊球之垂直互連層級；右側對照各層接點間距的相對大小。下方是對照：兩顆晶片各自封裝時，連線要往下穿過基板與焊球、沿主機板走，再往上進入另一個封裝。走線長度、每位元能耗與接點間距都是典型值，用來比較數量級；剖面未按比例。",
         "nodes": [
           "Logic Chiplet & HBM Stack",
           "Micro-Bumps (uBump) / Hybrid Bond",
@@ -7789,7 +7789,7 @@
         "diagramSpec": {
           "type": "cross-section",
           "title": "2.5D Silicon Interposer Heterogeneous Integration Cross-Section",
-          "caption": "Illustrates the vertical interconnect hierarchy from logic and I/O chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls. The panel on the right compares the relative pitch of each joint.",
+          "caption": "Illustrates the vertical interconnect hierarchy from logic and I/O chiplets and HBM stacks through micro-bumps, silicon interposer RDL/TSV, C4 bumps, organic substrate, and BGA balls. The panel on the right compares the relative pitch of each joint. The lower drawing is the contrast: with each die in its own package, the link runs down through the substrate and balls, along the board, and up into the other package. Link length, energy per bit, and joint pitch are typical values for comparing orders of magnitude; the section is not to scale.",
           "nodes": [
             "Logic Chiplet & HBM Stack",
             "Micro-Bumps (uBump) / Hybrid Bond",
