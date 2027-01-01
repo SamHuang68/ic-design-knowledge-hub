@@ -924,7 +924,7 @@
     for (let t = 0; t <= w; t += 4) d += `${t ? 'L' : 'M'}${n1(x + t)} ${n1(ySupply - wave(t))}`;
     g.path(d, { tone: 'copper', sw: 2.2 });
     let [clock, t, rising] = [`M${x} ${yClock + 9}`, 0, true];
-    for (let ideal = 14; ideal < w - 8; ideal += period / 2) {
+    for (let ideal = 14; ideal < w - 4; ideal += period / 2) {
       while (t + early(t) < ideal) t += 0.05;
       clock += `H${n1(x + t)}V${yClock + (rising ? -9 : 9)}`;
       if (rising) {
