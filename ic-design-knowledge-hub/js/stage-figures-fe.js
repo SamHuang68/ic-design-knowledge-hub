@@ -36,7 +36,7 @@
    * follows each block from its share of the area to its share of the power: one that widens is dense in power. The PMU
    * counts as area under the rest but as power with the CPU, so the last band also reaches the end of the green bar. A
    * bracket marks that end; pmuX is where its label starts, about 10 above the power bar and wholly on the last band.
-   * The dashed end of each bar is its margin, the last of its segments.
+   * The dashed end of each bar is its margin, the last of its segments; dashed lines tie the two together.
    * @return {{area: !Array<!Object>, power: !Array<!Object>, pmuX: number}} Bar segments, for the labels.
    */
   function budgetBars(g, x, y, w, h, gap) {
@@ -53,6 +53,7 @@
     const bar = (at, top) => BUDGET.tones.map((tone, i) => g.rect(at[i], top, at[i + 1] - at[i] - 2, h, { rx: 2, fill: TONE[tone].line }));
     const segments = { area: bar(from, y), power: bar(to, y2) };
     [[segments.area, from, y], [segments.power, to, y2]].forEach(([list, at, top]) => list.push(g.rect(at[4] + 0.7, top + 0.7, x + w - at[4] - 3.4, h - 1.4, { rx: 2, fill: kit().SURFACE, stroke: TONE.ink.line, sw: 1.4, dash: '4 3' })));
+    g.line(from[4] + 0.7, y1, to[4] + 0.7, y2, { sw: 1.2, dash: '4 3', cap: 'butt' });
     const end = to[3] - 2;
     g.path(`M${pmu.toFixed(1)} ${y2 - 1.5}v-3.5H${end.toFixed(1)}v3.5M${((pmu + end) / 2).toFixed(1)} ${y2 - 5}v-3`, { tone: 'green', sw: 1.5, cap: 'butt' });
     return Object.assign(segments, { pmuX: pmu + 4 });
@@ -100,7 +101,12 @@
     BUDGET.tones.forEach((tone, i) => g.rect(segments.area[i].l, die.y + die.h, segments.area[i].w, areaY - die.y - die.h, { rx: 0, fill: TONE[tone].soft }));
     const [spare, spareT] = [cols[4], 58];
     g.rect(spare.l, spareT, spare.w, y0 + high - spareT, { rx: 4, stroke: TONE.ink.line, sw: 1.4, dash: '4 3' });
-    g.text(spare.cx, spareT + (y0 + high - spareT) / 2 - 12, tr(['裕度 ', '1.5 mm² · ', '12.5%'], ['Margin', '1.5 mm² ·', '12.5%']), { st: 'k', a: 'middle', lh: 18 });
+    g.text(spare.cx, 84, tr(['裕度 ', '1.5 mm² · ', '12.5%'], ['Margin', '1.5 mm² ·', '12.5%']), { st: 'k', a: 'middle', lh: 18 });
+    // The margin is not idle: everything that arrives after the floorplan moves in here
+    g.hair(spare.l + 8, 136, spare.l + spare.w - 8, 136, { stroke: TONE.ink.edge });
+    g.text(spare.cx, 160, tr(['留給', '後來才加的', '時脈樹、', 'DFT、', '電源網、', '繞線'], ['Room for', 'later:', 'clock', 'tree, DFT,', 'power', 'grid,', 'routing']), { a: 'middle', lh: 18 });
+    // It stands on its own segment like the other columns
+    [spare.l, spare.l + spare.w].forEach((x) => g.line(x, y0 + high, x, areaY, { sw: 1.2, dash: '4 3', cap: 'butt' }));
     const cells = (x, y, columns, rows, w, h, pitch, tone) => {
       for (let i = 0; i < columns * rows; i += 1) g.rect(x + (i % columns) * (w + pitch), y + Math.floor(i / columns) * (h + pitch), w, h, { rx: 2, fill: SURFACE, stroke: TONE[tone].line, sw: 1.2 });
     };
