@@ -1145,9 +1145,82 @@
     return g.done();
   }
 
+  /**
+   * Ch08: three swaps in the order of the sequence. early and late are the two moments (numbered as in the
+   * sequence) that changed places; each row is a signal with its first level, and toggles at one of them.
+   */
+  const WRONG_ORDER = [
+    { supply: '0V', rows: [['ISO_EN', 0, 'late', 1, 'blue'], ['PWR_EN', 1, 'early', 3, 'copper']] },
+    { supply: '0V', lost: true, rows: [['SAVE', 0, 'late', 2, 'ink'], ['PWR_EN', 1, 'early', 3, 'copper']] },
+    { supply: '0.75V', rows: [['ISO_EN', 1, 'early', 6, 'blue'], ['RESTORE', 0, 'late', 5, 'ink']] },
+  ];
+
+  /**
+   * One wrong order, without words, for the wide and the phone figure: the two signals with the span left
+   * unprotected in red, and below it the circuit during that span. Drawn from (x, y), w wide and 174 high.
+   * Returns where the label of the latch goes, if there is one.
+   */
+  function wrongOrder(g, n, x, y, w) {
+    const { TONE, SURFACE, ON_ACCENT } = kit();
+    const { supply, lost, rows } = WRONG_ORDER[n];
+    const x0 = x + 66;
+    const t = { early: x0 + (w - 66) * 0.28, late: x0 + (w - 66) * 0.68 };
+    const row = (i) => y + 36 + i * 27;
+    const [foot, top, end] = [y + 75, y + 88, y + 174];
+    const left = lost ? x + 84 : x;
+    g.path(`M${t.early} ${y + 9}H${t.late}V${foot}L${x + w} ${top}V${end}H${left}V${top}L${t.early} ${foot}Z`, { fill: TONE.red.soft, stroke: TONE.red.edge, sw: 1 });
+    rows.forEach(([name, first, when, num, tone], i) => {
+      const [hi, lo, at] = [row(i) - 8, row(i) + 7, t[when]];
+      const pulse = /SAVE|RESTORE/.test(name) ? `H${at + 15}V${lo}` : '';
+      g.line(at, y + 9, at, foot, { stroke: TONE.ink.edge, sw: 1, dash: '3 3', cap: 'butt' });
+      g.text(x, row(i) + 4, name, { st: 'sig', s: 12, tone: 'blue' });
+      g.path(`M${x0} ${first ? hi : lo}H${at}V${first ? lo : hi}${pulse}H${x + w}`, { tone: 'blue', sw: 2.2, cap: 'butt' });
+      g.tag(at, y + 9, String(num), { tone, look: 'solid', w: 16, h: 16 });
+    });
+
+    const value = (cx, cy, label, tone, p) => g.tag(cx, cy, label, Object.assign({ tone, look: 'solid', mono: true, rx: 4, h: 18, w: label.length > 1 ? undefined : 22 }, p));
+    const data = top + 54;
+    const flop = (fx, bit, volts) => {
+      const on = volts !== '0V';
+      g.line(fx + 18, top + 24, fx + 18, data - 17, { tone: on ? 'copper' : 'red', sw: 3, dash: on ? undefined : '3 2', cap: 'butt' });
+      value(fx + 18, top + 16, volts, on ? 'copper' : 'red');
+      const ff = g.dff(fx, data - 17, 36, 38, null, { pins: false });
+      value(ff.cx, data - 2, bit, bit === 'X' ? 'red' : 'ink');
+      return ff;
+    };
+    const hot = { tone: 'red', sw: 2.4 };
+    if (lost) {
+      // One flip-flop before and after moment 3: its bit goes with the power, and nothing was copied into the latch
+      const was = flop(x + 8, '1', '0.75V');
+      const ff = flop(left + 16, 'X', supply);
+      g.wire([[was.r + 5, data], [ff.l - 2, data]], { tone: 'copper', sw: 1.8 });
+      g.tag((was.r + left) / 2 + 1, data, '3', { tone: 'copper', look: 'solid', w: 16, h: 16 });
+      const latch = g.rect(x + w - 44, data - 14, 32, 28, { rx: 3, fill: TONE.copper.line });
+      g.text(latch.cx, data + 4.6, '?', { st: 'sig', s: 13, a: 'middle', c: ON_ACCENT });
+      g.wire([[ff.r, data], [latch.l, data]], { tone: 'red', sw: 1.8, dash: true });
+      const mid = (ff.r + latch.l) / 2 - 3;
+      g.dot(mid, data, { r: 9, fill: TONE.red.soft });
+      g.icon('cross', mid - 9, data - 9, 18, { tone: 'red', sw: 2.4 });
+      return { x: latch.cx, y: data - 23 };
+    }
+    // The clamp is open, so the unknown value walks through it
+    const ff = flop(x + 12, 'X', supply);
+    const gate = { l: x + w * 0.42, y: data - 25 };
+    const open = value(gate.l + 2, top + 16, 'ISO_EN = 0', 'ink');
+    g.path(`M${gate.l - 14} ${open.b}V${gate.y + 8}H${gate.l - 8}`, { tone: 'blue', sw: 1.6 });
+    g.wire([[ff.r, data], [gate.l, data]], Object.assign({ head: 'none' }, hot));
+    const iso = g.gate('and', gate.l, gate.y, 36, 34);
+    g.dot(iso.l - 4, gate.y + 8, { r: 4, fill: SURFACE, stroke: TONE.ink.line, sw: 1.6 });
+    const ao = g.rect(x + w - 74, top + 16, 66, 58, { fill: TONE.blue.soft, stroke: TONE.blue.line, sw: 1.6 });
+    g.text(ao.cx, top + 34, 'PD_AO', { st: 'sig', s: 12, tone: 'blue', a: 'middle' });
+    g.wire([[iso.r, iso.cy], [ao.l, iso.cy]], hot);
+    value(ao.cx, iso.cy + 9, 'X', 'red');
+    return null;
+  }
+
   /** Ch08: copper is power (solid rail = never cut, broken rail = switched), blue dashes are PMU control, ink is data. */
   function renderCh08UpfPowerDomain(isEn) {
-    const g = kit().canvas({ h: 630, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
+    const g = kit().canvas({ h: 946, isEn, aria: isEn ? 'UPF Multi-Power Domain Schematic' : 'UPF 多電源域架構圖' });
     const { tr } = g;
     g.title(tr('UPF 多電源域低功耗架構（IEEE 1801）', 'UPF MULTI-POWER DOMAIN ARCHITECTURE (IEEE 1801)'), 'VDD_AO (Always-On) vs. VVDD (Switched)');
     const [top, h, y] = [58, 306, 290]; // y: data line through all domains
@@ -1297,6 +1370,25 @@
       g.rect(x, 403, x1 - x + 2, 214, { rx: 0, fill: kit().SURFACE, opacity: 0.75 });
       g.line(x, 404, x, 616, { tone: 'blue', sw: 2, cap: 'butt' });
       Array.from(levels).forEach((lv, i) => g.dot(x, lv === '1' ? hi(i) : lv === '0' ? lo(i) : lo(i) - 5, { tone: i === 3 ? 'copper' : 'blue', r: 4.2, stroke: kit().SURFACE }));
+    }));
+
+    // Why this order: the same circuit when two of the moments change places. Each belongs to the step that prevents it
+    g.hair(20, 640, 860, 640);
+    g.step('1 2 6', () => {
+      g.text(20, 667, tr('順序顛倒會怎樣', 'If the Order Is Wrong'), { st: 'h' });
+      g.text(860, 667, tr('紅色區間：這段時間沒有保護', 'Red span: nothing protects the data'), { st: 'k', tone: 'red', a: 'end' });
+    });
+    [
+      [1, tr('先斷電，後隔離', 'Power cut before isolation'), tr('X 傳進常開域', 'X enters the always-on domain')],
+      [2, tr('先斷電，後存資料', 'Power cut before SAVE'), tr('1 沒存到，RESTORE 也救不回', 'The 1 is gone; nothing to restore')],
+      [6, tr('先解除隔離，後還原', 'Isolation off before RESTORE'), tr('X 或錯值傳進常開域', 'X or a wrong value gets in')],
+    ].forEach(([at, name, effect], i) => g.step(at, () => {
+      const box = g.rect(20 + i * 286, 682, 268, 250, { rx: 10, stroke: kit().TONE.red.edge, sw: 1.4 });
+      g.icon('cross', box.l + 10, box.t + 10, 20, { tone: 'red', sw: 2.6 });
+      g.text(box.l + 36, box.t + 25, name, { st: 't', s: 13.5 });
+      const latch = wrongOrder(g, i, box.l + 12, box.t + 40, box.w - 24);
+      if (latch) g.text(latch.x, latch.y, tr('鎖存器', 'Latch'), { st: 'k', tone: 'copper', a: 'middle' });
+      g.text(box.cx, box.b - 13, effect, { st: 'k', tone: 'red', a: 'middle' });
     }));
     return g.done();
   }
@@ -1551,12 +1643,72 @@
     return g.done();
   }
 
-  /** Ch11: what each engine decides, drawn twice: once with the verdict that passes (green), once with the one that fails (red). */
+  /**
+   * Ch11: a small state space, state by state: [clock cycle, offset from the middle]. The last one breaks
+   * the property and is reached along one chain only. RUNS are three simulations, TRACE is the way to the violation.
+   */
+  const SPACE_STATES = [[0, 0], [1, -26], [1, 26], [2, -46], [2, -14], [2, 18], [2, 48], [3, -54], [3, -27], [3, 2], [3, 29], [3, 55],
+    [4, -46], [4, -14], [4, 20], [4, 50], [5, -50], [5, -18], [5, 14], [5, 46]];
+  const SPACE_EDGES = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [3, 7], [3, 8], [4, 8], [4, 9], [5, 9], [5, 10], [6, 10], [6, 11],
+    [7, 12], [8, 12], [8, 13], [9, 13], [10, 14], [11, 14], [11, 15], [12, 16], [13, 17], [13, 16], [14, 17], [14, 18], [15, 18], [15, 19]];
+  const SPACE_RUNS = [[0, 1, 3, 7, 12, 16], [0, 1, 4, 8, 13, 16], [0, 2, 5, 9, 13, 17]];
+  const SPACE_TRACE = [0, 2, 6, 11, 15, 19];
+  /** How many states there are, and how many of them the simulations visit. */
+  const SPACE_SIZE = { all: SPACE_STATES.length, seen: new Set(SPACE_RUNS.flat()).size };
+
+  /** Draws that state space from x, w wide, about cy: as the simulations see it, or as formal does. Without words; returns the end points. */
+  function stateSpace(g, x, cy, w, formal) {
+    const { TONE, SURFACE } = kit();
+    const at = SPACE_STATES.map(([k, dy]) => [x + k * w / 5, cy + dy]);
+    const last = at.length - 1;
+    const trail = (ids) => ids.map((i, n) => `${n ? 'L' : 'M'}${at[i].join(' ')}`).join('');
+    if (formal) {
+      // Everything reachable lies inside one outline
+      const hull = `${trail([0, 1, 3, 7, 16])}L${at[last].join(' ')}L${at[11].join(' ')}L${at[6].join(' ')}L${at[2].join(' ')}Z`;
+      g.path(hull, { tone: 'blue', sw: 33, fill: TONE.blue.line });
+      g.path(hull, { stroke: TONE.blue.soft, sw: 30, fill: TONE.blue.soft });
+    }
+    SPACE_EDGES.forEach(([i, j]) => g.line(...at[i], ...at[j], { stroke: formal ? TONE.blue.line : TONE.ink.edge, sw: 1.1, opacity: formal ? 0.55 : undefined }));
+    if (formal) g.path(trail(SPACE_TRACE), { tone: 'red', sw: 3 });
+    else SPACE_RUNS.forEach((run) => g.path(trail(run), { tone: 'blue', sw: 3 }));
+    const seen = new Set(SPACE_RUNS.flat());
+    at.slice(0, last).forEach(([px, py], i) => {
+      const tone = formal && SPACE_TRACE.includes(i) ? 'red' : 'blue';
+      if (formal || seen.has(i)) g.dot(px, py, { r: 5.4, tone });
+      else g.dot(px, py, { r: 4.8, fill: SURFACE, stroke: TONE.ink.edge, sw: 1.5 });
+    });
+    const [bx, by] = at[last];
+    g.rect(bx - 10, by - 10, 20, 20, { rx: 4, fill: TONE.red.soft, stroke: TONE.red.line, sw: 1.6, dash: formal ? undefined : '3 2' });
+    g.icon('cross', bx - 8, by - 8, 16, { tone: 'red', sw: 2.2 });
+    return { start: at[0], bad: at[last] };
+  }
+
+  /** Ch11: one state space sampled and searched, then what each engine decides, drawn twice: once with the verdict that passes (green), once with the one that fails (red). */
   function renderCh11FormalLec(isEn) {
-    const g = kit().canvas({ h: 582, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
+    const g = kit().canvas({ h: 882, isEn, aria: isEn ? 'Formal Verification FPV SVA and Logic Equivalence Checking Schematic' : '形式驗證 FPV/SVA 與邏輯等價性驗證 LEC 架構圖' });
     const { tr } = g;
     const { TONE, SURFACE } = kit();
     g.title(tr('形式驗證（FPV / SVA 屬性證明）與邏輯等價性檢查（LEC）', 'FORMAL VERIFICATION (FPV / SVA) & LOGIC EQUIVALENCE CHECKING (LEC)'));
+
+    /* ---- The same reachable states twice: simulation walks a few paths, formal has all of them in scope ---- */
+    g.panel(20, 52, 840, 290, tr('同一組可達狀態：模擬抽樣走，形式全部查', 'SAME STATES: SIMULATION SAMPLES, FORMAL CHECKS ALL'));
+    g.text(846, 75, tr('狀態數為示意', 'State count is an example'), { a: 'end' });
+    [
+      [false, tr('模擬', 'Simulation'), tr(`3 次模擬走過 ${SPACE_SIZE.seen} / ${SPACE_SIZE.all} 個狀態`, `3 runs visit ${SPACE_SIZE.seen} of ${SPACE_SIZE.all} states`), tr('漏掉的違規', 'Missed violation'), tr('沒碰到違規，不代表沒有違規', 'No violation seen, but none ruled out')],
+      [true, tr('形式驗證', 'Formal'), tr(`查核範圍：全部 ${SPACE_SIZE.all} 個狀態`, `In scope: all ${SPACE_SIZE.all} states`), tr('走得到的違規', 'Reachable violation'), tr('找到違規，並交出整條路徑', 'Violation found, with the path to it')],
+    ].forEach(([formal, name, scope, badName, result]) => {
+      const card = g.rect(formal ? 446 : 34, 86, 400, 224, { rx: 8, stroke: formal ? TONE.blue.line : TONE.ink.edge, sw: formal ? 1.8 : 1.3 });
+      g.text(card.l + 14, card.t + 22, name, { st: 'h', s: 13.5 });
+      g.text(card.r - 14, card.t + 22, scope, { st: 'k', tone: 'blue', a: 'end' });
+      const { start, bad: miss } = stateSpace(g, card.l + 36, card.t + 97, 318, formal);
+      g.text(start[0], start[1] + 40, tr('重置', 'Reset'), { a: 'middle' });
+      g.text(card.r - 14, miss[1] + 39, badName, { st: 'k', tone: 'red', a: 'end' });
+      const tone = formal ? 'red' : 'copper';
+      g.rect(card.l + 8, card.b - 35, card.w - 16, 27, { rx: 5, fill: TONE[tone].soft });
+      g.text(card.cx, card.b - 17, result, { st: 'k', s: 12.5, tone, a: 'middle' });
+    });
+    g.text(846, 330, tr('範圍：assume 允許的輸入；有界證明只到設定深度', 'Scope: inputs allowed by assume; a bounded proof only to its depth'), { a: 'end' });
+    g.raw('<g transform="translate(0 300)">');
 
     /** Tinted lane with the engine frame in the middle; its method stands beside the engine name, or below it when both are long. */
     const lane = (y, h, name, note, engine, method, below) => {
@@ -1691,6 +1843,7 @@
       verdict(593, y, !i, i ? tr(['不等價', '(Non-Eq · 差異邏輯錐除錯)'], ['Non-Equivalent', '(Mismatch Cone Debug)']) : tr(['完全等價', '(Equivalent · 簽核通過)'], ['Equivalent', '(Signoff Pass)']));
     });
     rows.forEach((y, i) => g.dot(tap, y, { r: 3, tone: i === 1 ? 'blue' : 'ink' }));
+    g.raw('</g>');
     return g.done();
   }
 
@@ -1987,6 +2140,8 @@
 
   global.IcScanArt = { pattern: scanPattern, bit: scanBit };
   global.IcPpaArt = { radar: ppaRadar, BASE: PPA_BASE, KNOBS: PPA_KNOBS };
+  global.IcWrongOrderArt = wrongOrder;
+  global.IcStateSpaceArt = { draw: stateSpace, SIZE: SPACE_SIZE };
   global.IcSvgFrontEnd = {
     getDiagram: getDiagram,
     getExtraDiagram: getExtraDiagram,

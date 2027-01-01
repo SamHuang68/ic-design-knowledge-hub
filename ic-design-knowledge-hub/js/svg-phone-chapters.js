@@ -1143,6 +1143,32 @@
       }));
       f.y = y0 + 222;
       f.note('休眠模式：切斷 VVDD，僅餘電源開關與 RFF 漏電', { st: 'k', tone: 'copper' });
+
+      // Why this order: the same circuit when two of the moments change places. Each belongs to the step that prevents it
+      f.y += 14;
+      g.hair(8, f.y, 312, f.y);
+      f.y += 10;
+      g.step('1 2 6', () => {
+        f.y += f.text(12, f.y, '順序顛倒會怎樣', { st: 'h', tone: 'grey', c: TEXT, a: 'start' });
+        f.y += 2 + f.text(12, f.y + 2, '紅色區間：這段時間沒有保護', { st: 'k', tone: 'red', a: 'start', w: 296 });
+      });
+      f.y += 8;
+      [
+        [1, '先斷電，後隔離', 'X 傳進常開域'],
+        [2, '先斷電，後存資料', '1 沒存到，RESTORE 也救不回'],
+        [6, '先解除隔離，後還原', 'X 或錯值傳進常開域'],
+      ].forEach(([when, wrong, effect], i) => {
+        g.step(when, () => {
+          g.rect(4, f.y, 312, 242, { rx: 8, stroke: KIT.TONE.red.edge, sw: 1.4 });
+          g.icon('cross', 12, f.y + 9, 18, { tone: 'red', sw: 2.6 });
+          f.text(36, f.y + 10, wrong, { a: 'start', w: 270 });
+          const label = global.IcWrongOrderArt(g, i, 18, f.y + 36, 284);
+          if (label) at(f, label.x, label.y - 4, '鎖存器', { tone: 'copper', w: 60 });
+          at(f, 160, f.y + 226, effect, { tone: 'red' });
+        });
+        f.y += 250;
+      });
+      f.y -= 8;
     },
 
     // Blue is stimulus and what it should give, green what is observed, copper the gap that remains
@@ -1353,6 +1379,27 @@
       const g = f.g;
       const T = KIT.TONE;
       f.head('形式驗證（FPV / SVA 屬性證明）與邏輯等價性檢查（LEC）');
+      // The same reachable states twice: simulation walks a few paths, formal has all of them in scope
+      f.panel('同一組可達狀態：模擬抽樣走，形式全部查', () => {
+        const { draw, SIZE } = global.IcStateSpaceArt;
+        f.y += f.text(160, f.y - 2, '狀態數為示意', { st: 'm' }) + 4;
+        [
+          [false, '模擬', `3 次模擬走過 ${SIZE.seen} / ${SIZE.all} 個狀態`, '漏掉的違規', '沒碰到違規，不代表沒有違規'],
+          [true, '形式驗證', `查核範圍：全部 ${SIZE.all} 個狀態`, '走得到的違規', '找到違規，並交出整條路徑'],
+        ].forEach(([formal, name, scope, badName, result]) => {
+          g.rect(10, f.y, 300, 232, { rx: 6, stroke: formal ? T.blue.line : EDGE, sw: formal ? 1.8 : 1.3 });
+          f.text(20, f.y + 8, name, { st: 'h', c: TEXT, a: 'start', w: 90 });
+          f.text(300, f.y + 9, scope, { st: 'k', a: 'end', w: 190 });
+          const { start, bad } = draw(g, 36, f.y + 102, 242, formal);
+          at(f, start[0], start[1] + 41, '重置', { st: 'm', w: 50 });
+          at(f, 300, bad[1] + 37, badName, { tone: 'red', a: 'end' });
+          g.rect(16, f.y + 199, 288, 27, { rx: 5, fill: TONE[formal ? 'red' : 'copper'][1] });
+          at(f, 160, f.y + 212.5, result, { tone: formal ? 'red' : 'copper', w: 280 });
+          f.y += 240;
+        });
+        f.y += f.text(160, f.y, '範圍：assume 允許的輸入；有界證明只到設定深度', { st: 'm', w: 290 });
+      });
+      f.y += 10;
       const verdict = (x, y, w, h, pass, label) => {
         const tone = pass ? 'green' : 'red';
         f.rect(x, y, w, h, { fill: TONE[tone][1], stroke: TONE[tone][0] });
