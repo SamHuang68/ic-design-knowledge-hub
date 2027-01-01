@@ -98,26 +98,39 @@
       const [axis, k, card] = [59, 0.78, { x: 115, w: 112 }];
       let last = null;
       f.y += 4;
-      /** half: half height of the drawing; the item handed over is written beside the arrow into it. */
-      const step = (art, half, item, lines, own) => {
+      /** steps: those that show the company; into: those of the arrow into it, where the item handed over is written. half: half height of the drawing. */
+      const step = ([steps, into], art, half, item, lines, own) => {
         const h = Math.max(84, f.boxH(card.w - 2, lines));
         const top = last ? last.low + (item ? 32 : 0) : f.y;
         const cy = Math.max(top + half * k, last ? last.card + 10 + h / 2 : f.y + h / 2);
-        const r = f.rect(card.x, cy - h / 2, card.w, h, own ? { fill: TONE.blue[1], stroke: TONE.blue[0], sw: 1.8 } : { stroke: EDGE });
-        words(f, card.x + card.w / 2, cy, card.w - 2, lines, { tone: own ? 'blue' : 'grey' });
-        f.g.group(`transform="translate(${axis} ${cy}) scale(${k})"`, () => global.IcValueChainArt[art](f.g));
+        let r;
+        f.g.step(steps, () => {
+          r = f.rect(card.x, cy - h / 2, card.w, h, own ? { fill: TONE.blue[1], stroke: TONE.blue[0], sw: 1.8 } : { stroke: EDGE });
+          words(f, card.x + card.w / 2, cy, card.w - 2, lines, { tone: own ? 'blue' : 'grey' });
+          f.g.group(`transform="translate(${axis} ${cy}) scale(${k})"`, () => global.IcValueChainArt[art](f.g));
+        });
         if (item) {
-          f.line([[axis, last.low + 2], [axis, cy - half * k - 2]], { sw: 2 });
-          at(f, axis + 9, (last.low + cy - half * k) / 2, item, { tone: 'blue', a: 'start' });
+          const gap = (last.low + cy - half * k) / 2;
+          f.g.step(into, () => {
+            f.line([[axis, last.low + 2], [axis, cy - half * k - 2]], { sw: 2 });
+            at(f, axis + 9, gap, item, { tone: 'blue', a: 'start' });
+          });
+          // The next version: a new GDSII, and fewer failures on its wafer
+          if (art === 'wafer') {
+            f.g.only(7, () => {
+              at(f, axis - 9, gap, '新版', { tone: 'blue', a: 'end' });
+              f.g.group(`transform="translate(${axis} ${cy}) scale(${k})"`, () => global.IcValueChainArt.fixedDies(f.g));
+            });
+          }
         }
         last = { low: cy + half * k, card: bottom(r) };
         return r;
       };
-      step('ip', 57, null, [['01 · IP / EDA', 'k'], ['IP 與 EDA 工具', 'h'], ['標準元件 / 介面 IP', 'm'], ['設計與簽核軟體', 'm']]);
-      const fabless = step('layout', 58, 'IP / EDA', [['02 · FABLESS', 'k'], ['IC 設計公司', 'h'], ['架構 / RTL / P&R', 'm'], ['PPA 與簽核', 'm']], true);
-      const fab = step('wafer', 62, 'GDSII', [['03 · FOUNDRY', 'k'], ['晶圓代工廠', 'h'], ['光罩與微影製程', 'm'], ['晶圓製造 / WAT', 'm']]);
-      const osat = step('pkg', 43, 'Wafer', [['04 · OSAT', 'k'], ['封測廠', 'h'], ['先進封裝與凸塊', 'm'], ['CP 針測 / FT 測試', 'm']]);
-      const sys = step('board', 57, 'Pkg IC', [['05 · SYSTEM', 'k'], ['系統與終端', 'h'], ['主機板 / 矽驗證', 'm'], ['AI / 行動 / 車用', 'm']]);
+      step(['1'], 'ip', 57, null, [['01 · IP / EDA', 'k'], ['IP 與 EDA 工具', 'h'], ['標準元件 / 介面 IP', 'm'], ['設計與簽核軟體', 'm']]);
+      const fabless = step(['1 2 7', '1'], 'layout', 58, 'IP / EDA', [['02 · FABLESS', 'k'], ['IC 設計公司', 'h'], ['架構 / RTL / P&R', 'm'], ['PPA 與簽核', 'm']], true);
+      const fab = step(['2 3 4 7', '2 7'], 'wafer', 62, 'GDSII', [['03 · FOUNDRY', 'k'], ['晶圓代工廠', 'h'], ['光罩與微影製程', 'm'], ['晶圓製造 / WAT', 'm']]);
+      const osat = step(['3 5', '3'], 'pkg', 43, 'Wafer', [['04 · OSAT', 'k'], ['封測廠', 'h'], ['先進封裝與凸塊', 'm'], ['CP 針測 / FT 測試', 'm']]);
+      const sys = step(['3 6', '3'], 'board', 57, 'Pkg IC', [['05 · SYSTEM', 'k'], ['系統與終端', 'h'], ['主機板 / 矽驗證', 'm'], ['AI / 行動 / 車用', 'm']]);
       f.y = Math.max(last.low, last.card);
       // The data of each sender runs down the left margin into its own card below, the lanes nested so that none cross;
       // what the design company changes goes back up to it
@@ -128,33 +141,47 @@
       const deliver = ([from, lane, x, turn], y, tone) => {
         f.line([[r, mid(from)], [lane, mid(from)], [lane, low + turn], [x, low + turn], [x, y], [data.x - 1, y]], { tone, dash: true, sw: tone === 'grey' ? 1.5 : 1.8 });
       };
-      f.line([[302, top], [302, mid(fabless)], [r, mid(fabless)]], { sw: 2 });
-      f.text(296, (mid(fabless) + mid(fab)) / 2 - 8, '回到設計', { st: 'k', a: 'end', w: 62 });
+      f.g.step(7, () => {
+        f.line([[302, top], [302, mid(fabless)], [r, mid(fabless)]], { sw: 2 });
+        f.text(296, (mid(fabless) + mid(fab)) / 2 - 8, '回到設計', { st: 'k', a: 'end', w: 62 });
+      });
 
-      const behind = f.mark();
+      // Scrolls the company that gets the changes into view
+      f.g.only(7, () => f.g.rect(fabless.x, fabless.y, fabless.w, fabless.h, { fill: 'none', stroke: TONE.blue[0], sw: 2.6 }));
+
+      let behind;
+      f.g.step('4 5 6 7', () => { behind = f.mark(); });
       const heads = [[data, '資料說了什麼', '圖形為示意', 'grey'], [fix, '下一版改什麼', '由 IC 設計公司修改', 'blue']];
       const headH = Math.max(...heads.map(([c, a, b]) => f.boxH(c.w + 8, [[a, 'h'], [b, 'm']])));
-      heads.forEach(([c, a, b, tone]) => words(f, c.x + c.w / 2, top + headH / 2 + 2, c.w - 2, [[a, 'h', tone === 'grey' ? TEXT : undefined], [b, 'm']], { tone }));
+      heads.forEach(([c, a, b, tone]) => f.g.step(tone === 'grey' ? '4 5 6' : '4 5 6 7', () => {
+        words(f, c.x + c.w / 2, top + headH / 2 + 2, c.w - 2, [[a, 'h', tone === 'grey' ? TEXT : undefined], [b, 'm']], { tone });
+      }));
       f.y = top + headH + 4;
       const say = (x, y, zh, en, a) => f.text(x, y - 11.3, zh, { st: 'm', a, w: 60 });
       [
         [[fab, 272, 21, 38], 'dtco', 'copper', 'DTCO · 製程良率與 PDK 協同回饋', '這種間距容易短路', '照新版 PDK 拉開間距'],
         [[osat, 258, 13, 26], 'test', 'copper', 'CP / FT 良率資料', '壞晶粒多半敗在 SRAM', 'SRAM 加備援列'],
         [[sys, 244, 5, 14], 'field', 'grey', '場域遙測 / 失效分析', '越用越慢，裕度用完', '簽核預留老化裕度'],
-      ].forEach(([route, art, tone, label, finding, change]) => {
+      ].forEach(([route, art, tone, label, finding, change], n) => {
         const [lh, th] = [f.boxH(data.w, [[label, 'k']]), Math.max(f.boxH(data.w, [[finding, 'n']]), f.boxH(fix.w - 2 * pad, [[change, 'n']]))];
         const h = lh + 72 + th - 4;
         const cy = f.y + lh + 34;
         const [cl, cr] = [data.x + data.w / 2, fix.x + fix.w / 2];
-        deliver(route, cy, tone);
-        f.rect(data.x, f.y, data.w, h, { stroke: TONE[tone][0] });
-        words(f, cl, f.y + lh / 2, data.w - 10, [[label, 'k']], { tone });
-        f.g.group(`transform="translate(${cl} ${cy})"`, () => global.IcFeedbackArt[art](f.g, say, false));
-        words(f, cl, f.y + h - th / 2, data.w - 10, [[finding, 'n']]);
-        f.line([[data.x + data.w + 1, cy], [fix.x + pad - 1, cy]], { tone, dash: true, sw: 1.8 });
-        const cell = f.rect(fix.x + pad, cy - 40, fix.w - 2 * pad, f.y + h - cy + 40, { stroke: KIT.TONE.blue.edge });
-        f.g.group(`transform="translate(${cr} ${cy})"`, () => global.IcFeedbackArt[art](f.g, say, true));
-        words(f, cr, bottom(cell) - th / 2, cell.w - 10, [[change, 'n']]);
+        f.g.step(n + 4, () => {
+          deliver(route, cy, tone);
+          f.rect(data.x, f.y, data.w, h, { stroke: TONE[tone][0] });
+          words(f, cl, f.y + lh / 2, data.w - 10, [[label, 'k']], { tone });
+          f.g.group(`transform="translate(${cl} ${cy})"`, () => global.IcFeedbackArt[art](f.g, say, false));
+          words(f, cl, f.y + h - th / 2, data.w - 10, [[finding, 'n']]);
+          f.line([[data.x + data.w + 1, cy], [fix.x + pad - 1, cy]], { tone, dash: true, sw: 1.8 });
+        });
+        f.g.step(`${n + 4} 7`, () => {
+          const cell = f.rect(fix.x + pad, cy - 40, fix.w - 2 * pad, f.y + h - cy + 40, { stroke: KIT.TONE.blue.edge });
+          f.g.group(`transform="translate(${cr} ${cy})"`, () => global.IcFeedbackArt[art](f.g, say, true));
+          words(f, cr, bottom(cell) - th / 2, cell.w - 10, [[change, 'n']]);
+        });
+        // Keeps the two drawings of the step in view; the sender is far above them
+        f.g.only(n + 4, () => f.g.rect(data.x - 3, f.y - 3, fix.x + fix.w - data.x + 1, h + 6, { fill: 'none', stroke: TONE.blue[0], sw: 2 }));
         f.y += h + 10;
       });
       f.behind(behind, fix.x, top, fix.w, f.y - top - 4, { fill: TONE.blue[1], stroke: KIT.TONE.blue.edge });
@@ -377,6 +404,7 @@
       const [X, w, rail, outer] = [58, 230, 298, 307];
       const cx = X + w / 2;
       const inner = { x: X + 8, w: w - 16 };
+      const during = (steps, fn) => { let made; f.g.step(steps, () => { made = fn(); }); return made; };
       const group = (label, line, fn) => {
         const [y, from] = [f.y, f.mark()];
         f.y += 7;
@@ -389,63 +417,94 @@
       const both = (x, y1, y2) => f.g.wire([[x, y1], [x, y2]], { head: 'both', size: 5.5 });
       // One software image, three targets: time runs down
       const top = f.y;
-      f.box(10, top, 300, [['SW STACK / HAL', 'k']], { solid: true, rx: 0 });
-      f.y = top + 29;
-      ['作業系統 / AI 執行期', '驅動程式與 HAL', '開機韌體 / BootROM'].forEach((l) => { f.y += f.box(10, f.y, 300, [[l, 'n']], { rx: 0, stroke: TONE.blue[0] }).h; });
+      f.g.step('1 2 3 5', () => {
+        f.box(10, top, 300, [['SW STACK / HAL', 'k']], { solid: true, rx: 0 });
+        f.y = top + 29;
+        ['作業系統 / AI 執行期', '驅動程式與 HAL', '開機韌體 / BootROM'].forEach((l) => { f.y += f.box(10, f.y, 300, [[l, 'n']], { rx: 0, stroke: TONE.blue[0] }).h; });
+      });
       const low = f.y;
       f.y += 22;
-      const vp = group('VIRTUAL PLATFORM', false, () => {
+      const vp = during('1 3', () => group('VIRTUAL PLATFORM', false, () => {
         f.stack(cell('ISS / QEMU / Spike', '高速指令集功能模擬'), { ...inner, ...INK });
         f.y += 6;
         f.stack(cell('SystemC TLM-2.0', '近似週期效能評估'), { ...inner, ...INK });
-      });
+      }));
       f.y += 8;
-      f.y += f.text(289, f.y, '左移協同回饋：效能剖析、指令集調校與軟硬體切分', { st: 'k', tone: 'copper', a: 'end', w: 254 }) + 9;
-      const soc = group('RISC-V 核心與可重用驗證 IP 子系統', true, () => {
+      f.g.step(3, () => { f.y += f.text(289, f.y, '左移協同回饋：效能剖析、指令集調校與軟硬體切分', { st: 'k', tone: 'copper', a: 'end', w: 254 }) + 9; });
+      const soc = during('2 3 4', () => group('RISC-V 核心與可重用驗證 IP 子系統', true, () => {
         const [core, ext] = f.row([[cell('RISC-V Core', 'RV64GC + Vector'), INK], [cell('客製化指令擴充', 'RoCC / X-IF Accel'), { tone: 'copper' }]], { ...inner, gap: 14 });
         f.g.wire([[right(core), mid(core)], [ext.x, mid(ext)]], { tone: 'copper', head: 'both', size: 6 });
-        f.y += 17;
-        const bus = f.stack([['AXI4 / TileLink Interconnect', 'k']], { ...inner, solid: true, rx: 4, tone: 'grey' });
-        both(core.x + core.w / 2, bottom(core), bus.y);
-        f.y += 17;
-        f.row(['DMA / SRAM', 'Crypto / RoT', 'PCIe / UART'].map((l) => [[[l, 'k']], INK]), { ...inner, gap: 5 })
-          .forEach((r) => both(r.x + r.w / 2, bottom(bus), r.y));
-      });
+        f.g.step('1 2 4 5 6 7', () => { // Dims on its own in step 3 only; elsewhere the group does it
+          f.y += 17;
+          const bus = f.stack([['AXI4 / TileLink Interconnect', 'k']], { ...inner, solid: true, rx: 4, tone: 'grey' });
+          both(core.x + core.w / 2, bottom(core), bus.y);
+          f.y += 17;
+          f.row(['DMA / SRAM', 'Crypto / RoT', 'PCIe / UART'].map((l) => [[[l, 'k']], INK]), { ...inner, gap: 5 })
+            .forEach((r) => both(r.x + r.w / 2, bottom(bus), r.y));
+        });
+      }));
       // The RTL leaves as a bitstream for the FPGA and as a layout that passes it and crosses the tape-out line
       const [bit, gds] = [116, 262];
       const node = bottom(soc) + 22;
-      f.text(bit + 8, node - 19, 'RTL', { st: 'k', tone: 'grey', a: 'start' });
+      f.g.step('2 4', () => f.text(bit + 8, node - 19, 'RTL', { st: 'k', tone: 'grey', a: 'start' }));
       f.y = node + 26;
-      const fpga = f.box(X, f.y, 160, [['投片前', 'k'], ['FPGA 原型', 'n']], INK);
-      f.g.wire([[bit, bottom(soc)], [bit, fpga.y]], { sw: 2 });
-      f.text(bit + 8, node + 5, 'Bitstream', { st: 'k', tone: 'grey', a: 'start' });
+      const fpga = during('2 3', () => f.box(X, f.y, 160, [['投片前', 'k'], ['FPGA 原型', 'n']], INK));
+      f.g.step(2, () => {
+        f.g.wire([[bit, node], [bit, fpga.y]], { sw: 2 });
+        f.text(bit + 8, node + 5, 'Bitstream', { st: 'k', tone: 'grey', a: 'start' });
+      });
+      // Logic blocks configured by the bitstream
+      f.g.only(2, () => [7, 18, 135, 146].forEach((dx) => [-13, -4, 5].forEach((dy) => f.g.rect(X + dx, mid(fpga) + dy, 7, 6, { rx: 1, fill: TONE.grey[0] }))));
       const tape = bottom(fpga) + 26;
-      f.g.path(`M8 ${tape}H292`, { sw: 2.8, cap: 'butt' });
+      f.g.step('3 4 5', () => f.g.path(`M8 ${tape}H292`, { sw: 2.8, cap: 'butt' }));
       f.y = tape + 24;
-      const si = f.box(X, f.y, w, [['SILICON', 'k'], ['實體晶片', 'h'], ['工程樣品點亮', 'n'], ['首日開機驗證', 'n']], INK);
-      f.g.icon('chip', right(si) - 34, si.y + 8, 26);
-      f.g.wire([[bit, node], [gds, node], [gds, si.y]], { sw: 2, r: 8 });
-      f.dot(bit, node, { tone: 'grey', r: 3.6 });
-      f.text(gds - 6, bottom(fpga) + 5, 'GDSII', { st: 'k', tone: 'grey', a: 'end' });
-      f.pill(138, tape, '投片', { tone: 'grey', fill: SURFACE });
+      const si = during('4 5', () => {
+        const r = f.box(X, f.y, w, [['SILICON', 'k'], ['實體晶片', 'h'], ['工程樣品點亮', 'n'], ['首日開機驗證', 'n']], INK);
+        f.g.icon('chip', right(r) - 34, r.y + 8, 26);
+        return r;
+      });
+      f.g.step(4, () => {
+        f.g.wire([[bit, node], [gds, node], [gds, si.y]], { sw: 2, r: 8 });
+        f.text(gds - 6, bottom(fpga) + 5, 'GDSII', { st: 'k', tone: 'grey', a: 'end' });
+      });
+      f.g.step('2 4', () => {
+        f.g.wire([[bit, bottom(soc)], [bit, node]], { sw: 2, head: 'none' });
+        f.dot(bit, node, { tone: 'grey', r: 3.6 });
+      });
+      f.g.step('3 4 5', () => f.pill(138, tape, '投片', { tone: 'grey', fill: SURFACE }));
       // ELF: one trunk, one branch per target
       const targets = [vp.y + 20, bottom(fpga) - 13, si.y + si.h / 2];
-      f.g.wire([[22, low], [22, targets[2]], [X, targets[2]]], { tone: 'blue', sw: 2.8, r: 6 });
-      targets.slice(0, 2).forEach((y) => f.g.wire([[22, y], [X, y]], { tone: 'blue', sw: 2.8 }));
-      targets.forEach((y) => f.text(39, y - 18, 'ELF', { st: 'k' }));
+      const elf = { tone: 'blue', sw: 2.8 };
+      f.g.step('1 2 5', () => f.g.wire([[22, low], [22, targets[0]]], { ...elf, head: 'none' }));
+      f.g.step('2 5', () => f.g.wire([[22, targets[0]], [22, targets[1]]], { ...elf, head: 'none' }));
+      f.g.step(5, () => f.g.wire([[22, targets[1]], [22, targets[2]], [X, targets[2]]], { ...elf, r: 6 }));
+      targets.slice(0, 2).forEach((y, i) => f.g.step(i + 1, () => f.g.wire([[22, y], [X, y]], elf)));
+      targets.forEach((y, i) => f.g.step([1, 2, 5][i], () => f.text(39, y - 18, 'ELF', { st: 'k' })));
       // Profiling: the prototypes report while the hardware can still change
       const fb = { tone: 'copper', dash: true, sw: 1.8 };
-      f.line([[right(fpga), mid(fpga)], [rail, mid(fpga)], [rail, low]], fb);
-      f.line([[rail, mid(soc)], [right(soc), mid(soc)]], fb);
-      f.line([[right(vp), mid(vp)], [rail, mid(vp)]], { ...fb, head: false });
-      f.dot(rail, mid(vp), { tone: 'copper', r: 3.4 });
+      f.g.step(3, () => {
+        f.line([[right(fpga), mid(fpga)], [rail, mid(fpga)], [rail, low]], fb);
+        f.line([[rail, mid(soc)], [right(soc), mid(soc)]], fb);
+        f.line([[right(vp), mid(vp)], [rail, mid(vp)]], { ...fb, head: false });
+        f.dot(rail, mid(vp), { tone: 'copper', r: 3.4 });
+      });
       // Silicon reports after tape-out: too late for this chip's hardware, so the line ends at the software
-      f.line([[right(si), mid(si)], [outer, mid(si)], [outer, low]], { tone: 'grey', dash: true, sw: 1.8 });
-      f.y = bottom(si) + 7;
-      f.note('矽後：修軟體，硬體等下一版', { st: 'k', tone: 'grey', w: 304 });
+      f.g.step(5, () => {
+        f.line([[right(si), mid(si)], [outer, mid(si)], [outer, low]], { tone: 'grey', dash: true, sw: 1.8 });
+        f.y = bottom(si) + 7;
+        f.note('矽後：修軟體，硬體等下一版', { st: 'k', tone: 'grey', w: 304 });
+      });
+      // What can still change: both sides before tape-out, only the software after it
+      f.g.only(3, () => f.pill(202, bottom(soc) + 11.5, '硬體：可改', { tone: 'grey', fill: SURFACE }));
+      f.g.only('4 5', () => {
+        f.rect(si.x, si.y, si.w, si.h, { fill: 'none', stroke: TONE.grey[0], sw: 2 }); // Scrolls the chip into view with its label
+        f.rect(176, tape + 2.5, 80, 20, { fill: TONE.grey[0], stroke: TONE.grey[0], rx: 4 });
+        f.text(216, tape + 5.5, '硬體：已定案', { st: 'k', c: KIT.ON_ACCENT });
+      });
+      f.g.only('3 5', () => f.pill(160, low + 11, '軟體：可改', { fill: SURFACE }));
       // The gain on a time axis
       f.y += 16;
-      f.head('軟體何時能開工（示意）', '', { tone: 'grey' });
+      f.g.step('6 7', () => f.head('軟體何時能開工（示意）', '', { tone: 'grey' }));
       const [early, taped, chipBack] = [56, 184, 252];
       const from = f.y;
       const bar = (label, draw) => {
@@ -453,20 +512,24 @@
         draw(f.y);
         f.y += 36;
       };
-      bar('硬體', (y) => {
+      f.g.step('6 7', () => bar('硬體', (y) => {
         f.box(10, y, taped - 10, [['硬體設計', 'k']], { h: 26, solid: true, tone: 'grey', rx: 3 });
         f.box(taped, y, chipBack - taped, [['晶片製造', 'k']], { h: 26, tone: 'grey', rx: 3 });
-      });
-      bar('左移：提早開工', (y) => f.box(early, y, 234, [['軟體開發與驗證', 'k']], { h: 28, solid: true, rx: 3 }));
-      bar('等晶片回來才開工', (y) => {
+      }));
+      f.g.step(7, () => bar('左移：提早開工', (y) => f.box(early, y, 234, [['軟體開發與驗證', 'k']], { h: 28, solid: true, rx: 3 })));
+      // While profiling results can still reach the hardware
+      f.g.only(7, () => f.g.wire([[early, f.y - 3.5], [taped, f.y - 3.5]], { tone: 'copper', head: 'both', sw: 2, size: 7 }));
+      f.g.step('6 7', () => bar('等晶片回來才開工', (y) => {
         f.g.path(`M${chipBack} ${y}H302l10 13l-10 13H${chipBack}Z`, { tone: 'blue', fill: TONE.blue[1] });
         at(f, 279, y + 13, '軟體', { tone: 'blue', w: 60 });
-        f.g.line(early, y, early, y + 26, { tone: 'blue', sw: 1.4 });
-        f.line([[chipBack - 2, y + 13], [early + 2, y + 13]], { sw: 2.2 });
-        f.pill(154, y + 13, '提早的時間', { fill: SURFACE });
-      });
+        f.g.step('1 2 3 4 5 7', () => {
+          f.g.line(early, y, early, y + 26, { tone: 'blue', sw: 1.4 });
+          f.line([[chipBack - 2, y + 13], [early + 2, y + 13]], { sw: 2.2 });
+          f.pill(154, y + 13, '提早的時間', { fill: SURFACE });
+        });
+      }));
       const strip = f.mark();
-      f.g.line(taped, from + 12, taped, f.y - 6, { dash: true });
+      f.g.step('6 7', () => f.g.line(taped, from + 12, taped, f.y - 6, { dash: true }));
       f.under(strip);
     },
 
