@@ -1954,7 +1954,7 @@
       });
       now(1, `M${launch} ${y + 20}V${row.q[0]}`, [], [launch + 56, y + 71, '取入 Data(n)']);
       now(2, `M${leave} ${row.q[1]}V${y + 26}H172V${y + 20}`, [172, y + 10, (px, py) => f.pill(px, py, 't = T_cq')], [leave + 40, y + 140, 'Data(n)']);
-      now('3 6', `M${arrive} ${lo}V${hi}`, [arrive + 9, top - 11, (px, py) => at(f, px, py, 't = T_cq + T_comb', { tone: 'blue', a: 'start', w: 130 })], [arrive + 36, m, 'Data(n)']);
+      now('3 6', `M${arrive} ${lo}V${hi}`, [arrive + 4, top - 11, (px, py) => at(f, px, py, 't = T_cq + T_comb', { tone: 'blue', a: 'start', w: 130 })], [arrive + 36, m, 'Data(n)']);
       // What each capture edge takes, inside the window that protects it
       [[4, holdEdge, tHd, 'n−1'], [5, suStart, tSu, 'n']].forEach(([n, x, w, label]) => g.only(n, () => {
         g.rect(x, top, w, row.cap[0] - top, { rx: 0, fill: 'none', stroke: TONE.copper[0], sw: 2 });
@@ -2410,9 +2410,10 @@
           at(f, m, out - 25, '電流鏡 1:1 複製', { tone: 'blue' });
         });
         // Step 1: balance, the same current in both branches. Step 3: the gate voltage that M3 sets and M4 follows
-        g.only(1, () => [[xl, 1, 'start'], [xr, -1, 'end']].forEach(([x, dir, a]) => {
+        // One label higher than the other, so that they stay apart in a wide font
+        g.only(1, () => [[xl, 1, 'start', 13], [xr, -1, 'end', 28]].forEach(([x, dir, a, dy]) => {
           flow(x + dir * 12, out - 4, out + 48, 3.4);
-          at(f, x + dir * 19, out + 20, 'I_SS/2', { a, tone: 'blue' });
+          at(f, x + dir * 19, out + dy, 'I_SS/2', { a, tone: 'blue' });
         }));
         g.only(3, () => {
           g.path(`M${xl + 27.6} ${m3.cy}H${xr - 27.6}M${m} ${m3.cy}V${diode}H${xl}`, { tone: 'blue', sw: 3, cap: 'butt' });
@@ -2797,7 +2798,7 @@
           f.pill(104, quant + 49, s.bit ? '1' : '0');
           const range = s.bit ? [s.dac, s.hi] : [s.lo, s.dac];
           at(f, 305, pt - 24, `${vin.toFixed(3)} ${s.bit ? '≥' : '<'} ${s.dac}${s.bit ? '，這一位留 1' : '，這一位清回 0'}`, { tone: 'blue', a: 'end' });
-          at(f, 305, pt - 10, `剩下 ${range.join(' 到 ')}`, { tone: 'copper', a: 'end' });
+          at(f, 286, pt - 10, `剩下 ${range.join(' 到 ')}`, { tone: 'copper', a: 'end' });
         }));
         f.y = waveB + 34;
         g.step(0, () => f.stack([['ADC METRICS', 'k'], ['ENOB · SNDR', 'm'], ['SFDR · INL/DNL', 'm']], { x: 12, w: 296, tone: 'grey', stroke: 'none' }));

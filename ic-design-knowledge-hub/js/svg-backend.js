@@ -328,13 +328,13 @@
         g.line(x, 390, x, 420, { tone: 'green', sw: 1.8, dash: '4 3' });
         g.tag(x, 396, label, { tone: 'green' });
       });
-      const strip = (tints) => {
-        g.rect(bx, 420, bw, 36, { fill: SUBTLE });
+      const strip = (tints, out = 0) => {
+        g.rect(bx - out, 420, bw + 2 * out, 36, { fill: SUBTLE });
         tintedText(g, tints, bx + bw / 2, 442.5, formula, { st: 'sig', a: 'middle', c: kit().TEXT });
       };
       g.step(6, () => strip([]));
       // Each term takes the colour of its length in the drawing
-      g.only(6, () => strip([['(T_cq + T_comb)', 'blue'], [limit, 'copper'], [formula.split(' =')[0], 'green']]));
+      g.only(6, () => strip([['(T_cq + T_comb)', 'blue'], [limit, 'copper'], [formula.split(' =')[0], 'green']], 3));
     });
 
     // What goes wrong otherwise, on the same time axis. Not part of any step

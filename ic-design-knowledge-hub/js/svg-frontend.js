@@ -913,7 +913,7 @@
       g.text(20, y2 - 33, tr('沒有前遞：11 個週期', 'Without forwarding: 11 cycles'), { st: 'h', c: kit().TONE.copper.line });
       [4, 7].forEach((c) => {
         g.rect(edge(c), y2 - 26, pitch * 2, 144, { rx: 8, fill: kit().TONE.copper.soft });
-        g.tag(edge(c + 1), y2 - 37, tr('停兩拍', '2 stalls'), { tone: 'copper', look: 'solid', h: 20 });
+        g.tag(edge(c + 1), y2 - 37, tr('停兩拍', '2-cycle stall'), { tone: 'copper', look: 'solid', h: 20 });
       });
       axis(y2, 11, [4, 5, 7, 8]);
       global.IcNoForwardRows.forEach(([label, first, stages], i) => {

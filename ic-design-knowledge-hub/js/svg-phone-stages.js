@@ -241,8 +241,8 @@
           const X = (cycle) => 34 + cycle * cw;
           const cell = (cycle, t, h, n, value, tone) => {
             f.g.busCell(X(cycle), X(cycle + 1), t, t + h, { tone: tone === 'grey' ? 'ink' : tone, k: 5 });
-            f.g.dot(X(cycle) + 10, t, { r: 7.5 });
-            f.text(X(cycle) + 10, t - 7.8, String(n), { st: 'k', c: global.IcSvgKit.ON_ACCENT, w: 20 });
+            f.g.dot(X(cycle) + 7, t - 2, { r: 7.5 });
+            f.text(X(cycle) + 7, t - 9.8, String(n), { st: 'k', c: global.IcSvgKit.ON_ACCENT, w: 20 });
             f.text(X(cycle + 0.5), t + (h > 30 ? 5 : 5.5), value, { st: 'k', tone, w: cw - 10 });
           };
           const signal = (name, t, h) => {
