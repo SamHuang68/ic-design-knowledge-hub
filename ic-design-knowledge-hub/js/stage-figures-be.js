@@ -688,7 +688,7 @@
     // The page scrolls to what a step adds, so an unseen rectangle takes in the wafer
     g.only(1, () => {
       g.rect(20, 20, 190, 325, { fill: 'none' });
-      g.text(105, 266, tr('= 63 / 69 顆', '= 63 / 69 dies'), { st: 'k', tone: 'green' });
+      g.text(tr(105, 114), 266, tr('= 63 / 69 顆', '= 63 / 69 dies'), { st: 'k', tone: 'green' });
     });
     const swatch = (x, y, tone, solid, label) => {
       g.rect(x, y - 11, 13, 13, { rx: 1.5, fill: solid ? kit.TONE[tone].line : kit.TONE[tone].soft, stroke: tone === 'green' ? green.edge : kit.TONE[tone].line, sw: 1.4 });

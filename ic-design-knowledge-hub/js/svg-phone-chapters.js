@@ -307,8 +307,6 @@
         }));
         f.y += h;
       };
-      // The page scrolls to what only() adds, so an empty rectangle makes it show the whole scene
-      const scene = (n, top, bottom) => only(n, () => f.g.rect(4, top, 312, bottom - top, { fill: 'none' }));
       const top0 = f.y;
       step(1, () => f.note('主控端 Masters', { st: 'k', tone: 'grey' }));
       f.y += 4;
@@ -345,7 +343,7 @@
       });
       only(1, () => active.m.forEach((m) => f.g.tag(port(m), y + 45, String(load[m]), { tone: 'blue', look: 'solid', rx: 4, h: 16, w: 24 })));
       only(2, () => f.g.tag(col(0), (row(2) + row(3)) / 2, `${traffic.total} GB/s`, { tone: 'blue', look: 'solid', rx: 4, h: 15 }));
-      scene(1, top0, row(3));
+      f.scene(1, top0, row(3));
       const link = (x, from, to, label, i) => {
         const hot = active.m.includes(i);
         f.g.wire([[x, from], [x, to]], { tone: hot ? 'blue' : 'ink', sw: hot ? thick(load[i]) : 1.5, size: hot ? 8 + load[i] / 20 : 7 });
@@ -369,7 +367,7 @@
       });
       f.y = top;
       cells([['L3 / SLC', '系統共用快取'], ['On-Chip SRAM', '片上暫存記憶體'], ['DDR5 / HBM3', '記憶體控制器'], ['APB / AHB Periph', 'UART / SPI / I2C']], 's', ['2 3 4', 0, 4, 0]);
-      scene(2, y, f.y);
+      f.scene(2, y, f.y);
       step(4, () => {
         f.g.wire([[col(0), f.y + 3], [col(0), f.y + 23], [col(2), f.y + 23], [col(2), f.y + 1]], { tone: 'blue', sw: thick(traffic.total - traffic.hit), size: 12 });
         f.pill((col(0) + col(2)) / 2, f.y + 23, '未命中 60 GB/s', { fill: SURFACE });
@@ -431,7 +429,7 @@
         f.g.wire([[px(60) + 2, b2 + bh / 2], [usable - 2, b2 + bh / 2]], { tone: 'green', sw: 1.4, head: 'both', size: 7 });
       });
       f.y = b2 + bh + 24;
-      [5, 6].forEach((n) => scene(n, strip, f.y));
+      [5, 6].forEach((n) => f.scene(n, strip, f.y));
     },
 
     ch04: (f) => {
@@ -528,6 +526,7 @@
         f.line([[right(si), mid(si)], [outer, mid(si)], [outer, low]], { tone: 'grey', dash: true, sw: 1.8 });
         f.y = bottom(si) + 7;
         f.note('矽後：修軟體，硬體等下一版', { st: 'k', tone: 'grey', w: 304 });
+        f.scene(5, tape - 14, f.y);
       });
       // What can still change: both sides before tape-out, only the software after it
       f.g.only(3, () => f.pill(202, bottom(soc) + 11.5, '硬體：可改', { tone: 'grey', fill: SURFACE }));
@@ -539,6 +538,7 @@
       f.g.only('3 5', () => f.pill(160, low + 11, '軟體：可改', { fill: SURFACE }));
       // The gain on a time axis
       f.y += 16;
+      const axis = f.y;
       f.g.step('6 7', () => f.head('軟體何時能開工（示意）', '', { tone: 'grey' }));
       const [early, taped, chipBack] = [56, 184, 252];
       const from = f.y;
@@ -563,6 +563,7 @@
           f.pill(154, y + 13, '提早的時間', { fill: SURFACE });
         });
       }));
+      f.scene('6 7', axis, f.y);
       const strip = f.mark();
       f.g.step('6 7', () => f.g.line(taped, from + 12, taped, f.y - 6, { dash: true }));
       f.under(strip);
@@ -572,8 +573,6 @@
       f.head('同步管線、有限狀態機與關鍵路徑架構', 'Tclk ≥ Tcq + Tcomb,max + Tsu + Tjitter − Tskew');
       const [x, w, cx] = [50, 184, 142];
       const { step, only } = f.g;
-      // The page scrolls to what only() adds, so an empty rectangle makes it show the whole scene
-      const scene = (n, top, bottom) => only(n, () => f.g.rect(4, top, 312, bottom - top, { fill: 'none' }));
       const cloud = (lines, tone) => {
         const h = Math.max(62, f.boxH(150, lines) + 22);
         f.g.cloud(x, f.y, w, h, { tone });
@@ -650,9 +649,9 @@
       step('2 3', () => f.dot(cx, tap));
       // What time it is at the register of each step
       [[1, r1, '0 ps', 'green'], [2, r1, '45 ps', 'copper'], [3, r2, '415 ps', 'copper'], [4, r2, '500 ps', 'green']].forEach(([n, r, label, tone]) => only(n, () => f.g.tag(198, mid(r), label, { tone, look: 'solid', rx: 4, h: 20, w: 51 })));
-      scene(1, pll.y, split + 8);
-      scene(2, s1.y, c2 + 60);
-      scene(3, r1.y, bottom(r2));
+      f.scene(1, pll.y, split + 8);
+      f.scene(2, s1.y, c2 + 60);
+      f.scene(3, r1.y, bottom(r2));
       // Setup check at its limit: the delays on top fill one period plus the skew that delays the capture edge
       f.y += 16;
       step(4, () => f.note('建立時間視窗檢查', { st: 'k', tone: 'copper' }));
@@ -682,7 +681,7 @@
         f.rect(10, top + 38, 300, 20, { rx: 0, stroke: TONE.green[0], fill: TONE.green[1] });
         at(f, 160, top + 48, 'Tclk 500 ps', { tone: 'green' });
       });
-      scene(4, split - 4, f.y);
+      f.scene(4, split - 4, f.y);
       // The chapter's 2 GHz example: every path races to the same deadline
       f.y += 8;
       f.g.hair(10, f.y, 310, f.y);
@@ -751,7 +750,7 @@
         f.y += f.text(29, f.y, label, { st: 'n', a: 'start', w: 280 }) + 7;
       }));
       f.y -= 7;
-      [6, 7].forEach((n) => scene(n, strip, f.y));
+      [6, 7].forEach((n) => f.scene(n, strip, f.y));
     },
 
     ch06: (f) => {
@@ -1638,6 +1637,7 @@
       ['約束隨機', '調整約束', '定向補測'].forEach((name, i) => f.g.step(['4 5', 6, 7][i], () => f.text(c.phases[i], plotTop + 154, name, { st: 'k', tone: i ? 'copper' : 'blue', w: 90 })));
       f.g.step('4 5 6 7', () => f.text(290, plotTop + 172, '測試次數（示意）', { st: 'm', a: 'end' }));
       f.y = plotTop + 190;
+      f.scene('5 6 7', plotTop, f.y);
       // One analysis port, broadcast to the model, the checker and the functional coverage
       f.g.step('3 4', () => {
         f.line([[mon.x, mid(mon)], [18, mid(mon)], [18, mid(cov)], [cov.x, mid(cov)]], { tone: 'green', sw: 2 });
@@ -1993,6 +1993,7 @@
       const bad = cells[0].y + 54 + 56;
       g.only('4 7', () => {
         g.cloud(142, bad - 20, 66, 38, { tone: 'red', fill: TONE.red[1] });
+        g.rect(153, bad - 9, 44, 18, { rx: 0, fill: TONE.red[1] });
         at(f, 175, bad, 'Comb', { tone: 'red' });
         f.line([[146, bad], [68, bad], [68, cells[1].c - 9], [94, cells[1].c - 9]], { ...red, dash: true });
         g.text(84, bad + 18, '1', { st: 'sig', s: 14, c: MUTED, a: 'middle' });
@@ -2044,6 +2045,7 @@
       const s1 = stage(1, '語意展開', 'GTECH 通用邏輯', 'HDL → Boolean');
       f.g.step(2, () => f.down('', { x: 84, sw: 2 }));
       const s2 = stage(2, '製程庫映射', '標準元件綁定', 'DAG Covering');
+      f.scene('2 3', s2.y - 18, bottom(s2));
       // Copper is the closure loop and the cells it changed
       const between = f.y;
       f.g.step(4, () => f.down('', { x: 84, sw: 2, h: 56 }));
@@ -2295,6 +2297,7 @@
       // VDD and VSS get a line of their own below the heading
       const y = f.y + 22;
       g.rect(6, y, 308, 306, { rx: 3, fill: SUBTLE, stroke: ink.line, sw: 1.6 });
+      f.scene('1 2 3 4', y - 4, y + 310);
       const pad = (x, py) => g.rect(x, py, 10, 10, { rx: 1.5, stroke: ink.line, sw: 1 });
       g.step(0, () => {
         for (let i = 0; i < 12; i += 1) {
@@ -2426,7 +2429,7 @@
       g.step(3, () => f.pill(cx, rows.y + 118, '標準元件擺放區（Std-Cell）', { tone: 'grey', fill: SURFACE }));
       // Step 5: signal nets, which the whole figure leaves out: the band is the global route, the line the detailed one
       const [pin, r0] = [core.y + 77, rows.y];
-      g.only(5, () => [[[110, pin], [110, r0 + 7], [147, r0 + 7], [147, r0 + 69]], [[209, pin], [209, r0 + 62], [169, r0 + 62]], [[269, r0 + 30], [269, r0 + 87], [232, r0 + 87]], [[50, r0 + 20], [50, r0 + 75], [88, r0 + 75]]].forEach((net) => {
+      g.only(5, () => [[[110, pin], [110, r0 + 7], [147, r0 + 7], [147, r0 + 69]], [[209, pin], [209, r0 + 62], [180, r0 + 62]], [[269, r0 + 30], [269, r0 + 87], [232, r0 + 87]], [[50, r0 + 20], [50, r0 + 75], [88, r0 + 75]]].forEach((net) => {
         const d = (pts) => `M${pts.map((pt) => pt.join(' ')).join('L')}`;
         g.path(d([[net[0][0], Math.max(net[0][1], r0)]].concat(net.slice(1))), { stroke: ink.edge, sw: 9, opacity: 0.55, cap: 'butt' });
         g.path(d(net), { tone: 'ink', sw: 2, cap: 'butt' });
@@ -2468,7 +2471,7 @@
           skew = [mx, m];
         }));
         g.only(6, () => {
-          g.rect(skew[0] - 39, skew[1] - 9, 78, 18, { rx: 9, fill: TONE.red[0] });
+          g.rect(skew[0] - 47, skew[1] - 9, 94, 18, { rx: 9, fill: TONE.red[0] });
           at(f, skew[0], skew[1], '偏斜 176 ps', { c: KIT.ON_ACCENT, w: 100 });
         });
         f.y += 14;
@@ -2602,6 +2605,7 @@
       words(f, 155, drc.y + 104, 240, [['Calibre DRC / LVS / PERC', 'n'], ['實體規則 · 電路比對 · ESD', 'm']]);
       g.raw('</g>');
       const panelB = bottom(drc) + 8;
+      f.scene(2, sta.y - 30, panelB);
       f.behind(at0, 22, sta.y - 8, 266, panelB - sta.y + 8, { fill: SUBTLE, stroke: 'none', rx: 8 });
 
       // The design goes to every engine
@@ -2670,6 +2674,7 @@
       f.text(180, eco.y + 54, '換大元件（示意）', { a: 'start', w: 104 });
       g.raw('</g>');
       g.step('4 5', () => f.text(148, eco.y + 97, '修完從萃取起全部重跑', { w: 268 }));
+      f.scene(4, failY - 32, bottom(eco));
       g.raw('<g data-step="5">');
       g.wire([[288, mid(eco)], [309, mid(eco)], [309, y + 88], [290, y + 88]], { tone: 'copper', sw: 2.2 });
       f.text(302, bottom(db) + 4, '第 2 輪', { st: 'k', tone: 'copper', a: 'end', w: 100 });
@@ -3581,6 +3586,7 @@
         g.step('2 5', () => lotWafer(g, 74, cy, 60));
         art.cluster(g, 74, cy, 60);
         g.only(2, () => art.failKey(g, 160, y + 8));
+        f.scene(2, y - 4, y + 128);
         g.raw('<g data-step="2">');
         // The E-map is the same map as a file; it tells the packaging step what to pick
         g.wire([[135, cy], [158, cy]], { sw: 1.4 });
@@ -3606,6 +3612,7 @@
           f.text(cx, top + 72, label, { st: 'k', tone: 'grey' });
           causes = Math.max(causes, f.text(cx, top + 112, next, { st: 'm', w: 92 }));
         });
+        f.scene(5, y - 4, top + 112 + causes);
         // Part average test: limits come from the wafer's own spread, at six sigma, so an outlier stands out although it meets the spec
         const [mean, sigma, base] = [152, 13, top + 112 + causes + 88];
         const [lo, hi] = [mean - 6 * sigma, mean + 6 * sigma];

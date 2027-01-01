@@ -226,6 +226,9 @@
     };
 
     /** Full-width formula or remark strip. */
+    /** The part of the canvas the page scrolls to in a step ('2' or '5 6'), where its lit parts alone would lead elsewhere. */
+    f.scene = (at, top, bottom) => f.g.only(at, () => f.g.raw(`<rect data-scene x="4" y="${top}" width="312" height="${bottom - top}" fill="none"/>`));
+
     f.strip = (label, o = {}) => f.stack([[label, 'n']], Object.assign({ tone: 'grey', stroke: BORDER }, o));
 
     /** mark() remembers the drawing position; behind() slips a rectangle under everything added since. */

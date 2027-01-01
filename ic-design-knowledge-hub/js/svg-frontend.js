@@ -2396,6 +2396,7 @@
     // The logic in front of SFF1 should give 1 and gives 0
     g.only('4 7', () => {
       const comb = g.cloud(x(1) - 76, cap - 20, 56, 42, { tone: 'red', fill: TONE.red.soft });
+      g.rect(x(1) - 70, cap - 8, 44, 18, { rx: 0, fill: TONE.red.soft });
       g.text(x(1) - 48, cap + 5, 'Comb', { st: 'k', tone: 'red', a: 'middle' });
       g.wire([[comb.r, cap], [cells[1].mux.l, cap]], Object.assign({ dash: '6 3' }, red));
       g.text(x(1) - 60, 250, '1', { st: 'sig', s: 14, c: kit().MUTED, a: 'middle' });
