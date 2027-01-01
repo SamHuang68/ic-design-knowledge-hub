@@ -209,7 +209,7 @@
    * windows in which D_cap must not change. Every length is computed from the six delays, so the drawing obeys both formulas.
    */
   function renderCh14SetupHold(isEn) {
-    const g = kit().canvas({ h: 474, isEn, aria: isEn ? 'Static Timing Analysis Launch and Capture Waveform' : '靜態時序分析發射與擷取波形圖' });
+    const g = kit().canvas({ h: 1036, isEn, aria: isEn ? 'Static Timing Analysis Launch and Capture Waveform' : '靜態時序分析發射與擷取波形圖' });
     const { tr } = g;
     const { TONE, MUTED, SUBTLE } = kit();
     const [tClk, tSkew, tCq, tComb, tSu, tHd] = [404, 62, 86, 200, 76, 60];
@@ -335,6 +335,75 @@
       g.step(6, () => strip([]));
       // Each term takes the colour of its length in the drawing
       g.only(6, () => strip([['(T_cq + T_comb)', 'blue'], [limit, 'copper'], [formula.split(' =')[0], 'green']]));
+    });
+
+    // What goes wrong otherwise, on the same time axis. Not part of any step
+    g.step(0, () => {
+      const [early, late, longer, end] = [leave + 12, suStart + 30, 48, 712];
+      /** Capture clock with its top at yc; the two windows run from it down through the two lanes below. */
+      const axis = (yc, extra, period) => {
+        const [cap, su, bottom] = [capEdge + extra, suStart + extra, yc + 176];
+        // Where the setup window stood before the clock slowed down
+        if (extra) g.path(`M${su} ${yc - 6}H${suStart}V${bottom}H${su}`, { stroke: TONE.copper.line, sw: 1.2, dash: '4 3' });
+        [[holdEdge, holdEnd, holdEnd, tr('保持時間', 'Hold')], [su, cap, su, tr('建立時間', 'Setup')]].forEach(([a, b, side, name]) => {
+          g.rect(a, yc - 6, b - a, bottom - yc + 6, { rx: 0, fill: TONE.copper.soft });
+          g.line(side, yc - 6, side, bottom, { stroke: TONE.copper.edge, sw: 1.2 });
+          g.text((a + b) / 2, yc - 13, name, { st: 'k', tone: 'copper', a: 'middle' });
+        });
+        const fall = (holdEdge + cap) / 2;
+        [holdEdge, cap].forEach((x) => g.line(x, yc, x, bottom, { tone: 'green', sw: 1.6, dash: '4 3' }));
+        g.path(`M${x0} ${yc + 26}H${holdEdge}V${yc}H${fall}V${yc + 26}H${cap}V${yc}H${end}`, { tone: 'green', sw: 2, cap: 'butt' });
+        [holdEdge, cap].forEach((x) => edgeArrow(x, [yc, yc + 26], 'green'));
+        g.text(20, yc + 18, 'CLK_CAPTURE', { st: 'sig', s: 13, tone: 'green' });
+        g.wire([[holdEdge + 1, yc - 32], [cap - 1, yc - 32]], grey);
+        g.tag(fall, yc - 32, period, { bare: true, h: 18, mono: !extra });
+      };
+      /** D_cap that changes at x. red: the stretch of the window it breaks; then what the capture edge makes of it. */
+      const lane = (yHi, x, extra, name, red, verdict, lines) => {
+        const [yLo, ok, cap, isEarly] = [yHi + 40, !red, capEdge + extra, x < holdEnd];
+        const shapes = [old(x, [yHi, yLo], 1.8), fresh(x, [yHi, yLo], 2.2)];
+        g.rect(holdEdge, yHi, tHd, 40, { rx: 0, fill: TONE.copper.soft });
+        g.rect(cap - tSu, yHi, tSu, 40, { rx: 0, fill: TONE.copper.soft });
+        if (red) g.rect(red[0], yHi, red[1] - red[0], 40, { rx: 0, fill: TONE.red.edge });
+        g.rect(x0 - 2, yHi - 3, 3, 46, { rx: 0 }); // The cells stop short of the label column
+        shapes.forEach((outline) => outline());
+        g.rect(end, yHi - 3, xEnd - end + 2, 46, { rx: 0 });
+        [holdEdge, cap].forEach((e) => g.line(e, yHi, e, yLo, { tone: 'green', sw: 1.6, dash: '4 3' }));
+        if (extra) g.line(suStart, yHi, suStart, yLo, { stroke: TONE.copper.line, sw: 1.2, dash: '4 3' });
+        if (red) g.rect(red[0], yHi - 3, red[1] - red[0], 46, { rx: 0, fill: 'none', stroke: TONE.red.line, sw: 2 });
+        g.text(20, yHi + 16, name, { st: 't' });
+        g.text(20, yHi + 34, 'D_cap', { st: 'sig', tone: 'blue' });
+        const cy = (yHi + yLo) / 2 + 4.5;
+        g.text(isEarly ? (x0 + holdEdge) / 2 : (holdEnd + suStart) / 2, cy, 'Data(n−1)', { mono: true, a: 'middle' });
+        g.text(isEarly ? (holdEnd + suStart) / 2 : ok ? cap - tSu / 2 : (cap + end) / 2, cy, 'Data(n)', { mono: true, a: 'middle', c: TONE.blue.line });
+        g.icon(ok ? 'check' : 'cross', 722, yHi + 1, 20, { tone: ok ? 'green' : 'red', sw: 2.6 });
+        g.text(748, yHi + 16, verdict, { st: 't', b: 700, c: TONE[ok ? 'green' : 'red'].line });
+        if (lines) g.text(748, yHi + 34, lines);
+      };
+      /** The remedy is a move: the change slides from x to where it does no harm. */
+      const move = (yHi, x, to, label) => {
+        g.path(`M${to - 7} ${yHi}L${to + 7} ${yHi + 40}M${to + 7} ${yHi}L${to - 7} ${yHi + 40}`, { tone: 'green', sw: 1.6, dash: '4 3' });
+        g.wire([[x, yHi + 54], [to, yHi + 54]], { tone: 'green', sw: 2.4, size: 9 });
+        g.text(to + (to > x ? 12 : -12), yHi + 58.5, label, { st: 'k', s: 13, tone: 'green', a: to > x ? 'start' : 'end' });
+      };
+      const wrong = (due, got) => tr([`應收 ${due}，`, `可能收到 ${got}`], [`Should take ${due},`, `may take ${got}`]);
+
+      g.hair(20, 480, 860, 480);
+      g.text(20, 508, tr('換值太早或太晚，擷取緣就可能收錯資料', 'Change too early or too late, and the capture edge may take the wrong data'), { st: 'h' });
+      axis(566, 0, 'T_clk');
+      lane(606, early, 0, tr('資料太快', 'Data too fast'), [early, holdEnd], tr('保持違規', 'Hold violation'), wrong('n−1', 'n'));
+      move(606, early, early + 92, tr('插入延遲：晚一點換值', 'Insert delay: change later'));
+      lane(678, late, 0, tr('資料太慢', 'Data too slow'), [suStart, late], tr('建立違規', 'Setup violation'), wrong('n', 'n−1'));
+      move(678, late, late - 92, tr('加快路徑：早一點換值', 'Speed up the path: change earlier'));
+
+      g.hair(20, 758, 860, 758);
+      g.text(20, 786, tr('降低時脈頻率：救得了建立，救不了保持', 'Lowering the clock frequency fixes setup, but not hold'), { st: 'h' });
+      axis(844, longer, tr('T_clk 變長', 'Longer T_clk'));
+      lane(884, early, longer, tr('資料太快', 'Data too fast'), [early, holdEnd], tr('仍然違規', 'Still violated'));
+      g.text(holdEnd + 12, 942.5, tr('保持時間的位置和 T_clk 無關，原地不動', 'Hold window: same for any T_clk'), { st: 'k', tone: 'copper' });
+      lane(956, late, longer, tr('資料太慢', 'Data too slow'), null, tr('通過', 'Passes'));
+      g.wire([[suStart, 1009], [suStart + longer, 1009]], { tone: 'copper', sw: 2.4, size: 9 });
+      g.text(suStart - 12, 1013.5, tr('建立時間跟著擷取緣往後移', 'The setup window moves with the capture edge'), { st: 'k', tone: 'copper', a: 'end' });
     });
 
     now(1, launch, row.q[0]);
@@ -1540,7 +1609,7 @@
    * layer. Blue is the die-to-die routes through the interposer; copper the reliability concern.
    */
   function renderCh21PackageSection(isEn) {
-    const g = kit().canvas({ h: 468, isEn, aria: isEn ? '2.5D CoWoS and 3D Heterogeneous Package Cross-Section' : '2.5D CoWoS 與 3D 異質整合封裝剖面圖' });
+    const g = kit().canvas({ h: 812, isEn, aria: isEn ? '2.5D CoWoS and 3D Heterogeneous Package Cross-Section' : '2.5D CoWoS 與 3D 異質整合封裝剖面圖' });
     const { tr } = g;
     const { SURFACE, SUBTLE, TONE } = kit();
     const ink = TONE.ink.line;
@@ -1628,6 +1697,57 @@
     g.dot(473, rdl, { r: 3.4, tone: 'blue' });
     g.text(482, 75.5, 'UCIe / BoW D2D', { st: 't', c: TONE.blue.line });
     ['165 - 1317 GB/s/mm', '(UCIe 2.5D, 4-32 GT/s)'].forEach((v, i) => g.text(482, 92 + i * 16, v));
+
+
+    // The same link between two separate packages: out through the balls, along the board and in again
+    g.hair(20, 478, 860, 478);
+    g.text(20, 506, tr('兩顆晶片各自封裝，連線就得繞出封裝、走主機板', 'With each die in its own package, the same link has to go out and across the board'), { st: 'h' });
+    const [dieTop, c4Top, subTop, ballTop, pcbTop, pcbEnd] = [556, 618, 642, 692, 728, 784];
+    slab(20, 616, pcbTop, pcbEnd, { fill: ink });
+    [[32, 222, tr('晶片 A', 'Die A'), 92], [414, 604, tr('晶片 B', 'Die B'), 544]].forEach(([l, r, name, labelX]) => {
+      const cx = (l + r) / 2;
+      joints(cx - 65, 65, 3, ballTop, pcbTop, 34);
+      joints(cx - 64, 32, 5, c4Top, subTop, 21);
+      slab(l, r, subTop, ballTop, { fill: SUBTLE });
+      slab(cx - 78, cx + 78, dieTop, c4Top);
+      g.text(cx, dieTop + 26, name, { st: 't', a: 'middle' });
+      g.text(labelX, subTop + 29.5, tr('封裝基板', 'Substrate'), { st: 't', a: 'middle' });
+    });
+    const detour = [[159, c4Top - 16], [159, subTop + 24], [192, subTop + 24], [192, pcbTop + 16], [444, pcbTop + 16], [444, subTop + 24], [477, subTop + 24], [477, c4Top - 16]];
+    g.wire(detour, { stroke: SURFACE, sw: 7, r: 4, head: 'none' }); // Keeps the line readable on the dark balls and board
+    g.wire(detour, { tone: 'copper', sw: 3, r: 4, head: 'both', size: 9 });
+    g.text(318, pcbEnd - 13, tr('系統主機板 (PCB)', 'System PCB'), { st: 't', a: 'middle', c: kit().ON_ACCENT });
+    [[238, 'start', tr('往下出封裝', 'Down and out'), 690, 718], [398, 'end', tr('往上進封裝', 'Up and in'), 718, 690]].forEach(([x, a, label, from, to]) => {
+      g.text(x, 678, label, { st: 'k', tone: 'copper', a });
+      g.wire([[x + (a === 'end' ? -6 : 6), from], [x + (a === 'end' ? -6 : 6), to]], { tone: 'copper', sw: 2, size: 8 });
+    });
+    g.text(318, 710, tr('沿主機板走', 'Along the board'), { st: 'k', tone: 'copper', a: 'middle' });
+    g.text(318, 572, tr('剖面未按比例', 'Section not to scale'), { a: 'middle' });
+
+    // What the detour costs; each pair of bars has one scale
+    [[col, 'blue', tr('走中介層', 'Interposer')], [col + 100, 'copper', tr('走主機板', 'PCB')]].forEach(([x, tone, label]) => {
+      g.rect(x, 542, 16, 8, { rx: 2, fill: TONE[tone].line });
+      g.text(x + 22, 550.5, label, { st: 'k', tone });
+    });
+    g.text(col, 570, tr('典型值，比的是數量級', 'Typical, order of magnitude'));
+    // Bars run to the low end of a range in full colour and to its high end in the tint
+    const bar = (y, tone, low, high, label) => {
+      g.rect(col, y, high, 10, { rx: 2, fill: TONE[tone].soft, stroke: TONE[tone].line, sw: 1 });
+      g.rect(col, y, low, 10, { rx: 2, fill: TONE[tone].line });
+      g.text(col + high + 8, y + 9.5, label);
+    };
+    g.text(col, 600, tr('走線長度', 'Link length'), { st: 't' });
+    bar(608, 'blue', 7, 7, tr('幾 mm', 'A few mm'));
+    bar(625, 'copper', 70, 70, tr('幾十 mm 以上', 'Tens of mm or more'));
+    g.text(col, 662, tr('每位元能耗', 'Energy per bit'), { st: 't' });
+    bar(670, 'blue', 3.5, 7, '0.25 - 0.5 pJ');
+    bar(687, 'copper', 42, 70, '> 3 - 5 pJ');
+    // 80 units per mm: 35 µm between micro-bumps, 0.9 mm between balls
+    g.text(col, 724, tr('接點間距（同比例）', 'Joint pitch, to scale'), { st: 't' });
+    for (let i = 0; i < 41; i += 1) g.rect(col + i * 2.8, 734, 1.5, 4, { rx: 0.7, fill: TONE.blue.line });
+    g.text(col + 124, 741, '≈ 25 - 45 µm');
+    [0, 1].forEach((i) => g.dot(col + 21 + i * 72, 767, { r: 21, tone: 'copper' }));
+    g.text(col + 124, 764, [tr('BGA 焊球 ', 'BGA ball'), '≈ 0.8 - 1 mm'], { lh: 16 });
     return g.done();
   }
 
