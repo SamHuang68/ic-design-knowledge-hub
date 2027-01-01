@@ -7,6 +7,46 @@
   'use strict';
 
   /**
+   * Stage 06, shared with the phone drawing: the cells of the path from left to right, centred on cy. A cell keeps its
+   * place in both pictures, so that the swapped ones can be joined; the flip-flops are never swapped. After the ECO the
+   * LVT cells are filled and the last buffer is larger.
+   * @param {!Object} g Drawing helpers of svg-kit.js.
+   * @param {function(number): number} X Time in ps to x.
+   * @param {number} cy Centre line.
+   * @param {boolean} fixed True for the path after the ECO.
+   * @param {number} k Size of a cell, 1 on the wide drawing.
+   * @return {!Array<number>} x of the swapped cells.
+   */
+  function pathCells(g, X, cy, fixed, k) {
+    const { TONE, SURFACE, ON_ACCENT } = global.IcSvgKit;
+    const tone = fixed ? 'green' : 'copper';
+    const [w, h] = [26 * k, 20 * k];
+    const end = X(fixed ? 885 : 965); // The data arrives here, at the input of FF2
+    const ffW = Math.min(18 * k, X(28) - X(0)); // FF2 has to fit in the 35 ps up to the next limit
+    const at = [230, 360, 620, 750].map(X);
+    const body = { tone, fill: fixed ? TONE.green.edge : SURFACE, sw: 1.6 };
+    const n = (v) => v.toFixed(1);
+    const [start, gap1, gap2] = [X(55) + ffW / 2, (at[1] + at[2]) / 2 - 22 * k, (at[1] + at[2]) / 2 + 22 * k];
+    g.path(`M${n(start)} ${cy}H${n(gap1)}M${n(gap2)} ${cy}H${n(end)}`, { tone, sw: 1.8, cap: 'butt' });
+    if (!fixed) g.line(X(920), cy, end, cy, { stroke: ON_ACCENT, sw: 1.8, cap: 'butt' }); // Across the solid late part
+    [-9, 0, 9].forEach((d) => g.dot((at[1] + at[2]) / 2 + d * k, cy, { r: 2 * k, tone }));
+    const ff = (x) => {
+      g.path(`M${n(x)} ${n(cy - h / 2 - 1)}h${n(ffW)}v${n(h + 2)}h${n(-ffW)}z`, { tone: 'ink', fill: SURFACE, sw: 1.6 });
+      g.path(`M${n(x)} ${n(cy + 2 * k)}l${n(5 * k)} ${n(3.5 * k)}l${n(-5 * k)} ${n(3.5 * k)}`, { tone: 'ink', sw: 1.3 });
+    };
+    ff(X(55) - ffW / 2);
+    ff(end);
+    g.gate('nand', at[0] - w / 2, cy - h / 2, w + 3, h, body);
+    // AOI22: two ANDs into a NOR
+    [cy - h / 2, cy + 0.5].forEach((y) => g.gate('and', at[1] - w * 0.62, y, 12 * k, h / 2 - 0.5, body));
+    g.gate('nor', at[1] - w * 0.16, cy - h / 2, 20 * k + 2, h, body);
+    g.mux(at[2] - 8 * k, cy - h / 2 - 2, 16 * k, h + 4, body);
+    const big = fixed ? 1.5 : 0.8;
+    g.gate('buf', at[3] - w * big / 2, cy - h * big / 2, w * big, h * big, body);
+    return at;
+  }
+
+  /**
    * Stage 06: one path before and after the timing ECO, on one time axis (lengths are to scale).
    * Copper is the critical path, red the part that is late, green the repaired path and its slack.
    * @param {boolean} isEn True for English labels, false for Traditional Chinese.
@@ -14,14 +54,14 @@
    */
   function buildSt06Svg(isEn) {
     const kit = global.IcSvgKit;
-    const g = kit.canvas({ h: 384, isEn, aria: isEn ? 'Static Timing Analysis Before and After ECO Fix' : '靜態時序分析與 ECO 修復前後對照圖' });
+    const g = kit.canvas({ h: 464, isEn, aria: isEn ? 'Static Timing Analysis Before and After ECO Fix' : '靜態時序分析與 ECO 修復前後對照圖' });
     const { tr } = g;
     const { ink, green, red } = kit.TONE;
     g.title(tr('Setup 檢查：T_cq + T_comb ≤ T_clk − T_su − T_unc', 'Setup Check: T_cq + T_comb ≤ T_clk − T_su − T_unc'));
     g.text(20, 68, 'T_clk = 1000 ps | T_su = 60 ps | T_unc = 20 ps → Req = 920 ps', { st: 'k', tone: 'blue' });
 
     const X = (ps) => 148 + ps * 0.65;
-    const [top, axis, barH] = [56, 340, 52];
+    const [top, axis, barH] = [56, 420, 86];
     // The browser test looks for this band: the first rect with x >= 640, 30-140 wide and at least 150 high
     g.rect(X(920), top, X(1000) - X(920), axis - top, { rx: 0, fill: kit.SUBTLE });
     // The band is measured like a dimension: its size inside, its name beside it
@@ -31,22 +71,23 @@
     g.text(X(960), top + 25, '80 ps', { a: 'middle' });
 
     const path = (y, o) => {
-      const cy = y + barH / 2;
+      const [cy, textY] = [y + barH / 2, y + 25]; // The words, and under them the cells themselves
       g.stack(20, cy, [[o.name, 'h', { c: kit.TONE[o.tone].line }], [o.sub, 'n'], [o.arrival, 'sig', { s: 12 }]], { a: 'start', tone: o.tone });
       g.rect(X(0), y, X(110) - X(0), barH, { rx: 0, stroke: ink.line, fill: kit.SURFACE });
-      g.stack(X(55), cy, [['T_cq', 'sig'], ['110 ps', 'n']], { gap: 5 });
+      g.stack(X(55), textY, [['T_cq', 'sig'], ['110 ps', 'n']], { gap: 5 });
       const end = Math.min(920, 110 + o.comb);
       g.rect(X(110), y, X(end) - X(110), barH, { rx: 0, stroke: kit.TONE[o.bar].line, sw: 1.6, fill: kit.TONE[o.bar].soft });
-      g.stack((X(110) + X(end)) / 2, cy, [[o.combText, 'sig', { s: 13 }], [o.cells, 'n']], { tone: o.bar });
+      g.stack((X(110) + X(end)) / 2, textY, [[o.combText, 'sig', { s: 13 }], [o.cells, 'n']], { tone: o.bar });
       // Late part: solid, past the requirement. Slack: the empty stretch in front of it.
       const late = o.slack < 0;
       const [from, to] = late ? [920, 920 - o.slack] : [920 - o.slack, 920];
       g.rect(X(from), y, X(to) - X(from), barH, { rx: 0, sw: 1.6, stroke: late ? red.line : green.line, fill: late ? red.line : kit.SURFACE, dash: late ? undefined : '4 3' });
       g.text(late ? X((from + to) / 2) : X(to) - 8, late ? cy + 4.5 : y - 7, o.slackText, { st: 'sig', s: 12, a: late ? 'middle' : 'end', tone: o.tone, c: late ? kit.ON_ACCENT : undefined });
+      pathCells(g, X, y + barH - 21, !late, 1);
       if (!late) g.wire([[X(from) + 1, cy], [X(to) - 1, cy]], { tone: 'green', head: 'both', size: 6 });
       g.box(808, y, 52, barH, [[`${o.slackText} ps`, 'k', { s: 13 }], [o.verdict, 'k', { s: 13 }]], { tone: o.tone });
     };
-    const [y1, y2] = [114, 240];
+    const [y1, y2] = [114, 284];
     path(y1, {
       tone: 'red', bar: 'copper', comb: 855, slack: -45, slackText: '−45', verdict: 'FAIL', arrival: 'Arrival = 965 ps',
       name: tr('修復前 (RVT)', 'BEFORE ECO'), sub: tr('12 層 RVT 路徑', '12-Lvl RVT Path'),
@@ -57,8 +98,9 @@
       name: tr('修復後 (ECO)', 'AFTER ECO'), sub: tr('LVT 替換 + 放大', 'LVT + Upsize'),
       combText: 'T_comb = 775 ps (LVT + BUF_X8)', cells: 'FF1 → NAND4_LVT → AOI22_LVT → … → MUX4_LVT → BUF_X8 → FF2',
     });
+    // One arrow for every swapped cell of the picture; the flip-flops get none
     const cx = X(460);
-    g.wire([[cx, y1 + barH + 6], [cx, y2 - 6]], { tone: 'green', sw: 2 });
+    [230, 360, 620, 750].forEach((ps) => g.wire([[X(ps), y1 + barH + 5], [X(ps), y2 - 5]], { tone: 'green', sw: 2 }));
     g.tag(cx, (y1 + barH + y2) / 2 - 3, tr('時序 ECO：RVT 換 LVT 元件並放大緩衝器 (X2 → X8)  [dT_comb = −80 ps]', 'Timing ECO: Swap RVT → LVT Cells & Upsize Buffer (X2 → X8)  [dT_comb = −80 ps]'), { tone: 'green', h: 26, w: 560 });
 
     // Launch and capture clock edges sit on the axis they define
@@ -849,6 +891,7 @@
   }
 
   global.IcPnrPair = drawPnrPair;
+  global.IcPathCells = pathCells;
   global.IcStageFiguresBE = {
     getStages: getStages,
     scrapArt: SCRAP_ART
