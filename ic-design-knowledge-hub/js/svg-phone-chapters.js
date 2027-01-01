@@ -1423,51 +1423,65 @@
       const col = { x: 34, w: 188 };
       const blue = { ...col, ...line('blue') };
       const green = { ...col, ...line('green') };
-      f.stack([['UVM Test', 'h'], ['組態與工廠覆寫', 'm']], blue);
-      f.down('', { x: 131 });
-      const vs = f.stack([['虛擬序列器', 'h'], ['v_sequencer', 'n'], ['約束隨機序列', 'm']], blue);
+      /** Draws a part of some steps and hands back what fn returns. */
+      const during = (steps, fn) => { let made; f.g.step(steps, () => { made = fn(); }); return made; };
+      f.g.step(1, () => {
+        f.stack([['UVM Test', 'h'], ['組態與工廠覆寫', 'm']], blue);
+        f.down('', { x: 131 });
+      });
+      const vs = during('1 6 7', () => f.stack([['虛擬序列器', 'h'], ['v_sequencer', 'n'], ['約束隨機序列', 'm']], blue));
       const y0 = f.y;
       const from = f.mark();
       f.y += 22;
-      f.y += f.text(214, f.y, 'uvm_agent (Active)', { st: 'k', a: 'end' }) + 5;
-      const [sq, drv] = f.row([[[['Sequencer', 'h'], ['seq_item', 'm']], line('blue')], [[['Driver', 'h'], ['TLM → Pin', 'm']], line('blue')]], { x: 40, w: 176, gap: 14 });
-      f.line([[right(sq), mid(sq)], [drv.x, mid(sq)]], {});
-      f.line([[74, y0], [74, sq.y]], {});
+      f.g.step('1 2 3', () => { f.y += f.text(214, f.y, 'uvm_agent (Active)', { st: 'k', a: 'end' }) + 5; });
+      // Two equal boxes side by side, each with its own steps
+      const top = f.y;
+      const sq = during(1, () => f.box(40, top, 81, [['Sequencer', 'h'], ['seq_item', 'm']], line('blue')));
+      const drv = during('1 2', () => f.box(135, top, 81, [['Driver', 'h'], ['TLM → Pin', 'm']], line('blue')));
+      f.y = bottom(drv);
+      f.g.step(1, () => {
+        f.line([[right(sq), mid(sq)], [drv.x, mid(sq)]], {});
+        f.line([[74, y0], [74, sq.y]], {});
+      });
       f.y += 10;
-      const mon = f.box(42, f.y, 142, [['Monitor', 'h'], ['訊號取樣 → 分析埠廣播', 'm']], line('green'));
+      const mon = during(3, () => f.box(42, f.y, 142, [['Monitor', 'h'], ['訊號取樣 → 分析埠廣播', 'm']], line('green')));
       f.y = bottom(mon) + 8;
       f.behind(from, col.x, y0 + 14, col.w, f.y - y0 - 14, { fill: TONE.blue[1], stroke: KIT.TONE.blue.edge });
       f.y += 18;
-      const vif = f.stack([['Virtual', 'n'], ['Interface', 'n'], ['SVA / ClkBlk', 'm']], { ...col, ...line('grey') });
-      f.line([[202, bottom(drv)], [202, vif.y]], {});
-      f.line([[116, vif.y], [116, bottom(mon)]], { tone: 'green' });
+      const vif = during('2 3', () => f.stack([['Virtual', 'n'], ['Interface', 'n'], ['SVA / ClkBlk', 'm']], { ...col, ...line('grey') }));
+      f.g.step(2, () => f.line([[202, bottom(drv)], [202, vif.y]], {}));
+      f.g.step(3, () => f.line([[116, vif.y], [116, bottom(mon)]], { tone: 'green' }));
       f.y += 30;
-      const dut = chip(f, 50, f.y, 156, 62, 'ink', [['DUT', 'h'], ['(RTL)', 'k'], ['待測設計', 'm']]);
-      f.line([[150, bottom(vif)], [150, dut.y]], {});
-      f.line([[116, dut.y], [116, bottom(vif)]], { tone: 'green' });
+      const dut = during('2 3 4', () => chip(f, 50, f.y, 156, 62, 'ink', [['DUT', 'h'], ['(RTL)', 'k'], ['待測設計', 'm']]));
+      f.g.step(2, () => f.line([[150, bottom(vif)], [150, dut.y]], {}));
+      f.g.step(3, () => f.line([[116, dut.y], [116, bottom(vif)]], { tone: 'green' }));
       f.y = bottom(dut) + 30;
-      const ref = f.stack([['黃金參考模型 (C / SV)', 'h'], ['運算預期交易輸出', 'm']], green);
-      f.down('', { x: 131, tone: 'green' });
-      const sb = f.stack([['UVM 記分板比對器', 'h'], ['實際 vs. 預期自動檢查', 'm']], green);
+      const ref = during('3 4', () => f.stack([['黃金參考模型 (C / SV)', 'h'], ['運算預期交易輸出', 'm']], green));
+      f.g.step(4, () => f.down('', { x: 131, tone: 'green' }));
+      const sb = during('3 4', () => f.stack([['UVM 記分板比對器', 'h'], ['實際 vs. 預期自動檢查', 'm']], green));
+      f.g.only(4, () => f.g.icon('check', right(sb) - 23, sb.y + 5, 16, { tone: 'green', sw: 2.4 }));
       f.y += 26;
-      const cov = f.stack([['功能覆蓋率與程式碼覆蓋率收斂', 'h'], ['Covergroup / Cross / Branch / Toggle 達各項簽核門檻', 'm']], { ...col, tone: 'copper' });
+      const cov = during('3 4 5 6 7', () => f.stack([['功能覆蓋率與程式碼覆蓋率收斂', 'h'], ['Covergroup / Cross / Branch / Toggle 達各項簽核門檻', 'm']], { ...col, tone: 'copper' }));
       // Why the loop exists: random stimulus alone stops short of the target
       const plotTop = f.y + 8;
-      const c = global.IcCoverageCurve(f.g, 26, plotTop + 38, 242, 112);
-      f.text(34, plotTop + 20, '覆蓋率', { st: 'k', tone: 'grey', a: 'start' });
-      f.text(c.phases[1], c.goal - 19, '簽核門檻', { st: 'k', tone: 'green' });
-      at(f, 282, (c.goal + c.flat) / 2, '缺口', { tone: 'copper', a: 'start' });
-      f.text(278, c.flat + 6, '只跑隨機', { st: 'm', a: 'end' });
-      ['約束隨機', '調整約束', '定向補測'].forEach((name, i) => f.text(c.phases[i], plotTop + 154, name, { st: 'k', tone: i ? 'copper' : 'blue', w: 90 }));
-      f.text(290, plotTop + 172, '測試次數（示意）', { st: 'm', a: 'end' });
+      const names = { drawn: '產生的值', min: '0', mid: '中間', max: '最大' };
+      const c = global.IcCoverageCurve(f.g, 26, plotTop + 38, 242, 112, (key, x, y) => f.text(x, y - 11, names[key], { st: 'm', w: 80 }));
+      f.g.step('4 5 6 7', () => f.text(34, plotTop + 20, '覆蓋率', { st: 'k', tone: 'grey', a: 'start' }));
+      f.g.step('5 6 7', () => f.text(c.phases[1], c.goal - 19, '簽核門檻', { st: 'k', tone: 'green' }));
+      f.g.step('5 6', () => at(f, 282, (c.goal + c.flat) / 2, '缺口', { tone: 'copper', a: 'start' }));
+      f.g.step('5 6 7', () => f.text(278, c.flat + 6, '只跑隨機', { st: 'm', a: 'end' }));
+      ['約束隨機', '調整約束', '定向補測'].forEach((name, i) => f.g.step(['4 5', 6, 7][i], () => f.text(c.phases[i], plotTop + 154, name, { st: 'k', tone: i ? 'copper' : 'blue', w: 90 })));
+      f.g.step('4 5 6 7', () => f.text(290, plotTop + 172, '測試次數（示意）', { st: 'm', a: 'end' }));
       f.y = plotTop + 190;
       // One analysis port, broadcast to the model, the checker and the functional coverage
-      f.line([[mon.x, mid(mon)], [18, mid(mon)], [18, mid(cov)], [cov.x, mid(cov)]], { tone: 'green', sw: 2 });
-      [ref, sb].forEach((r) => { f.line([[18, mid(r)], [r.x, mid(r)]], { tone: 'green', sw: 2 }); f.dot(18, mid(r), { tone: 'green' }); });
+      f.g.step('3 4', () => {
+        f.line([[mon.x, mid(mon)], [18, mid(mon)], [18, mid(cov)], [cov.x, mid(cov)]], { tone: 'green', sw: 2 });
+        [ref, sb].forEach((r) => { f.line([[18, mid(r)], [r.x, mid(r)]], { tone: 'green', sw: 2 }); f.dot(18, mid(r), { tone: 'green' }); });
+      });
       // Code coverage is read out of the simulated RTL, not out of the transactions
-      f.line([[right(dut), mid(dut)], [229, mid(dut)], [229, cov.y - 13], [200, cov.y - 13], [200, cov.y]], { tone: 'grey', sw: 1.3 });
-      f.text(26, ref.y - 20, 'TLM uvm_analysis_port', { st: 'k', tone: 'green', a: 'start', w: 210 });
-      f.loop(cov, vs, 'CDV 收斂閉環：調整約束權重與定向補測', { tone: 'copper', lane: 238 });
+      f.g.step(4, () => f.line([[right(dut), mid(dut)], [229, mid(dut)], [229, cov.y - 13], [200, cov.y - 13], [200, cov.y]], { tone: 'grey', sw: 1.3 }));
+      f.g.step('3 4', () => f.text(26, ref.y - 20, 'TLM uvm_analysis_port', { st: 'k', tone: 'green', a: 'start', w: 210 }));
+      f.g.step('6 7', () => f.loop(cov, vs, 'CDV 收斂閉環：調整約束權重與定向補測', { tone: 'copper', lane: 238 }));
     },
 
     // Each engine drawn with both verdicts: the one that passes is green, the one that fails is red
@@ -1649,24 +1663,28 @@
         words(f, 168, f.y + 21, 180, lines);
         f.y += 42;
       };
-      f.down('SI', { x: 168, h: 24, sw: 4 });
-      slant(66, 0, [['ATPG 測試', 'n'], ['解壓縮器', 'n']]);
-      const fan = f.y;
       const chains = [0, 1, 2, 3, 4].map((i) => 64 + i * 52);
-      g.rect(chains[0] - 19, fan + 8, 38, 45, { rx: 5, fill: T.blue.soft, stroke: T.blue.line, sw: 1.4 });
-      chains.forEach((x, i) => {
-        f.line([[x, fan], [x, fan + 101]], { sw: 2 });
-        [0, 1, 2, 3, 4, 5].forEach((j) => g.rect(x - 13, fan + 12 + j * 14, 26, 9, { rx: 2, fill: !i && j < 3 ? T.blue.line : SURFACE, stroke: T.blue.line, sw: 1.4 }));
+      let fan;
+      // Step 0: the steps follow three cells only, so everything around them fades
+      g.step(0, () => {
+        f.down('SI', { x: 168, h: 24, sw: 4 });
+        slant(66, 0, [['ATPG 測試', 'n'], ['解壓縮器', 'n']]);
+        fan = f.y;
+        g.rect(chains[0] - 19, fan + 8, 38, 45, { rx: 5, fill: T.blue.soft, stroke: T.blue.line, sw: 1.4 });
+        chains.forEach((x, i) => {
+          f.line([[x, fan], [x, fan + 101]], { sw: 2 });
+          [0, 1, 2, 3, 4, 5].forEach((j) => g.rect(x - 13, fan + 12 + j * 14, 26, 9, { rx: 2, fill: !i && j < 3 ? T.blue.line : SURFACE, stroke: T.blue.line, sw: 1.4 }));
+        });
+        f.y = fan + 101;
+        slant(0, 66, [['回應壓縮器', 'n'], ['MISR Compactor', 'm']]);
+        f.down('SO', { x: 168, h: 24, sw: 4 });
       });
-      f.y = fan + 101;
-      slant(0, 66, [['回應壓縮器', 'n'], ['MISR Compactor', 'm']]);
-      f.down('SO', { x: 168, h: 24, sw: 4 });
       f.y += 16;
 
       // Lens
       const lens = f.y;
       const from = f.mark();
-      g.path(`M${chains[0] - 19} ${fan + 30}H18V${lens + 20}H34`, { tone: 'blue', sw: 1.4 });
+      g.step(0, () => g.path(`M${chains[0] - 19} ${fan + 30}H18V${lens + 20}H34`, { tone: 'blue', sw: 1.4 }));
       f.y += 9;
       const legend = f.y;
       f.y += f.text(76, f.y, '粗實線：掃描移位路徑 (SE=1)', { st: 'n', c: TONE.grey[0], a: 'start', w: 222 }) + 2;
@@ -1695,22 +1713,27 @@
         g.cloud(142, cy - 19, 66, 38, { tone: 'copper' });
         at(f, 175, cy + 1, 'Comb', { tone: 'copper' });
       };
+      const shifting = '1 2 3 5 6'; // Steps with SE = 1; step 7 shows the way of the wrong bit alone
       // Scan input low, functional input high: neither path crosses the other
-      f.line([[52, chain - 2], [52, cells[0].c + 9], [94, cells[0].c + 9]], shift);
+      g.step(shifting, () => f.line([[52, chain - 2], [52, cells[0].c + 9], [94, cells[0].c + 9]], shift));
       // The first cell captures from logic of its own, not from the decompressor
-      cloud(chain + 24);
-      f.line([[240, chain + 24], [204, chain + 24]], { ...capture, head: false });
-      f.line([[146, chain + 24], [68, chain + 24], [68, cells[0].c - 9], [94, cells[0].c - 9]], capture);
+      g.step(4, () => {
+        cloud(chain + 24);
+        f.line([[240, chain + 24], [204, chain + 24]], { ...capture, head: false });
+        f.line([[146, chain + 24], [68, chain + 24], [68, cells[0].c - 9], [94, cells[0].c - 9]], capture);
+      });
       [0, 1].forEach((i) => {
         const [y, next] = [cells[i].y + 54, cells[i + 1].c];
         const fork = y + 29;
-        f.line([[270, cells[i].c], [270, fork], [52, fork], [52, next + 9], [94, next + 9]], shift);
-        f.line([[270, fork], [270, y + 56], [204, y + 56]], { ...capture, head: false });
-        cloud(y + 55);
-        f.line([[146, y + 56], [68, y + 56], [68, next - 9], [94, next - 9]], capture);
+        g.step(shifting, () => f.line([[270, cells[i].c], [270, fork], [52, fork], [52, next + 9], [94, next + 9]], shift));
+        g.step(i ? 4 : '4 7', () => {
+          f.line([[270, fork], [270, y + 56], [204, y + 56]], { ...capture, head: false });
+          cloud(y + 55);
+          f.line([[146, y + 56], [68, y + 56], [68, next - 9], [94, next - 9]], capture);
+        });
         f.dot(270, fork, { tone: 'grey' });
       });
-      f.line([[270, cells[2].c], [270, f.y + 26]], shift);
+      g.step(shifting, () => f.line([[270, cells[2].c], [270, f.y + 26]], shift));
       f.y += 26;
       f.behind(from, 34, lens, 268, f.y - lens, { fill: TONE.blue[1], stroke: 'none', rx: 10 });
       f.y += 14;
@@ -1737,46 +1760,49 @@
       ff.forEach((fy, i) => at(f, 20, fy, `SFF${i}`, { tone: 'blue', a: 'start', w: 40 }));
       at(f, 206, y12.so, 'SO', { tone: 'blue', a: 'end', w: 40 });
       at(f, 206, y12.good, '預期值', { a: 'end', w: 60 });
-      at(f, step.defect[0], step.defect[1] + 19, '缺陷', { tone: 'red', w: 60 });
+      g.step('4 7', () => at(f, step.defect[0], step.defect[1] + 19, '缺陷', { tone: 'red', w: 60 }));
       let ly = p0 + 239;
       [['測試值', 'blue'], ['擷取到的結果', 'copper'], ['其他測試向量的位元', null]].forEach(([label, tone]) => {
         global.IcScanArt.bit(g, 29, ly + 8, 14, null, tone);
         ly += f.text(41, ly, label, { st: 'm', a: 'start', w: 108 }) + 7;
       });
       f.y = p0 + 328;
-      f.y += f.text(160, f.y, '第 2 個位元應為 1 卻是 0：SFF1 前的 Comb 有缺陷', { st: 'k', tone: 'red', w: 268 }) + 8;
+      g.step(7, () => { f.y += f.text(160, f.y, '第 2 個位元應為 1 卻是 0：SFF1 前的 Comb 有缺陷', { st: 'k', tone: 'red', w: 268 }) + 8; });
       f.behind(area, 14, process, 294, f.y - process, { stroke: T.blue.edge, rx: 8 });
       f.y += 14;
 
       // What the OCC sends in an at-speed test: slow shift clocks while SE is high, then two back-to-back pulses while it is low
       const box = (h) => { const r = f.rect(40, f.y, 260, h, { stroke: TONE.grey[0] }); f.y += h; return r; };
-      const occ = box(112);
-      words(f, 170, occ.y + 21, 250, [['片上時脈 OCC 與掃描控制', 'n'], ['全速轉態測試', 'm']]);
-      g.rect(176, occ.y + 42, 54, 46, { rx: 3, fill: T.copper.soft });
-      at(f, 50, occ.y + 51, 'SE', { a: 'start', w: 30 });
-      g.path(`M72 ${occ.y + 46}H176V${occ.y + 56}H230V${occ.y + 46}H290`, { sw: 1.6, dash: '2 3', cap: 'butt' });
-      const pulses = [[80, 15], [111, 15], [142, 15], [192, 6], [204, 6], [241, 15], [272, 15]];
-      g.path(`M72 ${occ.y + 84}${pulses.map(([px, w]) => `H${px}V${occ.y + 66}H${px + w}V${occ.y + 84}`).join('')}`, { tone: 'green', sw: 1.8, cap: 'butt' });
-      at(f, 203, occ.y + 99, '發射 → 擷取', { tone: 'copper' });
-      f.y += 12;
-      const bist = box(88);
-      words(f, 123, mid(bist), 180, [['MBIST 記憶體內建自測', 'n'], ['March C- 演算法 · 冗餘修復', 'm']]);
-      // Memory under test: the failing row is replaced by the spare row
-      const rowY = (r) => bist.y + 10 + r * 13 + (r === 4 ? 5 : 0);
-      [0, 1, 2, 3, 4].forEach((r) => [0, 1, 2, 3, 4].forEach((c) => {
-        const look = r === 1 ? [T.red.soft, T.red.line] : r === 4 ? [T.green.soft, T.green.line] : [SURFACE, EDGE];
-        g.rect(206 + c * 14, rowY(r), 12, 10, { rx: 1, fill: look[0], stroke: look[1], sw: 1.1, dash: r === 4 ? '3 2' : undefined });
-      }));
-      g.path(`M203 ${rowY(1) + 5}H278`, { tone: 'red', sw: 1.5 });
-      g.wire([[278, rowY(1) + 5], [288, rowY(1) + 5], [288, rowY(4) + 5], [276, rowY(4) + 5]], { tone: 'green', sw: 1.5, r: 4, size: 6.5 });
-      f.y += 12;
-      const tap = box(44);
-      words(f, 170, mid(tap), 250, [['JTAG TAP 測試存取埠', 'n'], ['TDI / TDO / TMS / TCK / IJTAG', 'm']]);
-      // The access port reaches every instrument over one shared bus
-      const [trunk, low] = [22, occ.y + 80];
-      g.wire([[tap.x, mid(tap)], [trunk, mid(tap)], [trunk, low], [occ.x, low]], { sw: 2.6, size: 8.5 });
-      g.wire([[trunk, mid(bist)], [bist.x, mid(bist)]], { sw: 2.6, size: 8.5 });
-      g.dot(trunk, mid(bist), { r: 4 });
+      let occ;
+      g.step(0, () => {
+        occ = box(112);
+        words(f, 170, occ.y + 21, 250, [['片上時脈 OCC 與掃描控制', 'n'], ['全速轉態測試', 'm']]);
+        g.rect(176, occ.y + 42, 54, 46, { rx: 3, fill: T.copper.soft });
+        at(f, 50, occ.y + 51, 'SE', { a: 'start', w: 30 });
+        g.path(`M72 ${occ.y + 46}H176V${occ.y + 56}H230V${occ.y + 46}H290`, { sw: 1.6, dash: '2 3', cap: 'butt' });
+        const pulses = [[80, 15], [111, 15], [142, 15], [192, 6], [204, 6], [241, 15], [272, 15]];
+        g.path(`M72 ${occ.y + 84}${pulses.map(([px, w]) => `H${px}V${occ.y + 66}H${px + w}V${occ.y + 84}`).join('')}`, { tone: 'green', sw: 1.8, cap: 'butt' });
+        at(f, 203, occ.y + 99, '發射 → 擷取', { tone: 'copper' });
+        f.y += 12;
+        const bist = box(88);
+        words(f, 123, mid(bist), 180, [['MBIST 記憶體內建自測', 'n'], ['March C- 演算法 · 冗餘修復', 'm']]);
+        // Memory under test: the failing row is replaced by the spare row
+        const rowY = (r) => bist.y + 10 + r * 13 + (r === 4 ? 5 : 0);
+        [0, 1, 2, 3, 4].forEach((r) => [0, 1, 2, 3, 4].forEach((c) => {
+          const look = r === 1 ? [T.red.soft, T.red.line] : r === 4 ? [T.green.soft, T.green.line] : [SURFACE, EDGE];
+          g.rect(206 + c * 14, rowY(r), 12, 10, { rx: 1, fill: look[0], stroke: look[1], sw: 1.1, dash: r === 4 ? '3 2' : undefined });
+        }));
+        g.path(`M203 ${rowY(1) + 5}H278`, { tone: 'red', sw: 1.5 });
+        g.wire([[278, rowY(1) + 5], [288, rowY(1) + 5], [288, rowY(4) + 5], [276, rowY(4) + 5]], { tone: 'green', sw: 1.5, r: 4, size: 6.5 });
+        f.y += 12;
+        const tap = box(44);
+        words(f, 170, mid(tap), 250, [['JTAG TAP 測試存取埠', 'n'], ['TDI / TDO / TMS / TCK / IJTAG', 'm']]);
+        // The access port reaches every instrument over one shared bus
+        const [trunk, low] = [22, occ.y + 80];
+        g.wire([[tap.x, mid(tap)], [trunk, mid(tap)], [trunk, low], [occ.x, low]], { sw: 2.6, size: 8.5 });
+        g.wire([[trunk, mid(bist)], [bist.x, mid(bist)]], { sw: 2.6, size: 8.5 });
+        g.dot(trunk, mid(bist), { r: 4 });
+      });
       // The scan enable reaches every multiplexer along the left margin, the clock every flip-flop along the right one
       const [seX, ckX] = [6, 314];
       const pinY = occ.y + 22;
@@ -1787,52 +1813,97 @@
         if (i) g.dot(seX, y + 64, { r: 2.4 });
         at(f, 64, y + 54, 'SE', { w: 30 });
       });
+
+      // The same moment in the circuit: what SE selects, and what every flip-flop holds after the clock of the step
+      const { bit, at: heldAt } = global.IcScanArt;
+      const red = { tone: 'red', sw: 2.8 };
+      const hold = (i, n) => bit(g, 169, cells[i].c - 5, 26, ...heldAt(i, n));
+      [[shifting, '1', 9, 'blue'], ['4', '0', -9, 'copper']].forEach(([when, level, pin, tone]) => g.only(when, () => cells.forEach(({ c, y, mux }, i) => {
+        g.rect(mux.cx - 8, c - 8, 16, 17, { rx: 0 });
+        g.line(mux.l + 1, c + pin, mux.r - 1, c, { tone: level === '0' && i === 1 ? 'red' : tone, sw: 3, cap: 'butt' });
+        g.tag(44, y + 54, level, { tone: level === '0' ? 'copper' : 'ink', mono: true, w: 16, h: 16 });
+      })));
+      [1, 2, 3, 4, 5, 6].forEach((n) => g.only(n, () => cells.forEach((_, i) => hold(i, n))));
+      // The logic in front of SFF1 should give 1 and gives 0
+      const bad = cells[0].y + 54 + 56;
+      g.only('4 7', () => {
+        g.cloud(142, bad - 20, 66, 38, { tone: 'red', fill: TONE.red[1] });
+        at(f, 175, bad, 'Comb', { tone: 'red' });
+        f.line([[146, bad], [68, bad], [68, cells[1].c - 9], [94, cells[1].c - 9]], { ...red, dash: true });
+        g.text(84, bad + 18, '1', { st: 'sig', s: 14, c: MUTED, a: 'middle' });
+        g.line(77, bad + 19, 91, bad + 7, { sw: 1.6 });
+        g.wire([[96, bad + 13], [110, bad + 13]], { tone: 'red', sw: 1.4, size: 6 });
+        g.text(119, bad + 18, '0', { st: 'sig', s: 14, b: 700, tone: 'red', a: 'middle' });
+      });
+      // From there the wrong bit shifts through SFF2 to the tester
+      g.only(7, () => {
+        const fork = cells[1].y + 54 + 29;
+        f.line([[196, cells[1].c], [270, cells[1].c], [270, fork], [52, fork], [52, cells[2].c + 9], [94, cells[2].c + 9]], red);
+        hold(1, 4);
+        hold(2, 5);
+      });
+      [['5 7', '0', true], ['6', '1', false]].forEach(([when, value, wrong]) => g.only(when, () => {
+        const { y, c } = cells[2];
+        f.line([[wrong ? 196 : 270, c], [270, c], [270, y + 80]].slice(wrong ? 0 : 1), wrong ? red : shift);
+        bit(g, 270, c + 18, 20, value, 'copper', wrong);
+        g.icon(wrong ? 'cross' : 'check', 284, c + 11, 14, { tone: wrong ? 'red' : 'green', sw: 2.8 });
+      }));
     },
 
     ch13: (f) => {
       const [col, tx] = [{ x: 8, w: 270 }, 218];
-      f.note('合成輸入檔案', { st: 'k', c: MUTED });
+      f.g.step('1 2 3', () => f.note('合成輸入檔案', { st: 'k', c: MUTED }));
       f.y += 4;
       const inputs = [['RTL (.sv)', '可合成邏輯', 'blue'], ['SDC (.sdc)', '時脈與時序約束'], ['Liberty (.lib)', '延遲與功耗模型']];
       const rows = (a, b, tone) => [[a, 'n'], [b, 'm']].concat(tone ? [['y = a&b | c&d', 'k']] : []);
       const inH = Math.max(...inputs.map((item) => f.boxH(98, rows(...item))));
-      const ins = inputs.map(([a, b, tone], i) => file(f, 8 + i * 103, f.y, 98, inH, rows(a, b, tone), tone));
+      const ins = inputs.map(([a, b, tone], i) => {
+        let r;
+        f.g.step([1, 3, 2][i], () => { r = file(f, 8 + i * 103, f.y, 98, inH, rows(a, b, tone), tone); });
+        return r;
+      });
       const engine = f.y + inH + 22;
       f.y = engine + 12;
       const from = f.mark();
       // Every step shows its netlist; the engine takes constraints and libraries as a whole, RTL enters step 1
       const words13 = { load: '負載', nodelay: '還沒有延遲可算' };
       const stage = (n, name, sub, how) => {
-        const r = f.rect(col.x, f.y, col.w, 190, { stroke: EDGE });
+        const lit = ['1', '2 3 5', '4 5 6'][n - 1];
+        let r;
+        f.g.step(lit, () => { r = f.rect(col.x, f.y, col.w, 190, { stroke: EDGE }); });
         global.IcBackEndArt.synthesisStep(f.g, n, col.x + 1, f.y + 12, (key, x, y, a) => f.text(x, y - 11, words13[key], { st: 'm', a, w: 140 }));
-        words(f, tx, mid(r), 112, [[`STAGE ${n}`, 'k', MUTED], [name, 'h', TEXT], [sub, 'm'], [how, 'k', TONE.blue[0]]]);
+        f.g.step(lit, () => words(f, tx, mid(r), 112, [[`STAGE ${n}`, 'k', MUTED], [name, 'h', TEXT], [sub, 'm'], [how, 'k', TONE.blue[0]]]));
         f.y += r.h;
         return r;
       };
       const s1 = stage(1, '語意展開', 'GTECH 通用邏輯', 'HDL → Boolean');
-      f.down('', { x: 84, sw: 2 });
+      f.g.step(2, () => f.down('', { x: 84, sw: 2 }));
       const s2 = stage(2, '製程庫映射', '標準元件綁定', 'DAG Covering');
       // Copper is the closure loop and the cells it changed
       const between = f.y;
-      f.down('', { x: 84, sw: 2, h: 56 });
+      f.g.step(4, () => f.down('', { x: 84, sw: 2, h: 56 }));
       const s3 = stage(3, 'PPA 迭代最佳化', '尺寸 · VT · 緩衝', 'ICG · Retiming');
-      f.loop(s3, s2, '', { tone: 'copper', lane: 294 });
-      words(f, 188, between + 28, 186, [['時序 / 面積 / 功耗收斂迴圈（WNS · TNS · DRV · 漏電流）', 'k']], { tone: 'copper' });
+      f.g.step(5, () => {
+        f.loop(s3, s2, '', { tone: 'copper', lane: 294 });
+        words(f, 188, between + 28, 186, [['時序 / 面積 / 功耗收斂迴圈（WNS · TNS · DRV · 漏電流）', 'k']], { tone: 'copper' });
+      });
       f.y += 12;
       const out = f.y;
       f.behind(from, 4, engine, 312, out - engine, { fill: SUBTLE, stroke: 'none', rx: 8 });
-      f.line([[57, bottom(ins[0])], [57, s1.y]], { sw: 2 });
-      ins.slice(1).forEach((r) => f.line([[r.x + 49, bottom(r)], [r.x + 49, engine]], { tone: 'grey' }));
-      words(f, 163, out + 20, 108, [['合成輸出產物', 'k', MUTED]]);
-      f.y = out + 40;
-      file(f, 26, f.y, 138, 48, [['閘級網表 (.v)', 'n'], ['Mapped + UPF', 'm']], 'blue');
-      file(f, 172, f.y, 138, 48, [['QoR / 時序報告', 'n'], ['Area · WNS · Pwr', 'm']]);
-      f.line([[90, bottom(s3)], [90, f.y]], { sw: 2 });
-      f.line([[241, out], [241, f.y]], { tone: 'grey' });
-      f.y += 60;
-      // Physical data is an optional extra input, so its line is dashed
-      f.line([[14, f.y], [14, out]], { tone: 'grey', dash: true });
-      f.strip('實體感知合成：匯入 DEF 平面規劃與寄生估算 → 提升與 P&R 之時序一致性');
+      f.g.step(1, () => f.line([[57, bottom(ins[0])], [57, s1.y]], { sw: 2 }));
+      ins.slice(1).forEach((r, i) => f.g.step(3 - i, () => f.line([[r.x + 49, bottom(r)], [r.x + 49, engine]], { tone: 'grey' })));
+      f.g.step(6, () => {
+        words(f, 163, out + 20, 108, [['合成輸出產物', 'k', MUTED]]);
+        f.y = out + 40;
+        file(f, 26, f.y, 138, 48, [['閘級網表 (.v)', 'n'], ['Mapped + UPF', 'm']], 'blue');
+        file(f, 172, f.y, 138, 48, [['QoR / 時序報告', 'n'], ['Area · WNS · Pwr', 'm']]);
+        f.line([[90, bottom(s3)], [90, f.y]], { sw: 2 });
+        f.line([[241, out], [241, f.y]], { tone: 'grey' });
+        f.y += 60;
+        // Physical data is an optional extra input, so its line is dashed
+        f.line([[14, f.y], [14, out]], { tone: 'grey', dash: true });
+        f.strip('實體感知合成：匯入 DEF 平面規劃與寄生估算 → 提升與 P&R 之時序一致性');
+      });
     },
 
     // One time axis for all rows. Blue is the launched data, green the capture clock and the slack, copper the windows in which D_cap must not change
