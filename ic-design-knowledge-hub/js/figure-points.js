@@ -82,6 +82,8 @@
 
     home: ['[blue|前端]把設計交給[green|後端]實作，SIGNOFF 是投片前的最後一關；問題留到矽後才發現，輕則改韌體或只改金屬層，重則全層改版，從頭再走一次。',
       'The [blue|front end] hands the design to the [green|back end], and SIGNOFF is the last gate before tape-out. A problem found in silicon may need only a firmware or metal-layer fix, but at worst it means a full-layer respin and another trip through the flow.'],
+    system: ['[copper|電源]從電路板往晶粒送，[blue|訊號]從晶粒往另一顆晶片送，兩條路都穿過同一疊封裝與電路板。只要有一段沒算進去，電壓就可能跌破[red|容許下限]，或訊號弱到收不到。',
+      '[copper|Power] travels from the board into the die, and [blue|signals] travel from the die to another chip, both through the same package and board. Leave one part out of the calculation and the voltage can fall below its [red|lower limit], or the signal can arrive too weak to read.'],
     'tc-frontend': ['同一份 [blue|RTL] 同時跑三種驗證，找到錯就退回修改；[green|合成]後的網表再送回去做 LEC 比對功能，也用來產生 ATPG 測試向量。',
       'The same [blue|RTL] goes through three kinds of verification at once, and errors send it back. After [green|synthesis], the netlist returns for LEC, which confirms the function, and for ATPG, which generates the test patterns.'],
     'tc-backend': ['寄生萃取先產生 [blue|.spef]，時序和壓降才能計算；全部通過 [green|SIGNOFF] 才能交付，否則走 ECO 修正。',

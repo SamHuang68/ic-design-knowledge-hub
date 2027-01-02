@@ -568,6 +568,8 @@ async function runSmokeTest() {
           window.IcToolchain.mountToolchain(document.createElement('div'), panel, window.IC_DESIGN_HUB_DATA.toolchain, lang, () => {}, () => {});
           drawn.push([tab, ...panel.querySelectorAll('.tc-visual-banner')]);
         });
+        check('system', lang, 880, window.IcSystemView.drawWide(lang === 'en'));
+        check('system', lang, 320, window.IcSystemView.drawPhone(lang === 'en'));
         window.IcToolchain.selectTab('frontend', true);
         drawn.forEach(([id, large, small]) => {
           check(id, lang, 880, large.querySelector('svg').outerHTML);
@@ -577,7 +579,7 @@ async function runSmokeTest() {
       host.remove();
       return { count, steps, hits };
     })()`);
-    assert(labelClash.count === 156 && labelClash.steps > 0 && labelClash.hits.length === 0, `Figure labels overlap: ${JSON.stringify(labelClash)}`);
+    assert(labelClash.count === 160 && labelClash.steps > 0 && labelClash.hits.length === 0, `Figure labels overlap: ${JSON.stringify(labelClash)}`);
 
     // v2.77.0 Step-by-step reading: forward by button and arrow key, then back to the untouched figure
     await cdp.evaluate(`window.location.hash = '#ch06'; true;`);

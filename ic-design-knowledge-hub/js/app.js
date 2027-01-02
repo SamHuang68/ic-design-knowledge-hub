@@ -45,7 +45,7 @@
       th_tier: '證據',
       th_def: '工程定義',
       all_terms: '全部 96 詞條',
-      footer_left: 'IC Design Knowledge Hub v2.82.0 · 積體電路設計工程知識中心',
+      footer_left: 'IC Design Knowledge Hub v2.83.0 · 積體電路設計工程知識中心',
       footer_right: '無塵室亮色 / 500nm 黃光 · 繁中／英文雙語 · 無外部依賴，下載後可離線開啟（外部參考連結需要網路）',
       footer_plain_zh: '24 章純網頁版',
       footer_plain_en: '英文純網頁版',
@@ -132,7 +132,7 @@
       th_tier: 'Tier',
       th_def: 'Engineering Definition',
       all_terms: 'All 96 Terms',
-      footer_left: 'IC Design Knowledge Hub v2.82.0 · Silicon Engineering Knowledge Platform',
+      footer_left: 'IC Design Knowledge Hub v2.83.0 · Silicon Engineering Knowledge Platform',
       footer_right: 'Cleanroom Light & 500nm Litho Amber · Bilingual ZH/EN · No External Dependencies, Works Offline Once Downloaded (external reference links need a network)',
       footer_plain_zh: 'Plain Pages in Chinese',
       footer_plain_en: 'Plain Pages of All 24 Chapters',
@@ -1849,6 +1849,14 @@ ${pathHtml}
                 drawer.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
               }
             }
+          }, 60);
+        } else if (targetParams.get('open') === 'system') {
+          hasInPageTarget = true;
+          pendingJumpTimer = global.setTimeout(() => {
+            const heading = document.getElementById('home-system-title');
+            heading.setAttribute('tabindex', '-1');
+            heading.focus({ preventScroll: true });
+            heading.scrollIntoView({ behavior: scrollBehaviorPref(), block: 'start' });
           }, 60);
         } else {
           const pillarParam = targetParams.get('pillar');

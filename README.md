@@ -3,7 +3,7 @@
 > 專業主題研究蜂群（Research Swarm）及其首發專案 **IC Design Knowledge Hub（積體電路設計完整知識中心）**。
 
 - **線上知識中心（GitHub Pages）**：`https://samhuang68.github.io/ic-design-knowledge-hub/`
-- **版本**：`v2.82.0`（2027-01-01）
+- **版本**：`v2.83.0`（2027-01-02）
 
 ## 專案結構
 
@@ -13,6 +13,7 @@
   - **全站互動式 SVG 圖解檢視器**（`js/svg-inspector.js`）：全站 38+ 張工程圖表皆內建無遮擋頂部「放大檢視」按鈕，支援滾輪／雙指／鍵盤（`+`/`-`/`0`/方向鍵）縮放平移（50%–300%）與獨立 `.svg` 檔案匯出
   - **圖解重點**（`js/figure-points.js`）：每張圖上方一句重點，關鍵字的顏色和圖上對應的部分相同；新增或改圖時要一起更新，`verify-visual-qa.mjs` 會檢查有沒有漏寫
   - **全景首頁（`#home`）與十階段範例圖（`#figures`）**：編輯式矽工程主視覺、Command Atlas 閉環主流程圖、5 軌角色導向切入卡、10 張具體雙語階段範例 SVG 圖解（支援單欄詳圖／雙欄速覽切換）、6 大支柱 24 章目錄網格與 18 項互動式 **Tape-Out 簽核準備度檢查表**
+  - **從矽到系統**（`js/system-view.js`，首頁；網址 `#home?open=system`）：電源與訊號由晶粒、封裝、電路板到另一顆晶片的剖面圖，SI／PI 為什麼重要的三項公開結果，以及各層要在什麼時候定案；原理與算例在 Ch21
   - **全流程總覽表**（`js/phase-overview.js`，首頁流程圖下方）：12 個階段的產出、負責角色、通過條件、附來源的時程與延誤影響，可單獨列印成一張 A4
   - **獨立全寬章節頁（`#ch01`–`#ch24`）**：可點擊支柱麵包屑、`P1 → P6` Spec-to-Silicon 流程定位帶、同支柱章節切換列、跨視圖工程連結列（精準直達對應 EDA 工具卡片、十階段圖解、對應計算器與簽核門禁、無裁切 `@media print` 工程規格頁）、右側黏性「本章目錄」（含 ScrollSpy 亮顯，1120px 以下改為章首可展開目錄）、24/24 套獨立專屬工程 SVG 圖解、24/24 章可一鍵複製並具語法高亮與行號之 L1 業界標準 EDA 語法範本、視覺化 IPO 交接管線帶、公式範例、PPA 視覺條（僅在取捨表寫明等級的章節顯示）與 3 欄因果地雷卡（支援 `[` / `]` 鍵盤換章）
   - **EDA 工具鏈專頁（`#toolchain`）**：Front-End 7 站管線 SVG、Back-End 匯聚簽核 SVG、先進製程（28nm+ → 2nm GAA/BSPDN/3D-IC）6 門禁演進矩陣 SVG、四廠牌對照與 **EDA 供應商堆疊濾鏡高亮**（Synopsys / Cadence / Siemens EDA / Ansys & Keysight）
@@ -23,7 +24,7 @@
   - **分頁載入**（`js/load-parts.js`）：先載入眼前這一頁需要的檔案，其餘在閒置時補齊；新增頁面要用的程式檔時，須同時列入該檔的 `PARTS`
 - [`research-swarm/`](./research-swarm/) — 彈性多代理研究蜂群架構（`6 Core + N Scalable Domain Specialists`，不限於 5 位 Subagent）
   - 運作手冊、E1–E4 研究方法論、6 套研究藍圖、離線互動控制台與 PowerShell 5.1 / 7+ 輔助腳本
-  - 首發專案工作區（`research-swarm/projects/ic-design-knowledge-hub/`）：研究憲章、33 筆 E1–E3 權威來源索引、4 路專家研究筆記與獨立稽核報告
+  - 首發專案工作區（`research-swarm/projects/ic-design-knowledge-hub/`）：研究憲章、37 筆 E1–E3 權威來源索引、4 路專家研究筆記與獨立稽核報告
 
 ## 本機重組資料與檢查
 

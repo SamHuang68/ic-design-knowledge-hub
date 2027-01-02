@@ -739,6 +739,48 @@
         {
           "heading": "從 HBM3E 到 HBM4：介面寬度加倍",
           "explanation": "HBM 主要靠極寬的介面取得頻寬，而不是只靠每腳高速。HBM3 與 HBM3E 每個堆疊有 1024 條資料線、分成 16 個通道；HBM4（JEDEC JESD270-4，2025 年 4 月發布）加倍為 2048 條、32 個通道，每個通道仍為 64 位元並分成 2 個虛擬通道。標準定義的每腳速率最高 8 Gb/s，因此 2048 × 8 ÷ 8 約為 2 TB/s。HBM3E 產品則以約 9.2–9.8 Gb/s 的較高腳速達到約 1.2 TB/s。已量產的 HBM4 產品又高於標準值：美光公布超過 11 Gb/s、每堆疊超過 2.8 TB/s，三星公布 11.7–13 Gb/s、每堆疊最高 3.3 TB/s（2026 年初，廠商自行公布的數字）。兩家各與 HBM3E 相比，頻寬約為 2.3 與 2.7 倍。對封裝的影響是訊號數加倍，中介層需要更多繞線與更密的凸塊，也更考驗散熱與訊號完整性。HBM4 的介面定義讓同一個控制器可以同時支援 HBM3 與 HBM4，降低換代成本。"
+        },
+        {
+          "heading": "電源完整性：供電路徑的每一段各管一個頻帶",
+          "explanation": "電晶體用的電流，從電路板上的穩壓器（VRM）出發，經過電路板、錫球、封裝、凸塊與晶粒電源網格才送到。設計時先訂目標阻抗：電流突然變大時，整條路徑的阻抗要低到讓電壓仍留在容許範圍內。沒有一段能單獨做到。穩壓器只跟得上較慢的變化，較快的由電路板電容接手；再快就只能靠封裝、中介層與晶粒上的電容，因為更遠的電容會被沿途的電感擋住。封裝電感與晶粒電容還會諧振，造成電流突增後幾奈秒內的第一次下陷（First Droop），通常也是最深的一次。它無法只在晶粒內解決：增加晶粒電容要付出面積與漏電，降低電感則要改封裝。為了下陷與高溫等最壞情況，晶片平時必須多留電壓。POWER7 伺服器即時監測時序餘裕，並快速調整時脈，收回約一半的預留後，實測晶片功耗少 20%，效能不變。常見的三種改善各修一段，不能互相取代：中介層深溝槽電容對付第一次下陷，垂直供電縮短電路板上的大電流路徑，背面供電降低晶粒內的壓降。",
+          "links": [
+            {
+              "label": "第 16 章：晶粒內的 IR Drop 與 EM 簽核",
+              "url": "#ch16?sec=principles&item=2"
+            },
+            {
+              "label": "第 15 章：電源網格與背面供電",
+              "url": "#ch15?sec=principles&item=4"
+            }
+          ]
+        },
+        {
+          "heading": "訊號完整性：整條通道共用一份預算",
+          "explanation": "訊號離開晶粒後，依序經過凸塊、封裝走線、錫球、電路板、連接器與纜線。每一段都讓它變弱，每個接面都可能反射，相鄰線路還會串音，這些全部從同一份預算扣除。以每通道 200 Gb/s 的長距離鏈路為例，制定 IEEE 802.3dj（2026 年 12 月核准）時，工作小組訂的目標是晶粒到晶粒最多損耗 40 dB（53.125 GHz），也就是振幅只剩 1%。另一份 224 Gb/s 的公開提案（DesignCon 2022）把 40 dB 這樣分配：兩端封裝走線 7.4 dB、兩端電路板走線 11.6 dB、垂直轉換 6.0 dB、纜線與兩個連接器 15 dB。損耗合格還不夠，反射與串音要一起算進通道操作餘裕（Channel Operating Margin, COM），常見門檻是 3 dB。封裝的影響很直接：在一份採早期參考模型的模擬中，19 條損耗不超過 28 dB 的電路板通道，搭配 12 mm 的封裝走線時全部達到 3 dB，換成 30 mm 只剩 3 條。晶粒間的短距離連線則相反，損耗只有幾 dB，主要的問題變成密集走線之間的串音與電源雜訊，所以 SI 與 PI 要一起分析。",
+          "links": [
+            {
+              "label": "第 19 章：SerDes 等化、PAM4 與 CDR",
+              "url": "#ch19?sec=principles&item=3"
+            },
+            {
+              "label": "第 16 章：晶粒內的串音簽核",
+              "url": "#ch16?sec=principles&item=3"
+            }
+          ]
+        },
+        {
+          "heading": "從矽到系統：DTCO、STCO 與晶片、封裝、電路板協同設計",
+          "explanation": "晶片在模擬與測試機上達標，不代表裝進系統後也達標。協同設計依範圍可分三層：DTCO 讓製程與標準單元、SRAM 一起最佳化；STCO 從系統需求往下推，決定哪些功能拆成獨立晶粒、用什麼製程與封裝接回來；晶片、封裝、電路板協同設計則在選定的架構下，讓凸塊、球位、疊構與去耦電容一起滿足 SI、PI 與散熱。STCO 目前沒有統一定義，這裡採常見用法。SI 與 PI 的工作把這三層接起來，因為電流與訊號都會穿過每一道邊界。封裝類型、凸塊圖、疊構、各層去耦電容與通道預算，要在佈局前一起定案；簽核只能攔下問題，補不回不夠的凸塊或疊構。修正的代價由錯誤所在的那一層決定：設定可以用韌體改，電路板可以換電容或改版，封裝要重新製造，晶粒則要改光罩。電路板能補救的頻段也有限，以 AMD Versal 為例，電路板電容約在 100 kHz 到 15–20 MHz 之間有效，更高頻由封裝電容主導。",
+          "links": [
+            {
+              "label": "首頁：從矽到系統",
+              "url": "#home?open=system"
+            },
+            {
+              "label": "第 23 章：矽後量測與回饋",
+              "url": "#ch23"
+            }
+          ]
         }
       ],
       "equations": [
@@ -753,6 +795,12 @@
           "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
           "variables": "BW_shoreline 為單位晶片邊長頻寬密度（GB/s/mm）；N_lanes 為單向或雙向資料通道數；DataRate 為單線傳輸率（Gbps）；L_edge 為介面佔用晶片邊長（mm）；E_bit 為單位位元傳輸能耗（pJ/bit）；P_link 為鏈結功耗（mW）；BW_total 為鏈結頻寬（Gbps，即 N_lanes * DataRate）；兩者須採相同的方向範圍（同為單向或同為雙向）。",
           "workedExample": "假設一組 UCIe Advanced Package 模組佔用晶片邊長 L_edge = 0.3888 mm，配置 64 條單向資料線，每線操作於 16 Gbps（雙向共 128 線）。單向頻寬為 (64 * 16 Gbps) / 8 = 128 GB/s，單向海岸線頻寬密度為 128 / 0.3888 ≈ 329 GB/s/mm，雙向合計約 658 GB/s/mm；UCIe 規格表列的是雙向合計，比較時要用後者。若單一方向（含發送與接收端）功耗 P_link = 512 mW，則能效 E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit（功耗與頻寬須採相同方向範圍；若 512 mW 為雙向總功耗，應除以雙向 2,048 Gbps，得 0.25 pJ/bit），遠優於傳統長距板級 SerDes（常 > 3–5 pJ/bit）。"
+        },
+        {
+          "name": "PDN 目標阻抗與第一次下陷的諧振頻率",
+          "formula": "Z_target = (VDD * r) / ΔI,   f_res = 1 / (2 * pi * sqrt(L_pkg * C_die))",
+          "variables": "Z_target 為目標阻抗（ohm）；VDD 為供應電壓（V）；r 為允許的電壓偏移比例；ΔI 為負載電流的步階變化（A）；f_res 為第一次下陷的諧振頻率（Hz）；L_pkg 為封裝與凸塊的等效迴路電感（H）；C_die 為晶粒電容（F）。",
+          "workedExample": "設核心電源 VDD = 0.8 V、允許偏移 r = 5%、滿載 1000 A，並假設工作負載會造成一半的電流步階 ΔI = 500 A。允許偏移為 0.8 * 0.05 = 40 mV，因此 Z_target = 0.040 / 500 = 80 µohm。再取示意值 L_pkg = 1.2 pH、C_die = 5 µF，f_res = 1 / (2 * pi * sqrt(1.2e-12 * 5e-6)) ≈ 65 MHz；特性阻抗 sqrt(L_pkg / C_die) ≈ 0.49 mohm，約為目標的 6 倍。這 5 µF 只能讓 500 A 的步階在 40 mV 內撐 5e-6 * 0.040 / 500 = 0.4 ns，之後必須由中介層、封裝與電路板的電容依序接手。目標阻抗是起點，不是保證：電流若在諧振頻率上反覆變化，下陷會比單一步階更深，仍要用最壞的電流波形做時域檢查。"
         }
       ],
       "flowSteps": [
@@ -827,6 +875,12 @@
           "symptom": "晶片在封裝廠測試正常，但焊接到系統主機板後出現邊角焊球冷焊開路（Head-in-Pillow）或短路。",
           "rootCause": "矽晶片（CTE 約 2.6 ppm/C）與有機基板（CTE 約 14–17 ppm/C）熱膨脹係數差異過大，在回焊高溫下產生顯著彎曲變形。",
           "prevention": "與封裝廠協同最佳化基板核心材料、銅層對稱平衡率與加強環（Stiffener Ring）設計，並執行製程全溫度曲線的翹曲模擬。"
+        },
+        {
+          "title": "各段分別簽核都通過，整條鏈路卻超出預算",
+          "symptom": "封裝、電路板與纜線團隊各自的報告都合格，組裝後鏈路餘裕不足，錯誤率偏高或無法以全速運作。",
+          "rootCause": "各團隊採用的前提不同。以總預算 40 dB 的教學情境為例：封裝依「高損主機」做到 9.0 dB，電路板依「一般主機」做到 6.5 dB，纜線 17.0 dB，對端主機 11.5 dB。每個數字都符合 P802.3dj 公開提案中的某一種分配，合計卻是 44.0 dB，超出 4.0 dB，接收端的振幅只剩預期的 63%。",
+          "prevention": "訂規格時就建立一張共用的預算表，逐段寫明損耗、頻率、起訖位置（凸塊或錫球）、溫度與負責人；佈局前把各段 S 參數串接起來檢查整條通道，凸塊圖或疊構每次改版都重算，並指定一位整條鏈路的負責人。"
         }
       ],
       "diagramSpec": {
@@ -896,6 +950,98 @@
             {
               "label": "Samsung HBM4 (vendor)",
               "url": "https://news.samsung.com/global/samsung-ships-industry-first-commercial-hbm4-with-ultimate-performance-for-ai-computing"
+            }
+          ]
+        },
+        {
+          "tier": "E1",
+          "citation": "IEEE Electronics Packaging Society, Heterogeneous Integration Roadmap 2024, Chapter 13: Co-Design.",
+          "links": [
+            {
+              "label": "HIR Chapter 13",
+              "url": "https://eps.ieee.org/wp-content/uploads/2025/11/HIR_2024_ch13_HIR_Co-Design.pdf"
+            }
+          ]
+        },
+        {
+          "tier": "E1",
+          "citation": "Power integrity: Smith et al., Power Distribution System Design Methodology and Capacitor Selection for Modern CMOS Technology, IEEE Trans. Adv. Packag., 1999 (only the abstract was consulted); Kim et al., AUDIT, MICRO 2012 (droop frequencies); Lefurgy et al., Active Management of Timing Guardband, MICRO 2011 (POWER7: 20% at the 50% setting in the authors' slides; the paper's abstract reports 24%); Reddi et al., Voltage Smoothing, MICRO 2010 (package capacitors removed); Chen et al., ECTC 2020 (interposer deep-trench capacitors; only the abstract was consulted); ASYNC 2016 paper on supply noise (time scale of the three droops).",
+          "links": [
+            {
+              "label": "Target impedance",
+              "url": "https://doi.org/10.1109/6040.784476"
+            },
+            {
+              "label": "AUDIT",
+              "url": "https://lca.ece.utexas.edu/pubs/young_micro12.pdf"
+            },
+            {
+              "label": "POWER7 slides",
+              "url": "https://pdfs.semanticscholar.org/dc53/b42c845d70bd1b749e764a8c1bdf7ad716fa.pdf"
+            },
+            {
+              "label": "POWER7 paper",
+              "url": "https://doi.org/10.1145/2155620.2155622"
+            },
+            {
+              "label": "Droop time scales",
+              "url": "https://research.nvidia.com/sites/default/files/pubs/2016-05_Modeling-and-Analysis/Camera_Submit_ASYNC2016.pdf"
+            },
+            {
+              "label": "Voltage Smoothing",
+              "url": "https://skanev.org/papers/micro10vsmoothing.pdf"
+            },
+            {
+              "label": "CoWoS deep-trench capacitors",
+              "url": "https://doi.org/10.1109/ECTC32862.2020.00068"
+            }
+          ]
+        },
+        {
+          "tier": "E3",
+          "citation": "Signal integrity: IEEE P802.3dj key motions, 2024 (40 dB task-force objective; the standard was approved in December 2026, its text was not consulted); 224 Gb/s channel budget, DesignCon 2022 (author proposal); P802.3ck trace and chassis tolerances vs. COM, 2018 (simulation with an early reference model); P802.3dj host budget proposal, 2023; Keysight, Chiplet Link Validation, 2026 (die-to-die loss and crosstalk limits, citing UCIe 3.0).",
+          "links": [
+            {
+              "label": "P802.3dj objective",
+              "url": "https://www.ieee802.org/3/dj/projdoc/KeyMotions_3dj_240314.pdf"
+            },
+            {
+              "label": "802.3dj approval",
+              "url": "https://www.ieee802.org/3/B400G/email/msg02026.html"
+            },
+            {
+              "label": "224 Gb/s budget",
+              "url": "https://www.signalintegrityjournal.com/ext/resources/2022/06/08/224G_PAM4_End-to-End_Channel_Solutions_Jiang.pdf"
+            },
+            {
+              "label": "Package length vs. COM",
+              "url": "https://www.ieee802.org/3/ck/public/18_11/zambell_3ck_01_1118.pdf"
+            },
+            {
+              "label": "Host budget",
+              "url": "https://www.ieee802.org/3/dj/public/23_11/tracy_3dj_01a_2311.pdf"
+            },
+            {
+              "label": "Chiplet links",
+              "url": "https://www.keysight.com/content/dam/keysight/en/doc/gate/white-papers/Chiplet-Link-Validation-Breaking-the-Observability-Barrier.pdf"
+            }
+          ]
+        },
+        {
+          "tier": "E3",
+          "citation": "AMD, Versal PDN Model User Guide, 2024 (frequency range of board capacitors); imec, 3D technology toolbox for STCO, 2019 (scope of DTCO and STCO), and Unlocking System Scaling Bottlenecks with STCO, 2022.",
+          "links": [
+            {
+              "label": "Versal PDN guide",
+              "url": "https://www.xilinx.com/content/dam/xilinx/support/download/2024-2/device-models/pdn/Versal_PDN_Model_User_Guide.pdf"
+            },
+            {
+              "label": "imec on DTCO and STCO",
+              "url": "https://www.imec-int.com/en/imec-magazine/imec-magazine-july-2019/a-3d-technology-toolbox-in-support-of-system-technology-co-optimization"
+            },
+            {
+              "label": "imec on STCO",
+              "url": "https://www.imec-int.com/en/articles/unlocking-system-scaling-bottlenecks-system-technology-co-optimization"
             }
           ]
         }
