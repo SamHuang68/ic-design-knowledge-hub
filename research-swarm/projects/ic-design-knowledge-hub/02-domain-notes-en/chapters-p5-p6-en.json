@@ -548,6 +548,48 @@
         {
           "heading": "From HBM3E to HBM4: Twice the Interface Width",
           "explanation": "HBM gets its bandwidth mainly from a very wide interface, not only from fast pins. HBM3 and HBM3E use 1024 data lines per stack in 16 channels. HBM4 (JEDEC JESD270-4, published in April 2025) doubles this to 2048 lines in 32 channels; each channel is still 64 bits wide and split into two pseudo-channels. The standard defines up to 8 Gb/s per pin, so 2048 x 8 / 8 gives about 2 TB/s. HBM3E products reach about 1.2 TB/s with faster pins, at roughly 9.2-9.8 Gb/s. HBM4 products in volume production run faster than the standard: Micron states over 11 Gb/s and over 2.8 TB/s per stack, and Samsung states 11.7-13 Gb/s and up to 3.3 TB/s per stack (vendor figures, early 2026). Against HBM3E, the two vendors claim about 2.3 and 2.7 times the bandwidth. For the package, twice the signals means more interposer routing and denser bumps, with harder thermal and signal-integrity work. The HBM4 interface definition lets one controller support both HBM3 and HBM4, which lowers the cost of moving between generations."
+        },
+        {
+          "heading": "Power Integrity: Each Part of the Supply Path Covers Its Own Frequency Band",
+          "explanation": "The current a transistor uses starts at the voltage regulator (VRM) on the board and crosses the board, solder balls, package, bumps and on-die grid. Design starts from a target impedance: when the current suddenly rises, the impedance of the whole path must be low enough to keep the voltage within its limits. No single part can do that alone. The regulator only follows slower changes, and board capacitors take over the faster ones. Beyond that, only capacitors in the package, interposer and die can help, because inductance along the way blocks the ones farther out. Package inductance and die capacitance also resonate. This causes the first droop, within a few nanoseconds of a current step and usually the deepest. It cannot be solved inside the die alone: more die capacitance costs area and leakage, and less inductance means changing the package. To cover worst cases such as droop and high temperature, a chip normally runs with extra voltage. A POWER7 server tracked its timing margin live and adjusted its clock quickly. With about half of the extra voltage recovered, measured chip power fell 20% at the same performance. Three common improvements each fix one part and cannot replace each other: deep-trench capacitors in the interposer target the first droop, vertical power delivery shortens the high-current path on the board, and backside power lowers the drop inside the die.",
+          "links": [
+            {
+              "label": "Chapter 16: on-die IR drop and EM signoff",
+              "url": "#ch16?sec=principles&item=2"
+            },
+            {
+              "label": "Chapter 15: power grid and backside power",
+              "url": "#ch15?sec=principles&item=4"
+            }
+          ]
+        },
+        {
+          "heading": "Signal Integrity: One Budget for the Whole Channel",
+          "explanation": "After leaving the die, a signal crosses bumps, package traces, solder balls, the board, connectors and cable. Every part weakens it, every joint can reflect it, and neighboring lines couple into it. All of this comes out of one budget. For a long-reach link at 200 Gb/s per lane, the task force that wrote IEEE 802.3dj (approved in December 2026) set an objective of at most 40 dB die-to-die loss at 53.125 GHz, which leaves 1% of the amplitude. A separate published proposal for 224 Gb/s (DesignCon 2022) divides 40 dB like this: 7.4 dB for package traces at both ends, 11.6 dB for board traces at both ends, 6.0 dB for vertical transitions, and 15 dB for the cable with two connectors. Meeting the loss limit is not enough. Reflections and crosstalk count too, through the Channel Operating Margin (COM), commonly required to reach 3 dB. The package matters directly: in a simulation with an early reference model, all 19 board channels with no more than 28 dB of loss reached 3 dB with a 12 mm package trace, but only 3 did with 30 mm. Short die-to-die links are the opposite case. They lose only a few dB, and the main problems become crosstalk between dense wires and supply noise, so SI and PI have to be analyzed together.",
+          "links": [
+            {
+              "label": "Chapter 19: SerDes equalization, PAM4, and CDR",
+              "url": "#ch19?sec=principles&item=3"
+            },
+            {
+              "label": "Chapter 16: on-die crosstalk signoff",
+              "url": "#ch16?sec=principles&item=3"
+            }
+          ]
+        },
+        {
+          "heading": "From Silicon to System: DTCO, STCO, and Chip-Package-Board Co-Design",
+          "explanation": "A chip that meets its targets in simulation and on the tester may still miss them in the system. Co-design has three scopes. DTCO optimizes the process together with standard cells and SRAM. STCO works down from system needs, deciding which functions become separate dies and which process and package join them again. Chip-package-board co-design then works within the chosen architecture, so that bumps, balls, layer stacks and decoupling capacitors meet SI, PI and cooling needs together. STCO has no single agreed definition; this is the common usage. SI and PI work connects the three, because current and signals cross every boundary. Package type, bump map, layer stacks, decoupling at each level and the channel budget must be settled together before layout. Signoff can stop a problem, but it cannot add missing bumps or layers. The cost of a fix depends on where the error sits: settings can change in firmware, a board can take new capacitors or a new revision, a package has to be built again, and a die needs new masks. The board can also only help within a limited band. On AMD Versal, for example, board capacitors work from about 100 kHz to 15-20 MHz, and package capacitors dominate above that.",
+          "links": [
+            {
+              "label": "Home: From Silicon to System",
+              "url": "#home?open=system"
+            },
+            {
+              "label": "Chapter 23: post-silicon measurement and feedback",
+              "url": "#ch23"
+            }
+          ]
         }
       ],
       "equations": [
@@ -562,6 +604,12 @@
           "formula": "BW_shoreline = (N_lanes * DataRate) / (8 * L_edge),   E_bit = P_link / BW_total",
           "variables": "BW_shoreline is bandwidth density per millimeter of die edge (GB/s/mm); N_lanes is the number of unidirectional or bidirectional data lanes; DataRate is per-lane transfer rate (Gbps); L_edge is die-edge length occupied by the interface (mm); E_bit is energy per transmitted bit (pJ/bit); P_link is link power (mW); BW_total is link bandwidth (Gbps, equal to N_lanes * DataRate); both must cover the same directions (both unidirectional or both bidirectional).",
           "workedExample": "Suppose a UCIe Advanced Package module occupies L_edge = 0.3888 mm with 64 unidirectional data lanes running at 16 Gbps per lane (128 lanes bidirectional). Unidirectional bandwidth is (64 * 16 Gbps) / 8 = 128 GB/s, so shoreline density is 128 / 0.3888 ≈ 329 GB/s/mm in one direction and about 658 GB/s/mm counting both; UCIe specification tables count both directions, so compare against the latter. If one direction (transmitter plus receiver) consumes P_link = 512 mW, energy efficiency is E_bit = 512e-3 / (64 * 16e9) = 0.5 pJ/bit (power and bandwidth must cover the same directions; if 512 mW were the bidirectional total, dividing by 2,048 Gbps would give 0.25 pJ/bit)—far superior to long-reach board-level SerDes (often > 3-5 pJ/bit)."
+        },
+        {
+          "name": "PDN Target Impedance and First-Droop Resonance",
+          "formula": "Z_target = (VDD * r) / ΔI,   f_res = 1 / (2 * pi * sqrt(L_pkg * C_die))",
+          "variables": "Z_target is the target impedance (ohm); VDD is the supply voltage (V); r is the allowed voltage deviation as a fraction; ΔI is the step in load current (A); f_res is the first-droop resonance frequency (Hz); L_pkg is the effective loop inductance of package and bumps (H); C_die is the die capacitance (F).",
+          "workedExample": "Take a core rail with VDD = 0.8 V, allowed deviation r = 5% and 1000 A at full load, and assume the workload causes a step of half that, ΔI = 500 A. The allowed deviation is 0.8 * 0.05 = 40 mV, so Z_target = 0.040 / 500 = 80 µohm. With illustrative values L_pkg = 1.2 pH and C_die = 5 µF, f_res = 1 / (2 * pi * sqrt(1.2e-12 * 5e-6)) ≈ 65 MHz. The characteristic impedance sqrt(L_pkg / C_die) ≈ 0.49 mohm is about 6 times the target. Those 5 µF hold a 500 A step within 40 mV for only 5e-6 * 0.040 / 500 = 0.4 ns; after that, capacitors in the interposer, package and board must take over in turn. Target impedance is a starting point, not a guarantee: current that keeps changing at the resonance frequency causes a deeper droop than a single step, so the worst current waveform still needs a time-domain check."
         }
       ],
       "flowSteps": [
@@ -634,6 +682,12 @@
           "symptom": "Packages pass test at the OSAT, but exhibit corner solder-ball head-in-pillow opens or shorts after board-level SMT reflow.",
           "rootCause": "Large coefficient of thermal expansion (CTE) mismatch between silicon (~2.6 ppm/C) and organic substrates (~14-17 ppm/C) induces excessive bending at reflow temperatures.",
           "prevention": "Co-optimize substrate core materials, copper layer balance, and stiffener rings with the OSAT, supported by full reflow-temperature-profile warpage simulations."
+        },
+        {
+          "title": "Every Part Passes Its Own Signoff, but the Whole Link Exceeds the Budget",
+          "symptom": "The package, board and cable teams each report a pass, yet the assembled link lacks margin, shows a high error rate or cannot run at full speed.",
+          "rootCause": "The teams worked from different assumptions. Take a teaching case with a 40 dB budget: the package follows a high-loss host at 9.0 dB, the board follows a nominal host at 6.5 dB, the cable takes 17.0 dB and the far host 11.5 dB. Each number matches one of the splits in a public P802.3dj proposal, but the total is 44.0 dB. That is 4.0 dB over, leaving 63% of the expected amplitude at the receiver.",
+          "prevention": "Set up one shared budget table with the specification, listing loss, frequency, start and end points (bump or ball), temperature and owner for each part. Before layout, cascade the S-parameters of all parts to check the whole channel, recompute it at every bump-map or stack-up revision, and name one owner for the whole link."
         }
       ],
       "diagramSpec": {

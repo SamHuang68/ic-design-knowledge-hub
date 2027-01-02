@@ -29,7 +29,7 @@ function main() {
   };
   sandbox.window = sandbox;
 
-  for (const rel of ['js/svg-kit.js', 'js/figure-points.js', 'js/figure-steps.js', 'js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/home-view.js']) {
+  for (const rel of ['js/svg-kit.js', 'js/figure-points.js', 'js/figure-steps.js', 'js/svg-frontend.js', 'js/svg-backend.js', 'js/svg-phone.js', 'js/svg-phone-chapters.js', 'js/svg-phone-stages.js', 'js/stage-figures-fe.js', 'js/stage-figures-be.js', 'js/stage-figures-view.js', 'js/eda-snippets.js', 'js/chapter-scenarios.js', 'js/signoff-checklist.js', 'js/svg-inspector.js', 'js/diagrams.js', 'js/toolchain.js', 'js/chapter-examples.js', 'js/calculators.js', 'js/quiz-items.js', 'js/phase-overview.js', 'js/learning-paths.js', 'js/system-view.js', 'js/home-view.js']) {
     const src = fs.readFileSync(path.join(HUB_ROOT, rel), 'utf8');
     vm.runInNewContext(src, sandbox, { filename: rel });
   }
@@ -160,6 +160,7 @@ function main() {
     drawings[id] = (i <= 12 ? sandbox.IcSvgFrontEnd : sandbox.IcSvgBackEnd).getDiagram(id, 'zh');
   }
   zhStages.forEach((stage) => { drawings[stage.id] = stage.svg; });
+  drawings.system = sandbox.IcSystemView.drawWide(false);
   const pointIds = Object.keys(drawings).concat('home', 'tc-frontend', 'tc-backend', 'tc-advanced');
   if (pointIds.slice().sort().join() !== Object.keys(figurePoints).sort().join()) phoneFigureIssues.push('figure-points.js: ids differ from the figures');
   pointIds.forEach((id) => {
@@ -363,6 +364,8 @@ function main() {
     }
     auditWideFigure(`ch06b ${lang}`, sandbox.IcSvgFrontEnd.getExtraDiagram('ch06', lang).svg);
     stagesOf(lang).forEach((stage) => auditWideFigure(`${stage.id} ${lang}`, stage.svg));
+    auditWideFigure(`system ${lang}`, sandbox.IcSystemView.drawWide(lang === 'en'));
+    auditWideFigure(`system phone ${lang}`, sandbox.IcSystemView.drawPhone(lang === 'en'));
     const flowMap = { innerHTML: '', querySelectorAll: () => [] };
     sandbox.IcDiagrams.renderMasterFlowMap(flowMap, lang, () => {});
     auditWideFigure(`home ${lang}`, flowMap.innerHTML);

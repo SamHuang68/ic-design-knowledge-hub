@@ -31,6 +31,7 @@
 | S-31 | E1 | **ISO 26262-5:2018 / ISO 26262-11:2018** — *Road Vehicles: Functional Safety (Hardware Level; Semiconductors)* | P3, P6 | 車用安全等級 ASIL、硬體指標（SPFM／LFM／PMHF）、診斷覆蓋率與系統內測試。標準全文需付費，本站數值依多份公開二手資料互相核對，未直接讀取標準內文。 |
 | S-32 | E1 | **JEDEC JESD270-4A (HBM4)、JESD209-6 (LPDDR6)** — *High Bandwidth Memory / Low Power Double Data Rate* | P1, P6 | HBM4 的介面寬度、通道數、速率與堆疊容量；標準數值取自 JEDEC 公開新聞稿；HBM4 產品數值取自美光與三星新聞稿（廠商數字）。 |
 | S-33 | E1 | **MITRE CWE** — *2025 CWE Most Important Hardware Weaknesses* | P1, P3, P6 | 重要硬體弱點清單（11 項）。Ch 04 引用其中 5 項並對到負責章節：CWE-1191、1234、1247、1262、1300。 |
+| S-34 | E1 | **IEEE/ACM MICRO 2010（Voltage Smoothing）、MICRO 2011（Active Management of Timing Guardband）** | P4, P6 | 封裝去耦電容與電壓下陷的關係（Core 2 Duo 刻意拆除電容的實驗）；縮小電壓保護帶可省下的功耗（POWER7 實測）。 |
 
 ---
 
@@ -61,6 +62,9 @@
 | S-28 | E3 | **SkyWater SKY130 Open-Source PDK** — *Google / SkyWater Technology 130nm CMOS Process Design Kit* | P4, P5 | 首個可量產之公開 CMOS PDK：提供標準元件庫（`.lib` / `.lef`）、SPICE 模型（BSIM4）、DRC/LVS 規則與金屬堆疊結構，供非 NDA 教學範例引用。 |
 | S-29 | E3 | **OpenHW Group CORE-V** — *Industrial-Grade Open-Source RISC-V Cores & Verification Environments* | P1, P2, P3 | 產學界合作之量產級處理器核心（CV32E40P 等）與完整 UVM 驗證環境，體現商用矽片等級之簽核標準。 |
 | S-30 | E3 | **Hot Chips: A Symposium on High Performance Chips** (IEEE Computer Society) | P1, P6 | 一線大廠量產級處理器、AI 加速器、HBM 整合與 2.5D/3D Chiplet 先進封裝（CoWoS、EMIB、Hybrid Bonding）系統架構第一手實務資料。 |
+| S-35 | E3 | **IEEE P802.3dj／P802.3ck 工作小組公開文件** — *Key Motions 2024、Host Budget 2023、Package Trace vs. COM 2018* | P5, P6 | 晶粒到晶粒 40 dB 損耗目標、主機端預算、封裝走線長度對 COM 的影響。屬工作目標、提案與模擬；IEEE Std 802.3dj-2026 已於 2026-12-09 核准，正文未讀。 |
+| S-36 | E3 | **DesignCon 2022** — *224 Gb/s PAM4 End-to-End Channel Solutions* | P5, P6 | 224 Gb/s PAM4 通道的端到端損耗分配（作者提案）。 |
+| S-37 | E3 | **AMD Versal PDN Model User Guide (2024)、imec STCO 專文 (2022)** | P4, P6 | 電路板電容的有效頻段；系統與製程協同最佳化（STCO）的範圍說明。 |
 
 ---
 

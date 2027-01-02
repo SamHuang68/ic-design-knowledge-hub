@@ -1117,6 +1117,7 @@
       <div class="view-container home-atlas-container">
         ${renderHeroBand(copy, counts, (data && data.version) || '')}
         ${renderAtlasBand(copy, readCount, chapters.length || 24, safeLang)}
+        ${global.IcSystemView.render(safeLang)}
         ${renderDomainGroupsBand(copy, chapters, safeLang, safeReadSet)}
         ${renderRoleEntryStrip(copy, chapters, safeLang, safeReadSet)}
         ${stageSectionHead}

@@ -17,7 +17,7 @@
 
   /** Script names (under js/, without .js) each page needs before it can be drawn. */
   const PARTS = {
-    home: ['diagrams', 'signoff-checklist', 'phase-overview', 'learning-paths', 'home-view', 'svg-inspector'].concat(STAGE_FIGURES),
+    home: ['diagrams', 'signoff-checklist', 'phase-overview', 'learning-paths', 'system-view', 'home-view', 'svg-inspector'].concat(STAGE_FIGURES),
     figures: STAGE_FIGURES.concat('svg-inspector'),
     toolchain: ['svg-kit', 'figure-points', 'toolchain', 'svg-inspector'],
     calculators: ['chapter-examples', 'calculators', 'svg-inspector'],
